@@ -175,7 +175,8 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
       {quartiers.etat === 'erreur' && <View style={s.carte}><Text accessibilityRole="alert" style={s.texte}>Impossible de charger la liste des quartiers. Vous pouvez partager votre position ou commander à emporter.</Text><Action titre="Réessayer la liste des quartiers" secondaire agir={() => { setQuartiers({ etat: 'aucun', liste: [] }); setEssaiQuartiers(n => n + 1); }} /></View>}
       {quartiers.etat === 'ok' && <>
         <TextInput ref={k.reference('quartier')} onFocus={k.auFocus('quartier')} onBlur={k.auBlur} accessibilityLabel="Rechercher votre quartier" placeholder="Rechercher votre quartier" value={recherche} onChangeText={setRecherche} editable={!verrouille} autoCorrect={false} style={s.champ} />
-        {(!m.position || recherche.trim() !== '') && propositions.map(q => <Choix key={q.id} titre={q.libelle} actif={q.id === m.quartierId} desactive={verrouille} agir={() => { m.saisir('quartierId', q.id); setRecherche(''); }} />)}
+        {/* Quartier déjà choisi (ou position) : la liste se replie ; taper dans la recherche la rouvre pour changer. */}
+        {((!m.position && !m.quartierId) || recherche.trim() !== '') && propositions.map(q => <Choix key={q.id} titre={q.libelle} actif={q.id === m.quartierId} desactive={verrouille} agir={() => { m.saisir('quartierId', q.id); setRecherche(''); }} />)}
         {recherche.trim() !== '' && propositions.length === 0 && <Text accessibilityRole="alert" style={s.secondaire}>Aucun quartier ne correspond. Essayez une autre orthographe.</Text>}
         {recherche.trim() === '' && !quartierChoisi && !m.position && <Text style={s.secondaire}>Saisissez le début du nom de votre quartier pour le trouver.</Text>}
       </>}

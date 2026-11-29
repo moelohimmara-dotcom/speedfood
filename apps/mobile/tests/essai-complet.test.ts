@@ -83,3 +83,14 @@ test('points restants : logos Google/Facebook, catalogue lu en entier, recherche
   assert.match(rech, /\{a\.photoUrl \? <VignettePlat url=\{a\.photoUrl\}/);
   assert.match(rech, /<Text style=\{s\.voir\}>Voir le menu<\/Text>/);
 });
+
+test('vérification à l’écran : pas deux cuisines avec la même photo quand une autre existe ; liste des quartiers repliée après le choix', () => {
+  const photos = photosCuisines([
+    { categorie: 'Africain', couvertureUrl: 'https://x/poulet.jpg' }, { categorie: 'Grillades', couvertureUrl: 'https://x/poulet.jpg' },
+    { categorie: 'Grillades', couvertureUrl: 'https://x/brochettes.jpg' }, { categorie: 'Fast-food', couvertureUrl: 'https://x/poulet.jpg' },
+  ]);
+  assert.equal(photos.get('Africain'), 'https://x/poulet.jpg');
+  assert.equal(photos.get('Grillades'), 'https://x/brochettes.jpg');
+  assert.equal(photos.get('Fast-food'), 'https://x/poulet.jpg', 'aucune autre photo : on réutilise plutôt que de revenir à l’initiale');
+  assert.match(lire('catalogue/CommandeReelle.tsx'), /\(\(!m\.position && !m\.quartierId\) \|\| recherche\.trim\(\) !== ''\) && propositions\.map/);
+});

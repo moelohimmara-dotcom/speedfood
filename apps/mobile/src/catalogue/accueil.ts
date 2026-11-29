@@ -40,7 +40,9 @@ export const libelleZone = (zone: ZoneLivraison | null): string => `Zone : ${zon
  * Pas de photo : le rond garde l'initiale.
  */
 export function photosCuisines(liste: readonly { categorie?: string | null; couvertureUrl?: string | null }[]): Map<string, string> {
-  const photos = new Map<string, string>();
+  // Une même photo ne sert pas à deux cuisines tant qu'une autre est disponible (vu à l'écran : Africain et Grillades avec la même image).
+  const photos = new Map<string, string>(); const prises = new Set<string>();
+  for (const r of liste) if (r.categorie && r.couvertureUrl && !photos.has(r.categorie) && !prises.has(r.couvertureUrl)) { photos.set(r.categorie, r.couvertureUrl); prises.add(r.couvertureUrl); }
   for (const r of liste) if (r.categorie && r.couvertureUrl && !photos.has(r.categorie)) photos.set(r.categorie, r.couvertureUrl);
   return photos;
 }
