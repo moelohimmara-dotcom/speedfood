@@ -40,6 +40,8 @@ test('livraison : seulement vers une zone déclarée ; sans zone, non ; sans qua
 test('serveur : zone non desservie refusée à l’estimation et à l’envoi, code promo une fois par compte, minimum revérifié', () => {
   const lecture = lire('web/src/lib/livraison/lecture.ts');
   assert.match(lecture, /code: "zone_non_desservie", message: MESSAGE_ZONE_NON_DESSERVIE\(zone\.nomQuartier\)/);
+  assert.match(lecture, /if \(destination\?\.quartierId && depart\.mode === "propre"\) \{/, 'zones : seulement pour un restaurant qui livre lui-même ; livreurs Speedfood = distance');
+  assert.match(lecture, /if \(\(zones\.data \?\? \[\]\)\.length === 0\) return \{ autorisee: null, nomQuartier: null \};/, 'sans zone déclarée pendant le pilote : la distance décide');
   const creation = lire('web/src/lib/commande/creation.ts');
   assert.match(creation, /\.filter\("code_promo", "eq", campagnePromo\.code\)\.not\("statut", "in", "\(refusee,annulee\)"\)/);
   assert.match(creation, /const manque = manqueMinimumCommande\(sousTotalStocke, minimum\);/);

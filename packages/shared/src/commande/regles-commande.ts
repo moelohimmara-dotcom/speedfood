@@ -5,7 +5,8 @@
  *  - Budget plancher : aucun budget proposé sous 15 000 GNF (en dessous, pas de repas sérieux : on le dit et on propose le plus petit montant utile).
  *  - Livraison incluse sous 30 000 GNF : le total AVEC livraison doit tenir dans le budget ; sinon l'offre reste proposée « à retirer sur place ».
  *  - Minimum de commande par restaurant (réglage du restaurateur, 0 = aucun) : en dessous, l'envoi est refusé, avec le montant manquant.
- *  - Livraison seulement vers une zone déclarée par le restaurant (quartier ou commune) ; sans zone déclarée : retrait seulement.
+ *  - Livraison (inspirée d'Uber Eats et Deliveroo) : livreurs Speedfood = distance seule (rayon) ; restaurant qui livre lui-même = ses zones déclarées
+ *    (quartier ou commune) ; sans zone déclarée pendant le pilote = distance, affichée « Livraison à confirmer ».
  */
 
 export const BUDGET_PLANCHER_GNF = 15_000;

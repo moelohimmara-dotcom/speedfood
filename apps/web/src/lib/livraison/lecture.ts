@@ -93,6 +93,7 @@ async function zoneAutorisee(db: SupabaseClient, restaurantId: string, quartierI
     db.from("neighborhoods").select("nom, commune_id").eq("id", quartierId).maybeSingle(),
   ]);
   if (zones.error || quartier.error || !quartier.data) return { autorisee: null, nomQuartier: null };
+  if ((zones.data ?? []).length === 0) return { autorisee: null, nomQuartier: null };
   const lignes = ((zones.data ?? []) as { commune_id: string | null; neighborhood_id: string | null }[]).map((z) => ({ communeId: z.commune_id, quartierId: z.neighborhood_id }));
   const q = quartier.data as { nom: string; commune_id: string | null };
   return { autorisee: livraisonVersZoneAutorisee(lignes, { quartierId, communeId: q.commune_id }), nomQuartier: q.nom };
@@ -159,9 +160,12 @@ export async function estimerLivraison(
   if (depart.mode === "aucune") {
     return { statut: "erreur", code: "pas_de_livraison", message: "Ce restaurant ne livre pas : choisissez « À emporter »." };
   }
-  // Règle du 29/11/2026 : livraison seulement vers une zone DÉCLARÉE par le restaurant (quartier, ou sa commune entière). Vérifiée même frais éteints.
-  // Destination donnée par la seule position (sans quartier) : la règle de distance ci-dessous décide.
-  if (destination?.quartierId) {
+  // Règle du 29/11/2026, inspirée d'Uber Eats et Deliveroo et adaptée à la phase pilote en Guinée :
+  //  - livreurs Speedfood : seule la distance compte (rayon de la console, ci-dessous) ;
+  //  - restaurant qui livre lui-même ET qui a déclaré ses zones : livraison seulement vers ces zones (quartier, ou sa commune entière) ;
+  //  - restaurant qui livre lui-même SANS zone déclarée : la distance s'applique (pas de blocage pendant le pilote ; l'affichage dit « Livraison à confirmer »).
+  // Vérifiée même frais éteints. Destination donnée par la seule position (sans quartier) : la règle de distance décide.
+  if (destination?.quartierId && depart.mode === "propre") {
     const zone = await zoneAutorisee(db, restaurantId, destination.quartierId);
     if (zone.autorisee === false) return { statut: "erreur", code: "zone_non_desservie", message: MESSAGE_ZONE_NON_DESSERVIE(zone.nomQuartier) };
   }
