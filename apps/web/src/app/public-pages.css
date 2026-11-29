@@ -5,7 +5,7 @@
 .pub-kicker {
   margin: 0;
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--secondaire);
@@ -38,12 +38,13 @@
 }
 .pub-accueil-h1 {
   margin: 0;
-  font-size: clamp(2.3rem, 6.8vw, 6rem);
+  font-size: clamp(2.3rem, 6.8vw, 3.5rem);
 }
 @media (min-width: 960px) {
   /* Deux colonnes : le titre tient dans la sienne (le mot qui roule, insécable, ne passe plus sous la carte) et le bouton reste dans le premier écran. */
   .pub-accueil-h1 {
-    font-size: clamp(2.6rem, 4.4vw, 4.25rem);
+    /* 48 à 56 px sur ordinateur (direction typographique du 29/11/2026). */
+    font-size: clamp(3rem, 4vw, 3.5rem);
   }
 }
 .pub-accueil-lead {
@@ -106,7 +107,7 @@
   border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--encre);
-  font-weight: 800;
+  font-weight: 700;
   transition: transform 0.25s var(--ease), background 0.2s;
 }
 .pub-puce:hover {
@@ -133,7 +134,7 @@
   margin: 0;
   font-family: var(--font-titre);
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
@@ -144,7 +145,7 @@
 }
 .pub-envie-prix {
   margin: 6px 0 0;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .pub-surligne-blanc {
@@ -317,7 +318,7 @@
 .pub-quartier-nom {
   font-family: var(--font-titre);
   font-size: clamp(2.2rem, 6vw, 3.4rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 0.95;
 }
@@ -433,7 +434,7 @@
 .theme-public .chip {
   border: var(--pub-trait) solid var(--encre);
   color: var(--encre);
-  font-weight: 800;
+  font-weight: 600;
   transition: transform 0.25s var(--ease), background 0.2s;
 }
 .theme-public .chip:hover {
@@ -450,7 +451,7 @@
 }
 .theme-public .groupe-resultats-titre {
   font-family: var(--font-titre);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   font-size: 1.6rem;
   border-bottom: var(--pub-trait) solid var(--encre);
@@ -491,7 +492,7 @@
 }
 .theme-public .carte-restaurant h3 {
   font-family: var(--font-titre);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 .theme-public .carte-vedette {
@@ -532,7 +533,7 @@
 }
 .theme-public .fiche-titre {
   font-family: var(--font-titre);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 0.98;
 }
@@ -560,7 +561,7 @@
 }
 .theme-public .vignette-nom {
   font-family: var(--font-titre);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -572,7 +573,7 @@
 .theme-public .btn {
   border: var(--pub-trait) solid var(--encre);
   box-shadow: 3px 3px 0 var(--encre);
-  font-weight: 800;
+  font-weight: 700;
   transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), background-color 0.2s;
 }
 .theme-public .btn:hover:not(:disabled) {
@@ -644,7 +645,7 @@
 }
 .theme-public .fiche-panier-titre {
   font-family: var(--font-titre);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 .theme-public .bandeau-dispo,
@@ -759,7 +760,7 @@
   border-radius: 999px;
   background: var(--surface);
   color: var(--encre);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
 }
 .pub-communes-puce:hover {
@@ -880,7 +881,7 @@
 .apercu-rang {
   font-family: var(--font-titre);
   font-size: 0.85rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--secondaire);
 }
@@ -896,14 +897,14 @@
   margin-top: var(--space-3);
   font-family: var(--font-titre);
   font-size: clamp(1.7rem, 2.6vw, 2.2rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
   overflow-wrap: anywhere;
 }
 .apercu-commune {
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--secondaire);
@@ -972,7 +973,7 @@
 .apercu-tout-titre {
   font-family: var(--font-titre);
   font-size: clamp(1.4rem, 3vw, 2rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
 }
@@ -1031,7 +1032,7 @@
   gap: var(--space-2);
 }
 .recherche-localite-etiquette {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--encre);
 }
 .recherche-localite-ligne {
@@ -1093,7 +1094,7 @@
   background: var(--mangue);
 }
 .recherche-localite-nom {
-  font-weight: 800;
+  font-weight: 700;
 }
 .recherche-localite-sous {
   font-size: 0.85rem;
@@ -1171,7 +1172,7 @@
   margin: 0;
   font-family: var(--font-titre);
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
 }
 .alerte-zone-etiquette {
@@ -1227,7 +1228,7 @@
   margin: 0;
   font-family: var(--font-titre);
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .fiche-livraison-texte {
   margin: 0;
@@ -1287,7 +1288,7 @@
 .localites-nom {
   font-family: var(--font-titre);
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .localites-prefecture .localites-nom {
   font-size: 1rem;
@@ -1442,7 +1443,7 @@
 .apercu-fiche-kicker {
   color: var(--secondaire);
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1461,7 +1462,7 @@
   background: var(--creme);
   color: var(--encre);
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .apercu-fiche-pastille.est-publie {
   background: var(--mangue);
@@ -1543,7 +1544,7 @@
   background: var(--mangue);
   color: var(--encre);
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .localites-pastille.est-vide {
   border-color: var(--bordure);
@@ -1578,7 +1579,7 @@
   background: var(--mangue);
   color: var(--encre);
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .pub-zone-annonce {
   margin: 0;
@@ -1668,14 +1669,14 @@
   border-radius: var(--radius-pill);
   background: var(--mangue);
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .pub-rangee-etat.ferme {
   background: var(--surface);
 }
 .pub-rangee-nom {
   margin-top: var(--space-2);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.05rem;
   line-height: 1.2;
 }

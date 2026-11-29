@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { registerRootComponent } from 'expo';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, Platform } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { LivreurReel } from '../src/connexion/LivreurReel';
 import { GestionSession } from '../src/connexion/session';
@@ -31,7 +31,7 @@ const session = new GestionSession({
 }, { lire: async () => coffreFictif, ecrire: async v => { coffreFictif = v; }, effacer: async () => { coffreFictif = null; } });
 
 function Controle() {
-  const [chargees, erreurPolices] = useFonts({ Manrope: require('../assets/fonts/manrope.ttf'), Bricolage: require('../assets/fonts/bricolage.ttf') });
+  const [chargees, erreurPolices] = useFonts(Platform.OS === 'web' ? { DMSans: require('../assets/fonts/dmsans_400.ttf'), Bricolage: require('../assets/fonts/bricolage_700.ttf') } : {});
   const [revision, setRevision] = useState(0); const [pret, setPret] = useState(false); const [ouvert, setOuvert] = useState(true);
   const [compte, setCompte] = useState<'A' | 'B'>('A'); const [erreur, setErreur] = useState(false);
   async function choisir(v: 'A' | 'B') {

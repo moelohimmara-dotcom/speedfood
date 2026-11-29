@@ -49,7 +49,7 @@
 /* Titre : un surligné mangue sous les mots, comme tracé au feutre. */
 .theme-public .page-compte-titre {
   font-family: var(--font-titre);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   font-size: clamp(1.9rem, 1.4rem + 2vw, 2.5rem);
   line-height: 1.05;
@@ -109,14 +109,14 @@
     color: var(--encre);
     font-family: var(--font-titre);
     font-size: 0.82rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.02em;
     box-shadow: 3px 3px 0 var(--encre);
     transform: rotate(7deg);
   }
   .theme-public .page-compte-panneau-titre {
     font-family: var(--font-titre);
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.035em;
     font-size: clamp(2rem, 1.2rem + 1.8vw, 2.7rem);
     line-height: 1.04;
@@ -181,7 +181,7 @@
   background: var(--mangue);
   color: var(--encre);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   box-shadow: 3px 3px 0 var(--encre);
   cursor: pointer;
   transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);

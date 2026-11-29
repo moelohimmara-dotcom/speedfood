@@ -145,7 +145,7 @@
 }
 .console-reservation-jour-courant {
   margin: 0 var(--space-2);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.05rem;
 }
 .console-reservation-choix {
@@ -184,7 +184,7 @@
 .console-reservation-heure {
   margin: 0;
   font-size: 1.2rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .console-reservation-secondaire {
   margin: 0;

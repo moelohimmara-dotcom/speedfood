@@ -84,7 +84,7 @@
 }
 .partenariat-carte .lien-texte {
   margin-top: auto;
-  font-weight: 800;
+  font-weight: 700;
 }
 .partenariat-engagements li h3 {
   margin: 0 0 var(--space-2);
@@ -112,7 +112,7 @@
 .partenariat-formes legend {
   margin-bottom: var(--space-2);
   padding: 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 .partenariat-forme {
   position: relative;
@@ -282,7 +282,7 @@
   border-radius: var(--radius-pill);
   background: var(--mangue);
   font-family: var(--font-titre);
-  font-weight: 800;
+  font-weight: 700;
 }
 .apropos-public {
   display: flex;
@@ -297,7 +297,7 @@
 .apropos-public-partenaire { border-top-color: var(--succes); }
 .apropos-public .lien-texte {
   margin-top: auto;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* ===== Conditions d'utilisation ===== */
@@ -314,7 +314,7 @@
 }
 .conditions-sommaire-titre {
   margin: 0 0 var(--space-2);
-  font-weight: 800;
+  font-weight: 700;
 }
 .conditions-sommaire ol {
   display: grid;
@@ -440,7 +440,7 @@ html[data-eco] .partenariat-merci-trait {
 .referencement-groupe legend {
   margin-bottom: var(--space-2);
   padding: 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 .referencement-gps {
   display: grid;
@@ -470,7 +470,7 @@ html[data-eco] .partenariat-merci-trait {
 }
 .referencement-admin-creation-bloc summary {
   cursor: pointer;
-  font-weight: 800;
+  font-weight: 700;
 }
 .catalogue-equipe-liste {
   display: grid;
@@ -521,7 +521,7 @@ html[data-eco] .partenariat-merci-trait {
 }
 .catalogue-equipe-edition summary {
   cursor: pointer;
-  font-weight: 800;
+  font-weight: 700;
 }
 .catalogue-equipe-formulaire {
   display: grid;

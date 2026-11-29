@@ -46,7 +46,7 @@ export function AssistanceLivreur({ ouvert, fermer, referenceCourse }: { ouvert:
 
 const s = StyleSheet.create({
   contenu: { padding: 22, gap: 16, width: '100%', maxWidth: 620, alignSelf: 'center', paddingBottom: 40 },
-  titre: { fontFamily: polices.titre, fontSize: 34, color: c.encre },
+  titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre },
   nom: { fontFamily: polices.titre, fontSize: 23, color: c.encre, marginTop: 8 },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },

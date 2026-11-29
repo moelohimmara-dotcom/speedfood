@@ -149,7 +149,7 @@
   background: var(--creme);
   color: var(--encre);
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -177,7 +177,7 @@
   margin: 0;
   font-family: var(--font-titre);
   font-size: 1.3rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .decouverte-vide-texte {
   margin: 0 0 var(--space-3);
@@ -229,7 +229,7 @@
   flex: none;
   font-family: var(--font-titre);
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -259,7 +259,7 @@
   background: var(--mangue);
   color: var(--encre);
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }
 .chip.actif .chip-n { background: var(--creme); }
@@ -293,7 +293,7 @@
   margin: 0 0 var(--space-3);
   font-size: 0.85rem;
 }
-.recherches-recentes-titre { font-weight: 800; }
+.recherches-recentes-titre { font-weight: 700; }
 .theme-public .chip.chip-recent {
   min-height: 36px;
   padding: 0 12px;

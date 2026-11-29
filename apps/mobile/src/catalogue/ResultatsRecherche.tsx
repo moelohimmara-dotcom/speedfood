@@ -87,7 +87,7 @@ const s = StyleSheet.create({
   carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 16, padding: 14, gap: 10 },
   titreSection: { color: c.encre, fontFamily: polices.titre, fontSize: 22, marginTop: 4 },
   entete: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  nom: { flex: 1, color: c.encre, fontFamily: polices.texte, fontSize: 17, fontWeight: '800', lineHeight: 22 },
+  nom: { flex: 1, color: c.encre, fontFamily: polices.texte, fontSize: 17, fontWeight: '700', lineHeight: 22 },
   voir: { color: c.secondaire, fontFamily: polices.texte, fontSize: 13, fontWeight: '600', lineHeight: 22 },
   etatOuvert: { color: c.succes, fontFamily: polices.texte, fontSize: 13, fontWeight: '700' },
   etatFerme: { color: c.avertissement, fontFamily: polices.texte, fontSize: 13, fontWeight: '700' },

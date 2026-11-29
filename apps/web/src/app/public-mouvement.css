@@ -39,7 +39,7 @@
   border: var(--pub-trait) solid var(--encre);
   background: #fff;
   box-shadow: var(--pub-ombre-forte);
-  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
 }
 /* Bord dentelé du ticket (haut et bas) */
 .pub-ticket::before,
@@ -120,7 +120,7 @@
   border: 2px solid var(--encre);
   text-align: center;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
   background: #fff;
   transition: background 0.4s, color 0.4s, transform 0.4s var(--ease);

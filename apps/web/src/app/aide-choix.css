@@ -7,8 +7,8 @@
 .aide-choix-bloc { border: 1px solid var(--bordure); border-radius: var(--radius-md); padding: var(--space-4); margin: 0; display: grid; gap: var(--space-3); background: var(--surface); min-width: 0; }
 /* Titre DANS la carte : un <legend> natif se dessine à cheval sur le trait du fieldset (il le coupe et flotte à moitié hors de la carte, sur le fond crème).
    Flottant à pleine largeur, il redevient un élément ordinaire de la grille de la carte (même principe que les autres formulaires du site). */
-.aide-choix-bloc > legend { float: left; width: 100%; padding: 0; margin: 0; font-size: 1.1rem; font-weight: 800; }
-.aide-choix-budget { margin: 0; font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.aide-choix-bloc > legend { float: left; width: 100%; padding: 0; margin: 0; font-size: 1.1rem; font-weight: 700; }
+.aide-choix-budget { margin: 0; font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .aide-choix-bloc input[type="range"] { width: 100%; accent-color: var(--orange); }
 .aide-choix-puces { display: flex; flex-wrap: wrap; gap: 8px; }
 .aide-choix-champ { display: grid; gap: 6px; font-weight: 600; font-size: 0.95rem; }
@@ -32,7 +32,7 @@
 
 /* Restaurateur : positionnement */
 .positionnement-grille { display: grid; gap: var(--space-4); }
-.positionnement-gamme { font-size: 1.6rem; font-weight: 800; margin: 0; }
+.positionnement-gamme { font-size: 1.6rem; font-weight: 700; margin: 0; }
 .positionnement-liste { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; }
 
 /* Audit du 19 octobre 2026 : résultats périmés, chargement, récapitulatif, cible tactile de « L'oublier ». */

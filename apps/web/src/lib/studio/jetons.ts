@@ -59,8 +59,10 @@ export function estCouleur(valeur: string): boolean {
  * produit `layout.tsx` et ce que produit une feuille de style, rien de plus.
  */
 export const FAMILLES_AUTORISEES: readonly string[] = [
-  "var(--font-manrope)",
+  "var(--font-dm-sans)",
   "var(--font-bricolage)",
+  // Anciens noms, alias de DM Sans et de Bricolage (jetons enregistrés avant le 29/11/2026).
+  "var(--font-manrope)",
   "var(--font-barlow)",
   "system-ui",
   "sans-serif",
@@ -69,7 +71,7 @@ export const FAMILLES_AUTORISEES: readonly string[] = [
 ];
 
 /** Une pile de polices est valide si son PREMIER choix est autorisé et que les suivants sont des
- *  génériques. `var(--font-manrope), system-ui, sans-serif` passe ; `Comic Sans, serif` non. */
+ *  génériques. `var(--font-dm-sans), system-ui, sans-serif` passe ; `Comic Sans, serif` non. */
 export function estPilePolice(valeur: string): boolean {
   const morceaux = valeur.split(",").map((m) => m.trim()).filter(Boolean);
   if (morceaux.length === 0) return false;
@@ -97,7 +99,7 @@ export function validerValeurJeton(groupe: Groupe, valeur: string): string | nul
   if (groupe === "typographie") {
     if (!FAMILLE_POLICE.test(v)) return "Nom de police invalide.";
     if (estPilePolice(v)) return null;
-    return "Police non disponible. Choisissez une police du site (Manrope, Bricolage, Barlow) ou une police système, suivie de ses replis.";
+    return "Police non disponible. Choisissez une police du site (DM Sans, Bricolage) ou une police système, suivie de ses replis.";
   }
   if (groupe === "espacements") {
     return LONGUEUR.test(v) ? null : "Une longueur s'écrit 16px, 1.5rem ou 100%.";

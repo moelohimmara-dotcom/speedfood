@@ -126,7 +126,7 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
       <Text accessibilityRole="header" style={s.nom}>Vos plats</Text>
       {bilan.lignes.map(l => <View key={'ligne-' + l.cle} style={s.lignePlat}>
         <VignettePlat url={l.plat?.photoUrl} nom={l.plat?.nom ?? 'Plat'} taille={48} illustrative={l.plat?.imageIllustrative === true} />
-        <View style={{ flex: 1, gap: 2 }}><Text style={s.ligneNom}>{l.plat?.nom ?? 'Plat à vérifier'}</Text>{l.options.length > 0 && <Text style={s.secondaire}>Avec : {l.options.map(o => o.nom).join(', ')}</Text>}<Text style={s.secondaire}>{l.prixUnitaire !== null ? gnf(l.prixUnitaire * l.quantite) : 'Prix à vérifier'}</Text></View>
+        <View style={{ flex: 1, gap: 2 }}><Text style={s.ligneNom}>{l.plat?.nom ?? 'Plat à vérifier'}</Text>{l.options.length > 0 && <Text style={s.secondaire}>Avec : {l.options.map(o => o.nom).join(', ')}</Text>}<Text style={s.prixLigne}>{l.prixUnitaire !== null ? gnf(l.prixUnitaire * l.quantite) : 'Prix à vérifier'}</Text></View>
         <View style={s.quantite}>
           <Action titre={`Retirer une portion de ${l.plat?.nom ?? 'ce plat'}`} icone="moins" iconeSeule variante="texte" disabled={verrouille || etat.lecture} agir={() => etat.quantite(l.cle, l.quantite - 1)} />
           <Text accessibilityLabel={`${l.quantite} portion${l.quantite > 1 ? 's' : ''}`} style={s.quantiteTexte}>{l.quantite}</Text>
@@ -134,12 +134,12 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
         </View>
       </View>)}
       {ajouterPlats && <Action titre="Ajouter des plats" icone="plus" variante="texte" disabled={verrouille} agir={ajouterPlats} />}
-      <Text accessibilityRole="header" style={s.nom}>{bilan.total === null ? 'Total à vérifier' : `Sous-total : ${gnf(bilan.total)}`}</Text>
+      <Text accessibilityRole="header" style={s.total}>{bilan.total === null ? 'Total à vérifier' : `Sous-total : ${gnf(bilan.total)}`}</Text>
       {livraison && bilan.total !== null && <>
         {m.etatEstimation === 'calcul' && <View accessibilityLiveRegion="polite" style={s.attente}><ActivityIndicator color={c.action} /><Text style={s.texte}>Calcul des frais de livraison…</Text></View>}
         {estimation?.statut === 'ok' && <Text accessibilityLiveRegion="polite" style={s.texte}>Frais de livraison estimés : {estimation.fraisGnf === 0 ? 'offerts' : gnf(estimation.fraisGnf)} · environ {estimation.dureeMinutes} min</Text>}
         {estimation?.statut === 'non_calcule' && <Text accessibilityLiveRegion="polite" style={s.texte}>Frais de livraison : à convenir avec le restaurant (non calculés par l’application).</Text>}
-        {total !== null && <Text accessibilityRole="header" style={s.nom}>Total estimé : {gnf(total)}</Text>}
+        {total !== null && <Text accessibilityRole="header" style={s.total}>Total estimé : {gnf(total)}</Text>}
       </>}
       <Text style={s.secondaire}>{livraison ? 'Livraison : frais estimés ; s’ils changent à l’envoi, on vous demande de confirmer.' : 'À emporter : pas de frais de livraison.'} Le restaurant confirmera le prix et la disponibilité à réception. Vous le réglez directement.</Text>
     </View>
@@ -219,12 +219,15 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
 }
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: c.fond }, contenu: { padding: 22, gap: 16, width: '100%', maxWidth: 620, alignSelf: 'center' },
-  titre: { fontFamily: polices.titre, fontSize: 28, color: c.encre },
+  titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre },
   lignePlat: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: c.bordure },
-  ligneNom: { fontFamily: polices.texte, fontSize: 15, fontWeight: '800', color: c.encre },
-  quantite: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.contour, borderRadius: 26 }, quantiteTexte: { minWidth: 22, textAlign: 'center', fontFamily: polices.texte, fontSize: 16, fontWeight: '800', color: c.encre },
+  ligneNom: { fontFamily: polices.texte, fontSize: 15, fontWeight: '700', color: c.encre },
+  quantite: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.contour, borderRadius: 26 }, quantiteTexte: { minWidth: 22, textAlign: 'center', fontFamily: polices.texte, fontSize: 16, fontWeight: '700', color: c.encre },
   pied: { gap: 6, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, borderTopWidth: 1, borderTopColor: c.bordure, backgroundColor: c.surface }, piedTexte: { fontFamily: polices.texte, fontSize: 12, color: c.secondaire, textAlign: 'center' }, nom: { fontFamily: polices.titre, fontSize: 21, color: c.encre },
-  texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre }, secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
+  // Montants : DM Sans 700, chiffres à largeur fixe demandés (les montants restent alignés quand les quantités changent, si la police les fournit).
+  total: { fontFamily: polices.texte, fontWeight: '700', fontSize: 18, lineHeight: 24, color: c.encre, fontVariant: ['tabular-nums'] },
+  prixLigne: { fontFamily: polices.texte, fontWeight: '600', fontSize: 14, lineHeight: 20, color: c.encre, fontVariant: ['tabular-nums'] },
+  texte: { fontFamily: polices.texte, fontSize: 16, lineHeight: 24, color: c.encre }, secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
   carte: { padding: 18, gap: 12, backgroundColor: c.surface, borderRadius: 22, borderWidth: 1, borderColor: c.bordure },
   champ: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.champBordure, borderRadius: 16, padding: 16, minHeight: 54, fontFamily: polices.texte, fontSize: 16, color: c.encre },
   bouton: { backgroundColor: c.action, minHeight: 48, padding: 14, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }, inactif: { opacity: 0.5 },

@@ -40,7 +40,7 @@ export function VisiteGuidee({ ouvert, variante, fermer }: { ouvert: boolean; va
 const s = StyleSheet.create({
   contenu: { flex: 1, padding: 24, gap: 20, justifyContent: 'center', width: '100%', maxWidth: 620, alignSelf: 'center' },
   progression: { fontFamily: polices.texte, fontSize: 13, color: c.secondaire, textAlign: 'center' },
-  titre: { fontFamily: polices.titre, fontSize: 32, lineHeight: 38, color: c.encre, textAlign: 'center' },
+  titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre, textAlign: 'center' },
   texte: { fontFamily: polices.texte, fontSize: 17, lineHeight: 26, color: c.encre, textAlign: 'center' },
   points: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
   point: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.bordure },

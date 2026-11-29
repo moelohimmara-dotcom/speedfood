@@ -2,7 +2,7 @@
 .pay-montant {
   margin: 0 0 var(--space-2);
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -78,7 +78,7 @@
   color: var(--encre);
   font: inherit;
   font-size: 0.85rem;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .pay-secret {
@@ -97,7 +97,7 @@
 }
 .cmd-paiement-titre {
   margin: 0 0 var(--space-1);
-  font-weight: 800;
+  font-weight: 700;
 }
 .cmd-paiement-detail {
   margin: 0 0 var(--space-2);
@@ -144,7 +144,7 @@
   justify-content: space-between;
   margin-top: var(--space-3);
   font-size: 1.25rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .recu-mentions {
   margin: var(--space-4) 0 0;

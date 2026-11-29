@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { registerRootComponent } from 'expo';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, Platform } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ReserverTableReel } from '../src/connexion/ReserverTableReel';
 import { MesReservationsReel } from '../src/connexion/MesReservationsReel';
@@ -32,7 +32,7 @@ const session = new GestionSession({
 const clavier = { reference: () => () => undefined, auFocus: () => () => undefined, auBlur: () => undefined };
 
 function Controle() {
-  const [chargees, erreurPolices] = useFonts({ Manrope: require('../assets/fonts/manrope.ttf'), Bricolage: require('../assets/fonts/bricolage.ttf') });
+  const [chargees, erreurPolices] = useFonts(Platform.OS === 'web' ? { DMSans: require('../assets/fonts/dmsans_400.ttf'), Bricolage: require('../assets/fonts/bricolage_700.ttf') } : {});
   const [revision, setRevision] = useState(0); const [pret, setPret] = useState(false);
   const [compte, setCompte] = useState<Compte>('A'); const [erreur, setErreur] = useState(false);
   async function choisir(v: Compte) {

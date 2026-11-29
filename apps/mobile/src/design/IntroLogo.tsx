@@ -76,6 +76,6 @@ const s = StyleSheet.create({
   cadre: { width: CADRE_DEMARRAGE, height: CADRE_DEMARRAGE, alignItems: 'center', justifyContent: 'center' },
   halo: { position: 'absolute' },
   textes: { position: 'absolute', top: '50%', marginTop: CADRE_DEMARRAGE / 2 - 30, alignItems: 'center', gap: 4 },
-  marque: { fontFamily: polices.titre, fontSize: 32, fontWeight: '800', color: c.encre },
+  marque: { fontFamily: polices.titre, fontSize: 32, fontWeight: '700', color: c.encre },
   accroche: { fontFamily: polices.texte, fontSize: 15, color: c.secondaire },
 });

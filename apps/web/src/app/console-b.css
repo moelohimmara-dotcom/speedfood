@@ -11,7 +11,7 @@
   --pub-trait: 2.5px;
   --pub-ombre: 4px 4px 0 var(--encre);
   --pub-ombre-forte: 7px 7px 0 var(--encre);
-  --font-titre: var(--font-bricolage), var(--font-manrope), system-ui, sans-serif;
+  --font-titre: var(--font-bricolage), var(--font-dm-sans), system-ui, sans-serif;
 }
 
 /* ===== Titres ===== */
@@ -23,7 +23,7 @@
 .ad-app .ad-marque-nom,
 .ad-app .ad-anneau-valeur {
   font-family: var(--font-titre);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 .ad-app .ad-entete-page h1 {
@@ -45,7 +45,7 @@
 .ad-app .ad-volet > summary,
 .ad-app .ad-volet-titre {
   font-family: var(--font-titre);
-  font-weight: 800;
+  font-weight: 700;
 }
 .ad-app a.ad-tuile:hover,
 .ad-app a.ad-carte:hover {
@@ -57,7 +57,7 @@
 .ad-app .btn {
   border: var(--pub-trait) solid var(--encre);
   box-shadow: 3px 3px 0 var(--encre);
-  font-weight: 800;
+  font-weight: 700;
   transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), background-color 0.2s;
 }
 .ad-app .btn:hover:not(:disabled) {
@@ -312,7 +312,7 @@
 .ad-app .mj-liste { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
 .ad-app .mj-carte { display: grid; gap: var(--space-2); padding: var(--space-4); border: 2.5px solid var(--encre); border-radius: var(--radius-lg); background: var(--surface); box-shadow: 4px 4px 0 var(--encre); }
 .ad-app .mj-entete { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
-.ad-app .mj-date { margin: 0; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--secondaire); }
+.ad-app .mj-date { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--secondaire); }
 .ad-app .mj-titre { margin: 2px 0 0; font-family: var(--font-titre); font-size: 1.2rem; line-height: 1.2; }
 .ad-app .mj-resume, .ad-app .mj-verif, .ad-app .mj-meta { margin: 0; }
 .ad-app .mj-meta { font-size: 0.88rem; color: var(--secondaire); max-width: 70ch; }
@@ -325,11 +325,11 @@
 .ad-app .ad-textes-champs { display: grid; gap: var(--space-4); margin-bottom: var(--space-4); }
 .ad-app .ad-texte-champ { display: grid; gap: 6px; margin: 0; }
 .ad-app .ad-texte-entete { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.ad-app .ad-texte-entete label { margin: 0; font-weight: 800; }
+.ad-app .ad-texte-entete label { margin: 0; font-weight: 700; }
 .ad-app .ad-texte-pied { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); font-size: 0.85rem; color: var(--secondaire); }
 .ad-app .ad-texte-defaut { overflow-wrap: anywhere; }
 .ad-app .ad-texte-compteur { flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.ad-app .ad-texte-compteur-depasse { color: var(--rouge-fonce); font-weight: 800; }
+.ad-app .ad-texte-compteur-depasse { color: var(--rouge-fonce); font-weight: 700; }
 
 /* ===== Habilitations par paliers (Studio palier 2) ===== */
 .ad-app .ad-palier-note { margin: var(--space-2) 0; max-width: 70ch; font-size: 0.88rem; color: var(--secondaire); }
@@ -339,7 +339,7 @@
 .ad-app .ad-paliers-formulaire { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); align-items: end; }
 .ad-app .ad-paliers-formulaire .field { margin: 0; }
 .ad-app .ad-paliers-type { display: grid; gap: var(--space-1); border: 0; padding: 0; min-width: 0; }
-.ad-app .ad-paliers-type legend { font-weight: 800; margin-bottom: var(--space-1); }
+.ad-app .ad-paliers-type legend { font-weight: 700; margin-bottom: var(--space-1); }
 .ad-app .ad-paliers-type label { display: flex; align-items: center; gap: var(--space-2); font-weight: 400; }
 .ad-app .ad-paliers-role { display: grid; gap: 4px; justify-items: start; text-align: left; font-size: 0.85rem; }
 .ad-app .ad-paliers-habilitations { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
@@ -371,7 +371,7 @@
 .ad-app .etx-lien { justify-self: start; padding: 0; border: 0; background: none; color: var(--rouge-fonce); text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.85rem; }
 .ad-app .etx-compteur-ok { color: var(--secondaire); }
 .ad-app .etx-compteur-proche { color: var(--avertissement-texte); font-weight: 700; }
-.ad-app .etx-compteur-depasse { color: var(--rouge-fonce); font-weight: 800; }
+.ad-app .etx-compteur-depasse { color: var(--rouge-fonce); font-weight: 700; }
 .ad-app .etx-barre { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
 .ad-app .etx-barre-etat { min-width: 0; overflow-wrap: anywhere; }
 .ad-app .etx-barre-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }

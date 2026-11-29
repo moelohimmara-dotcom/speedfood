@@ -19,7 +19,7 @@ export function ReglagesTelephone({ titre, lignes }: { titre: string; lignes: re
 }
 const s = StyleSheet.create({
   carte: { gap: 12, padding: 16, borderWidth: 1, borderColor: c.bordure, borderRadius: 14, backgroundColor: c.surface },
-  titre: { fontFamily: polices.texte, fontSize: 18, lineHeight: 26, fontWeight: '800', color: c.encre },
+  titre: { fontFamily: polices.texte, fontSize: 18, lineHeight: 26, fontWeight: '700', color: c.encre },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   texte: { flex: 1, gap: 2 },
   libelle: { fontFamily: polices.texte, fontSize: 16, lineHeight: 24, fontWeight: '700', color: c.encre },

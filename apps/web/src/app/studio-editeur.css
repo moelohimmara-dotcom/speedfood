@@ -10,7 +10,7 @@
 /* ===== Thème de Puck depuis nos jetons ===== */
 .studio-editeur,
 [data-puck-entry] {
-  --puck-font-family: var(--font-manrope), system-ui, sans-serif;
+  --puck-font-family: var(--font-dm-sans), system-ui, sans-serif;
   --puck-color-white: var(--surface);
   --puck-color-black: var(--encre);
   --puck-color-surface: var(--surface);
@@ -74,7 +74,7 @@
   padding: var(--space-3) var(--space-4);
   background: var(--creme);
   border-bottom: var(--pub-trait, 2.5px) solid var(--encre);
-  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
 }
 .se-entete-haut {
   display: flex;
@@ -250,7 +250,7 @@
   gap: var(--space-4);
   padding: var(--space-3);
   overflow: auto;
-  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
 }
 .se-section {
   display: grid;
@@ -261,7 +261,7 @@
   font-size: 1rem;
 }
 .se-compte {
-  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0;
@@ -311,7 +311,7 @@
 }
 .se-ligne-type {
   font-size: 0.9rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .se-ligne-extrait {
   font-size: 0.8rem;
@@ -395,7 +395,7 @@
 }
 .se-champ-libelle {
   font-size: 0.85rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--encre);
 }
 .se-champ-lecture {
@@ -411,7 +411,7 @@
 .se-apercu-page {
   min-height: 100%;
   padding: var(--space-4);
-  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
   color: var(--encre);
 }
 .se-apercu-page [data-puck-component] + [data-puck-component] {
@@ -517,7 +517,7 @@
 .se-reglages-titre {
   min-height: 32px;
   font-size: 0.9rem;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .se-reglages-compte {
@@ -642,7 +642,7 @@
 .se-menu-famille-titre {
   margin: var(--space-1) 0 0;
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--secondaire);
@@ -652,7 +652,7 @@
 .se-colonne-etiquette {
   margin: 0 0 4px;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--secondaire);
 }
 .se-bloc-dynamique {
@@ -672,7 +672,7 @@
   background: var(--surface);
   color: var(--encre);
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* Accueil en blocs : encart permanent (la page remplace l'accueil) et aide des sections d'accueil */
@@ -692,7 +692,7 @@
 }
 .se-info-accueil a {
   color: var(--encre);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: underline;
 }
 
@@ -732,13 +732,13 @@ html:has(.studio-editeur) .ad-barre-laterale {
 }
 .se-problemes-titre {
   margin: 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 .se-champ-erreur .se-champ-libelle {
   color: var(--danger);
 }
 .se-champ-erreur-marque {
-  font-weight: 800;
+  font-weight: 700;
 }
 /* Fil d'Ariane du panneau de droite : les éléments ne se collent plus (« Réglages de la pageParagraphe »). */
 .studio-editeur [class*="Breadcrumbs"] {

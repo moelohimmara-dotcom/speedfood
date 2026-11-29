@@ -6,7 +6,7 @@ import { useMouvementReduit } from './mouvement';
 import { Icone, type NomIcone } from './Icone';
 import { useApplication } from '../etat/Application';
 export function Texte({ style, ...props }: TextProps) { return <Text {...props} style={[s.texte, style]} />; }
-export function Titre({ children, petit = false }: PropsWithChildren<{ petit?: boolean }>) { return <Texte accessibilityRole="header" style={[s.titre, petit && { fontSize: 25 }]}>{children}</Texte>; }
+export function Titre({ children, petit = false }: PropsWithChildren<{ petit?: boolean }>) { return <Texte accessibilityRole="header" style={[s.titre, petit && { fontSize: 26, lineHeight: 32 }]}>{children}</Texte>; }
 /**
  * Les cinq niveaux d'un bouton (un seul « plein » par écran, comme dans les applications actuelles) :
  * `plein` (action principale), `teinte` (action secondaire, c'est le sens de `secondaire`), `contour` (choix neutre), `texte` (action légère),
@@ -98,7 +98,7 @@ export function Ecran({ children, retour = false, style }: PropsWithChildren<{ r
     <View style={s.entete}>
       {retour && <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/')} accessibilityRole="button" accessibilityLabel="Retour" style={s.touche}><Icone nom="retour" /></Pressable>}
       <Image source={require('../../assets/images/speedfood.png')} style={{ width: 34, height: 34, borderRadius: 10 }} accessibilityIgnoresInvertColors />
-      <Texte style={{ fontFamily: polices.titre, fontSize: 25, fontWeight: '800' }}>Speedfood</Texte>
+      <Texte style={{ fontFamily: polices.titre, fontSize: 25, fontWeight: '700' }}>Speedfood</Texte>
       <View style={{ flex: 1 }} /><View style={s.badge}><Texte style={{ fontSize: 11, fontWeight: '700' }}>DÉMO</Texte></View>
     </View>
     <View style={{ paddingHorizontal: 22, paddingVertical: 5, backgroundColor: statutSauvegarde === 'erreur' ? c.avertissementFond : c.fond }}>
@@ -137,8 +137,8 @@ export function EtatVide({ titre, message, action = 'Découvrir les restaurants'
   return <View style={{ gap: 18, paddingVertical: 36 }}><View style={s.pastille}><Icone nom="panier" taille={30} /></View><Titre>{titre}</Titre><Texte style={{ color: c.secondaire, lineHeight: 24 }}>{message}</Texte><Bouton titre={action} onPress={onPress} /></View>;
 }
 export const s = StyleSheet.create({
-  texte: { fontFamily: polices.texte, color: c.encre, fontSize: 15, lineHeight: 23 },
-  titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 32, lineHeight: 37, color: c.encre },
+  texte: { fontFamily: polices.texte, color: c.encre, fontSize: 16, lineHeight: 24 },
+  titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre },
   ecran: { flex: 1, backgroundColor: c.fond },
   entete: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 20, minHeight: 68, borderBottomColor: c.bordure, borderBottomWidth: 1 },
   contenu: { padding: 22, gap: 22, width: '100%', maxWidth: 660, alignSelf: 'center', paddingBottom: 30 },

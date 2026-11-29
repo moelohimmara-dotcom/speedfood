@@ -1,6 +1,6 @@
 import { PROMESSE_PAR_DEFAUT } from "@/lib/parametres/promesse-defauts";
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Manrope } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { ConsoleProviders } from "@/components/console/ConsoleProviders";
@@ -21,6 +21,7 @@ import "./public-pages.css";
 import "./public-info.css";
 import "./public-mouvement.css";
 import "./fiche-refonte.css";
+import "./polices.css";
 import "./controles.css";
 import "./paiement.css";
 import "./affiche.css";
@@ -48,14 +49,9 @@ import { cssJetonsSite } from "@/lib/studio/jetons-lecture";
 
 // next/font auto-héberge les polices au build (aucune requête vers Google Fonts au runtime) :
 // répond à la note performance de DESIGN-SYSTEM.md sur le coût des données mobiles à Conakry.
-// Pas de préchargement : les titres de la direction B utilisent Bricolage ; Barlow ne sert plus que sur quelques écrans (revue du 5 octobre).
-const barlowCondensed = Barlow_Condensed({
-  variable: "--font-barlow",
-  weight: ["700", "800"],
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
+// Direction typographique du 29/11/2026, la même que l'appli Android : Bricolage Grotesque 700 pour les titres, DM Sans pour le reste
+// (700 : plats, prix, boutons ; 600 : navigation, filtres, libellés ; 400 : descriptions). Manrope et Barlow Condensed sont retirées ;
+// leurs anciens noms de variables restent des alias (globals.css) pour les jetons déjà enregistrés dans le studio.
 
 // Titres du site public (direction B, décision du 4 octobre 2026). Pas de préchargement : le fichier n'est téléchargé que
 // par les pages dont le CSS l'utilise (site public), jamais par la console.
@@ -64,14 +60,14 @@ const barlowCondensed = Barlow_Condensed({
 const bricolage = localFont({
   src: "./fonts/bricolage-grotesque.woff2",
   variable: "--font-bricolage",
-  weight: "700 800",
+  weight: "700",
   display: "swap",
   preload: false,
 });
 
-const manrope = Manrope({
-  variable: "--font-manrope",
-  weight: ["400", "500", "600", "700", "800"],
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  weight: ["400", "600", "700"],
   subsets: ["latin"],
 });
 
@@ -114,7 +110,7 @@ function StyleJetons({ css }: { css: string }) {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const css = await cssJetonsSite();
   return (
-    <html lang="fr" className={`${barlowCondensed.variable} ${manrope.variable} ${bricolage.variable}`}>
+    <html lang="fr" className={`${dmSans.variable} ${bricolage.variable}`}>
       <body>
         <StyleJetons css={css} />
         {/* Confirmation et notifications communes : consoles ET site public (panier, suivi), un seul fournisseur. */}

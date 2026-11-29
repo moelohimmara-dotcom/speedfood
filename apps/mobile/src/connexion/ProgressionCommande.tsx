@@ -36,5 +36,5 @@ const s = StyleSheet.create({
   libelles: { flexDirection: 'row', gap: 6 },
   libelle: { flex: 1, color: c.secondaire, fontFamily: polices.texte, fontSize: 12 },
   libelleFait: { color: c.encre },
-  libelleActuel: { fontWeight: '800' },
+  libelleActuel: { fontWeight: '700' },
 });
