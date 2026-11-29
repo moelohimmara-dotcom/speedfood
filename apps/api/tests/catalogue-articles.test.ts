@@ -96,6 +96,8 @@ test('index des articles : base pas encore migrée (colonne allergenes absente) 
   const fetcher = async (url: unknown) => {
     const u = new URL(String(url)); const sel = u.searchParams.get('select') ?? '';
     if (u.pathname.endsWith('/restaurants')) return new Response(JSON.stringify([restaurant(R1, 'A')]), { headers: { 'content-type': 'application/json' } });
+    // Zones de livraison (lues depuis le 29/11/2026) : sans rapport avec la colonne des allergènes, non comptées.
+    if (u.pathname.endsWith('/restaurant_zones_desservies')) return new Response('[]', { headers: { 'content-type': 'application/json' } });
     selects.push(sel);
     if (sel.includes('allergenes')) return new Response(JSON.stringify({ code: '42703', message: 'column menu_items.allergenes does not exist' }), { status: 400, headers: { 'content-type': 'application/json' } });
     return new Response(JSON.stringify([article('a1', R1, 'Crêpe')]), { headers: { 'content-type': 'application/json' } });
