@@ -9,8 +9,9 @@ import { CLE_APPARENCE, PREFERENCE_PAR_DEFAUT, ecrirePreference, lirePreference,
  * abonnés SANS les démonter : même racine, mêmes clés, l'état des écrans (saisie, défilement, modale ouverte) est conservé.
  *
  * - La préférence est lue de façon SYNCHRONE au chargement (SecureStore) : pas d'éclair clair au lancement en mode sombre.
- * - « Système » suit `Appearance` (app.json `userInterfaceStyle: automatic`) ; les autres modes imposent la base à Android
- *   (`Appearance.setColorScheme`) pour que les contrôles natifs (interrupteurs, clavier, sélecteurs) suivent aussi.
+ * - « Système » suit `Appearance` (app.json `userInterfaceStyle: automatic`). Les autres modes ne touchent JAMAIS au schéma d'Android :
+ *   essai émulateur 3.1.28, un `Appearance.setColorScheme` (clair ou sombre imposé) laisse une surcharge qui bloque ensuite les changements
+ *   d'Android, même revenu en « Système ». L'appli dessine ses propres couleurs ; seuls le clavier et les boîtes du système suivent Android.
  * - Portée : « Sur cet appareil ». Hors connexion, tout fonctionne : rien ne passe par le serveur.
  */
 type Ecouteur = () => void;
@@ -24,12 +25,6 @@ let preference = lireStockage();
 let systemeSombre: boolean | null = null;
 let courante: Palette = paletteDe(preference, systemeSombre);
 
-function imposerAAndroid(p: PreferenceApparence) {
-  try {
-    if (p.mode === 'systeme') Appearance.setColorScheme('unspecified');
-    else Appearance.setColorScheme(paletteDe(p, null).sombre ? 'dark' : 'light');
-  } catch { /* ancienne version de React Native : seul le dessin de l'appli suit */ }
-}
 /**
  * Ce qu'Android applique VRAIMENT à l'appli, lu au module natif à chaque fois. Essai émulateur 3.1.28 : l'évènement d'Appearance
  * arrive en retard ou se perd (première bascule manquée, bascule faite en arrière-plan jamais reçue), et `Appearance.getColorScheme()`
@@ -59,7 +54,6 @@ let demarre = false;
 /** Branché une fois, par la racine : écoute Android et pose le schéma natif. */
 function demarrer() {
   if (demarre) return; demarre = true;
-  imposerAAndroid(preference);
   systemeSombre = preference.mode === 'systeme' ? lireAndroidSombre() : null;
   recalculer();
   Appearance.addChangeListener(() => { relireSysteme(); setTimeout(relireSysteme, 300); });
@@ -77,7 +71,6 @@ export const magasinTheme = {
   /** Applique ET enregistre. `false` si le stockage a refusé : le thème reste appliqué jusqu'à la fermeture de l'appli. */
   appliquer(p: PreferenceApparence): boolean {
     preference = p;
-    imposerAAndroid(p);
     systemeSombre = p.mode === 'systeme' ? lireAndroidSombre() : null;
     recalculer();
     for (const e of ecouteurs) e();
