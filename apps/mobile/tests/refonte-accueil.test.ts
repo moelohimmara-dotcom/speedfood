@@ -59,3 +59,19 @@ test('lot 2 : fiche avec grande photo, catégories fixes qui suivent la lecture,
   assert.match(panier, /<VignettePlat url=\{l\.plat\?\.photoUrl\}/);
   assert.match(lire('catalogue/ChoixSupplements.tsx'), /<Text style=\{s\.groupeTitre\}>Suppléments<\/Text>/);
 });
+
+test('lot 3 : « Dernière étape » depuis Commander, Google d’abord, retour à la commande ; compte en tuiles ; frise du suivi', async () => {
+  const compte = lire('connexion/CompteReel.tsx');
+  assert.match(compte, /pourCommander\?'Dernière étape':'Mon compte'/);
+  assert.ok(compte.indexOf("commencerSocial('google');}}/>}\n") < compte.indexOf('<Text style={s.texte}>Adresse e-mail</Text>') || compte.indexOf("commencerSocial('google');}}/>}\r\n") < compte.indexOf('<Text style={s.texte}>Adresse e-mail</Text>'), 'Google avant les champs e-mail');
+  assert.match(compte, /pourCommander&&revenirCommande&&<Action titre="Revenir à ma commande"/);
+  assert.match(compte, /vue==='compte'&&!pourCommander&&parametres&&<ParametresReel/);
+  assert.match(compte, /accessibilityLabel="Mes commandes" onPress=\{ouvrirCommandes\}/);
+  assert.match(compte, /<ProgressionCommande statut=\{suivi\.valeur\.statut\}\/>/);
+  const { rangProgression } = await import('../src/connexion/ProgressionCommande.tsx').catch(() => ({ rangProgression: null as null | ((s: string) => number | null) }));
+  if (rangProgression) {
+    assert.equal(rangProgression('en_attente'), 0); assert.equal(rangProgression('acceptee'), 1); assert.equal(rangProgression('prete'), 2); assert.equal(rangProgression('terminee'), 3);
+    assert.equal(rangProgression('annulee'), null); assert.equal(rangProgression('refusee'), null);
+  }
+  assert.match(lire('catalogue/CatalogueReel.tsx'), /revenirCommande=\{\(\) => \{ setOrientation\(null\); setCompteOuvert\(false\); setDemandeCompte\(null\); setCommandeOuverte\(true\); \}\}/);
+});

@@ -28,7 +28,9 @@ test('menu accessible : TalkBack entend le nom, aucun choix d’avance, puis l�
 
 test('Mon compte visiteur : sélecteur en tête, formulaire seulement après le choix, retour en haut à chaque entrée', () => {
   const compte = lire('connexion/CompteReel.tsx');
-  assert.match(compte, /const choixVisiteur=vue==='compte'&&!connectee;/);
+  // Refonte du 29/11/2026 : venue de « Commander », la personne voit « Dernière étape » sans choix d'espace.
+  assert.match(compte, /const pourCommander=!connectee&&vue==='compte'&&orientation\?\.reprise==='commande';/);
+  assert.match(compte, /const choixVisiteur=vue==='compte'&&!connectee&&!pourCommander;/);
   assert.match(compte, /const formulaireOuvert=!connectee&&\(vue!=='compte'\|\|formulaireVisiteur\);/);
   assert.match(compte, /:!connectee\?\(!formulaireOuvert\?null:<>/, 'aucun champ e-mail avant le choix d’un espace et d’une action');
   assert.ok(compte.indexOf('<SelecteurEspace') < compte.indexOf('Votre session est protégée'), 'la question passe avant tout texte de session');
