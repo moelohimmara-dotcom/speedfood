@@ -12,6 +12,8 @@ import { assurerProfilClient } from "@/lib/client/profil-serveur";
 
 export interface EtatFormulaire {
   erreur?: string;
+  /** E-mail saisi, renvoyé avec l'erreur pour que le champ ne se vide pas (jamais le mot de passe). */
+  email?: string;
 }
 
 export interface EtatInscription extends EtatFormulaire {
@@ -112,14 +114,14 @@ export async function connexionAction(
   const suite = String(formData.get("suite") ?? "").trim();
 
   if (!email || !motDePasse) {
-    return { erreur: "Email et mot de passe sont obligatoires." };
+    return { erreur: "Email et mot de passe sont obligatoires.", email };
   }
 
   const supabase = await creerClientServeur();
   const { error } = await supabase.auth.signInWithPassword({ email, password: motDePasse });
 
   if (error) {
-    return { erreur: traduireErreurAuth(error.message) };
+    return { erreur: traduireErreurAuth(error.message), email };
   }
 
   const {

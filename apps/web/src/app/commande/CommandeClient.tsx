@@ -10,6 +10,7 @@ import { useTableMemorisee } from "@/lib/commande/table-memoire";
 import { lireServiceSurPlaceAction } from "@/lib/table/actions";
 import { LienRetour } from "@/components/LienRetour";
 import { FormulaireCommande } from "./FormulaireCommande";
+import { ConnexionForm } from "@/app/connexion/ConnexionForm";
 import type { OptionChoix } from "@/components/ui/ListeChoix";
 
 /**
@@ -139,15 +140,12 @@ export function CommandeClient({
         <FormulaireCommande panier={panier} cleSiteTurnstile={cleSiteTurnstile} compte={compte} quartiersLivraison={quartiersLivraison} invite={!compte.connecte} />
       ) : (
         <Card className="commande-connexion">
+          {/* Depuis Commander, l'intention client est connue : la connexion client est ICI (29/11/2026), sans choix de rôle ; après connexion, retour à /commande
+              (même panier, mêmes quantités). Une erreur de saisie garde la destination (le formulaire la renvoie). */}
           <p className="commande-connexion-titre">Connectez-vous pour envoyer votre commande</p>
-          <p className="commande-connexion-texte">
-            Chaque commande est rattachée à un compte : le restaurant sait qui commande et vous retrouvez votre suivi. Votre
-            panier est conservé pendant la connexion.
-          </p>
+          <p className="commande-connexion-texte">Votre panier est gardé pendant la connexion.</p>
+          <ConnexionForm suite="/commande" role="client" />
           <div className="commande-connexion-actions">
-            <Link href={avecSuite("/connexion?role=client", "/commande")} className="btn btn-primary btn-block">
-              Me connecter
-            </Link>
             <Link href={avecSuite("/entrer", "/commande")} className="btn btn-secondary btn-block">
               Créer un compte
             </Link>

@@ -14,6 +14,8 @@ import { RUBRIQUES, rubriqueActive } from "@/lib/site/rubriques";
  */
 export function EnteteSite({ compact = false, compteActif = false }: { compact?: boolean; compteActif?: boolean }) {
   const chemin = usePathname() ?? "";
+  // « Mon compte » depuis une commande en cours : la destination de retour voyage (avant, elle se perdait et la personne finissait sur /restaurants).
+  const lienCompte = chemin === "/commande" || chemin.startsWith("/panier") ? "/acces?suite=%2Fcommande" : "/acces";
   const panier = usePanier();
   const nombre = nombreArticlesPanier(panier);
   const total = sousTotalPanier(panier);
@@ -66,7 +68,7 @@ export function EnteteSite({ compact = false, compteActif = false }: { compact?:
                 Application
               </Link>
               {compteActif ? (
-                <Link href="/acces" className="pub-lien-simple pub-seulement-large">
+                <Link href={lienCompte} className="pub-lien-simple pub-seulement-large">
                   Mon compte
                 </Link>
               ) : null}
@@ -108,7 +110,7 @@ export function EnteteSite({ compact = false, compteActif = false }: { compact?:
               );
             })}
             <Link href="/installer">Télécharger l&apos;application</Link>
-            {compteActif ? <Link href="/acces">Mon compte</Link> : null}
+            {compteActif ? <Link href={lienCompte}>Mon compte</Link> : null}
             <Link href="/connexion?role=restaurateur" className="pub-tiroir-secondaire">
               Espace restaurateur
             </Link>
