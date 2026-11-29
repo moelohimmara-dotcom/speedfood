@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { creerClientServeur } from "@/lib/db/server";
 import { SymboleAudience } from "@/components/site/SymboleAudience";
+import { avecSuite, estCheminInterneSur } from "@/lib/auth/redirection";
 
 /**
  * Porte d'entrée unique : deux pistes séparées dès le départ. « Je suis client » (commander, favoris, suivi)
@@ -14,12 +15,17 @@ export const metadata: Metadata = {
   description: "Client ou restaurateur : choisissez votre piste pour créer un compte ou vous connecter.",
 };
 
-export default async function AccesPage() {
+export default async function AccesPage({ searchParams }: { searchParams: Promise<{ suite?: string }> }) {
+  // Destination de retour (ex. /commande) : gardée jusqu'à la connexion ou l'inscription ; une commande en cours mène droit à la connexion client.
+  const brute = (await searchParams).suite ?? "";
+  const suite = estCheminInterneSur(brute) ? brute : "";
+  if (suite === "/commande") redirect(avecSuite("/connexion?role=client", suite));
   const supabase = await creerClientServeur();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (user) {
+    if (suite) redirect(suite);
     const { data: membership } = await supabase
       .from("restaurant_memberships")
       .select("restaurant_id")
@@ -41,8 +47,8 @@ export default async function AccesPage() {
           <h2 id="acces-piste-client">Je suis client</h2>
           <p>Je veux commander, retrouver mes commandes, mes adresses et mes restaurants favoris.</p>
           <div className="acces-piste-actions">
-            <Link href="/entrer" className="btn btn-primary btn-block">Créer mon compte client</Link>
-            <Link href="/connexion?role=client" className="btn btn-secondary btn-block">J&apos;ai déjà un compte</Link>
+            <Link href={avecSuite("/entrer", suite)} className="btn btn-primary btn-block">Créer mon compte client</Link>
+            <Link href={avecSuite("/connexion?role=client", suite)} className="btn btn-secondary btn-block">J&apos;ai déjà un compte</Link>
           </div>
           <p className="acces-piste-note">
             Pas besoin de compte pour commander : <Link href="/restaurants" className="lien-texte">parcourir les restaurants</Link>.

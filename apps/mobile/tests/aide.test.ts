@@ -54,8 +54,9 @@ test('questions fréquentes : renseignées, sans doublon, et fidèles à CETTE a
   for (const q of QUESTIONS_AIDE) {
     assert.ok(q.question.endsWith('?') || q.question.endsWith('.'), q.question);
     assert.ok(q.reponse.length >= 40 && q.reponse.length <= 600, q.question);
-    // Cette appli n'a ni onglets ni connexion Google : une réponse ne doit pas décrire une fonction qui n'existe pas ici.
-    // (Les « services Google du téléphone », nécessaires aux notifications, existent bel et bien : seul le compte ou la connexion Google est interdit.)
-    assert.doesNotMatch(q.reponse, /onglet|connexion (avec )?Google|compte Google|e-mail ou Google|ou Google/i, q.question);
+    // Refonte du 29/11/2026 : l'appli a des onglets et la connexion Google ; plus de bouton « Voir ou actualiser mes commandes » ni de « Commander » dans le panier pour envoyer.
+    assert.doesNotMatch(q.reponse, /Voir ou actualiser mes commandes|ouvrez le panier puis touchez « Commander »/i, q.question);
   }
+  assert.match(QUESTIONS_AIDE[0].reponse, /« Voir le panier »/); assert.match(QUESTIONS_AIDE[0].reponse, /« Envoyer ma commande »/);
+  assert.match(QUESTIONS_AIDE[2].reponse, /onglet « Commandes »/);
 });

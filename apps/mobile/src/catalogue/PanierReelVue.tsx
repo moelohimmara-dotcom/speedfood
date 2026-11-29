@@ -63,7 +63,7 @@ export function PanierReelVue({ ouvert, fermer, etat, commander, enModal = true,
   </ScrollView>
   {!!etat.panier.lignes.length && <View style={s.recap}>
       <View style={s.ligneTotal}><Text accessibilityRole="header" style={s.nom}>{etat.lecture || etat.erreurLecture || bilan.total === null ? 'Total à vérifier' : 'Sous-total indicatif'}</Text>{!(etat.lecture || etat.erreurLecture || bilan.total === null) && <Text style={s.nom}>{gnf(bilan.total!)}</Text>}</View>
-      <Text style={s.secondaire}>Prix indicatifs : Speedfood recalcule le montant à l’envoi, et rien n’est envoyé avant votre validation. {LIVRAISON_CLIENT_DISPONIBLE ? 'Hors frais de livraison, calculés à l’étape suivante.' : 'À emporter : pas de frais de livraison.'}{etat.menu ? ` Menu actualisé le ${dateLisible(etat.menu.luLe)}.` : ''}</Text>
+      <Text style={s.secondaire}>Le restaurant confirmera le prix et la disponibilité à réception. Vous le réglez directement ; rien n’est envoyé avant votre validation. {LIVRAISON_CLIENT_DISPONIBLE ? 'Hors frais de livraison, calculés à l’étape suivante.' : 'À emporter : pas de frais de livraison.'}{etat.menu ? ` Menu actualisé le ${dateLisible(etat.menu.luLe)}.` : ''}</Text>
       {aConfirmer > 0 && <Text style={s.secondaire}>{COMMENTAIRE_PLATS_A_CONFIRMER(aConfirmer)}</Text>}
       <Bouton titre="Commander" libelle={bilan.total !== null && !etat.lecture && !etat.erreurLecture ? `Commander · ${gnf(bilan.total)}` : 'Commander'} icone="coche" disabled={etat.lecture || !!etat.erreurLecture || !!etat.erreur || bilan.total === null || (dispo !== null && !dispo.commandable)} onPress={commander} />
     </View>}

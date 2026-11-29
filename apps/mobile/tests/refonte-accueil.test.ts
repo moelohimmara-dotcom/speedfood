@@ -16,7 +16,7 @@ test('accueil : les restaurants ouverts d’abord, les fermés ensuite, l’ordr
 
 test('accueil : « Commander à … » montre le quartier choisi, sinon toute la ville', () => {
   assert.equal(lieuLivraison({ id: 'Kipé', nom: 'Kipé', parDefaut: true }), 'Kipé');
-  assert.equal(lieuLivraison(null), 'Tout Conakry');
+  assert.equal(lieuLivraison(null), 'Toutes les zones');
 });
 
 test('accueil : en-tête du lieu, plus de grand titre ni de compteur technique, cartes refondues', () => {
@@ -85,7 +85,7 @@ test('panier et validation sur un seul écran : plats modifiables, envoi fixe av
   assert.match(commande, /disabled=\{verrouille \|\| etat\.lecture\}/, 'pas de modification pendant un envoi ou une relecture');
   assert.match(commande, /<View style=\{s\.pied\}>/);
   assert.match(commande, /titre=\{m\.phase === 'envoi' \? 'Envoi en cours…' : 'Envoyer ma commande'\}/, 'le nom accessible reste « Envoyer ma commande »');
-  assert.match(commande, /disabled=\{!peutEnvoyer \|\| bloque\}/);
+  assert.match(commande, /disabled=\{!peutEnvoyer \|\| bloque \|\| manqueMinimum !== null\}/);
   assert.doesNotMatch(commande, /false &&/);
   const cat = lire('catalogue/CatalogueReel.tsx');
   assert.match(cat, /function validerCommande\(\) \{ setPanierOuvert\(false\); setCommandeOuverte\(true\); void panier\.recharger\(\); \}/);

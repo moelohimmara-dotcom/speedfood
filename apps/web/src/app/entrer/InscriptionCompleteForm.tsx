@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { inscriptionCompleteAction } from "@/lib/auth/actions";
+import { avecSuite } from "@/lib/auth/redirection";
 import { Button, Input, Alert } from "@/components/ui";
 import { ChampMotDePasse } from "@/components/ChampMotDePasse";
 
@@ -40,7 +41,7 @@ export function InscriptionCompleteForm({ suite }: { suite: string }) {
           <li>Le lien est valable une heure.</li>
           <li>Rien reçu ? Si cette adresse a déjà un compte (client ou restaurateur), aucun e-mail n&apos;est envoyé : connectez-vous. Sinon, vérifiez l&apos;adresse saisie.</li>
         </ul>
-        <Link href="/connexion?role=client" className="lien-texte confirmation-envoi-retour">
+        <Link href={avecSuite("/connexion?role=client", suite)} className="lien-texte confirmation-envoi-retour">
           Aller à la connexion
         </Link>
       </div>

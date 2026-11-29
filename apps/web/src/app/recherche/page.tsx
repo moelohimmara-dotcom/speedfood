@@ -1,0 +1,174 @@
+import { Fragment } from "react";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { lireCatalogueOffres, repereDuQuartier } from "@/lib/decouverte/offres";
+import {
+  chercherOffres,
+  titreOffres,
+  libelleDistance,
+  messageFiltreVide,
+  offresBudget,
+  phraseBudget,
+  type FiltreOffres,
+  type Offre,
+  type TriOffres,
+} from "@/lib/menu/offres-recherche";
+import { estImageIllustrative } from "@/lib/menu/image-illustrative";
+import { BUDGETS_PROPOSES_GNF, RECHERCHE_LONGUEUR_MAX, SEUIL_LIVRAISON_INCLUSE_GNF } from "@/lib/commande/regles-commande";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Rechercher un plat", alternates: { canonical: "/recherche" } };
+
+interface Params { q?: string; quartier?: string; tri?: string; ouvert?: string; livre?: string; emporter?: string; budget?: string; tout?: string }
+/** Montants proposés : règle partagée (jamais sous le budget plancher). */
+const BUDGETS: readonly number[] = BUDGETS_PROPOSES_GNF;
+const PREMIERES = 30;
+const gnf = (n: number) => `${n.toLocaleString("fr-FR")} GNF`;
+const estTri = (t: string | undefined): t is TriOffres => t === "pertinence" || t === "prix" || t === "distance";
+
+/** Adresse de la recherche avec des paramètres changés (`undefined` retire le paramètre) : l'état reste dans l'adresse, partageable, et Retour le restitue. */
+function lien(etat: Params, change: Partial<Params>): string {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries({ ...etat, ...change })) if (v) p.set(k, v);
+  const s = p.toString();
+  return s ? `/recherche?${s}` : "/recherche";
+}
+
+/**
+ * Recherche par ARTICLE dans tout le catalogue (29/11/2026) : le plat d'abord, une ligne par offre (plat, établissement, lieu, prix en GNF,
+ * plat confirmé, commandes, réception). Le quartier est un REPÈRE (libellés « Livre à … », distance depuis son centre), jamais un filtre implicite.
+ * Formulaires GET : fonctionne sans JavaScript, au clavier, et Retour revient aux mêmes résultats.
+ */
+export default async function RecherchePage({ searchParams }: { searchParams: Promise<Params> }) {
+  const params = await searchParams;
+  const q = (params.q ?? "").trim().slice(0, RECHERCHE_LONGUEUR_MAX);
+  const tri: TriOffres = estTri(params.tri) ? params.tri : "pertinence";
+  const budget = BUDGETS.includes(Number(params.budget)) ? Number(params.budget) : null;
+  const etat: Params = { q: q || undefined, quartier: params.quartier, tri: tri === "pertinence" ? undefined : tri, ouvert: params.ouvert === "1" ? "1" : undefined, livre: params.livre === "1" ? "1" : undefined, emporter: params.emporter === "1" ? "1" : undefined, budget: budget ? String(budget) : undefined };
+
+  const { catalogue, quartiers, maintenant, erreur } = await lireCatalogueOffres();
+  const quartier = quartiers.find((x) => x.id === params.quartier);
+  const repere = repereDuQuartier(quartier);
+  // Origine des distances : le centre du quartier choisi, et seulement lui (le site ne demande pas la position). Libellé fidèle : « du centre de Kipé ».
+  const origine = quartier?.centre ?? null;
+  const origineLibelle = quartier && origine ? ({ type: "quartier", nom: quartier.nom } as const) : null;
+  const filtres = { ouvertMaintenant: etat.ouvert === "1", livreDansMonQuartier: etat.livre === "1", aEmporter: etat.emporter === "1", budgetMax: budget };
+  const resultat = q ? chercherOffres(q, catalogue, { tri, filtres, repere, origine, maintenant }) : null;
+  const modeBudget = !q && budget !== null;
+  const budgetOffres = modeBudget ? offresBudget(catalogue, budget, { repere, origine, maintenant, filtres: { ouvertMaintenant: filtres.ouvertMaintenant, livreDansMonQuartier: filtres.livreDansMonQuartier } }) : [];
+  const tout = params.tout === "1";
+  const offres = resultat && (resultat.etat === "ok" || resultat.etat === "filtre_vide") ? resultat.offres : [];
+  const visibles = tout ? offres : offres.slice(0, PREMIERES);
+
+  const carte = (o: Offre, complement?: string) => {
+    const ouvert = o.restaurant.ouvert && o.restaurant.accepteCommandes;
+    const distance = libelleDistance(o.distanceKm, origineLibelle);
+    return (
+      <li key={o.article.id}>
+        <Link href={`/restaurants/${o.restaurant.id}#plat-${o.article.id}`} className="offre-carte">
+          <span className="offre-texte">
+            <span className="offre-plat">{o.article.nom}</span>
+            <span className="offre-prix">{gnf(o.article.prixGnf)}</span>
+            <span className="offre-resto">{o.restaurant.nom}{o.restaurant.lieu ? ` · ${o.restaurant.lieu}` : ""}</span>
+            <span className={`offre-etat ${ouvert ? "offre-etat-ouvert" : "offre-etat-ferme"}`}>{o.libelles.commandes}</span>
+            <span className="offre-detail">{o.libelles.plat} · {o.libelles.reception}</span>
+            {distance ? <span className="offre-detail">{distance}</span> : null}
+            {complement ? <span className="offre-detail">{complement}</span> : null}
+          </span>
+          {o.article.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={o.article.photo} alt="" width={88} height={88} loading="lazy" className="offre-photo" title={estImageIllustrative(o.article.photo) ? "Image illustrative" : undefined} />
+          ) : null}
+        </Link>
+      </li>
+    );
+  };
+
+  const puceFiltre = (cle: keyof Params, libelle: string) => {
+    const actif = etat[cle] === "1";
+    return <Link key={cle} href={lien(etat, { [cle]: actif ? undefined : "1", tout: undefined })} className={`chip${actif ? " actif" : ""}`} aria-pressed={actif}>{libelle}</Link>;
+  };
+  const filtreVersParam: Record<FiltreOffres, keyof Params> = { ouvertMaintenant: "ouvert", livreDansMonQuartier: "livre", aEmporter: "emporter", budgetMax: "budget" };
+
+  return (
+    <main className="recherche-offres">
+      <form action="/recherche" method="GET" role="search" className="recherche-offres-form">
+        <label htmlFor="recherche-q" className="recherche-offres-titre">Qu&apos;est-ce que vous cherchez ?</label>
+        <div className="recherche-offres-ligne">
+          <input id="recherche-q" name="q" type="search" maxLength={RECHERCHE_LONGUEUR_MAX} defaultValue={q} placeholder="Un plat, une boisson, un produit…" autoComplete="off" className="input" />
+          {etat.budget ? <input type="hidden" name="budget" value={etat.budget} /> : null}
+          <button type="submit" className="btn btn-primary">Chercher</button>
+        </div>
+        <div className="recherche-offres-raccourcis">
+          <label className="recherche-offres-repere">
+            <span>Livrer à</span>
+            <select name="quartier" defaultValue={etat.quartier ?? ""} aria-label="Quartier de livraison (repère, ne masque aucune offre)">
+              <option value="">Aucun quartier</option>
+              {quartiers.map((x) => <option key={x.id} value={x.id}>{x.communeNom ? `${x.nom} (${x.communeNom})` : x.nom}</option>)}
+            </select>
+          </label>
+          <Link href={lien(etat, { tri: "distance" })} className={`chip${tri === "distance" ? " actif" : ""}`}>Près de moi</Link>
+          <details className="recherche-offres-budget" open={!q && !budget}>
+            <summary className={`chip${budget ? " actif" : ""}`}>{budget ? `${gnf(budget)} max` : "Dans mon budget"}</summary>
+            <div className="recherche-offres-budgets">
+              {BUDGETS.map((m) => <Link key={m} href={lien(etat, { budget: budget === m ? undefined : String(m), tout: undefined })} className={`chip${budget === m ? " actif" : ""}`}>{gnf(m)}</Link>)}
+            </div>
+          </details>
+        </div>
+        <noscript><p className="recherche-offres-aide">Après avoir choisi un quartier, touchez « Chercher ».</p></noscript>
+      </form>
+
+      {erreur ? <p role="alert" className="recherche-offres-vide">Le catalogue est indisponible pour le moment. Réessayez dans un instant.</p> : null}
+      {tri === "distance" && !origine ? <p className="recherche-offres-aide">Pour trier par distance, choisissez votre quartier : la distance est calculée depuis son centre. Sans quartier, l&apos;ordre de pertinence est gardé.</p> : null}
+
+      {resultat && resultat.etat !== "requete_vide" ? (
+        <section aria-labelledby="offres-titre" className="recherche-offres-resultats">
+          <h1 id="offres-titre" className="recherche-offres-h1">{resultat.etat === "ok" ? titreOffres(offres, q) : `Offres pour « ${q} »`}</h1>
+          {resultat.etat !== "introuvable" ? (
+            <>
+              <nav aria-label="Trier les offres" className="recherche-offres-tris">
+                {(["pertinence", "prix", "distance"] as TriOffres[]).map((t) => (
+                  <Link key={t} href={lien(etat, { tri: t === "pertinence" ? undefined : t })} className={`chip${tri === t ? " actif" : ""}`} aria-current={tri === t ? "true" : undefined}>{t === "pertinence" ? "Pertinence" : t === "prix" ? "Prix" : "Distance"}</Link>
+                ))}
+              </nav>
+              <div className="recherche-offres-filtres" aria-label="Filtres">
+                {puceFiltre("ouvert", "Ouvert maintenant")}
+                {repere ? puceFiltre("livre", `Livre à ${repere.nom}`) : null}
+                {puceFiltre("emporter", "À emporter")}
+              </div>
+            </>
+          ) : null}
+          {resultat.etat === "introuvable" ? (
+            <div className="recherche-offres-vide"><p className="recherche-offres-vide-titre">Aucun plat trouvé pour « {q} »</p><p>Essayez un autre mot, ou une partie du nom.</p></div>
+          ) : null}
+          {resultat.etat === "filtre_vide" ? (
+            <div className="recherche-offres-vide" role="status">
+              <p className="recherche-offres-vide-titre">{messageFiltreVide(resultat.filtresBloquants[0] ?? "ouvertMaintenant", repere, budget)}</p>
+              <p>{resultat.totalSansFiltres} offre{resultat.totalSansFiltres > 1 ? "s" : ""} sans ce filtre.</p>
+              <Link href={lien(etat, { [filtreVersParam[resultat.filtresBloquants[0] ?? "ouvertMaintenant"]]: undefined })} className="btn btn-secondary">Voir toutes les offres</Link>
+            </div>
+          ) : null}
+          {offres.length > 0 ? (
+            <ol className="recherche-offres-liste">
+              {visibles.map((o, i) => (
+                <Fragment key={o.article.id}>{o.niveau === "similaire" && (i === 0 || visibles[i - 1].niveau !== "similaire") ? <li className="recherche-offres-sous"><h2>Suggestions plus larges</h2></li> : null}{carte(o)}</Fragment>
+              ))}
+            </ol>
+          ) : null}
+          {offres.length > 0 && !tout && offres.length > PREMIERES ? <Link href={lien(etat, { tout: "1" })} className="btn btn-secondary">Voir {offres.length - PREMIERES} offres de plus</Link> : null}
+        </section>
+      ) : null}
+
+      {modeBudget ? (
+        <section aria-labelledby="budget-titre" className="recherche-offres-resultats">
+          <h1 id="budget-titre" className="recherche-offres-h1">{budgetOffres.length} plat{budgetOffres.length > 1 ? "s" : ""} à {gnf(budget!)} ou moins</h1>
+          <p className="recherche-offres-aide">{repere ? `Les plats livrés à ${repere.nom} d'abord, puis les autres quartiers.` : "Choisissez votre quartier pour voir d'abord les plats livrés chez vous."} {budget! <= SEUIL_LIVRAISON_INCLUSE_GNF ? ` Jusqu'à ${gnf(SEUIL_LIVRAISON_INCLUSE_GNF)}, la livraison est comptée dans le budget : si elle le fait dépasser, le plat est proposé à retirer sur place.` : " Le budget porte sur le plat ; les frais de livraison sont indiqués quand le restaurant les a déclarés."}</p>
+          <ol className="recherche-offres-liste">{budgetOffres.slice(0, tout ? undefined : PREMIERES).map((o) => carte(o, phraseBudget(o, budget!, repere)))}</ol>
+          {!tout && budgetOffres.length > PREMIERES ? <Link href={lien(etat, { tout: "1" })} className="btn btn-secondary">Voir {budgetOffres.length - PREMIERES} plats de plus</Link> : null}
+        </section>
+      ) : null}
+
+      {!q && !modeBudget ? <p className="recherche-offres-aide">Tapez un plat, une boisson ou un produit : la recherche couvre tous les restaurants, dans tous les quartiers et toutes les villes.</p> : null}
+    </main>
+  );
+}

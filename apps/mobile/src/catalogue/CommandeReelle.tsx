@@ -10,8 +10,10 @@ import { EXEMPLE_REPERE, PRECISIONS_MAX, REPERE_MAX } from '../../../../packages
 import { MESSAGE_POSITION_INDISPONIBLE, MESSAGE_POSITION_REFUSEE, lienCarte, situerClient } from '../connexion/position-client';
 import { positionTelephoneAvecRepli } from '../connexion/position-telephone';
 import { EnvoiCommande } from './envoi-commande';
-import { COMMENTAIRE_PLATS_A_CONFIRMER, TEXTE_CONSENTEMENT, TITRE_PARCOURS, commandabilite, etapesParcours, nombreAConfirmer, phraseARegler } from './parcours-client';
+import { COMMENTAIRE_PLATS_A_CONFIRMER, TEXTE_CONSENTEMENT, TITRE_PARCOURS, aideEnvoi, commandabilite, etapesParcours, nombreAConfirmer, phraseARegler } from './parcours-client';
 import { creerLecteurCatalogue } from './client';
+import { quartierDepuisZone } from './accueil';
+import { manqueMinimumCommande, messageMinimumCommande } from '../../../../packages/shared/src/commande/regles-commande.ts';
 import type { usePanierReel } from './usePanierReel';
 import { gestion } from '../connexion/gestion';
 import { useClavierFormulaire } from '../connexion/useClavierFormulaire';
@@ -34,8 +36,10 @@ type Quartiers = { etat: 'aucun' | 'chargement' | 'ok' | 'erreur'; liste: Quarti
  * Validation d'une commande en RETRAIT (lot A) ou en LIVRAISON (lot B). Fenêtre du même type que le panier et le compte : l'application réelle ne monte pas de routeur.
  * Composant mince : toute la logique (clé d'idempotence, rejeu à l'identique, verrous, remise à zéro par compte, estimation de livraison) est dans `EnvoiCommande`.
  */
-export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCommandes, apresSucces, surVerrou, ajouterPlats }: {
+export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCommandes, apresSucces, surVerrou, ajouterPlats, zoneAccueil = null }: {
   ouvert: boolean; fermer(): void; etat: ReturnType<typeof usePanierReel>;
+  /** Zone choisie à l'accueil (« Commander à … ») : préremplit le quartier de livraison quand il n'y a pas d'ambiguïté. */
+  zoneAccueil?: string | null;
   /** « + Ajouter des plats » : retour au menu du restaurant, le panier gardé (refonte du 29/11/2026 : panier et validation sur un seul écran). */
   ajouterPlats?(): void;
   ouvrirCompte(): void; verifierCommandes(): void; apresSucces(reference: string, envoye: PanierReel): void;
@@ -67,9 +71,21 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
   // Restaurant fermé ou en pause depuis l'ajout au panier : l'écran le dit et ne laisse pas envoyer (le serveur refuserait de toute façon).
   const dispo = etat.menu ? commandabilite(etat.menu.restaurant) : null;
   const bloque = dispo !== null && !dispo.commandable;
+  // Minimum de commande du restaurant (règle du 29/11/2026) : affiché avant, l'envoi reste bloqué tant qu'il manque un montant (le serveur le revérifie).
+  const minimumGnf = etat.menu?.restaurant.minimumCommandeGnf ?? 0;
+  const manqueMinimum = bilan.total !== null ? manqueMinimumCommande(bilan.total, minimumGnf) : null;
   const aConfirmer = nombreAConfirmer(bilan.lignes.map(l => l.plat));
   const aRegler = phraseARegler(livraison ? total : bilan.total);
   const quartierChoisi = quartiers.liste.find(q => q.id === m.quartierId) ?? null;
+  // Livraison : le quartier choisi à l'accueil est proposé d'office (une fois par ouverture), jamais par-dessus un choix ou une position.
+  const zoneAppliquee = useRef(false);
+  useEffect(() => { if (!ouvert) zoneAppliquee.current = false; }, [ouvert]);
+  useEffect(() => {
+    if (!ouvert || zoneAppliquee.current || m.mode !== 'livraison' || quartiers.etat !== 'ok' || m.quartierId || m.position || verrouille) return;
+    zoneAppliquee.current = true;
+    const q = quartierDepuisZone(quartiers.liste, zoneAccueil);
+    if (q) m.saisir('quartierId', q.id);
+  }, [ouvert, m.mode, quartiers.etat, zoneAccueil]);
   // Liste des quartiers : lue seulement au PREMIER passage en livraison (jamais en retrait) ; pas de cache entre deux ouvertures de l'écran la route étant `no-store` ; son échec n'empêche pas le retrait.
   useEffect(() => {
     if (!doitChargerQuartiers(ouvert, m.mode, quartiers.etat)) return;
@@ -125,7 +141,7 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
         {estimation?.statut === 'non_calcule' && <Text accessibilityLiveRegion="polite" style={s.texte}>Frais de livraison : à convenir avec le restaurant (non calculés par l’application).</Text>}
         {total !== null && <Text accessibilityRole="header" style={s.nom}>Total estimé : {gnf(total)}</Text>}
       </>}
-      <Text style={s.secondaire}>{livraison ? 'Livraison : les frais affichés sont une estimation de Speedfood ; Speedfood les recalcule à l’envoi et vous demande de confirmer s’ils ont changé.' : 'À emporter : pas de frais de livraison.'} Le restaurant confirme votre commande ; le montant final est recalculé par Speedfood.</Text>
+      <Text style={s.secondaire}>{livraison ? 'Livraison : frais estimés ; s’ils changent à l’envoi, on vous demande de confirmer.' : 'À emporter : pas de frais de livraison.'} Le restaurant confirmera le prix et la disponibilité à réception. Vous le réglez directement.</Text>
     </View>
     {bloque && <View accessibilityRole="alert" style={s.alerte}><Text style={s.alerteTitre}>{dispo.titre}</Text><Text style={s.alerteTexte}>{dispo.message} Votre panier est gardé.</Text></View>}
     <View style={s.carte}>
@@ -163,7 +179,8 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
       {quartiers.etat === 'erreur' && <View style={s.carte}><Text accessibilityRole="alert" style={s.texte}>Impossible de charger la liste des quartiers. Vous pouvez partager votre position ou commander à emporter.</Text><Action titre="Réessayer la liste des quartiers" secondaire agir={() => { setQuartiers({ etat: 'aucun', liste: [] }); setEssaiQuartiers(n => n + 1); }} /></View>}
       {quartiers.etat === 'ok' && <>
         <TextInput ref={k.reference('quartier')} onFocus={k.auFocus('quartier')} onBlur={k.auBlur} accessibilityLabel="Rechercher votre quartier" placeholder="Rechercher votre quartier" value={recherche} onChangeText={setRecherche} editable={!verrouille} autoCorrect={false} style={s.champ} />
-        {(!m.position || recherche.trim() !== '') && propositions.map(q => <Choix key={q.id} titre={q.libelle} actif={q.id === m.quartierId} desactive={verrouille} agir={() => { m.saisir('quartierId', q.id); setRecherche(''); }} />)}
+        {/* Quartier déjà choisi (ou position) : la liste se replie ; taper dans la recherche la rouvre pour changer. */}
+        {((!m.position && !m.quartierId) || recherche.trim() !== '') && propositions.map(q => <Choix key={q.id} titre={q.libelle} actif={q.id === m.quartierId} desactive={verrouille} agir={() => { m.saisir('quartierId', q.id); setRecherche(''); }} />)}
         {recherche.trim() !== '' && propositions.length === 0 && <Text accessibilityRole="alert" style={s.secondaire}>Aucun quartier ne correspond. Essayez une autre orthographe.</Text>}
         {recherche.trim() === '' && !quartierChoisi && !m.position && <Text style={s.secondaire}>Saisissez le début du nom de votre quartier pour le trouver.</Text>}
       </>}
@@ -177,7 +194,7 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
     </>}
     <Text style={s.texte}>Code promo (facultatif)</Text>
     <TextInput ref={k.reference('codePromo')} onFocus={k.auFocus('codePromo')} onBlur={k.auBlur} accessibilityLabel="Code promo" placeholder="Exemple : BIENVENUE10" value={m.codePromo} onChangeText={v => m.saisir('codePromo', v)} editable={!verrouille} autoCapitalize="characters" autoCorrect={false} maxLength={32} style={s.champ} />
-    {m.codePromo.trim() !== '' && <Text style={s.secondaire}>La remise sera calculée et confirmée par le serveur à l’envoi ; un code invalide refuse la commande avec son motif.</Text>}
+    {m.codePromo.trim() !== '' && <Text style={s.secondaire}>La remise est vérifiée à l’envoi : si le code n’est pas valable, on vous dit pourquoi et rien n’est envoyé.</Text>}
     <Pressable accessibilityRole="checkbox" accessibilityLabel={TEXTE_CONSENTEMENT} accessibilityState={{ checked: m.consentement, disabled: verrouille }} disabled={verrouille} onPress={() => m.saisir('consentement', !m.consentement)} style={s.consentement}>
       <View style={[s.case, m.consentement && s.caseCochee]}>{m.consentement && <Text style={s.coche}>✓</Text>}</View>
       <Text style={s.consentementTexte}>{TEXTE_CONSENTEMENT}</Text>
@@ -195,8 +212,8 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
     </View>}
   </ScrollView>
     {m.phase !== 'incertain' && <View style={s.pied}>
-      <Bouton titre={m.phase === 'envoi' ? 'Envoi en cours…' : 'Envoyer ma commande'} libelle={m.phase !== 'envoi' && (livraison ? total : bilan.total) !== null ? `Envoyer ma commande · ${gnf((livraison ? total : bilan.total) as number)}` : undefined} disabled={!peutEnvoyer || bloque} onPress={() => { void envoyer(); }} />
-      <Text style={s.piedTexte}>Rien à payer maintenant : le restaurant confirme d’abord.</Text>
+      <Bouton titre={m.phase === 'envoi' ? 'Envoi en cours…' : 'Envoyer ma commande'} libelle={m.phase !== 'envoi' && (livraison ? total : bilan.total) !== null ? `Envoyer ma commande · ${gnf((livraison ? total : bilan.total) as number)}` : undefined} disabled={!peutEnvoyer || bloque || manqueMinimum !== null} onPress={() => { void envoyer(); }} />
+      <Text accessibilityLiveRegion="polite" style={s.piedTexte}>{manqueMinimum !== null ? messageMinimumCommande(minimumGnf, manqueMinimum) : aideEnvoi({ connectee, bloque, consentement: m.consentement, peutEnvoyer })}</Text>
     </View>}
   </SafeAreaView></Modal>;
 }

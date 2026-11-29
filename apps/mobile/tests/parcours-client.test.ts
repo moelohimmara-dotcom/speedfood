@@ -78,7 +78,7 @@ test('paiement dit avant l’envoi : trois temps, rien à payer maintenant, jama
   assert.deepEqual(moyensAffichables(undefined), []);
   const avec = etapesParcours(['Orange Money', 'MTN MoMo']);
   assert.deepEqual(avec.map(e => e.numero), [1, 2, 3]);
-  assert.equal(avec[0].texte, 'Rien à payer maintenant.');
+  assert.equal(avec[0].texte, 'Votre commande part directement au restaurant.');
   assert.match(avec[1].texte, /accepte votre commande, ou vous propose un changement/);
   assert.match(avec[2].texte, /\(Orange Money, MTN MoMo\)/); assert.match(avec[2].texte, /Speedfood ne reçoit pas votre argent/);
   const sans = etapesParcours([]);
@@ -125,7 +125,7 @@ test('câblage : accueil direct, fiche et commande bloquées si fermé, divulgat
   const panier = lire('../src/catalogue/PanierReelVue.tsx');
   assert.match(panier, /\(dispo !== null && !dispo\.commandable\)\} onPress=\{commander\}/);
   const commande = lire('../src/catalogue/CommandeReelle.tsx');
-  assert.match(commande, /disabled=\{!peutEnvoyer \|\| bloque\}/);
+  assert.match(commande, /disabled=\{!peutEnvoyer \|\| bloque \|\| manqueMinimum !== null\}/);
   assert.ok(commande.includes('{TEXTE_CONSENTEMENT}') && commande.includes('etapesParcours(etat.menu?.restaurant.moyensPaiement)'));
   const compte = lire('../src/connexion/CompteReel.tsx');
   assert.match(compte, /\{choixVisiteur&&<SelecteurEspace /, 'visiteur : le choix d’espace remplace l’ancienne rubrique « Restaurateur ou livreur ? »'); assert.match(compte, /!restaurateur&&ouvrirCandidature&&<LigneNavigation titre="J’ai un restaurant"/);

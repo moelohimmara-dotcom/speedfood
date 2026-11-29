@@ -27,7 +27,15 @@ verifier("suite dangereuse ignorée (redirection ouverte)", [avecSuite("/entrer"
 const racine = process.env.SPEEDFOOD_RACINE ?? join(import.meta.dirname, "..", "..");
 const lire = (chemin: string) => readFileSync(join(racine, chemin), "utf8");
 const commande = lire("src/app/commande/CommandeClient.tsx");
-verifier("récapitulatif : « Me connecter » mène à la connexion client avec retour vers /commande", /avecSuite\("\/connexion\?role=client", "\/commande"\)/.test(commande), true);
+// 29/11/2026 : la connexion client est DANS le récapitulatif (plus de page intermédiaire), avec la suite et le rôle client.
+verifier("récapitulatif : la connexion client est sur place, avec retour vers /commande", /<ConnexionForm suite="\/commande" role="client" \/>/.test(commande), true);
+const acces = lire("src/app/acces/page.tsx");
+verifier("« Qui êtes-vous ? » garde la suite sur les liens client", /avecSuite\("\/connexion\?role=client", suite\)/.test(acces) && /avecSuite\("\/entrer", suite\)/.test(acces), true);
+verifier("« Qui êtes-vous ? » avec une commande en cours : droit à la connexion client", /if \(suite === "\/commande"\) redirect\(avecSuite\("\/connexion\?role=client", suite\)\);/.test(acces), true);
+const entete = lire("src/components/EnteteSite.tsx");
+verifier("en-tête : « Mon compte » depuis la commande ou le panier garde le retour", /chemin === "\/commande" \|\| chemin\.startsWith\("\/panier"\) \? "\/acces\?suite=%2Fcommande"/.test(entete), true);
+const formulaireConnexion = lire("src/app/connexion/ConnexionForm.tsx");
+verifier("connexion refusée : l'e-mail saisi est gardé, le bouton dit « Me connecter »", /defaultValue=\{etat\.email \?\? ""\}/.test(formulaireConnexion) && formulaireConnexion.includes('"Me connecter"'), true);
 verifier("récapitulatif : « Créer un compte » garde aussi le retour", /avecSuite\("\/entrer", "\/commande"\)/.test(commande), true);
 verifier("récapitulatif : plus de bouton unique qui mène au long formulaire", /Me connecter ou créer un compte/.test(commande), false);
 const entrer = lire("src/app/entrer/page.tsx");

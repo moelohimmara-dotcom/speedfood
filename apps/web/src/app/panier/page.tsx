@@ -50,7 +50,7 @@ export default function PanierPage() {
             Parcourez le catalogue et ajoutez les plats d&apos;un seul restaurant.
           </p>
           <Link href="/restaurants" className="btn btn-primary">
-            Voir les restaurants
+            Parcourir les restaurants
           </Link>
         </Card>
       ) : (
@@ -60,7 +60,7 @@ export default function PanierPage() {
               Restaurant : {panier.restaurantNom ?? "—"}
             </p>
             <p className="panier-note">
-              Un panier ne peut contenir qu&apos;un seul restaurant.
+              Un panier = un restaurant : pour commander ailleurs, envoyez d&apos;abord cette commande ou videz le panier.
             </p>
           </Card>
 
@@ -129,14 +129,7 @@ export default function PanierPage() {
             ))}
           </div>
 
-          {panier.restaurantId ? (
-            <ComplementsPanier
-              restaurantId={panier.restaurantId}
-              restaurantNom={panier.restaurantNom}
-              lignes={panier.lignes}
-            />
-          ) : null}
-
+          {/* Ordre (29/11/2026) : articles, quantités, sous-total, action pour continuer, PUIS les accompagnements facultatifs : le montant se voit avant la suggestion. */}
           <Card className="panier-recapitulatif">
             <div className="panier-sous-total">
               <span>
@@ -145,8 +138,7 @@ export default function PanierPage() {
               <span>{total.toLocaleString("fr-FR")} GNF</span>
             </div>
             <p className="panier-note">
-              Les prix et la disponibilité seront revérifiés par le restaurant à l&apos;envoi de la
-              commande. Le règlement se fait directement avec le restaurant.
+              Le restaurant confirmera le prix et la disponibilité à réception. Vous le réglez directement.
             </p>
           </Card>
 
@@ -156,10 +148,18 @@ export default function PanierPage() {
             </Link>
             {panier.restaurantId ? (
               <Link href={`/restaurants/${panier.restaurantId}`} className="btn btn-secondary">
-                Continuer mes achats
+                Ajouter un autre plat chez {panier.restaurantNom ?? "ce restaurant"}
               </Link>
             ) : null}
           </div>
+
+          {panier.restaurantId ? (
+            <ComplementsPanier
+              restaurantId={panier.restaurantId}
+              restaurantNom={panier.restaurantNom}
+              lignes={panier.lignes}
+            />
+          ) : null}
 
           <Alert ton="info" className="panier-avis">
             Votre panier est conservé uniquement sur cet appareil.

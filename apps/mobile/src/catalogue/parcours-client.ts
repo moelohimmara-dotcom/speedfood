@@ -93,12 +93,23 @@ export function etapesParcours(moyens: readonly string[] | undefined): EtapeParc
   const m = moyensAffichables(moyens);
   const comment = m.length > 0 ? `Vous le réglez directement avec le restaurant (${m.join(', ')}), puis vous le déclarez dans « Commandes ».` : 'Le restaurant vous indique comment le régler, puis vous le déclarez dans « Commandes ».';
   return [
-    { numero: 1, titre: 'Vous envoyez', texte: 'Rien à payer maintenant.' },
+    { numero: 1, titre: 'Vous envoyez', texte: 'Votre commande part directement au restaurant.' },
     { numero: 2, titre: 'Le restaurant confirme', texte: 'Il accepte votre commande, ou vous propose un changement.' },
     { numero: 3, titre: 'Vous réglez', texte: comment + ' Speedfood ne reçoit pas votre argent.' },
   ];
 }
 export const TITRE_PARCOURS = 'Comment ça se passe';
+/**
+ * Ligne sous le bouton d'envoi (essai du 29/11/2026 : « Rien à payer maintenant » y était la 4e répétition) : elle dit ce qui manque pour envoyer,
+ * et seulement quand tout est prêt, ce qui se passe ensuite.
+ */
+export function aideEnvoi(e: { connectee: boolean; bloque: boolean; consentement: boolean; peutEnvoyer: boolean }): string {
+  if (!e.connectee) return 'Connectez-vous d’abord : bouton « Ouvrir mon compte » en haut.';
+  if (e.bloque) return 'Ce restaurant ne prend pas de commandes pour le moment.';
+  if (!e.consentement) return 'Cochez la case « Je comprends… » juste au-dessus pour envoyer.';
+  if (!e.peutEnvoyer) return 'Complétez les informations demandées plus haut pour envoyer.';
+  return 'Le restaurant confirme d’abord, vous réglez ensuite.';
+}
 export const TEXTE_CONSENTEMENT = 'Je comprends que je ne paie rien maintenant : le restaurant confirme d’abord ma commande, puis je le règle directement.';
 export const ERREUR_CONSENTEMENT = 'Cochez la case pour confirmer que vous avez compris comment se passe le paiement.';
 /** Phrase de total : ce qu'il y aura à régler, et quand. */

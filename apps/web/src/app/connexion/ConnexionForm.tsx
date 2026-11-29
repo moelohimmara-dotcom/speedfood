@@ -15,7 +15,8 @@ export function ConnexionForm({ suite, role }: { suite: string; role: "client" |
     <form action={action}>
       <input type="hidden" name="suite" value={suite} />
       {role ? <input type="hidden" name="role" value={role} /> : null}
-      <Input label="Email" name="email" type="email" required autoComplete="email" />
+      {/* `key` : après une erreur, le champ reprend l'e-mail saisi (le formulaire est réinitialisé par React après l'action). */}
+      <Input key={etat.email ?? ""} label="Email" name="email" type="email" required autoComplete="email" defaultValue={etat.email ?? ""} />
       <ChampMotDePasse
         label="Mot de passe"
         name="mot_de_passe"
@@ -28,7 +29,7 @@ export function ConnexionForm({ suite, role }: { suite: string; role: "client" |
         </Alert>
       ) : null}
       <Button type="submit" pleineLargeur disabled={enCours}>
-        {enCours ? "Connexion…" : "Se connecter"}
+        {enCours ? "Connexion…" : "Me connecter"}
       </Button>
       <p className="u-mt-s3-mb-0-fs-0-9rem">
         <Link href="/connexion/oubli" className="lien-texte">Mot de passe oublié ?</Link>

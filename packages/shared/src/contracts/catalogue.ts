@@ -23,6 +23,8 @@ export interface RestaurantPublic {
   /** Vrai si au moins un plat disponible est en promotion (prix promo inférieur au prix normal). Sert à la section « Offres » de l'accueil. */
   aDesPromos?: boolean;
   horaires?: string | null; consignes?: string | null; moyensPaiement?: string[];
+  /** Minimum de commande en GNF (fiche seulement ; absent ou 0 = aucun). Règle du 29/11/2026, appliquée par le serveur à l'envoi. */
+  minimumCommandeGnf?: number;
 }
 /** Supplément facultatif d'un plat (par exemple « Piment »). Seuls les suppléments disponibles sont transmis. `prixGnf` est un montant entier ≥ 0. */
 export interface OptionPlatPublic { id: string; nom: string; prixGnf: number }
@@ -46,8 +48,8 @@ export interface PlatCataloguePublic {
  * Compact : les restaurants sont listés une fois, chaque article y renvoie par son rang (`r`) ; `photo` est relative à `baseImages` quand l'adresse en commence par elle, sinon complète.
  * Aucun article d'un restaurant non publié ou suspendu, aucun article archivé.
  */
-export interface RestaurantIndexPublic { id: string; nom: string; lieu: string; categorie: string; ouvert: boolean; accepteCommandes: boolean; /** Note moyenne au dixième, `null` sans avis : sert au classement des résultats. */ note?: number | null; avisTotal?: number; /** Cote lissée et badges (voir `RestaurantPublic`) ; `menu_frais` y est calculé d'après les plats. */ cote?: number | null; badges?: string[]; /** Horaires en texte libre, tels que saisis par le restaurateur (« Tous les jours, 11h-23h ») : l'appli en tire « Ouvre à 18h ». */ horaires?: string; /** Coordonnées publiques du restaurant (distance au client) ; absentes si non renseignées. */ latitude?: number; longitude?: number }
-export interface ArticleIndexPublic { id: string; r: number; nom: string; description?: string; prixGnf: number; disponibilite: 'disponible' | 'epuise' | 'a_confirmer'; photo?: string; illustrative?: true; /** Allergènes DÉCLARÉS par le restaurant : absent = non renseigné ; liste vide = aucun allergène déclaré. */ allergenes?: string[] }
+export interface RestaurantIndexPublic { id: string; nom: string; lieu: string; categorie: string; ouvert: boolean; accepteCommandes: boolean; /** Quartier et commune (identifiants) : repère de livraison et filtre « Livre dans mon quartier » (29/11/2026). */ quartierId?: string; communeId?: string; /** Zones de livraison déclarées : `c` commune, `q` quartier, `f` frais en GNF. Absent : rien de déclaré (on n'affirme rien). */ zones?: { c?: string; q?: string; f?: number }[]; /** Note moyenne au dixième, `null` sans avis : sert au classement des résultats. */ note?: number | null; avisTotal?: number; /** Cote lissée et badges (voir `RestaurantPublic`) ; `menu_frais` y est calculé d'après les plats. */ cote?: number | null; badges?: string[]; /** Horaires en texte libre, tels que saisis par le restaurateur (« Tous les jours, 11h-23h ») : l'appli en tire « Ouvre à 18h ». */ horaires?: string; /** Coordonnées publiques du restaurant (distance au client) ; absentes si non renseignées. */ latitude?: number; longitude?: number }
+export interface ArticleIndexPublic { id: string; r: number; nom: string; description?: string; prixGnf: number; disponibilite: 'disponible' | 'epuise' | 'a_confirmer'; /** Dernière confirmation du plat (ISO), pour « Plat confirmé à 10:42 ». */ confirmeLe?: string; photo?: string; illustrative?: true; /** Allergènes DÉCLARÉS par le restaurant : absent = non renseigné ; liste vide = aucun allergène déclaré. */ allergenes?: string[] }
 export interface IndexArticlesPublic { restaurants: RestaurantIndexPublic[]; articles: ArticleIndexPublic[]; baseImages: string; luLe: string }
 export interface PageRestaurants { restaurants: RestaurantPublic[]; suivant: string | null; luLe: string }
 export interface PageMenu { restaurant: RestaurantPublic; plats: PlatCataloguePublic[]; suivant: string | null; luLe: string; sections?: SectionMenuPublic[] }
