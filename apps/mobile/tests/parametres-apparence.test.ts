@@ -36,6 +36,10 @@ test('thème à chaud : magasin abonné, même racine, aperçu sans effet global
   assert.match(theme, /useSyncExternalStore\(magasinTheme\.abonner/);
   assert.match(theme, /SecureStore\.getItem\(CLE_APPARENCE\)/, 'lecture synchrone : pas d’éclair clair au lancement');
   assert.match(theme, /Appearance\.addChangeListener/);
+  // Essai émulateur 3.1.28 : évènement perdu (bascule faite en arrière-plan). Le mode Système relit l'état natif au retour au premier plan et régulièrement.
+  assert.match(theme, /AppState\.addEventListener\('change', etat => \{ if \(etat === 'active'\) \{ relireSysteme\(\);/);
+  assert.match(theme, /TurboModuleRegistry\.get<[^>]*>\('Appearance'\)/);
+  assert.match(theme, /function relireSysteme\(\) \{\n  if \(preference\.mode !== 'systeme'\) return;/);
   assert.match(theme, /export function ApercuPalette/);
   assert.equal(JSON.parse(lire('app.json')).expo.userInterfaceStyle, 'automatic');
   const racine = lire('src/app/_layout.tsx');

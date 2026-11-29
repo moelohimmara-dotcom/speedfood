@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useSyncExternalStore, type PropsWithChildren } from 'react';
-import { Appearance, Platform, StyleSheet } from 'react-native';
+import { AppState, Appearance, Platform, StyleSheet, TurboModuleRegistry } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import * as SystemUI from 'expo-system-ui';
 import { CLE_APPARENCE, PREFERENCE_PAR_DEFAUT, ecrirePreference, lirePreference, paletteDe, type Palette, type PreferenceApparence } from './apparence';
@@ -30,6 +30,24 @@ function imposerAAndroid(p: PreferenceApparence) {
     else Appearance.setColorScheme(paletteDe(p, null).sombre ? 'dark' : 'light');
   } catch { /* ancienne version de React Native : seul le dessin de l'appli suit */ }
 }
+/**
+ * Ce qu'Android applique VRAIMENT à l'appli, lu au module natif à chaque fois. Essai émulateur 3.1.28 : l'évènement d'Appearance
+ * arrive en retard ou se perd (première bascule manquée, bascule faite en arrière-plan jamais reçue), et `Appearance.getColorScheme()`
+ * renvoie alors une valeur en cache. En mode Système, l'appli relit donc l'état natif au retour au premier plan et régulièrement tant qu'elle est ouverte.
+ */
+function lireAndroidSombre(): boolean {
+  try {
+    const natif = TurboModuleRegistry.get<{ getColorScheme(): string | null } & import('react-native').TurboModule>('Appearance');
+    const v = natif?.getColorScheme();
+    if (v === 'dark' || v === 'light') return v === 'dark';
+  } catch { /* module absent : on retombe sur l'API publique */ }
+  return Appearance.getColorScheme() === 'dark';
+}
+function relireSysteme() {
+  if (preference.mode !== 'systeme') return;
+  systemeSombre = lireAndroidSombre();
+  recalculer();
+}
 function recalculer() {
   const suivante = paletteDe(preference, systemeSombre);
   if (suivante.id === courante.id) return;
@@ -42,13 +60,12 @@ let demarre = false;
 function demarrer() {
   if (demarre) return; demarre = true;
   imposerAAndroid(preference);
-  systemeSombre = preference.mode === 'systeme' ? Appearance.getColorScheme() === 'dark' : null;
+  systemeSombre = preference.mode === 'systeme' ? lireAndroidSombre() : null;
   recalculer();
-  Appearance.addChangeListener(({ colorScheme }) => {
-    if (preference.mode !== 'systeme') return;
-    systemeSombre = colorScheme === 'dark';
-    recalculer();
-  });
+  Appearance.addChangeListener(() => { relireSysteme(); setTimeout(relireSysteme, 300); });
+  AppState.addEventListener('change', etat => { if (etat === 'active') { relireSysteme(); setTimeout(relireSysteme, 500); } });
+  // Filet : une lecture native par seconde et demie, seulement en mode Système et appli au premier plan (un appel synchrone, sans rendu si rien ne change).
+  setInterval(() => { if (AppState.currentState === 'active') relireSysteme(); }, 1500);
 }
 
 export const magasinTheme = {
@@ -61,9 +78,11 @@ export const magasinTheme = {
   appliquer(p: PreferenceApparence): boolean {
     preference = p;
     imposerAAndroid(p);
-    systemeSombre = p.mode === 'systeme' ? Appearance.getColorScheme() === 'dark' : null;
+    systemeSombre = p.mode === 'systeme' ? lireAndroidSombre() : null;
     recalculer();
     for (const e of ecouteurs) e();
+    // Le passage en « suivre le système » est appliqué par Android un instant plus tard : on relit une fois installé.
+    if (p.mode === 'systeme') { setTimeout(relireSysteme, 300); setTimeout(relireSysteme, 1000); }
     if (Platform.OS === 'web') return true;
     try { SecureStore.setItem(CLE_APPARENCE, ecrirePreference(p)); return true; } catch { return false; }
   },
