@@ -36,6 +36,7 @@ test('thème à chaud : magasin abonné, même racine, aperçu sans effet global
   assert.match(theme, /useSyncExternalStore\(magasinTheme\.abonner/);
   assert.match(theme, /SecureStore\.getItem\(CLE_APPARENCE\)/, 'lecture synchrone : pas d’éclair clair au lancement');
   assert.match(theme, /Appearance\.addChangeListener/);
+  assert.doesNotMatch(theme, /setColorScheme\(/, 'imposer un schéma à Android bloque ensuite le mode Système (essai émulateur 3.1.28)');
   // Essai émulateur 3.1.28 : évènement perdu (bascule faite en arrière-plan). Le mode Système relit l'état natif au retour au premier plan et régulièrement.
   assert.match(theme, /AppState\.addEventListener\('change', etat => \{ if \(etat === 'active'\) \{ relireSysteme\(\);/);
   assert.match(theme, /TurboModuleRegistry\.get<[^>]*>\('Appearance'\)/);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type PropsWithChildren, type ReactNode } from 'react';
 import { Animated, Image, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View, type TextProps, type ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { dureeMouvement, polices } from './tokens';
 import { palette, type Palette } from './apparence';
@@ -99,13 +99,15 @@ export function OngletsIcones<T extends string>({ onglets, actif, choisir, desac
  */
 export function Fenetre({ visible, fermer, titre, children, retourLibelle = 'Fermer' }: PropsWithChildren<{ visible: boolean; fermer(): void; titre: string; retourLibelle?: string }>) {
   const s = useSTheme(); const c = useCouleurs();
-  return <Modal visible={visible} onRequestClose={fermer} animationType="slide"><SafeAreaView style={{ flex: 1, backgroundColor: c.fond }}>
+  // Plein écran : la fenêtre couvre aussi la barre d'état et la barre de navigation d'Android (sinon la barre d'onglets de l'appli transparaît en bas),
+  // avec ses propres zones sûres (une Modal est une racine à part : le fournisseur de l'appli ne l'atteint pas).
+  return <Modal visible={visible} onRequestClose={fermer} animationType="slide" statusBarTranslucent navigationBarTranslucent><SafeAreaProvider><SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.fond }}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.fenetre}>
       <Bouton titre={retourLibelle} icone="retour" iconeSeule variante="texte" onPress={fermer} />
       <Texte accessibilityRole="header" style={s.titre}>{titre}</Texte>
       {children}
     </ScrollView>
-  </SafeAreaView></Modal>;
+  </SafeAreaView></SafeAreaProvider></Modal>;
 }
 /** Titre de groupe dans une page de réglages (« Général », « Avancé »…) : annoncé comme en-tête par TalkBack. */
 export function Rubrique({ children }: PropsWithChildren) { const s = useSTheme(); return <Texte accessibilityRole="header" style={s.rubrique}>{children}</Texte>; }
