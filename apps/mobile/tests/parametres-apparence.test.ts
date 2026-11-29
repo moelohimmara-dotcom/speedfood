@@ -42,7 +42,7 @@ test('thème à chaud : magasin abonné, même racine, aperçu sans effet global
   assert.match(racine, /<RacineTheme><SafeAreaProvider>/);
   assert.match(racine, /<StatusBar style=\{c\.sombre \? 'light' : 'dark'\} \/>/);
   // Lot pilote : composants partagés, navigation, Mon compte, formulaire client (adresses) et restaurateur (service et menu).
-  for (const f of ['src/design/Composants.tsx', 'src/catalogue/CatalogueReel.tsx', 'src/connexion/CompteReel.tsx', 'src/connexion/EspaceClientReel.tsx', 'src/connexion/ServiceMenuReel.tsx', 'src/connexion/ParametresReel.tsx', 'src/connexion/PreferencesReel.tsx', 'src/connexion/SelecteurEspace.tsx', 'src/connexion/ReglagesTelephone.tsx']) {
+  for (const f of ['src/design/Composants.tsx', 'src/catalogue/CatalogueReel.tsx', 'src/connexion/CompteReel.tsx', 'src/connexion/EspaceClientReel.tsx', 'src/connexion/ServiceMenuReel.tsx', 'src/connexion/ParametresReel.tsx', 'src/connexion/PreferencesReel.tsx', 'src/connexion/SelecteurEspace.tsx', 'src/connexion/ReglagesTelephone.tsx', 'src/catalogue/BarreOnglets.tsx', 'src/livraison/BandeauMiseAJour.tsx', 'src/catalogue/CarteRestaurantAccueil.tsx', 'src/catalogue/ChoixZone.tsx', 'src/connexion/RestaurateurReel.tsx', 'src/accueil/AccueilPremierLancement.tsx']) {
     const src = lire(f);
     assert.doesNotMatch(src, /StyleSheet\.create\(\{/, f + ' : feuille non thémable');
     assert.doesNotMatch(src, /import \{[^}]*couleurs as c/, f + ' : couleurs figées importées');

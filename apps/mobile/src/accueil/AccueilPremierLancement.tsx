@@ -3,13 +3,14 @@ import { AccessibilityInfo, Animated, Easing, Modal, ScrollView, StyleSheet, Tex
 import * as SecureStore from 'expo-secure-store';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bouton } from '../design/Composants';
-import { couleurs as c, dureeMouvement, polices } from '../design/tokens';
+import { dureeMouvement, polices } from '../design/tokens';
 import { useMouvementReduit } from '../design/mouvement';
 import { gestion } from '../connexion/gestion';
 import { restaurerSession } from '../connexion/CompteReel';
 import { IllustrationAccueil } from './Illustrations';
 import { demanderCompteVisiteur, signalerFinVisite } from './orientation';
 import { CLE_ACCUEIL_VU, DIAPOS_ACCUEIL, LIEN_ESPACE_PRO, doitAfficherAccueil, etapeAccueil, etapePrecedente, libelleFinVisite } from './parcours-accueil';
+import { feuille } from '../design/theme';
 
 async function marquerAccueilVu(): Promise<void> {
   try { await SecureStore.setItemAsync(CLE_ACCUEIL_VU, '1'); } catch { /* le parcours se reproposera au prochain lancement : sans gravité */ }
@@ -29,7 +30,7 @@ export function rejouerAccueil(): boolean { if (!rejouer) return false; rejouer(
  *    avec de grands caractères, transitions immédiates en mouvement réduit.
  * Jamais affichée d'office à une personne déjà connectée ; vue une fois par appareil.
  */
-export function AccueilPremierLancement() {
+export function AccueilPremierLancement() { const st = useStTheme();
   const [visible, setVisible] = useState(false);
   const [rejouee, setRejouee] = useState(false);
   const [page, setPage] = useState(0);
@@ -113,7 +114,7 @@ export function AccueilPremierLancement() {
   </Modal>;
 }
 
-const st = StyleSheet.create({
+const useStTheme = feuille(c => ({
   page: { flex: 1, backgroundColor: c.fond },
   visite: { flex: 1, paddingHorizontal: 24, paddingVertical: 8, width: '100%', maxWidth: 620, alignSelf: 'center' },
   haut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -132,4 +133,4 @@ const st = StyleSheet.create({
   pointActif: { width: 28, backgroundColor: c.action },
   // Hauteur fixe : avec ou sans « Précédent », le bouton principal reste au même endroit.
   secondaires: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', height: 52 },
-});
+}));

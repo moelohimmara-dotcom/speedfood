@@ -4,10 +4,11 @@ import type { RestaurantIndexPublic } from '../../../../packages/shared/src/cont
 import { chercherOffres, titreOffres, libelleDistance, messageFiltreVide, offresBudget, phraseBudget, preparerCatalogueOffres, type FiltreOffres, type FiltresOffres, type Offre, type Point, type RepereLivraison, type TriOffres } from '../../../../packages/shared/src/menu/offres-recherche.ts';
 import { Bouton } from '../design/Composants';
 import { BUDGETS_PROPOSES_GNF, SEUIL_LIVRAISON_INCLUSE_GNF } from '../../../../packages/shared/src/commande/regles-commande.ts';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
 import { VignettePlat } from './MentionIllustrative';
 import type { IndexRecherche, ResultatRecherche } from './recherche-appli';
 import type { EtatRecherche } from './useRechercheArticles';
+import { feuille, useCouleurs } from '../design/theme';
 
 const gnf = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' GNF';
 /** Offres affichées avant « Voir plus d'offres » : la liste reste lisible, la recherche reste complète. */
@@ -51,7 +52,7 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, ecartes, repe
   etat: EtatOffres; changer(e: EtatOffres): void;
   ouvrir(restaurantId: string, articleId: string): void;
   situer(): void;
-}) {
+}) { const s = useSTheme(); const c = useCouleurs();
   const catalogue = useMemo(() => (index ? catalogueDepuisIndex(index) : null), [index]);
   const resultat = useMemo(() => (catalogue ? chercherOffres(saisie, catalogue, { tri: etat.tri, filtres: etat.filtres, repere, origine: position }) : null), [catalogue, saisie, etat.tri, etat.filtres, repere, position]);
   // Personnalisation : alertes par plat, et plats écartés (allergie déclarée) retirés des offres.
@@ -110,7 +111,7 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, ecartes, repe
 /**
  * « Dans mon budget », sans mot tapé : les plats à ce prix ou moins, livrés au quartier choisi d'abord, avec ce que couvre le budget (plat seul, ou total avec livraison connue).
  */
-export function ResultatsBudget({ etatIndex, index, budget, repere, position, ouvrir }: { etatIndex: EtatRecherche; index: IndexRecherche | null; budget: number; repere: RepereLivraison | null; position: Point | null; ouvrir(restaurantId: string, articleId: string): void }) {
+export function ResultatsBudget({ etatIndex, index, budget, repere, position, ouvrir }: { etatIndex: EtatRecherche; index: IndexRecherche | null; budget: number; repere: RepereLivraison | null; position: Point | null; ouvrir(restaurantId: string, articleId: string): void }) { const s = useSTheme(); const c = useCouleurs();
   const catalogue = useMemo(() => (index ? catalogueDepuisIndex(index) : null), [index]);
   const offres = useMemo(() => (catalogue ? offresBudget(catalogue, budget, { repere, origine: position }) : null), [catalogue, budget, repere, position]);
   if (!offres) return etatIndex === 'indisponible' ? <Text style={s.secondaire}>La liste des plats est indisponible pour le moment.</Text> : <View accessibilityLiveRegion="polite" style={s.ligne}><ActivityIndicator color={c.action} /><Text style={s.secondaire}>Recherche des plats dans votre budget…</Text></View>;
@@ -124,11 +125,11 @@ export function ResultatsBudget({ etatIndex, index, budget, repere, position, ou
   </View>;
 }
 
-function Filtre({ libelle, actif, agir }: { libelle: string; actif: boolean; agir(): void }) {
+function Filtre({ libelle, actif, agir }: { libelle: string; actif: boolean; agir(): void }) { const s = useSTheme();
   return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: actif }} onPress={agir} style={[s.puce, actif && s.puceChoisie]}><Text style={[s.puceTexte, actif && s.puceTexteChoisi]}>{libelle}</Text></Pressable>;
 }
 
-function CarteOffre({ offre: o, alerte, distance, ouvrir }: { offre: Offre; alerte?: { alertes: string[]; grave: boolean }; distance: string | null; ouvrir(): void }) {
+function CarteOffre({ offre: o, alerte, distance, ouvrir }: { offre: Offre; alerte?: { alertes: string[]; grave: boolean }; distance: string | null; ouvrir(): void }) { const s = useSTheme(); const c = useCouleurs();
   const ouvert = o.restaurant.ouvert && o.restaurant.accepteCommandes;
   const etiquette = `${o.article.nom}, ${gnf(o.article.prixGnf)}, chez ${o.restaurant.nom}${o.restaurant.lieu ? ', ' + o.restaurant.lieu : ''}. ${o.libelles.plat}. ${o.libelles.commandes}. ${o.libelles.reception}.${distance ? ' ' + distance + '.' : ''} Ouvrir ce plat.`;
   return <Pressable accessibilityRole="button" accessibilityLabel={etiquette} onPress={ouvrir} style={({ pressed }) => [s.carte, pressed && { opacity: 0.85 }]}>
@@ -145,7 +146,7 @@ function CarteOffre({ offre: o, alerte, distance, ouvrir }: { offre: Offre; aler
   </Pressable>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   teteResultats: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   titre: { flex: 1, color: c.encre, fontFamily: polices.titre, fontSize: 21 },
@@ -161,7 +162,7 @@ const s = StyleSheet.create({
   puce: { minHeight: 40, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 999, borderWidth: 1.5, borderColor: c.contour, backgroundColor: c.surface },
   puceChoisie: { backgroundColor: c.encre, borderColor: c.encre },
   puceTexte: { color: c.encre, fontFamily: polices.texte, fontSize: 14 },
-  puceTexteChoisi: { color: c.surface, fontWeight: '700' },
+  puceTexteChoisi: { color: c.surAction, fontWeight: '700' },
   vide: { gap: 8, padding: 14, borderRadius: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure },
   videTitre: { color: c.encre, fontFamily: polices.texte, fontSize: 15, fontWeight: '700' },
-});
+}));
