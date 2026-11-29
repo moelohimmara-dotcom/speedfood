@@ -13,7 +13,8 @@ import {
   type ActionService, type BrouillonOption, type BrouillonPlat, type BrouillonReglages, type ErreursOption, type ErreursPlat, type ErreursReglages, type EtatService, type EvenementService, type Lectures, type MenuRestaurateur, type PlatRestaurateur,
   type ReglagesRestaurateur, type RelectureService,
 } from './serviceRestaurateur';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 /**
  * Sections « Service » et « Menu » de l'espace restaurateur (lots D4a et D4b). Service : deux interrupteurs (« Ouvert » et « Prend des commandes ») avec confirmation, horaires et délai de préparation
@@ -28,7 +29,7 @@ export interface ClavierChamps { reference(nom: string): (t: TextInput | null) =
 
 type FormulairePlat = { mode: 'creer' } | { mode: 'modifier'; platId: string };
 
-export function ServiceMenuReel({ section, clavier, allerAuMenu, signalerOccupe }: { section: 'service' | 'menu'; clavier: ClavierChamps; allerAuMenu(): void; signalerOccupe(occupe: boolean): void }) {
+export function ServiceMenuReel({ section, clavier, allerAuMenu, signalerOccupe }: { section: 'service' | 'menu'; clavier: ClavierChamps; allerAuMenu(): void; signalerOccupe(occupe: boolean): void }) { const s = useSTheme(); const c = useCouleurs();
   const [reglages, setReglages] = useState<ReglagesRestaurateur | null>(null);
   const [menu, setMenu] = useState<MenuRestaurateur | null>(null);
   const [luLe, setLuLe] = useState<string | null>(null);
@@ -333,7 +334,7 @@ export function ServiceMenuReel({ section, clavier, allerAuMenu, signalerOccupe 
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   formulaire: { gap: 8, padding: 12, borderWidth: 1, borderColor: c.action, borderRadius: 14 },
   ligneInterrupteur: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rangeeIcones: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 8 },
@@ -354,4 +355,4 @@ const s = StyleSheet.create({
   sousTitre: { fontFamily: polices.titre, fontSize: 15, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
-});
+}));

@@ -29,7 +29,7 @@ import { LivreurReel } from './LivreurReel';
 import { EquipeReel } from './EquipeReel';
 import { MesReservationsReel } from './MesReservationsReel';
 import { ErreurReglement, verdictDeclaration, type ModeReglement, type VerdictDeclaration } from './reglement';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
 import { ChampMotDePasse } from './ChampMotDePasse';
 import { Bouton, GroupeLignes, LigneNavigation, type VarianteBouton } from '../design/Composants';
 import { LogoFacebook, LogoGoogle } from '../design/LogosSociaux';
@@ -39,13 +39,14 @@ import { notifications } from '../notifications';
 import { MESSAGES_ETAT_RESTO } from '../notifications/autorisation';
 import { creerDemandeEspace } from './ouverture-espace';
 import { libelleModeClient } from '../domaine/libelle-mode';
+import { feuille, useCouleurs } from '../design/theme';
 let restauration: Promise<void> | null = null;
 /** Restauration de la session, faite UNE fois pour toute l'appli (« Mon compte » et le parcours d'accueil partagent la même promesse). */
 export function restaurerSession(): Promise<void> { restauration ??= gestion.restaurer(); return restauration; }
 const Action = ({ titre, agir, disabled = false, icone, iconeSeule = false, secondaire = false, variante, logo }: { titre: string; agir(): void; disabled?: boolean; icone?: NomIcone; iconeSeule?: boolean; secondaire?: boolean; variante?: VarianteBouton; logo?: ReactNode }) => <Bouton titre={titre} onPress={agir} disabled={disabled} icone={icone} iconeSeule={iconeSeule} secondaire={secondaire} variante={variante} logo={logo} />;
 /** `demande` : à l'ouverture, relire les commandes et, si `reference` est donnée, ouvrir le suivi de CETTE commande (le jeton reste dans la session, jamais dans l'écran). `espaceRestaurateur` : ouvrir l'espace après connexion (appui notification `commande_nouvelle`). */
 /** `enModal` faux : l'écran s'affiche DANS la page, sous la barre d'onglets ; `vue` : onglet « Compte » (profil, espaces, réglages) ou « Commandes » (liste et suivi). Vrai : fenêtre plein écran comme avant. */
-export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='compte', recommander=null, parametres=null, ouvrirCandidature=null, orientation=null, orientationTraitee, ouvrirAide=null, remonter=0, revenirCommande=null, ouvrirCommandes=null }: { revenirCommande?:(()=>void)|null; ouvrirCommandes?:(()=>void)|null; ouvrirAide?:(()=>void)|null; remonter?:number; orientation?:OrientationAccueil|null; orientationTraitee?:()=>void; ouvrirCandidature?:(()=>void)|null; parametres?:{ouvrirVisite():void;oublierCommandes():Promise<void>}|null; recommander?:{references:ReadonlySet<string>;lancer(reference:string):void}|null; ouvert:boolean; fermer():void; demande?:{reference:string|null;espaceRestaurateur?:boolean}|null; enModal?:boolean; vue?:'compte'|'commandes' }) {
+export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='compte', recommander=null, parametres=null, ouvrirCandidature=null, orientation=null, orientationTraitee, ouvrirAide=null, remonter=0, revenirCommande=null, ouvrirCommandes=null }: { revenirCommande?:(()=>void)|null; ouvrirCommandes?:(()=>void)|null; ouvrirAide?:(()=>void)|null; remonter?:number; orientation?:OrientationAccueil|null; orientationTraitee?:()=>void; ouvrirCandidature?:(()=>void)|null; parametres?:{ouvrirVisite():void;oublierCommandes():Promise<void>}|null; recommander?:{references:ReadonlySet<string>;lancer(reference:string):void}|null; ouvert:boolean; fermer():void; demande?:{reference:string|null;espaceRestaurateur?:boolean}|null; enModal?:boolean; vue?:'compte'|'commandes' }) { const s = useSTheme(); const c = useCouleurs();
   const [email,setEmail]=useState(''); const [motDePasse,setMotDePasse]=useState('');
   const [connectee,setConnectee]=useState(false); const [profil,setProfil]=useState<ResumeCompte|null>(null);
   const [attente,setAttente]=useState(true); const [erreur,setErreur]=useState<string|null>(null); const [message,setMessage]=useState('');
@@ -81,7 +82,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
   // Entrée « Espace restaurateur » : un simple confort d'affichage (lu sur /api/v1/moi). Chaque route de l'espace revérifie le droit côté serveur.
   const [restaurateur,setRestaurateur]=useState<boolean|null>(null);const [restaurateurOuvert,setRestaurateurOuvert]=useState(false);const [restaurateurOccupe,setRestaurateurOccupe]=useState(false);
   const [livreur,setLivreur]=useState(false);const [livreurOuvert,setLivreurOuvert]=useState(false);
-  const [equipe,setEquipe]=useState(false);const [equipeOuverte,setEquipeOuverte]=useState(false);
+  const [equipe,setEquipe]=useState(false);const [nomsRoles,setNomsRoles]=useState<{restaurant:string|null;equipe:string|null}>({restaurant:null,equipe:null});const [equipeOuverte,setEquipeOuverte]=useState(false);
   function effacerLectures(){setCommandes(null);setSuivi(null);setConfirmerAnnulation(false);setConfirmerProposition(null);setSuppressionOuverte(false);setMotSuppression('');}
   async function lireCommandes(){effacerLectures();const n=revision.current;const r=await gestion.commandes();if(n===revision.current)setCommandes(r);return r;}
   async function lireSuivi(id:string){defilerVersSuivi.current=true;setSuivi(null);setConfirmerAnnulation(false);setConfirmerProposition(null);const n=revision.current;const r=await gestion.suivi(id);if(n===revision.current)setSuivi({id,valeur:r,luLe:new Date().toLocaleTimeString('fr-FR'),lecture:++lectures.current});}
@@ -212,7 +213,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
     void gestion.moi().then(r=>{
       if(!actif)return;
       setLivreur(r.livreur);
-      setEquipe(r.equipe!==null);
+      setEquipe(r.equipe!==null);setNomsRoles({restaurant:r.restaurateur?.restaurant??null,equipe:r.equipe});
       const estResto=r.restaurateur!==null;
       setRestaurateur(estResto);
       // Choix C (complément UI) : dès que le rôle restaurateur est reconnu (connexion, session rouverte à froid), même déclencheur qu'à la session (drapeau unique + promesse partagée → pas de 2ᵉ boîte).
@@ -364,14 +365,14 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
       </>}
     </>}
     {erreur&&!refusIdentifiants&&<Action titre="Effacer la session de cet appareil" variante="danger" disabled={attente} agir={()=>{setProfil(null);void executer(async()=>{const r=await gestion.deconnecter();setMessage(r.distanteConfirmee?'Session locale effacée.':'Session locale effacée ; révocation distante non confirmée.');});}}/>}
-    {vue==='compte'&&!pourCommander&&parametres&&<ParametresReel connectee={connectee} ouvrirVisite={parametres.ouvrirVisite} oublierCommandes={parametres.oublierCommandes} sessionTerminee={()=>{setConnectee(gestion.connectee);setProfil(null);effacerLectures();setErreur('Votre session a pris fin. Reconnectez-vous.');}}/>}
+    {vue==='compte'&&!pourCommander&&parametres&&<ParametresReel connectee={connectee} roles={{connectee,restaurant:restaurateur?(nomsRoles.restaurant??''):null,livreur,equipe:equipe?(nomsRoles.equipe??''):null}} ouvrir={{profil:()=>setEspaceOuvert(true),restaurant:()=>setRestaurateurOuvert(true),livreur:()=>setLivreurOuvert(true),equipe:()=>setEquipeOuverte(true),suppression:()=>{setSuppressionOuverte(true);defilement.current?.scrollToEnd({animated:true});},aide:ouvrirAide}} ouvrirVisite={parametres.ouvrirVisite} oublierCommandes={parametres.oublierCommandes} sessionTerminee={()=>{setConnectee(gestion.connectee);setProfil(null);effacerLectures();setErreur('Votre session a pris fin. Reconnectez-vous.');}}/>}
     <Text style={s.secondaire}>Vous pouvez commander {PHRASE_MODES_COMMANDE} depuis le panier lorsque vous êtes connecté.</Text>
   </ScrollView>;
   if(enModal)return <Modal visible={ouvert} onRequestClose={fermerFormulaire} animationType="slide"><SafeAreaView style={{flex:1,backgroundColor:c.fond}}>{corps}</SafeAreaView></Modal>;
   return ouvert?corps:null;
 }
 /** Proposition révisée du restaurant : nouveaux montants, conditions, échéance, puis accepter ou refuser (avec confirmation, car la réponse est définitive). */
-function PropositionCarte({proposition:p,totalActuel,confirmation,occupe,choisir,repondre}:{proposition:PropositionClient;totalActuel:number;confirmation:'acceptee'|'refusee'|null;occupe:boolean;choisir(v:'acceptee'|'refusee'|null):void;repondre(accepter:boolean):void}){
+function PropositionCarte({proposition:p,totalActuel,confirmation,occupe,choisir,repondre}:{proposition:PropositionClient;totalActuel:number;confirmation:'acceptee'|'refusee'|null;occupe:boolean;choisir(v:'acceptee'|'refusee'|null):void;repondre(accepter:boolean):void}){ const s = useSTheme();
   const echue=p.expireLe!==null&&Date.parse(p.expireLe)<=Date.now();
   return <ScrollView scrollEnabled={false} contentContainerStyle={s.carte}>
     <Text accessibilityRole="header" style={s.nom}>Proposition du restaurant</Text>
@@ -390,9 +391,9 @@ function PropositionCarte({proposition:p,totalActuel,confirmation,occupe,choisir
   </ScrollView>;
 }
 function libelle(v:string){const noms:Record<string,string>={en_attente:'En attente du restaurant',acceptee:'Acceptée',refusee:'Refusée',prete:'Prête',terminee:'Terminée',annulee:'Annulée',expiree:'Expirée'};return noms[v]??'État : '+v.replaceAll('_',' ');}
-const s=StyleSheet.create({ligneTitre:{flexDirection:'row',alignItems:'center',gap:8},rubrique:{fontFamily:polices.texte,fontSize:13,lineHeight:18,fontWeight:'700',color:c.secondaire,letterSpacing:.3,paddingLeft:4},carte:{gap:12,padding:16,borderWidth:1,borderColor:c.bordure,borderRadius:18,backgroundColor:c.surface},contenu:{padding:22,gap:18,width:'100%',maxWidth:620,alignSelf:'center'},titre:{fontFamily:polices.titre,fontWeight:'700',fontSize:28,lineHeight:34,color:c.encre},nom:{fontFamily:polices.titre,fontSize:23,color:c.encre},nomPetit:{fontFamily:polices.titre,fontSize:18,color:c.encre},texte:{fontFamily:polices.texte,fontSize:15,lineHeight:23,color:c.encre},secondaire:{fontFamily:polices.texte,fontSize:12,lineHeight:19,color:c.secondaire},champ:{backgroundColor:c.surface,borderWidth:1,borderColor:c.champBordure,borderRadius:16,padding:16,minHeight:54,fontFamily:polices.texte,fontSize:16,color:c.encre},bouton:{backgroundColor:c.action,minHeight:48,padding:14,borderRadius:26,alignItems:'center',justifyContent:'center'},boutonTexte:{color:c.surface,fontFamily:polices.texte,fontWeight:'700'},
+const useSTheme = feuille(c => ({ligneTitre:{flexDirection:'row',alignItems:'center',gap:8},rubrique:{fontFamily:polices.texte,fontSize:13,lineHeight:18,fontWeight:'700',color:c.secondaire,letterSpacing:.3,paddingLeft:4},carte:{gap:12,padding:16,borderWidth:1,borderColor:c.bordure,borderRadius:18,backgroundColor:c.surface},contenu:{padding:22,gap:18,width:'100%',maxWidth:620,alignSelf:'center'},titre:{fontFamily:polices.titre,fontWeight:'700',fontSize:28,lineHeight:34,color:c.encre},nom:{fontFamily:polices.titre,fontSize:23,color:c.encre},nomPetit:{fontFamily:polices.titre,fontSize:18,color:c.encre},texte:{fontFamily:polices.texte,fontSize:15,lineHeight:23,color:c.encre},secondaire:{fontFamily:polices.texte,fontSize:12,lineHeight:19,color:c.secondaire},champ:{backgroundColor:c.surface,borderWidth:1,borderColor:c.champBordure,borderRadius:16,padding:16,minHeight:54,fontFamily:polices.texte,fontSize:16,color:c.encre},bouton:{backgroundColor:c.action,minHeight:48,padding:14,borderRadius:26,alignItems:'center',justifyContent:'center'},boutonTexte:{color:c.surAction,fontFamily:polices.texte,fontWeight:'700'},
   profilTete:{flexDirection:'row',alignItems:'center',gap:14},avatar:{width:56,height:56,borderRadius:28,backgroundColor:c.mangue,alignItems:'center',justifyContent:'center'},avatarTexte:{fontFamily:polices.titre,fontSize:24,color:c.encre},
   tuiles:{flexDirection:'row',gap:10},tuile:{flex:1,minHeight:84,alignItems:'center',justifyContent:'center',gap:6,padding:10,borderRadius:16,borderWidth:1,borderColor:c.bordure,backgroundColor:c.surface},tuileTexte:{fontFamily:polices.texte,fontSize:14,fontWeight:'700',color:c.encre,textAlign:'center'},
   separateur:{fontFamily:polices.texte,fontSize:13,color:c.secondaire,textAlign:'center'},
   erreurFormulaire:{fontFamily:polices.texte,fontSize:15,fontWeight:'700',color:c.danger,textAlign:'center'},
-});
+}));

@@ -6,14 +6,15 @@ import { ErreurConnexion } from './client';
 import { CUISINES_PROPOSEES, ErreurPreferences, FORMULAIRE_VIDE, LIBELLES_PIMENT, LIBELLES_REGIMES, LISTE_ALLERGENES, MESSAGE_AVERTISSEMENT_ALLERGIES, TEXTE_CONSENTEMENT_SANTE, basculer, corpsDepuisFormulaire, formulaireDepuis, type FormulairePreferences } from './preferences-client';
 import { REGIMES, type NiveauPiment } from '../../../../packages/shared/src/menu/classement-personnalise';
 import { Bouton } from '../design/Composants';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 /**
  * « Mes préférences et allergies » : goûts, régimes, piment, budget, notes, mots à éviter et ALLERGIES. Elles servent à classer les restaurants qui proposent le plat recherché ;
  * le classement se fait sur le téléphone. Les allergies exigent un consentement explicite et se suppriment à tout moment (« Tout effacer »). Chaque écriture : un seul essai,
  * jamais rejouée toute seule ; après un refus ou un résultat incertain, l'état réel est relu.
  */
-export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: boolean; fermer(): void; sessionTerminee(): void }) {
+export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: boolean; fermer(): void; sessionTerminee(): void }) { const s = useSTheme(); const c = useCouleurs();
   const [form, setForm] = useState<FormulairePreferences>(FORMULAIRE_VIDE);
   const [attente, setAttente] = useState(false); const [erreur, setErreur] = useState<string | null>(null); const [message, setMessage] = useState('');
   const [confirmerEffacement, setConfirmerEffacement] = useState(false); const [mot, setMot] = useState('');
@@ -91,7 +92,7 @@ export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: b
       : <Bouton titre="Tout effacer" variante="danger" icone="corbeille" disabled={attente} onPress={() => setConfirmerEffacement(true)} />}
   </ScrollView></SafeAreaView></Modal>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   contenu: { padding: 22, gap: 14, width: '100%', maxWidth: 620, alignSelf: 'center', paddingBottom: 48 },
   titre: { fontFamily: polices.titre, fontSize: 30, color: c.encre },
   nom: { fontFamily: polices.titre, fontSize: 20, color: c.encre, marginTop: 8 },
@@ -106,4 +107,4 @@ const s = StyleSheet.create({
   puceTexte: { fontFamily: polices.texte, fontSize: 14, color: c.encre },
   consentement: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.avertissementFond, borderRadius: 14, padding: 12 },
   champ: { minHeight: 50, borderWidth: 1, borderColor: c.champBordure, borderRadius: 14, backgroundColor: c.surface, paddingHorizontal: 14, fontFamily: polices.texte, fontSize: 15, color: c.encre },
-});
+}));

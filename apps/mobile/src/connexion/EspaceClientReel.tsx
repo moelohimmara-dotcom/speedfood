@@ -5,13 +5,14 @@ import { ErreurConnexion } from './client';
 import { gestion } from './gestion';
 import { ADRESSES_MAX, AVATARS_CLIENT, ErreurEspaceClient, MESSAGE_AUCUN_AVIS, MODES_PREFERES_CLIENT, emojiAvatarClient, etoilesAvis, libelleStatutAvis, validerAdresse, validerPseudo, type EspaceComplet } from './espace-client';
 import { Bouton } from '../design/Composants';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
 import { useClavierFormulaire } from './useClavierFormulaire';
+import { feuille, useCouleurs } from '../design/theme';
 /**
  * « Mon espace » (parité Kotlin, lot 1, lignes B9 favoris, B10 adresses, B11 profil). Chaque écriture : un seul essai, jamais rejouée toute seule ; APRÈS chaque écriture (réussie, refusée ou incertaine)
  * l'espace est relu pour afficher l'état réel du serveur. Un 401 renvoie à la connexion. Le porteur reste dans la session : rien d'identifiant ne passe par cet écran.
  */
-export function EspaceClientReel({ ouvert, fermer, sessionTerminee }: { ouvert: boolean; fermer(): void; sessionTerminee(): void }) {
+export function EspaceClientReel({ ouvert, fermer, sessionTerminee }: { ouvert: boolean; fermer(): void; sessionTerminee(): void }) { const s = useSTheme(); const c = useCouleurs();
   const [espace, setEspace] = useState<EspaceComplet | null>(null);
   const [attente, setAttente] = useState(false); const [erreur, setErreur] = useState<string | null>(null); const [message, setMessage] = useState('');
   const [pseudo, setPseudo] = useState(''); const [avatar, setAvatar] = useState<string>(AVATARS_CLIENT[0].cle); const [mode, setMode] = useState<string | null>(null); const [notifications, setNotifications] = useState(true);
@@ -108,7 +109,7 @@ export function EspaceClientReel({ ouvert, fermer, sessionTerminee }: { ouvert: 
     </>}
   </ScrollView></SafeAreaView></Modal>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   contenu: { padding: 22, gap: 16, width: '100%', maxWidth: 620, alignSelf: 'center', paddingBottom: 40 },
   titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre },
   nom: { fontFamily: polices.titre, fontSize: 23, color: c.encre, marginTop: 8 },
@@ -123,4 +124,4 @@ const s = StyleSheet.create({
   puceTexte: { minHeight: 48, paddingHorizontal: 14, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.bordure, backgroundColor: c.fond },
   puceActive: { borderColor: c.action, borderWidth: 2 },
   emoji: { fontSize: 26 },
-});
+}));

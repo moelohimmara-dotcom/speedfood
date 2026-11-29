@@ -11,12 +11,12 @@ import { StatusBar } from 'expo-status-bar';
 import { Pressable, View, Text, Platform } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApplicationProvider, useApplication } from '../etat/Application';
-import { couleurs as c } from '../design/tokens';
 import { Icone, type NomIcone } from '../design/Icone';
 import { Texte } from '../design/Composants';
 import { CatalogueReel } from '../catalogue/CatalogueReel';
 import { BandeauMiseAJour } from '../livraison/BandeauMiseAJour';
-function Navigation() {
+import { RacineTheme, useCouleurs } from '../design/theme';
+function Navigation() { const c = useCouleurs();
   const chemin = usePathname();
   const insets = useSafeAreaInsets();
   const { panier } = useApplication();
@@ -34,7 +34,7 @@ function Navigation() {
     })}
   </View></View>;
 }
-export default function Layout() {
+export default function Layout() { const c = useCouleurs();
   const chemin = usePathname();
   // Liens profonds (A12) : le routeur reçoit /r/:id et /commande/:jeton avant l'écran catalogue.
   // Le lien reconstruit est déposé pour le catalogue (seul juge des hôtes et chemins connus), puis on revient à l'accueil.
@@ -56,10 +56,10 @@ export default function Layout() {
   // Premier branchement réel en lecture. Aucun écran démo ni stockage démo monté.
   // Intro du logo par-dessus le catalogue déjà monté : elle ne bloque ni ne retarde les lectures.
   // L'intro couvre toute la fenêtre (hors zone sûre) : son logo est centré exactement comme celui de l'écran de lancement Android.
-  return <SafeAreaProvider><View style={{ flex: 1, backgroundColor: c.fond }}><SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.fond }}><StatusBar style="dark" /><BandeauMiseAJour /><CatalogueReel />{introTerminee && <AccueilPremierLancement />}</SafeAreaView>{!introTerminee && <IntroLogo onTerminee={() => setIntroTerminee(true)} />}</View></SafeAreaProvider>;
+  return <RacineTheme><SafeAreaProvider><View style={{ flex: 1, backgroundColor: c.fond }}><SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.fond }}><StatusBar style={c.sombre ? 'light' : 'dark'} /><BandeauMiseAJour /><CatalogueReel />{introTerminee && <AccueilPremierLancement />}</SafeAreaView>{!introTerminee && <IntroLogo onTerminee={() => setIntroTerminee(true)} />}</View></SafeAreaProvider></RacineTheme>;
 }
 /** Conservé pour retour arrière du démonstrateur, non monté par le catalogue réel. */
-export function LayoutDemonstration() {
+export function LayoutDemonstration() { const c = useCouleurs();
   return <SafeAreaProvider><ApplicationProvider><SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: c.fond }}>
     <StatusBar style="dark" /><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.fond } }} /><Navigation />
   </SafeAreaView></ApplicationProvider></SafeAreaProvider>;
