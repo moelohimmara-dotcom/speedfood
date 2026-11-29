@@ -44,6 +44,17 @@ export function photosCuisines(liste: readonly { categorie?: string | null; couv
   for (const r of liste) if (r.categorie && r.couvertureUrl && !photos.has(r.categorie)) photos.set(r.categorie, r.couvertureUrl);
   return photos;
 }
+/**
+ * Quartier de livraison déduit de la zone choisie à l'accueil (essai du 29/11/2026) : « Kipé » → « Kipé, Ratoma ». Seulement si UN SEUL quartier porte ce nom
+ * (accents et majuscules ignorés) ; sinon rien, la personne choisit elle-même.
+ */
+export function quartierDepuisZone<Q extends { id: string; libelle: string }>(liste: readonly Q[], nomZone: string | null | undefined): Q | null {
+  if (!nomZone) return null;
+  const norme = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+  const cible = norme(nomZone);
+  const trouves = liste.filter(q => norme(q.libelle.split(',')[0] ?? '') === cible);
+  return trouves.length === 1 ? trouves[0] : null;
+}
 export const lieuLivraison = (zone: ZoneLivraison | null): string => zone?.nom ?? 'Toutes les zones';
 /**
  * Accueil refondu (29/11/2026) : les restaurants ouverts d'abord, en grandes cartes ; les fermés ensuite, en lignes compactes.

@@ -78,7 +78,7 @@ test('paiement dit avant l’envoi : trois temps, rien à payer maintenant, jama
   assert.deepEqual(moyensAffichables(undefined), []);
   const avec = etapesParcours(['Orange Money', 'MTN MoMo']);
   assert.deepEqual(avec.map(e => e.numero), [1, 2, 3]);
-  assert.equal(avec[0].texte, 'Rien à payer maintenant.');
+  assert.equal(avec[0].texte, 'Votre commande part directement au restaurant.');
   assert.match(avec[1].texte, /accepte votre commande, ou vous propose un changement/);
   assert.match(avec[2].texte, /\(Orange Money, MTN MoMo\)/); assert.match(avec[2].texte, /Speedfood ne reçoit pas votre argent/);
   const sans = etapesParcours([]);

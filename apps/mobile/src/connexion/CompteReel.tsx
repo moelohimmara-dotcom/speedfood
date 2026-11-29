@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { creerLectureDifferee } from './lecture-differee';
 import { ActivityIndicator, BackHandler, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
@@ -32,6 +32,7 @@ import { ErreurReglement, verdictDeclaration, type ModeReglement, type VerdictDe
 import { couleurs as c, polices } from '../design/tokens';
 import { ChampMotDePasse } from './ChampMotDePasse';
 import { Bouton, GroupeLignes, LigneNavigation, type VarianteBouton } from '../design/Composants';
+import { LogoFacebook, LogoGoogle } from '../design/LogosSociaux';
 import { Icone, type NomIcone } from '../design/Icone';
 import { ProgressionCommande } from './ProgressionCommande';
 import { notifications } from '../notifications';
@@ -41,7 +42,7 @@ import { libelleModeClient } from '../domaine/libelle-mode';
 let restauration: Promise<void> | null = null;
 /** Restauration de la session, faite UNE fois pour toute l'appli (« Mon compte » et le parcours d'accueil partagent la même promesse). */
 export function restaurerSession(): Promise<void> { restauration ??= gestion.restaurer(); return restauration; }
-const Action = ({ titre, agir, disabled = false, icone, iconeSeule = false, secondaire = false, variante }: { titre: string; agir(): void; disabled?: boolean; icone?: NomIcone; iconeSeule?: boolean; secondaire?: boolean; variante?: VarianteBouton }) => <Bouton titre={titre} onPress={agir} disabled={disabled} icone={icone} iconeSeule={iconeSeule} secondaire={secondaire} variante={variante} />;
+const Action = ({ titre, agir, disabled = false, icone, iconeSeule = false, secondaire = false, variante, logo }: { titre: string; agir(): void; disabled?: boolean; icone?: NomIcone; iconeSeule?: boolean; secondaire?: boolean; variante?: VarianteBouton; logo?: ReactNode }) => <Bouton titre={titre} onPress={agir} disabled={disabled} icone={icone} iconeSeule={iconeSeule} secondaire={secondaire} variante={variante} logo={logo} />;
 /** `demande` : à l'ouverture, relire les commandes et, si `reference` est donnée, ouvrir le suivi de CETTE commande (le jeton reste dans la session, jamais dans l'écran). `espaceRestaurateur` : ouvrir l'espace après connexion (appui notification `commande_nouvelle`). */
 /** `enModal` faux : l'écran s'affiche DANS la page, sous la barre d'onglets ; `vue` : onglet « Compte » (profil, espaces, réglages) ou « Commandes » (liste et suivi). Vrai : fenêtre plein écran comme avant. */
 export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='compte', recommander=null, parametres=null, ouvrirCandidature=null, orientation=null, orientationTraitee, ouvrirAide=null, remonter=0, revenirCommande=null, ouvrirCommandes=null }: { revenirCommande?:(()=>void)|null; ouvrirCommandes?:(()=>void)|null; ouvrirAide?:(()=>void)|null; remonter?:number; orientation?:OrientationAccueil|null; orientationTraitee?:()=>void; ouvrirCandidature?:(()=>void)|null; parametres?:{ouvrirVisite():void;oublierCommandes():Promise<void>}|null; recommander?:{references:ReadonlySet<string>;lancer(reference:string):void}|null; ouvert:boolean; fermer():void; demande?:{reference:string|null;espaceRestaurateur?:boolean}|null; enModal?:boolean; vue?:'compte'|'commandes' }) {
@@ -279,7 +280,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
     {choixVisiteur&&<SelecteurEspace key={espaceVisiteur??'aucun'} espace={espaceVisiteur} choisir={choisirEspace}/>}
     {choixVisiteur&&!formulaireOuvert&&choixEspace(espaceVisiteur)&&<View style={{gap:10}}>
       {/* Client : Google en premier, pour s'inscrire ou se connecter en un geste sans remplir le formulaire (le même compte sert aux deux). */}
-      {espaceVisiteur==='client'&&sociaux.has('google')&&<><Action titre="Continuer avec Google" variante="contour" disabled={attente} agir={()=>{setErreur(null);void commencerSocial('google');}}/><Text style={s.secondaire}>{TEXTE_GOOGLE_RAPIDE}</Text></>}
+      {espaceVisiteur==='client'&&sociaux.has('google')&&<><Action titre="Continuer avec Google" variante="contour" logo={<LogoGoogle/>} disabled={attente} agir={()=>{setErreur(null);void commencerSocial('google');}}/><Text style={s.secondaire}>{TEXTE_GOOGLE_RAPIDE}</Text></>}
       {choixEspace(espaceVisiteur)!.actions.map(a=><Action key={a.genre} titre={a.titre} variante={a.principale?undefined:'contour'} disabled={attente} agir={()=>{setErreur(null);
         if(a.genre==='connexion'){setAcces('connexion');setFormulaireVisiteur(true);}
         else if(a.genre==='inscription'){setAcces('inscription');setFormulaireVisiteur(true);}
@@ -295,8 +296,8 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
     {formulaireOuvert&&acces==='inscription'?<>
       {/* Inscription en un geste : Google (ou Facebook) crée le compte client au premier passage, sans mot de passe à retenir. */}
       {(sociaux.has('google')||sociaux.has('facebook'))&&<View style={{gap:10}}>
-        {sociaux.has('google')&&<Action titre="Continuer avec Google" variante="contour" disabled={attente} agir={()=>{void commencerSocial('google');}}/>}
-        {sociaux.has('facebook')&&<Action titre="Continuer avec Facebook" variante="contour" disabled={attente} agir={()=>{void commencerSocial('facebook');}}/>}
+        {sociaux.has('google')&&<Action titre="Continuer avec Google" variante="contour" logo={<LogoGoogle/>} disabled={attente} agir={()=>{void commencerSocial('google');}}/>}
+        {sociaux.has('facebook')&&<Action titre="Continuer avec Facebook" variante="contour" logo={<LogoFacebook/>} disabled={attente} agir={()=>{void commencerSocial('facebook');}}/>}
         <Text style={s.secondaire}>{TEXTE_INSCRIPTION_SOCIALE}</Text>
       </View>}
       <InscriptionReelle emailInitial={email} retour={e=>{setEmail(e);setAcces('connexion');}} sessionOuverte={()=>{setAcces('connexion');void executer(async()=>{setProfil(await gestion.espace());});}}/></>
@@ -304,8 +305,8 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
     :!connectee?(!formulaireOuvert?null:<>
       {pourCommander?<Text style={s.texte}>Connectez-vous pour que le restaurant sache à qui répondre. Votre panier est gardé.</Text>:formulaireVisiteur&&<Text accessibilityRole="header" style={s.rubrique}>{titreConnexion(espaceVisiteur)}</Text>}
       {/* Google d'abord : se connecter (ou créer son compte) en un geste ; l'e-mail en dessous. */}
-      {sociaux.has('google')&&<Action titre="Continuer avec Google" variante="contour" disabled={attente} agir={()=>{void commencerSocial('google');}}/>}
-      {sociaux.has('facebook')&&<Action titre="Continuer avec Facebook" variante="contour" disabled={attente} agir={()=>{void commencerSocial('facebook');}}/>}
+      {sociaux.has('google')&&<Action titre="Continuer avec Google" variante="contour" logo={<LogoGoogle/>} disabled={attente} agir={()=>{void commencerSocial('google');}}/>}
+      {sociaux.has('facebook')&&<Action titre="Continuer avec Facebook" variante="contour" logo={<LogoFacebook/>} disabled={attente} agir={()=>{void commencerSocial('facebook');}}/>}
       {(sociaux.has('google')||sociaux.has('facebook'))&&<Text style={s.separateur}>ou avec votre adresse e-mail</Text>}
       {vue==='commandes'&&<CommandesAppareilReel oublier={parametres?parametres.oublierCommandes:()=>gestion.oublierCommandesAppareil()} apresOubli={()=>setMessage('Les commandes de cet appareil ont été oubliées.')}/>}
       <Text style={s.texte}>{vue==='commandes'?'Connectez-vous pour retrouver toutes vos commandes, les annuler ou régler.':'Connectez-vous avec votre compte Speedfood.'}</Text>

@@ -10,8 +10,9 @@ import { EXEMPLE_REPERE, PRECISIONS_MAX, REPERE_MAX } from '../../../../packages
 import { MESSAGE_POSITION_INDISPONIBLE, MESSAGE_POSITION_REFUSEE, lienCarte, situerClient } from '../connexion/position-client';
 import { positionTelephoneAvecRepli } from '../connexion/position-telephone';
 import { EnvoiCommande } from './envoi-commande';
-import { COMMENTAIRE_PLATS_A_CONFIRMER, TEXTE_CONSENTEMENT, TITRE_PARCOURS, commandabilite, etapesParcours, nombreAConfirmer, phraseARegler } from './parcours-client';
+import { COMMENTAIRE_PLATS_A_CONFIRMER, TEXTE_CONSENTEMENT, TITRE_PARCOURS, aideEnvoi, commandabilite, etapesParcours, nombreAConfirmer, phraseARegler } from './parcours-client';
 import { creerLecteurCatalogue } from './client';
+import { quartierDepuisZone } from './accueil';
 import type { usePanierReel } from './usePanierReel';
 import { gestion } from '../connexion/gestion';
 import { useClavierFormulaire } from '../connexion/useClavierFormulaire';
@@ -34,8 +35,10 @@ type Quartiers = { etat: 'aucun' | 'chargement' | 'ok' | 'erreur'; liste: Quarti
  * Validation d'une commande en RETRAIT (lot A) ou en LIVRAISON (lot B). Fenêtre du même type que le panier et le compte : l'application réelle ne monte pas de routeur.
  * Composant mince : toute la logique (clé d'idempotence, rejeu à l'identique, verrous, remise à zéro par compte, estimation de livraison) est dans `EnvoiCommande`.
  */
-export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCommandes, apresSucces, surVerrou, ajouterPlats }: {
+export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCommandes, apresSucces, surVerrou, ajouterPlats, zoneAccueil = null }: {
   ouvert: boolean; fermer(): void; etat: ReturnType<typeof usePanierReel>;
+  /** Zone choisie à l'accueil (« Commander à … ») : préremplit le quartier de livraison quand il n'y a pas d'ambiguïté. */
+  zoneAccueil?: string | null;
   /** « + Ajouter des plats » : retour au menu du restaurant, le panier gardé (refonte du 29/11/2026 : panier et validation sur un seul écran). */
   ajouterPlats?(): void;
   ouvrirCompte(): void; verifierCommandes(): void; apresSucces(reference: string, envoye: PanierReel): void;
@@ -70,6 +73,15 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
   const aConfirmer = nombreAConfirmer(bilan.lignes.map(l => l.plat));
   const aRegler = phraseARegler(livraison ? total : bilan.total);
   const quartierChoisi = quartiers.liste.find(q => q.id === m.quartierId) ?? null;
+  // Livraison : le quartier choisi à l'accueil est proposé d'office (une fois par ouverture), jamais par-dessus un choix ou une position.
+  const zoneAppliquee = useRef(false);
+  useEffect(() => { if (!ouvert) zoneAppliquee.current = false; }, [ouvert]);
+  useEffect(() => {
+    if (!ouvert || zoneAppliquee.current || m.mode !== 'livraison' || quartiers.etat !== 'ok' || m.quartierId || m.position || verrouille) return;
+    zoneAppliquee.current = true;
+    const q = quartierDepuisZone(quartiers.liste, zoneAccueil);
+    if (q) m.saisir('quartierId', q.id);
+  }, [ouvert, m.mode, quartiers.etat, zoneAccueil]);
   // Liste des quartiers : lue seulement au PREMIER passage en livraison (jamais en retrait) ; pas de cache entre deux ouvertures de l'écran la route étant `no-store` ; son échec n'empêche pas le retrait.
   useEffect(() => {
     if (!doitChargerQuartiers(ouvert, m.mode, quartiers.etat)) return;
@@ -196,7 +208,7 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
   </ScrollView>
     {m.phase !== 'incertain' && <View style={s.pied}>
       <Bouton titre={m.phase === 'envoi' ? 'Envoi en cours…' : 'Envoyer ma commande'} libelle={m.phase !== 'envoi' && (livraison ? total : bilan.total) !== null ? `Envoyer ma commande · ${gnf((livraison ? total : bilan.total) as number)}` : undefined} disabled={!peutEnvoyer || bloque} onPress={() => { void envoyer(); }} />
-      <Text style={s.piedTexte}>Rien à payer maintenant : le restaurant confirme d’abord.</Text>
+      <Text accessibilityLiveRegion="polite" style={s.piedTexte}>{aideEnvoi({ connectee, bloque, consentement: m.consentement, peutEnvoyer })}</Text>
     </View>}
   </SafeAreaView></Modal>;
 }

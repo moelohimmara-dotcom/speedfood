@@ -55,18 +55,21 @@ function BlocRestaurant({ r, ouvrir }: { r: RestaurantTrouve; ouvrir(restaurant:
   const [tousLesPlats, setTousLesPlats] = useState(false);
   const plats = tousLesPlats ? r.articles : r.articles.slice(0, PLATS_VISIBLES);
   const lieu = [r.restaurant.categorie, r.restaurant.lieu].filter(Boolean).join(' · ');
+  // Essai du 29/11/2026 : même langage que l'accueil refondu (nom en gras, état en couleur, lieu et note sur une ligne ; plats texte à gauche, photo à droite).
+  const horaire = libelleHoraire(r.restaurant, new Date());
+  const etat = r.restaurant.ouvert ? (horaire ?? 'Ouvert') : (horaire ?? 'Fermé');
+  const cote = libelleCoteRestaurant(r.restaurant);
   return <View style={s.carte}>
-    <Pressable accessibilityRole="button" accessibilityLabel={`Voir le menu de ${r.restaurant.nom}`} onPress={() => ouvrir(r.restaurant)} style={{ gap: 4 }}>
-      <Text style={s.nom}>{r.restaurant.nom}</Text>
-      <View style={s.ligne}>{lieu !== '' && <Text style={[s.secondaire, { flexShrink: 1 }]}>{lieu}</Text>}<Pastille texte={r.restaurant.ouvert ? 'Ouvert' : 'Fermé'} ton={r.restaurant.ouvert ? 'succes' : 'neutre'} /></View>
-      {(libelleCoteRestaurant(r.restaurant) || badgesAffichables(r.restaurant.badges).length > 0) && <View style={s.ligne}>{libelleCoteRestaurant(r.restaurant) && <Text style={s.secondaire}>{libelleCoteRestaurant(r.restaurant)}</Text>}{badgesAffichables(r.restaurant.badges).map(b => <Pastille key={b} texte={b} ton="neutre" />)}</View>}
-      {libelleHoraire(r.restaurant, new Date()) && <Text style={s.secondaire}>{libelleHoraire(r.restaurant, new Date())}</Text>}
+    <Pressable accessibilityRole="button" accessibilityLabel={`Voir le menu de ${r.restaurant.nom}. ${etat}`} onPress={() => ouvrir(r.restaurant)} style={{ gap: 4 }}>
+      <View style={s.entete}><Text style={s.nom} numberOfLines={2}>{r.restaurant.nom}</Text><Text style={s.voir}>Voir le menu</Text></View>
+      <Text style={r.restaurant.ouvert ? s.etatOuvert : s.etatFerme}>{etat}</Text>
+      {(lieu !== '' || cote) && <Text style={s.secondaire}>{[lieu, cote].filter(Boolean).join(' · ')}</Text>}
+      {badgesAffichables(r.restaurant.badges).length > 0 && <View style={s.ligne}>{badgesAffichables(r.restaurant.badges).map(b => <Pastille key={b} texte={b} ton="neutre" />)}</View>}
       {r.raisons.length > 0 && <Text style={s.raisons}>{r.raisons.join(' · ')}</Text>}
     </Pressable>
     {r.articles.length === 0 && r.nombreEcartes > 0 && <Text style={s.secondaire}>Tous les plats de ce restaurant correspondant à votre recherche contiennent un de vos allergènes.</Text>}
     {/* La vignette et son repère « i » restent HORS du bouton : un bouton ne contient jamais un autre bouton (invalide sur le web, ambigu au toucher). */}
     {plats.map(a => <View key={a.id} style={s.article}>
-      <VignettePlat url={a.photoUrl} nom={a.nom} taille={56} illustrative={a.illustrative} />
       <Pressable accessibilityRole="button" accessibilityLabel={`${a.nom}, ${gnf(a.prixGnf)}, chez ${r.restaurant.nom}`} onPress={() => ouvrir(r.restaurant)} style={{ flex: 1, gap: 2, minHeight: 56, justifyContent: 'center' }}>
         <Text style={s.nomArticle}>{a.nom}</Text>
         <Text style={s.prix}>{gnf(a.prixGnf)}</Text>
@@ -74,18 +77,23 @@ function BlocRestaurant({ r, ouvrir }: { r: RestaurantTrouve; ouvrir(restaurant:
         {a.disponibilite === 'a_confirmer' && <Text style={s.secondaire}>Disponibilité à confirmer</Text>}
         {a.alertes.map(t => <Text key={t} accessibilityRole={a.statutAllergie === 'probable' ? 'alert' : undefined} style={a.statutAllergie === 'probable' && /allerg|contient probablement/i.test(t) ? s.alerteGrave : s.alerte}>{t}</Text>)}
       </Pressable>
+      {a.photoUrl ? <VignettePlat url={a.photoUrl} nom={a.nom} taille={72} illustrative={a.illustrative} /> : null}
     </View>)}
     {!tousLesPlats && r.articles.length > PLATS_VISIBLES && <Bouton titre={`Voir les ${r.articles.length - PLATS_VISIBLES} autres plats`} secondaire icone="plus" onPress={() => setTousLesPlats(true)} />}
   </View>;
 }
 const s = StyleSheet.create({
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 22, padding: 16, gap: 12 },
+  carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 16, padding: 14, gap: 10 },
   titreSection: { color: c.encre, fontFamily: polices.titre, fontSize: 22, marginTop: 4 },
-  nom: { color: c.encre, fontFamily: polices.titre, fontSize: 20 },
+  entete: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  nom: { flex: 1, color: c.encre, fontFamily: polices.texte, fontSize: 17, fontWeight: '800', lineHeight: 22 },
+  voir: { color: c.secondaire, fontFamily: polices.texte, fontSize: 13, fontWeight: '600', lineHeight: 22 },
+  etatOuvert: { color: c.succes, fontFamily: polices.texte, fontSize: 13, fontWeight: '700' },
+  etatFerme: { color: c.avertissement, fontFamily: polices.texte, fontSize: 13, fontWeight: '700' },
   nomArticle: { color: c.encre, fontFamily: polices.texte, fontSize: 15, fontWeight: '700' },
-  prix: { color: c.encre, fontFamily: polices.texte, fontSize: 14 },
-  article: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
+  prix: { color: c.encre, fontFamily: polices.texte, fontSize: 14, fontWeight: '700' },
+  article: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.bordure },
   texte: { color: c.encre, fontFamily: polices.texte, fontSize: 15, lineHeight: 23 },
   raisons: { color: c.action, fontFamily: polices.texte, fontSize: 12, lineHeight: 18, fontWeight: '700' },
   alerte: { color: c.avertissement, fontFamily: polices.texte, fontSize: 12, lineHeight: 18 },

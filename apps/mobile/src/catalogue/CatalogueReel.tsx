@@ -52,6 +52,8 @@ import { brancherOuvertureReservations, brancherOuvertureRestaurateur, brancherO
 import { creerOuvertureDifferee } from '../notifications/ouverture';
 import { MESSAGES_ETAT } from '../notifications/autorisation';
 const lecteur = creerLecteurCatalogue();
+/** Restaurants lus d'office, page après page, au chargement de l'accueil (au-delà : bouton « Charger plus de restaurants »). */
+const PLAFOND_LECTURE_AUTO = 200;
 const Action = ({ titre, agir, disabled = false, secondaire = false, icone, libelleCourt, iconeSeule = false }: { titre: string; agir(): void; disabled?: boolean; secondaire?: boolean; icone?: NomIcone; libelleCourt?: string; iconeSeule?: boolean }) => <Bouton titre={titre} onPress={agir} disabled={disabled} secondaire={secondaire} icone={icone} libelleCourt={libelleCourt} iconeSeule={iconeSeule} />;
 export function CatalogueReel() {
   const panier = usePanierReel();
@@ -101,6 +103,7 @@ export function CatalogueReel() {
   async function charger(r: RestaurantPublic | null, apres: string | null = null) {
     const numero = ++generation.current;
     setCharge(true); setErreur(null);
+    let suite: string | null = null;
     try {
       // Cache hors ligne (B13) : chaque lecture réussie est gardée ; hors ligne, la dernière lecture valable (7 jours au plus) est rendue avec son âge.
       const cache = creerCacheCatalogue(await ouvrirCacheOuVide(ouvrirStockageCacheCatalogue));
@@ -117,10 +120,14 @@ export function CatalogueReel() {
         const page = res.donnees;
         setRestaurants(anciens => apres ? [...anciens, ...page.restaurants.filter(r => !anciens.some(a => a.id === r.id))] : page.restaurants);
         setSuivant(page.suivant); setLectureLe(page.luLe);
+        // Essai du 29/11/2026 : « Charger plus » pour un seul restaurant de plus n'avait pas de sens ; le catalogue (une soixantaine de restaurants)
+        // se lit en entier, page après page, jusqu'à PLAFOND_LECTURE_AUTO ; au-delà, le bouton revient.
+        if (page.suivant && (apres ? restaurantsRef.current.length : 0) + page.restaurants.length < PLAFOND_LECTURE_AUTO) suite = page.suivant;
       }
     } catch (e) {
       if (numero === generation.current) setErreur(e instanceof Error && e.message === 'CATALOGUE_INTROUVABLE' ? 'Ce restaurant ne figure plus au catalogue public.' : 'Le catalogue est indisponible pour le moment. Réessayez dans un instant.');
     } finally { if (numero === generation.current) setCharge(false); }
+    if (suite && numero === generation.current) void charger(null, suite);
   }
   useEffect(() => { void charger(null); return () => { generation.current++; }; }, []);
   const restaurantsRef = useRef<RestaurantPublic[]>([]);
@@ -382,7 +389,7 @@ export function CatalogueReel() {
     <PanierReelVue enModal={false} information={messageRecommande} ouvert={onglet === 'panier'} fermer={() => setPanierOuvert(false)} parcourir={() => { choisirOnglet('restaurants'); if (selection) retour(); }} etat={panier} commander={() => { setPanierOuvert(false); setCommandeOuverte(true); }} />
     <CompteReel revenirCommande={() => { setOrientation(null); setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); }} ouvrirCommandes={() => choisirOnglet('commandes')} orientation={orientation} orientationTraitee={() => { const reprendre = orientation?.reprise === 'commande'; setOrientation(null); if (reprendre) { setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); } }} ouvrirAide={() => setAideOuverte(true)} remonter={remonterCompte} enModal={false} vue={onglet === 'commandes' ? 'commandes' : 'compte'} ouvert={onglet === 'compte' || onglet === 'commandes'} fermer={() => { setCompteOuvert(false); setDemandeCompte(null); }} demande={demandeCompte} recommander={{ references: new Set(memos.map(m => m.reference)), lancer: lancerRecommande }} ouvrirCandidature={() => setCandidatureOuverte(true)} parametres={{ ouvrirVisite, oublierCommandes: async () => { const m = await ouvrirCommandesEnvoyees(); await m.oublier(); setMemos([]); await gestion.oublierCommandesAppareil(); } }} />
     <BarreOnglets actif={onglet} articles={nombreArticles} commandeEnCours={enCours.commande !== null} choisir={choisirOnglet} />
-    <CommandeReelle ajouterPlats={() => { setCommandeOuverte(false); setPanierOuvert(false); }} ouvert={commandeOuverte} surVerrou={v => { commandeVerrouillee.current = v; ouvertureSuivi.verrouillageChange(); ouvertureResto.verrouillageChange(); ouvertureReservations.verrouillageChange(); }} fermer={() => { setCommandeOuverte(false); setPanierOuvert(true); void panier.recharger(); }} etat={panier}
+    <CommandeReelle zoneAccueil={zone?.nom ?? null} ajouterPlats={() => { setCommandeOuverte(false); setPanierOuvert(false); }} ouvert={commandeOuverte} surVerrou={v => { commandeVerrouillee.current = v; ouvertureSuivi.verrouillageChange(); ouvertureResto.verrouillageChange(); ouvertureReservations.verrouillageChange(); }} fermer={() => { setCommandeOuverte(false); setPanierOuvert(true); void panier.recharger(); }} etat={panier}
       ouvrirCompte={() => { setCommandeOuverte(false); setDemandeCompte(null); setOrientation({ profil: 'client', action: 'existant', reprise: 'commande' }); setCompteOuvert(true); }}
       verifierCommandes={() => { setCommandeOuverte(false); setDemandeCompte({ reference: null }); setCompteOuvert(true); }}
       apresSucces={(reference, envoye) => { memoriserEnvoi(reference, envoye); setTimeout(() => enCours.recharger(), 2000); setMessageRecommande(''); setCommandeOuverte(false); setPanierOuvert(false); setDemandeCompte({ reference }); setCompteOuvert(true); void notifications.apresCommande().then(e => setMessageNotifications(e ? MESSAGES_ETAT[e] : '')); }} />

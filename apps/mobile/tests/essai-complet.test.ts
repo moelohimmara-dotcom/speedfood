@@ -48,3 +48,38 @@ test('visite guidée : rejoue la visite de bienvenue en quatre écrans', () => {
   assert.match(cat, /function ouvrirVisite\(\) \{ if \(!rejouerAccueil\(\)\) setVisiteOuverte\(true\); \}/);
   assert.match(cat, /accessibilityLabel="Visite guidée" onPress=\{ouvrirVisite\}/);
 });
+
+test('points restants : aide sous le bouton d’envoi, sans 4e « Rien à payer maintenant »', async () => {
+  const { aideEnvoi, etapesParcours } = await import('../src/catalogue/parcours-client.ts');
+  const base = { connectee: true, bloque: false, consentement: true, peutEnvoyer: true };
+  assert.match(aideEnvoi({ ...base, connectee: false }), /Ouvrir mon compte/);
+  assert.match(aideEnvoi({ ...base, bloque: true }), /ne prend pas de commandes/);
+  assert.match(aideEnvoi({ ...base, consentement: false }), /Cochez la case/);
+  assert.match(aideEnvoi({ ...base, peutEnvoyer: false }), /Complétez/);
+  assert.equal(aideEnvoi(base), 'Le restaurant confirme d’abord, vous réglez ensuite.');
+  assert.doesNotMatch(etapesParcours([])[0].texte, /Rien à payer/);
+  assert.doesNotMatch(lire('catalogue/CommandeReelle.tsx'), /Rien à payer maintenant : le restaurant confirme d’abord\./);
+});
+
+test('points restants : le quartier de l’accueil préremplit la livraison seulement sans ambiguïté', async () => {
+  const { quartierDepuisZone } = await import('../src/catalogue/accueil.ts');
+  const liste = [{ id: '1', libelle: 'Kipé, Ratoma' }, { id: '2', libelle: 'Bellevue, Dixinn' }, { id: '3', libelle: 'Bellevue, Kaloum' }];
+  assert.equal(quartierDepuisZone(liste, 'kipe')?.id, '1');
+  assert.equal(quartierDepuisZone(liste, 'Bellevue'), null, 'deux quartiers du même nom : on laisse choisir');
+  assert.equal(quartierDepuisZone(liste, null), null);
+  assert.equal(quartierDepuisZone(liste, 'Boké Centre'), null);
+  assert.match(lire('catalogue/CatalogueReel.tsx'), /<CommandeReelle zoneAccueil=\{zone\?\.nom \?\? null\}/);
+  assert.match(lire('catalogue/CommandeReelle.tsx'), /m\.quartierId \|\| m\.position \|\| verrouille\) return;/);
+});
+
+test('points restants : logos Google/Facebook, catalogue lu en entier, recherche au nouveau style', () => {
+  const compte = lire('connexion/CompteReel.tsx');
+  assert.equal((compte.match(/logo=\{<LogoGoogle\/>\}/g) ?? []).length, 3);
+  assert.equal((compte.match(/logo=\{<LogoFacebook\/>\}/g) ?? []).length, 2);
+  const cat = lire('catalogue/CatalogueReel.tsx');
+  assert.match(cat, /const PLAFOND_LECTURE_AUTO = 200;/);
+  assert.match(cat, /if \(suite && numero === generation\.current\) void charger\(null, suite\);/);
+  const rech = lire('catalogue/ResultatsRecherche.tsx');
+  assert.match(rech, /\{a\.photoUrl \? <VignettePlat url=\{a\.photoUrl\}/);
+  assert.match(rech, /<Text style=\{s\.voir\}>Voir le menu<\/Text>/);
+});
