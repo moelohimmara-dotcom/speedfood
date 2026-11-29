@@ -33,6 +33,15 @@ export function nombreParZone(restaurants: readonly RestaurantPublic[], zones: r
   return Object.fromEntries(zones.map(z => [z.id, restaurantsDansZone(restaurants, z).length]));
 }
 export const libelleZone = (zone: ZoneLivraison | null): string => `Zone : ${zone?.nom ?? 'toutes'} · Changer`;
+/** En-tête de l'accueil (« Commander à … ») : le quartier choisi, sinon toute la ville. */
+export const lieuLivraison = (zone: ZoneLivraison | null): string => zone?.nom ?? 'Tout Conakry';
+/**
+ * Accueil refondu (29/11/2026) : les restaurants ouverts d'abord, en grandes cartes ; les fermés ensuite, en lignes compactes.
+ * L'ordre reçu (déjà trié par `ordonnerRestaurants`) est gardé dans chaque groupe ; un restaurant ouvert mais en pause reste avec les ouverts.
+ */
+export function repartirAccueil<T extends Pick<RestaurantPublic, 'ouvert'>>(visibles: readonly T[]): { ouverts: T[]; fermes: T[] } {
+  return { ouverts: visibles.filter(r => r.ouvert), fermes: visibles.filter(r => !r.ouvert) };
+}
 
 /** Minuscules, sans accents (ni ligatures courantes), espaces réduits : la recherche ne dépend ni de la casse ni des accents. */
 export const normaliser = (texte: string): string => texte.toLowerCase().replace(/œ/g, 'o').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();

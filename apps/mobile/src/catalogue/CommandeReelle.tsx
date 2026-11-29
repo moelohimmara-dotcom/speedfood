@@ -18,6 +18,7 @@ import { useClavierFormulaire } from '../connexion/useClavierFormulaire';
 import { couleurs as c, polices } from '../design/tokens';
 import { Bouton, type VarianteBouton } from '../design/Composants';
 import type { NomIcone } from '../design/Icone';
+import { VignettePlat } from './MentionIllustrative';
 const gnf = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' GNF';
 const lecteur = creerLecteurCatalogue();
 const COLLATEUR_FR = new Intl.Collator('fr');
@@ -33,8 +34,10 @@ type Quartiers = { etat: 'aucun' | 'chargement' | 'ok' | 'erreur'; liste: Quarti
  * Validation d'une commande en RETRAIT (lot A) ou en LIVRAISON (lot B). Fenêtre du même type que le panier et le compte : l'application réelle ne monte pas de routeur.
  * Composant mince : toute la logique (clé d'idempotence, rejeu à l'identique, verrous, remise à zéro par compte, estimation de livraison) est dans `EnvoiCommande`.
  */
-export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCommandes, apresSucces, surVerrou }: {
+export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCommandes, apresSucces, surVerrou, ajouterPlats }: {
   ouvert: boolean; fermer(): void; etat: ReturnType<typeof usePanierReel>;
+  /** « + Ajouter des plats » : retour au menu du restaurant, le panier gardé (refonte du 29/11/2026 : panier et validation sur un seul écran). */
+  ajouterPlats?(): void;
   ouvrirCompte(): void; verifierCommandes(): void; apresSucces(reference: string, envoye: PanierReel): void;
   /** Signale à l'écran parent quand l'envoi verrouille la fermeture (envoi en cours ou état incertain). */
   surVerrou?(verrouille: boolean): void;
@@ -96,7 +99,7 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
   const propositions = quartiers.etat === 'ok' ? filtrerQuartiers(quartiers.liste, recherche) : [];
   return <Modal visible={ouvert} onRequestClose={fermerSiPossible} animationType="slide"><SafeAreaView style={s.page}><ScrollView ref={k.defilement} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={[s.contenu, k.margeBasse(22)]}>
     <Action titre="Retour au panier" variante="texte" icone="retour" iconeSeule agir={fermerSiPossible} disabled={verrouille} />
-    <Text accessibilityRole="header" style={s.titre}>Valider ma commande</Text>
+    <Text accessibilityRole="header" style={s.titre}>Votre commande</Text>
     <Text style={s.texte}>{etat.menu?.restaurant.nom ?? 'Votre panier'} · {libelleModeClient(m.mode)}</Text>
     {!connectee && <View style={s.carte}><Text accessibilityRole="alert" style={s.texte}>Connectez-vous pour envoyer votre commande.</Text><Action titre="Ouvrir mon compte" agir={ouvrirCompte} /></View>}
     {LIVRAISON_CLIENT_DISPONIBLE ? <View accessibilityRole="radiogroup" style={s.rangee}>
@@ -104,7 +107,17 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
       <Choix moitie titre="Livraison" actif={livraison} desactive={verrouille} agir={() => m.saisir('mode', 'livraison')} />
     </View> : <Text style={s.secondaire}>La livraison n’est pas encore disponible dans l’application : vous retirez votre commande au restaurant.</Text>}
     <View style={s.carte}>
-      {chiffrer(etat.panier, plats).lignes.map(l => <Text key={l.cle} style={s.texte}>{l.quantite} × {l.plat?.nom ?? 'Plat à vérifier'}{l.options.length > 0 ? ' (' + l.options.map(o => o.nom).join(', ') + ')' : ''}{l.prixUnitaire !== null ? ' · ' + gnf(l.prixUnitaire * l.quantite) : ''}</Text>)}
+      <Text accessibilityRole="header" style={s.nom}>Vos plats</Text>
+      {bilan.lignes.map(l => <View key={'ligne-' + l.cle} style={s.lignePlat}>
+        <VignettePlat url={l.plat?.photoUrl} nom={l.plat?.nom ?? 'Plat'} taille={48} illustrative={l.plat?.imageIllustrative === true} />
+        <View style={{ flex: 1, gap: 2 }}><Text style={s.ligneNom}>{l.plat?.nom ?? 'Plat à vérifier'}</Text>{l.options.length > 0 && <Text style={s.secondaire}>Avec : {l.options.map(o => o.nom).join(', ')}</Text>}<Text style={s.secondaire}>{l.prixUnitaire !== null ? gnf(l.prixUnitaire * l.quantite) : 'Prix à vérifier'}</Text></View>
+        <View style={s.quantite}>
+          <Action titre={`Retirer une portion de ${l.plat?.nom ?? 'ce plat'}`} icone="moins" iconeSeule variante="texte" disabled={verrouille || etat.lecture} agir={() => etat.quantite(l.cle, l.quantite - 1)} />
+          <Text accessibilityLabel={`${l.quantite} portion${l.quantite > 1 ? 's' : ''}`} style={s.quantiteTexte}>{l.quantite}</Text>
+          <Action titre={`Ajouter une portion de ${l.plat?.nom ?? 'ce plat'}`} icone="plus" iconeSeule variante="texte" disabled={verrouille || etat.lecture || !l.plat || l.plat.disponibilite === 'epuise' || l.quantite >= 30} agir={() => etat.quantite(l.cle, l.quantite + 1)} />
+        </View>
+      </View>)}
+      {ajouterPlats && <Action titre="Ajouter des plats" icone="plus" variante="texte" disabled={verrouille} agir={ajouterPlats} />}
       <Text accessibilityRole="header" style={s.nom}>{bilan.total === null ? 'Total à vérifier' : `Sous-total : ${gnf(bilan.total)}`}</Text>
       {livraison && bilan.total !== null && <>
         {m.etatEstimation === 'calcul' && <View accessibilityLiveRegion="polite" style={s.attente}><ActivityIndicator color={c.action} /><Text style={s.texte}>Calcul des frais de livraison…</Text></View>}
@@ -180,12 +193,20 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
         <Action titre="Je confirme : elle n’a pas été enregistrée" variante="danger" agir={() => m.confirmerAbandon()} />
         <Action titre="Non, garder mon envoi" secondaire agir={() => m.annulerAbandon()} /></>}
     </View>}
-    {m.phase !== 'incertain' && <Action titre={m.phase === 'envoi' ? 'Envoi en cours…' : 'Envoyer ma commande'} disabled={!peutEnvoyer || bloque} agir={() => { void envoyer(); }} />}
-  </ScrollView></SafeAreaView></Modal>;
+  </ScrollView>
+    {m.phase !== 'incertain' && <View style={s.pied}>
+      <Bouton titre={m.phase === 'envoi' ? 'Envoi en cours…' : 'Envoyer ma commande'} libelle={m.phase !== 'envoi' && (livraison ? total : bilan.total) !== null ? `Envoyer ma commande · ${gnf((livraison ? total : bilan.total) as number)}` : undefined} disabled={!peutEnvoyer || bloque} onPress={() => { void envoyer(); }} />
+      <Text style={s.piedTexte}>Rien à payer maintenant : le restaurant confirme d’abord.</Text>
+    </View>}
+  </SafeAreaView></Modal>;
 }
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: c.fond }, contenu: { padding: 22, gap: 16, width: '100%', maxWidth: 620, alignSelf: 'center' },
-  titre: { fontFamily: polices.titre, fontSize: 34, color: c.encre }, nom: { fontFamily: polices.titre, fontSize: 21, color: c.encre },
+  titre: { fontFamily: polices.titre, fontSize: 28, color: c.encre },
+  lignePlat: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: c.bordure },
+  ligneNom: { fontFamily: polices.texte, fontSize: 15, fontWeight: '800', color: c.encre },
+  quantite: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.contour, borderRadius: 26 }, quantiteTexte: { minWidth: 22, textAlign: 'center', fontFamily: polices.texte, fontSize: 16, fontWeight: '800', color: c.encre },
+  pied: { gap: 6, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, borderTopWidth: 1, borderTopColor: c.bordure, backgroundColor: c.surface }, piedTexte: { fontFamily: polices.texte, fontSize: 12, color: c.secondaire, textAlign: 'center' }, nom: { fontFamily: polices.titre, fontSize: 21, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre }, secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
   carte: { padding: 18, gap: 12, backgroundColor: c.surface, borderRadius: 22, borderWidth: 1, borderColor: c.bordure },
   champ: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.champBordure, borderRadius: 16, padding: 16, minHeight: 54, fontFamily: polices.texte, fontSize: 16, color: c.encre },

@@ -62,7 +62,7 @@ test('câblage : le layout monte l’accueil après l’intro, le catalogue tran
   const layout = lire('app/_layout.tsx');
   assert.match(layout, /\{introTerminee && <AccueilPremierLancement \/>\}/);
   const catalogue = lire('catalogue/CatalogueReel.tsx');
-  assert.match(catalogue, /abonnerOrientation\(ouvrir\)/); assert.match(catalogue, /<CompteReel orientation=\{orientation\} orientationTraitee=/);
+  assert.match(catalogue, /abonnerOrientation\(ouvrir\)/); assert.match(catalogue, /<CompteReel [^\n]*? orientation=\{orientation\} orientationTraitee=/);
   const compte = lire('connexion/CompteReel.tsx');
   assert.match(compte, /export function restaurerSession\(\)/);
   assert.equal((compte.match(/gestion\.restaurer\(\)/g) ?? []).length, 2, 'restaurerSession + le bouton « Relire la session protégée »');
