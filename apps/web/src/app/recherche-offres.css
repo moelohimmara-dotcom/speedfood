@@ -29,6 +29,7 @@
 .recherche-offres-vide-titre { font-weight: 700; margin: 0; }
 .recherche-offres-aide { color: var(--secondaire); font-size: .9rem; margin: 0; }
 .accueil-recherche-article { display: grid; gap: var(--space-3); margin: var(--space-3) 0 var(--space-4); }
-.accueil-recherche-article-titre { font-weight: 700; font-size: 1.2rem; color: var(--encre); }
+/* Titre d'accueil : Bricolage Grotesque 700, 26 px comme dans l'appli. */
+.accueil-recherche-article-titre { font-family: var(--font-titre, var(--font-bricolage)); font-weight: 700; font-size: 1.625rem; line-height: 1.2; color: var(--encre); }
 /* Plat ouvert depuis une offre : mis en évidence sur la fiche du restaurant. */
 .vignette:target { outline: 3px solid var(--mangue); outline-offset: 4px; border-radius: 16px; scroll-margin-top: 96px; }
