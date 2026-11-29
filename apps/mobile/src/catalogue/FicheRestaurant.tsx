@@ -30,14 +30,18 @@ export function BadgeScore({ palier }: { palier?: string }) {
 export function EnteteFiche({ restaurant: r, maintenant = new Date() }: { restaurant: RestaurantPublic; maintenant?: Date }) {
   const etat = titreEtatRestaurant(r); const note = libelleCoteRestaurant(r); const horaire = libelleHoraire(r, maintenant); const statut = libelleStatut(r, maintenant); const dispo = commandabilite(r); const moyens = moyensAffichables(r.moyensPaiement);
   const meta = [r.categorie, r.lieu].filter(Boolean).join(' · ');
+  // Essai du 29/11/2026 : la fraîcheur du statut va dans la tuile d'état (« Ouvert / à confirmer »), plus dans la ligne du lieu où elle contredisait « Ouvert ».
+  const sousEtat = horaire ?? (statut ? (statut.startsWith('Statut confirmé') ? statut.replace('Statut confirmé', 'confirmé') : 'à confirmer') : null);
+  // « Nouveau » est déjà dans la tuile de note : pas de second badge identique.
+  const badges = badgesAffichables(r.badges).filter(b => note || b !== 'Nouveau');
   return <View style={s.entete}>
-    {(meta !== '' || statut) && <Text style={s.meta}>{[meta, statut].filter(Boolean).join(' · ')}</Text>}
+    {meta !== '' && <Text style={s.meta}>{meta}</Text>}
     <View style={s.tuiles}>
       <View style={s.tuile} accessible accessibilityLabel={note ? `Note ${note.replace('★', '').trim()}` : 'Pas encore de note'}><Text style={s.tuileValeur} numberOfLines={1}>{note ?? 'Nouveau'}</Text><Text style={s.tuileLibelle}>{note ? 'note' : 'pas encore d’avis'}</Text></View>
-      <View style={s.tuile} accessible accessibilityLabel={horaire ?? etat.texte}><Text style={[s.tuileValeur, { color: COULEUR_TON[etat.ton] }]} numberOfLines={1}>{etat.texte}</Text><Text style={s.tuileLibelle} numberOfLines={2}>{horaire ?? ' '}</Text></View>
+      <View style={s.tuile} accessible accessibilityLabel={[etat.texte, horaire, statut].filter(Boolean).join('. ')}><Text style={[s.tuileValeur, { color: COULEUR_TON[etat.ton] }]} numberOfLines={1}>{etat.texte}</Text><Text style={s.tuileLibelle} numberOfLines={2}>{sousEtat ?? ' '}</Text></View>
       <View style={s.tuile} accessible accessibilityLabel={moyens.length ? `Paiement accepté : ${moyens.join(', ')}` : 'Paiement à convenir avec le restaurant'}><Text style={s.tuileValeur} numberOfLines={1}>Paiement</Text><Text style={s.tuileLibelle} numberOfLines={2}>{moyens.length ? moyens.join(', ') : 'à convenir'}</Text></View>
     </View>
-    {badgesAffichables(r.badges).length > 0 && <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>{badgesAffichables(r.badges).map(b => <Pastille key={b} texte={b} ton="neutre" />)}</View>}
+    {badges.length > 0 && <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>{badges.map(b => <Pastille key={b} texte={b} ton="neutre" />)}</View>}
     {!dispo.commandable && <View accessibilityRole="alert" style={s.bandeau}><Text style={s.bandeauTitre}>{dispo.titre}</Text><Text style={s.bandeauTexte}>{dispo.message}</Text></View>}
     {dispo.commandable && <Text style={s.secondaire}>Commande {PHRASE_MODES_COMMANDE}.</Text>}
     {r.horaires && dispo.raison !== 'ferme' ? <Text style={s.secondaire}>Horaires : {r.horaires}</Text> : null}
@@ -84,10 +88,11 @@ export function CartePlat({ plat: p, ajouter, desactive, maintenant = new Date()
         <Text style={s.secondaire}>{libelleAllergenesPlat(p.allergenes)}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Pastille texte={etat.texte} ton={etat.ton} />{detail && <Text style={s.secondaire}>{detail}</Text>}</View>
       </Pressable>
-      <View style={s.photoPlat}>
-        <VignettePlat url={p.photoUrl} nom={p.nom} taille={104} illustrative={p.imageIllustrative === true} repereInteractif={!ouvrirDetail} />
+      {/* Essai du 29/11/2026 : sans photo, plus de grosse initiale ; le « + » seul, à droite du texte (comme les applis de livraison). */}
+      <View style={p.photoUrl ? s.photoPlat : s.plusSeul}>
+        {p.photoUrl ? <VignettePlat url={p.photoUrl} nom={p.nom} taille={104} illustrative={p.imageIllustrative === true} repereInteractif={!ouvrirDetail} /> : null}
         {/* Le « + » posé sur le coin de la photo : rond, contrasté, 44 px au moins. */}
-        <View style={s.plus}><Bouton titre={p.disponibilite === 'epuise' ? `${p.nom} épuisé` : !commandable ? `${p.nom} : ${motif ?? 'commande indisponible'}` : `Ajouter ${p.nom} au panier`} icone="plus" iconeSeule variante={bloque ? 'contour' : 'plein'} disabled={bloque} onPress={ajouter} /></View>
+        <View style={p.photoUrl ? s.plus : undefined}><Bouton titre={p.disponibilite === 'epuise' ? `${p.nom} épuisé` : !commandable ? `${p.nom} : ${motif ?? 'commande indisponible'}` : `Ajouter ${p.nom} au panier`} icone="plus" iconeSeule variante={bloque ? 'contour' : 'plein'} disabled={bloque} onPress={ajouter} /></View>
       </View>
     </View>
     {!commandable && p.disponibilite !== 'epuise' && motif && <View style={s.motif} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nom="horloge" taille={16} couleur={c.avertissement} /><Text style={s.motifTexte}>{motif}</Text></View>}
@@ -106,7 +111,7 @@ const s = StyleSheet.create({
   heroRetour: { position: 'absolute', left: 14, top: 14, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface },
   plat: { paddingVertical: 14, gap: 10, borderBottomWidth: 1, borderBottomColor: c.bordure },
   photoPlat: { width: 104, height: 104 },
-  plus: { position: 'absolute', right: -6, bottom: -6, borderRadius: 999, backgroundColor: c.surface },
+  plus: { position: 'absolute', right: -6, bottom: -6, borderRadius: 999, backgroundColor: c.surface }, plusSeul: { justifyContent: 'center' },
   nom: { color: c.encre, fontFamily: polices.texte, fontSize: 16, fontWeight: '800', lineHeight: 21 },
   description: { color: c.secondaire, fontFamily: polices.texte, fontSize: 14, lineHeight: 20 },
   prix: { color: c.encre, fontFamily: polices.texte, fontSize: 15, fontWeight: '800' },

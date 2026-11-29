@@ -48,6 +48,11 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
   const [email,setEmail]=useState(''); const [motDePasse,setMotDePasse]=useState('');
   const [connectee,setConnectee]=useState(false); const [profil,setProfil]=useState<ResumeCompte|null>(null);
   const [attente,setAttente]=useState(true); const [erreur,setErreur]=useState<string|null>(null); const [message,setMessage]=useState('');
+  // Essai du 29/11/2026 : un simple refus d'identifiants ne doit montrer ni « Relire la session protégée » ni « Effacer la session » (boutons de panne de session).
+  const [refusIdentifiants,setRefusIdentifiants]=useState(false);
+  useEffect(()=>{if(!erreur)setRefusIdentifiants(false);},[erreur]);
+  // Un message d'erreur ne suit pas la personne d'un onglet à l'autre.
+  useEffect(()=>{setErreur(null);setMessage('');},[vue]);
   const revision=useRef(0);const lectures=useRef(0);
   // Défilement vers la carte de suivi quand on l'ouvre (elle est sous la liste des commandes) ; jamais pendant la relecture automatique.
   const defilement=useRef<ScrollView>(null);const defilerVersSuivi=useRef(false);
@@ -286,7 +291,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
     {choixVisiteur&&<Action titre="Continuer sans compte" variante="texte" disabled={attente} agir={fermerFormulaire}/>}
     {(connectee?vue==='compte':formulaireOuvert)&&<Text style={s.texte}>{Platform.OS==='web'?'Dans cet aperçu web, votre session reste en mémoire : recharger ou fermer la page vous déconnecte.':'Votre session est protégée par le coffre du téléphone. Votre mot de passe n’est pas conservé.'}</Text>}
     {attente&&<><ActivityIndicator color={c.action}/><Text accessibilityLiveRegion="polite" style={s.texte}>Connexion à Speedfood…</Text></>}
-    {erreur&&<Text accessibilityRole="alert" style={s.texte}>{erreur}</Text>}{message!==''&&<Text accessibilityLiveRegion="polite" style={s.texte}>{message}</Text>}
+    {erreur&&!(!connectee&&formulaireOuvert&&acces==='connexion')&&<Text accessibilityRole="alert" style={s.texte}>{erreur}</Text>}{message!==''&&<Text accessibilityLiveRegion="polite" style={s.texte}>{message}</Text>}
     {formulaireOuvert&&acces==='inscription'?<>
       {/* Inscription en un geste : Google (ou Facebook) crée le compte client au premier passage, sans mot de passe à retenir. */}
       {(sociaux.has('google')||sociaux.has('facebook'))&&<View style={{gap:10}}>
@@ -306,12 +311,13 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
       <Text style={s.texte}>{vue==='commandes'?'Connectez-vous pour retrouver toutes vos commandes, les annuler ou régler.':'Connectez-vous avec votre compte Speedfood.'}</Text>
       <Text style={s.texte}>Adresse e-mail</Text><TextInput accessibilityLabel="Adresse e-mail" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!attente} style={s.champ}/>
       <Text style={s.texte}>Mot de passe</Text><ChampMotDePasse etiquette="Mot de passe" valeur={motDePasse} changer={setMotDePasse} autoComplete="current-password" editable={!attente} style={s.champ}/>
-      <Action titre="Me connecter" disabled={attente||!email.trim()||!motDePasse} agir={()=>{const demande=gestion.connecter(email,motDePasse);setEmail('');setMotDePasse('');void executer(async()=>{await demande;setProfil(await gestion.espace());});}}/>
+      <Action titre="Me connecter" disabled={attente||!email.trim()||!motDePasse} agir={()=>{const demande=gestion.connecter(email.trim(),motDePasse);setMotDePasse('');setRefusIdentifiants(false);void executer(async()=>{try{await demande;}catch(e){setRefusIdentifiants(true);throw e;}setEmail('');setProfil(await gestion.espace());});}}/>
+      {erreur&&<Text accessibilityRole="alert" style={s.erreurFormulaire}>{erreur}</Text>}
       <Action titre="Mot de passe oublié ?" variante="texte" disabled={attente} agir={()=>{setErreur(null);setAcces('oubli');}}/>
       <Action titre="Créer un compte" variante="contour" disabled={attente} agir={()=>{setErreur(null);setAcces('inscription');}}/>
       {formulaireVisiteur&&!pourCommander&&<Action titre="Changer d’espace" variante="texte" disabled={attente} agir={changerEspace}/>}
       {pourCommander&&revenirCommande&&<Action titre="Revenir à ma commande" icone="retour" variante="texte" disabled={attente} agir={revenirCommande}/>}
-      {erreur&&<Action titre="Relire la session protégée" secondaire disabled={attente} agir={()=>{restauration=null;void executer(async()=>{await gestion.restaurer();if(gestion.connectee)setProfil(await gestion.espace());});}}/>}
+      {erreur&&!refusIdentifiants&&<Action titre="Relire la session protégée" secondaire disabled={attente} agir={()=>{restauration=null;void executer(async()=>{await gestion.restaurer();if(gestion.connectee)setProfil(await gestion.espace());});}}/>}
     </>):<>
       {vue==='compte'&&<>
       <View style={s.profilTete}><View style={s.avatar}><Text style={s.avatarTexte}>{(profil?.pseudo??'S').trim().charAt(0).toUpperCase()||'S'}</Text></View><View style={{flex:1,gap:2}}><Text accessibilityRole="header" style={s.nom}>{profil?.pseudo??'Compte connecté'}</Text>{profil?(profil.pseudo?null:<Text style={s.secondaire}>Profil à compléter sur le site</Text>):<Text style={s.secondaire}>Votre espace n’a pas encore pu être lu.</Text>}</View></View>
@@ -351,7 +357,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
       <Action titre="Me déconnecter de cet appareil" icone="deconnexion" variante="contour" disabled={attente} agir={()=>{setProfil(null);effacerLectures();void executer(async()=>{const r=await gestion.deconnecter();setMessage((r.distanteConfirmee?'Vous êtes déconnecté sur cet appareil.':'Session effacée sur cet appareil. La révocation distante n’a pas pu être confirmée.')+' Vos commandes restent consultables dans l’onglet Commandes ; « Oublier les commandes de cet appareil » (Paramètres) les efface.');});}}/>
       </>}
     </>}
-    {erreur&&<Action titre="Effacer la session de cet appareil" variante="danger" disabled={attente} agir={()=>{setProfil(null);void executer(async()=>{const r=await gestion.deconnecter();setMessage(r.distanteConfirmee?'Session locale effacée.':'Session locale effacée ; révocation distante non confirmée.');});}}/>}
+    {erreur&&!refusIdentifiants&&<Action titre="Effacer la session de cet appareil" variante="danger" disabled={attente} agir={()=>{setProfil(null);void executer(async()=>{const r=await gestion.deconnecter();setMessage(r.distanteConfirmee?'Session locale effacée.':'Session locale effacée ; révocation distante non confirmée.');});}}/>}
     {vue==='compte'&&!pourCommander&&parametres&&<ParametresReel connectee={connectee} ouvrirVisite={parametres.ouvrirVisite} oublierCommandes={parametres.oublierCommandes} sessionTerminee={()=>{setConnectee(gestion.connectee);setProfil(null);effacerLectures();setErreur('Votre session a pris fin. Reconnectez-vous.');}}/>}
     <Text style={s.secondaire}>Vous pouvez commander {PHRASE_MODES_COMMANDE} depuis le panier lorsque vous êtes connecté.</Text>
   </ScrollView>;
@@ -382,4 +388,5 @@ const s=StyleSheet.create({ligneTitre:{flexDirection:'row',alignItems:'center',g
   profilTete:{flexDirection:'row',alignItems:'center',gap:14},avatar:{width:56,height:56,borderRadius:28,backgroundColor:c.mangue,alignItems:'center',justifyContent:'center'},avatarTexte:{fontFamily:polices.titre,fontSize:24,color:c.encre},
   tuiles:{flexDirection:'row',gap:10},tuile:{flex:1,minHeight:84,alignItems:'center',justifyContent:'center',gap:6,padding:10,borderRadius:16,borderWidth:1,borderColor:c.bordure,backgroundColor:c.surface},tuileTexte:{fontFamily:polices.texte,fontSize:14,fontWeight:'800',color:c.encre,textAlign:'center'},
   separateur:{fontFamily:polices.texte,fontSize:13,color:c.secondaire,textAlign:'center'},
+  erreurFormulaire:{fontFamily:polices.texte,fontSize:15,fontWeight:'700',color:c.danger,textAlign:'center'},
 });

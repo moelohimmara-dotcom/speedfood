@@ -16,7 +16,7 @@ test('accueil : les restaurants ouverts d’abord, les fermés ensuite, l’ordr
 
 test('accueil : « Commander à … » montre le quartier choisi, sinon toute la ville', () => {
   assert.equal(lieuLivraison({ id: 'Kipé', nom: 'Kipé', parDefaut: true }), 'Kipé');
-  assert.equal(lieuLivraison(null), 'Tout Conakry');
+  assert.equal(lieuLivraison(null), 'Toutes les zones');
 });
 
 test('accueil : en-tête du lieu, plus de grand titre ni de compteur technique, cartes refondues', () => {

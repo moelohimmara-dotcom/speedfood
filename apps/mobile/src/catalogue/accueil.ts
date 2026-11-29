@@ -34,7 +34,17 @@ export function nombreParZone(restaurants: readonly RestaurantPublic[], zones: r
 }
 export const libelleZone = (zone: ZoneLivraison | null): string => `Zone : ${zone?.nom ?? 'toutes'} · Changer`;
 /** En-tête de l'accueil (« Commander à … ») : le quartier choisi, sinon toute la ville. */
-export const lieuLivraison = (zone: ZoneLivraison | null): string => zone?.nom ?? 'Tout Conakry';
+/** Sans zone choisie, la liste couvre tout le catalogue (Conakry ET les autres villes) : « Toutes les zones », comme dans le choix du quartier. */
+/**
+ * Photo de chaque rond de cuisine (essai du 29/11/2026 : une lettre seule ne disait rien) : la couverture du premier restaurant de cette cuisine qui en a une.
+ * Pas de photo : le rond garde l'initiale.
+ */
+export function photosCuisines(liste: readonly { categorie?: string | null; couvertureUrl?: string | null }[]): Map<string, string> {
+  const photos = new Map<string, string>();
+  for (const r of liste) if (r.categorie && r.couvertureUrl && !photos.has(r.categorie)) photos.set(r.categorie, r.couvertureUrl);
+  return photos;
+}
+export const lieuLivraison = (zone: ZoneLivraison | null): string => zone?.nom ?? 'Toutes les zones';
 /**
  * Accueil refondu (29/11/2026) : les restaurants ouverts d'abord, en grandes cartes ; les fermés ensuite, en lignes compactes.
  * L'ordre reçu (déjà trié par `ordonnerRestaurants`) est gardé dans chaque groupe ; un restaurant ouvert mais en pause reste avec les ouverts.

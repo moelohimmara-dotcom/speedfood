@@ -23,6 +23,10 @@ async function marquerAccueilVu(): Promise<void> {
  * puis « Qui êtes-vous ? ». Le choix dépose une orientation que le catalogue prend pour ouvrir la création de compte ou la connexion, puis l'espace du profil.
  * Jamais affiché à une personne déjà connectée ; vu une fois par appareil.
  */
+/** « Visite guidée » (accueil et Paramètres) rejoue CETTE visite de quatre écrans, plus l'ancienne visite de deux écrans (essai du 29/11/2026). */
+let rejouer: (() => void) | null = null;
+export function rejouerAccueil(): boolean { if (!rejouer) return false; rejouer(); return true; }
+
 export function AccueilPremierLancement() {
   const [visible, setVisible] = useState(false);
   const [etape, setEtape] = useState<'visite' | 'choix'>('visite');
@@ -30,6 +34,11 @@ export function AccueilPremierLancement() {
   const [profilOuvert, setProfilOuvert] = useState<ProfilAccueil | null>(null);
   const reduit = useMouvementReduit();
   const apparition = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    rejouer = () => { setEtape('visite'); setPage(0); setProfilOuvert(null); apparition.setValue(1); setVisible(true); };
+    return () => { rejouer = null; };
+  }, [apparition]);
 
   useEffect(() => {
     let actif = true;

@@ -7,7 +7,7 @@ import { ouvrirStockageCacheCatalogue } from './cache-catalogue-natif';
 import { chiffrer, type PanierReel } from './panier-reel';
 import { libelleRecommande, trouverMemo, type MemoCommande } from './recommande';
 import * as SecureStore from 'expo-secure-store';
-import { CLE_ZONE_ACCUEIL, FILTRES, categoriesDisponibles, filtrerRestaurants, lieuLivraison, nombreParZone, repartirAccueil, restaurantsDansZone, zoneEffective, zonesDisponibles, type IdFiltre } from './accueil';
+import { CLE_ZONE_ACCUEIL, FILTRES, categoriesDisponibles, filtrerRestaurants, lieuLivraison, nombreParZone, photosCuisines, repartirAccueil, restaurantsDansZone, zoneEffective, zonesDisponibles, type IdFiltre } from './accueil';
 import { ChoixZone } from './ChoixZone';
 import { ouvrirCommandesEnvoyees } from '../stockage/commandes-envoyees';
 import { couleurs as c, dureeMouvement, durees, polices } from '../design/tokens';
@@ -39,6 +39,7 @@ import { etatPourOnglet, ongletActif, type IdOnglet } from './onglets';
 import { lireLienProfond } from '../connexion/liens-profonds';
 import { abonnerLienEnAttente, prendreLienEnAttente } from '../connexion/lien-en-attente';
 import { VisiteGuidee } from '../connexion/VisiteReel';
+import { rejouerAccueil } from '../accueil/AccueilPremierLancement';
 import { LEGENDE_A_CONFIRMER, commandabilite, motifNonCommandable, nombreAConfirmer, ordonnerPlats, ordonnerRestaurants } from './parcours-client';
 import { CandidatureReel } from '../connexion/CandidatureReel';
 import { useMaintenant } from './useMaintenant';
@@ -63,6 +64,8 @@ export function CatalogueReel() {
   const [commandeOuverte, setCommandeOuverte] = useState(false);
   const [aideOuverte, setAideOuverte] = useState(false);
   const [visiteOuverte, setVisiteOuverte] = useState(false);
+  /** La visite de bienvenue (quatre écrans) ; l'ancienne visite ne sert plus que si elle n'est pas montée. */
+  function ouvrirVisite() { if (!rejouerAccueil()) setVisiteOuverte(true); }
   const [candidatureOuverte, setCandidatureOuverte] = useState(false);
   // Orientation choisie à l'accueil (« Qui êtes-vous ? ») : ouvre « Mon compte » sur la création de compte ou la connexion ; gardée jusqu'à ce que « Mon compte » l'ait traitée (confirmation d'e-mail comprise).
   const [orientation, setOrientation] = useState<OrientationAccueil | null>(null);
@@ -75,6 +78,8 @@ export function CatalogueReel() {
   }, []);
   const [demandeCompte, setDemandeCompte] = useState<{ reference: string | null; espaceRestaurateur?: boolean } | null>(null);
   const [messagePanier, setMessagePanier] = useState('');
+  // Essai du 29/11/2026 : « X ajouté à votre panier » est un avis passager (la barre rouge reste) ; il ne doit pas rester en haut de l'accueil.
+  useEffect(() => { if (messagePanier === '') return; const t = setTimeout(() => setMessagePanier(''), 5000); return () => clearTimeout(t); }, [messagePanier]);
   const [messageNotifications, setMessageNotifications] = useState('');
   function voirPanier() { setPanierOuvert(true); void panier.recharger(); }
   /** Refonte du 29/11/2026 : depuis le menu, la barre rouge ouvre directement « Votre commande » (plats modifiables, adresse, paiement, envoi) après relecture des prix. */
@@ -238,7 +243,7 @@ export function CatalogueReel() {
   const rechercheArticles = useRechercheArticles(recherche);
   const personnalisation = usePersonnalisation(recherche.trim().length >= 2);
   const resultatPerso = useMemo(() => (rechercheArticles.resultat ? personnaliser(rechercheArticles.resultat, personnalisation.contexte) : null), [rechercheArticles.resultat, personnalisation.contexte]);
-  function retour() { generation.current++; setCharge(false); setErreur(null); setSelection(null); setMenu(null); relireFavoris(); }
+  function retour() { generation.current++; setCharge(false); setErreur(null); setSelection(null); setMenu(null); setMessagePanier(''); relireFavoris(); }
   useEffect(() => {
     if (!selection || Platform.OS === 'web') return;
     const abonnement = BackHandler.addEventListener('hardwareBackPress', () => { retour(); return true; });
@@ -254,6 +259,7 @@ export function CatalogueReel() {
   const zones = zonesDisponibles(restaurants);
   const zone = zoneEffective(zones, choixZone);
   const cuisines = categoriesDisponibles(restaurantsDansZone(restaurants, zone));
+  const photosDesCuisines = useMemo(() => photosCuisines(restaurantsDansZone(restaurants, zone)), [restaurants, zone]);
   const filtrees = ordonnerRestaurants(filtrerRestaurants(restaurantsDansZone(restaurants, zone), recherche, filtre, cuisineChoisie));
   const visibles = favorisSeulement ? filtrees.filter(r => favorisIds.has(r.id)) : filtrees;
   // Refonte du parcours client (29/11/2026) : les restaurants ouverts d'abord, en grandes cartes photo ; les fermés ensuite, regroupés en lignes compactes.
@@ -312,7 +318,7 @@ export function CatalogueReel() {
     </View> : selection && surRestaurants ? null : <View style={s.entete}>
       <Image source={require('../../assets/images/speedfood.png')} style={{ width: 36, height: 36 }} /><Text style={s.marque}>Speedfood</Text>
       <Pressable accessibilityRole="button" accessibilityLabel="Aide et contact" onPress={() => setAideOuverte(true)} style={s.rondEntete}><Icone nom="message" taille={22} couleur={c.encre} /></Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="Visite guidée" onPress={() => setVisiteOuverte(true)} style={s.rondEntete}><Icone nom="info" taille={22} couleur={c.encre} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Visite guidée" onPress={ouvrirVisite} style={s.rondEntete}><Icone nom="info" taille={22} couleur={c.encre} /></Pressable>
     </View>}
     {surRestaurants && ageHorsLigne !== null && <View accessibilityRole="alert" style={s.bandeauHorsLigne}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
@@ -326,7 +332,7 @@ export function CatalogueReel() {
     <ScrollView ref={defilementCatalogue} style={surRestaurants ? { flex: 1 } : { display: 'none' }} contentContainerStyle={s.contenu} keyboardShouldPersistTaps="handled" scrollEventThrottle={64} onScroll={e => { if (!menu) return; const y = e.nativeEvent.contentOffset.y + 24; let lue: string | null = null; for (const g of groupesMenu) { const p = positionsSections.current[g.titre]; if (p !== undefined && p <= y) lue = g.titre; } if (lue !== null && lue !== sectionLue) setSectionLue(lue); }}>
       {selection && <HeroFiche url={(menu?.restaurant.photoUrl ?? selection.photoUrl) ?? selection.couvertureUrl ?? null} nom={titreRestaurant?.nom ?? selection.nom} retour={retour} />}
       {selection && <View style={s.ligneTitreFiche}><Text accessibilityRole="header" style={[s.titre, { flex: 1 }]}>{titreRestaurant?.nom ?? selection.nom}</Text><FavoriFiche restaurantId={selection.id} nom={titreRestaurant?.nom ?? selection.nom ?? 'ce restaurant'} version={compteOuvert ? 1 : 0} ouvrirCompte={() => setCompteOuvert(true)} /></View>}
-      {panier.statut !== '' && <Text accessibilityLiveRegion="polite" style={s.secondaire}>{panier.statut}</Text>}
+      {panier.statut !== '' && panier.statut !== 'Panier enregistré sur cet appareil' && <Text accessibilityLiveRegion="polite" style={s.secondaire}>{panier.statut}</Text>}
       {panier.erreur && <><Text accessibilityRole="alert" style={s.texte}>{panier.erreur}</Text><Action titre="Réessayer l’enregistrement du panier" agir={panier.reessayer} icone="actualiser" secondaire /></>}
       {messagePanier !== '' && <Text accessibilityRole="alert" style={s.texte}>{messagePanier}</Text>}
       {messageNotifications !== '' && <Text accessibilityLiveRegion="polite" style={s.secondaire}>{messageNotifications}</Text>}
@@ -338,7 +344,7 @@ export function CatalogueReel() {
       {!selection && enCours.commande !== null && <CarteCommandeEnCours commande={enCours.commande} suivre={voirCommandeEnCours} />}
       {!selection && <>
         <View style={s.rechercheBoite}><Icone nom="recherche" taille={20} couleur={c.secondaire} /><TextInput accessibilityLabel="Rechercher un plat, un restaurant, un quartier ou une cuisine" placeholder="Plat, restaurant, cuisine…" placeholderTextColor={c.secondaire} value={recherche} onChangeText={setRecherche} style={s.rechercheChamp} /></View>
-        {cuisines.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangeeCuisines}>{[null, ...cuisines].map(cuisine => { const choisie = cuisineChoisie === cuisine; const nom = cuisine ?? 'Tout'; return <Pressable key={nom} accessibilityRole="button" accessibilityLabel={cuisine === null ? 'Toutes les cuisines' : `Cuisine ${cuisine}`} accessibilityState={{ selected: choisie }} onPress={() => setCuisineChoisie(cuisine === null || choisie ? null : cuisine)} style={s.cuisine}><View style={[s.cuisineRond, choisie && s.cuisineRondChoisi]}><Text style={s.cuisineInitiale}>{nom.charAt(0).toUpperCase()}</Text></View><Text style={[s.cuisineNom, choisie && { fontWeight: '800' }]} numberOfLines={2}>{nom}</Text></Pressable>; })}</ScrollView>}
+        {cuisines.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangeeCuisines}>{[null, ...cuisines].map(cuisine => { const choisie = cuisineChoisie === cuisine; const nom = cuisine ?? 'Tout'; return <Pressable key={nom} accessibilityRole="button" accessibilityLabel={cuisine === null ? 'Toutes les cuisines' : `Cuisine ${cuisine}`} accessibilityState={{ selected: choisie }} onPress={() => setCuisineChoisie(cuisine === null || choisie ? null : cuisine)} style={s.cuisine}><View style={[s.cuisineRond, choisie && s.cuisineRondChoisi]}>{cuisine === null ? <Icone nom="restaurant" taille={26} couleur={choisie ? c.encre : c.actionTeinteTexte} /> : photosDesCuisines.get(cuisine) ? <Image source={{ uri: photosDesCuisines.get(cuisine) }} accessible={false} resizeMode="cover" style={s.cuisinePhoto} /> : <Text style={s.cuisineInitiale}>{nom.charAt(0).toUpperCase()}</Text>}</View><Text style={[s.cuisineNom, choisie && { fontWeight: '800' }]} numberOfLines={2}>{nom}</Text></Pressable>; })}</ScrollView>}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center', paddingVertical: 2 }}>{FILTRES.map(f => <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: filtre === f.id }} onPress={() => setFiltre(f.id)} style={[s.puce, filtre === f.id && s.puceChoisie]}><Text style={[s.puceTexte, filtre === f.id && s.puceTexteChoisi]}>{f.libelle}</Text></Pressable>)}{favorisIds.size > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Mes favoris" accessibilityState={{ selected: favorisSeulement }} onPress={() => setFavorisSeulement(v => !v)} style={[s.puce, favorisSeulement && s.puceChoisie]}><Text style={[s.puceTexte, favorisSeulement && s.puceTexteChoisi]}>Mes favoris</Text></Pressable>}</ScrollView>
         {recherche.trim() === '' && <View style={s.bandeauPaiement}><View style={{ flex: 1, gap: 2 }}><Text style={s.bandeauPaiementTitre}>Vous payez après confirmation</Text><Text style={s.bandeauPaiementTexte}>Orange Money, MTN MoMo ou espèces, une fois que le restaurant a accepté.</Text></View><Icone nom="coche" taille={30} couleur={c.encre} /></View>}
         {recherche.trim().length >= 2 && <ResultatsRecherche etat={rechercheArticles.etat} resultat={resultatPerso} saisie={rechercheArticles.saisieRetenue} ouvrir={ouvrirDepuisRecherche} perso={personnalisation} />}
@@ -349,7 +355,7 @@ export function CatalogueReel() {
         {accueilListe.ouverts.length === 0 && accueilListe.fermes.length > 0 && entete.ligne !== null && <View style={s.note}><Text style={s.texte}>{entete.ligne} Vous pouvez déjà parcourir les menus.</Text></View>}
         {accueilListe.fermes.length > 0 && <Text accessibilityRole="header" style={[s.titreSection, s.titreFermes]}>Fermés pour le moment</Text>}
         {accueilListe.fermes.map(r => <CarteRestaurantAccueil key={'ferme-' + r.id} variante="compacte" restaurant={r} maintenant={maintenant} ouvrir={() => ouvrir(r)} />)}
-        {!charge && !erreur && visibles.length === 0 && !(resultatPerso?.restaurants.length) && <Text style={s.texte}>{restaurants.length ? 'Aucun restaurant ne correspond à votre recherche.' : 'Aucun restaurant disponible au catalogue pour le moment.'}</Text>}
+        {!charge && !erreur && visibles.length === 0 && !(resultatPerso?.restaurants.length) && !(recherche.trim().length >= 2 && rechercheArticles.etat === 'chargement') && <Text style={s.texte}>{restaurants.length ? 'Aucun restaurant ne correspond à votre recherche.' : 'Aucun restaurant disponible au catalogue pour le moment.'}</Text>}
         {chargeSuite ? <View accessibilityLiveRegion="polite" style={s.chargeSuite}><ActivityIndicator color={c.action} /><Text style={s.secondaire}>Chargement d’autres restaurants…</Text></View>
           : suivant && <Action titre="Charger plus de restaurants" disabled={charge} agir={() => { void charger(null, suivant); }} icone="plus" secondaire />}
       </>}
@@ -374,7 +380,7 @@ export function CatalogueReel() {
       </Pressable>
     </Animated.View>}
     <PanierReelVue enModal={false} information={messageRecommande} ouvert={onglet === 'panier'} fermer={() => setPanierOuvert(false)} parcourir={() => { choisirOnglet('restaurants'); if (selection) retour(); }} etat={panier} commander={() => { setPanierOuvert(false); setCommandeOuverte(true); }} />
-    <CompteReel revenirCommande={() => { setOrientation(null); setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); }} ouvrirCommandes={() => choisirOnglet('commandes')} orientation={orientation} orientationTraitee={() => { const reprendre = orientation?.reprise === 'commande'; setOrientation(null); if (reprendre) { setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); } }} ouvrirAide={() => setAideOuverte(true)} remonter={remonterCompte} enModal={false} vue={onglet === 'commandes' ? 'commandes' : 'compte'} ouvert={onglet === 'compte' || onglet === 'commandes'} fermer={() => { setCompteOuvert(false); setDemandeCompte(null); }} demande={demandeCompte} recommander={{ references: new Set(memos.map(m => m.reference)), lancer: lancerRecommande }} ouvrirCandidature={() => setCandidatureOuverte(true)} parametres={{ ouvrirVisite: () => setVisiteOuverte(true), oublierCommandes: async () => { const m = await ouvrirCommandesEnvoyees(); await m.oublier(); setMemos([]); await gestion.oublierCommandesAppareil(); } }} />
+    <CompteReel revenirCommande={() => { setOrientation(null); setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); }} ouvrirCommandes={() => choisirOnglet('commandes')} orientation={orientation} orientationTraitee={() => { const reprendre = orientation?.reprise === 'commande'; setOrientation(null); if (reprendre) { setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); } }} ouvrirAide={() => setAideOuverte(true)} remonter={remonterCompte} enModal={false} vue={onglet === 'commandes' ? 'commandes' : 'compte'} ouvert={onglet === 'compte' || onglet === 'commandes'} fermer={() => { setCompteOuvert(false); setDemandeCompte(null); }} demande={demandeCompte} recommander={{ references: new Set(memos.map(m => m.reference)), lancer: lancerRecommande }} ouvrirCandidature={() => setCandidatureOuverte(true)} parametres={{ ouvrirVisite, oublierCommandes: async () => { const m = await ouvrirCommandesEnvoyees(); await m.oublier(); setMemos([]); await gestion.oublierCommandesAppareil(); } }} />
     <BarreOnglets actif={onglet} articles={nombreArticles} commandeEnCours={enCours.commande !== null} choisir={choisirOnglet} />
     <CommandeReelle ajouterPlats={() => { setCommandeOuverte(false); setPanierOuvert(false); }} ouvert={commandeOuverte} surVerrou={v => { commandeVerrouillee.current = v; ouvertureSuivi.verrouillageChange(); ouvertureResto.verrouillageChange(); ouvertureReservations.verrouillageChange(); }} fermer={() => { setCommandeOuverte(false); setPanierOuvert(true); void panier.recharger(); }} etat={panier}
       ouvrirCompte={() => { setCommandeOuverte(false); setDemandeCompte(null); setOrientation({ profil: 'client', action: 'existant', reprise: 'commande' }); setCompteOuvert(true); }}
@@ -405,7 +411,7 @@ const s = StyleSheet.create({
   ligneTitreFiche: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   enteteAccueil: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: c.surface, borderBottomWidth: 1, borderBottomColor: c.bordure },
   lieu: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }, lieuSurtitre: { color: c.secondaire, fontFamily: polices.texte, fontSize: 12, fontWeight: '600' }, lieuTexte: { color: c.encre, fontFamily: polices.texte, fontSize: 17, fontWeight: '800' },
-  rangeeCuisines: { gap: 12, paddingVertical: 2 }, cuisine: { width: 72, alignItems: 'center', gap: 6 }, cuisineRond: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: c.actionTeinte, borderWidth: 2, borderColor: 'transparent' }, cuisineRondChoisi: { backgroundColor: c.mangue, borderColor: c.encre }, cuisineInitiale: { color: c.actionTeinteTexte, fontFamily: polices.titre, fontSize: 22 }, cuisineNom: { color: c.encre, fontFamily: polices.texte, fontSize: 12, textAlign: 'center', lineHeight: 15 },
+  rangeeCuisines: { gap: 12, paddingVertical: 2 }, cuisine: { width: 72, alignItems: 'center', gap: 6 }, cuisineRond: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: c.actionTeinte, borderWidth: 2, borderColor: 'transparent', overflow: 'hidden' }, cuisinePhoto: { width: 56, height: 56, borderRadius: 28 }, cuisineRondChoisi: { backgroundColor: c.mangue, borderColor: c.encre }, cuisineInitiale: { color: c.actionTeinteTexte, fontFamily: polices.titre, fontSize: 22 }, cuisineNom: { color: c.encre, fontFamily: polices.texte, fontSize: 12, textAlign: 'center', lineHeight: 15 },
   puce: { minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: c.contour, backgroundColor: c.surface, justifyContent: 'center' }, puceChoisie: { backgroundColor: c.encre, borderColor: c.encre }, puceTexteChoisi: { color: c.surface, fontWeight: '800' },
   bandeauPaiement: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: c.mangue }, bandeauPaiementTitre: { color: c.encre, fontFamily: polices.titre, fontSize: 18 }, bandeauPaiementTexte: { color: c.encre, fontFamily: polices.texte, fontSize: 13, lineHeight: 18 },
   teteSection: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: 4 }, compteSection: { color: c.secondaire, fontFamily: polices.texte, fontSize: 13, fontWeight: '600' }, titreFermes: { color: c.secondaire, fontSize: 20 },
