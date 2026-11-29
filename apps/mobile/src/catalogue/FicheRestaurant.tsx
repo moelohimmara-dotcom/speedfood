@@ -106,7 +106,7 @@ const s = StyleSheet.create({
   heroRetour: { position: 'absolute', left: 14, top: 14, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface },
   plat: { paddingVertical: 14, gap: 10, borderBottomWidth: 1, borderBottomColor: c.bordure },
   photoPlat: { width: 104, height: 104 },
-  plus: { position: 'absolute', right: -6, bottom: -6 },
+  plus: { position: 'absolute', right: -6, bottom: -6, borderRadius: 999, backgroundColor: c.surface },
   nom: { color: c.encre, fontFamily: polices.texte, fontSize: 16, fontWeight: '800', lineHeight: 21 },
   description: { color: c.secondaire, fontFamily: polices.texte, fontSize: 14, lineHeight: 20 },
   prix: { color: c.encre, fontFamily: polices.texte, fontSize: 15, fontWeight: '800' },

@@ -22,7 +22,8 @@ test('accueil : « Commander à … » montre le quartier choisi, sinon toute la
 test('accueil : en-tête du lieu, plus de grand titre ni de compteur technique, cartes refondues', () => {
   const cat = lire('catalogue/CatalogueReel.tsx');
   assert.match(cat, /<Text style=\{s\.lieuSurtitre\}>Commander à<\/Text>/);
-  assert.match(cat, /\{selection && <Text accessibilityRole="header" style=\{s\.titre\}>/, 'le grand titre ne sert plus qu’à la fiche');
+  assert.match(cat, /\{selection && <View style=\{s\.ligneTitreFiche\}><Text accessibilityRole="header" style=\{\[s\.titre, \{ flex: 1 \}\]\}>/, 'le grand titre ne sert plus qu’à la fiche, avec le favori sur la même ligne');
+  assert.match(cat, /selection && surRestaurants \? null : <View style=\{s\.entete\}>/, 'pas de barre « Speedfood » sur la fiche : la photo porte le retour');
   assert.doesNotMatch(cat, /restaurant\{visibles\.length > 1 \? 's' : ''\} sur \{restaurants\.length\}/, 'plus de « 6 restaurants sur 61 »');
   assert.match(cat, /<CarteRestaurantAccueil key=\{'ouvert-' \+ r\.id\}/);
   assert.match(cat, /variante="compacte"/);
