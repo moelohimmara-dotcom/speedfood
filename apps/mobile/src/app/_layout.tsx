@@ -53,7 +53,8 @@ export default function Layout() {
   if (!chargees && !erreur) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.fond }}><Text>Speedfood</Text></View>;
   // Premier branchement réel en lecture. Aucun écran démo ni stockage démo monté.
   // Intro du logo par-dessus le catalogue déjà monté : elle ne bloque ni ne retarde les lectures.
-  return <SafeAreaProvider><SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.fond }}><StatusBar style="dark" /><BandeauMiseAJour /><CatalogueReel />{!introTerminee && <IntroLogo onTerminee={() => setIntroTerminee(true)} />}{introTerminee && <AccueilPremierLancement />}</SafeAreaView></SafeAreaProvider>;
+  // L'intro couvre toute la fenêtre (hors zone sûre) : son logo est centré exactement comme celui de l'écran de lancement Android.
+  return <SafeAreaProvider><View style={{ flex: 1, backgroundColor: c.fond }}><SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: c.fond }}><StatusBar style="dark" /><BandeauMiseAJour /><CatalogueReel />{introTerminee && <AccueilPremierLancement />}</SafeAreaView>{!introTerminee && <IntroLogo onTerminee={() => setIntroTerminee(true)} />}</View></SafeAreaProvider>;
 }
 /** Conservé pour retour arrière du démonstrateur, non monté par le catalogue réel. */
 export function LayoutDemonstration() {

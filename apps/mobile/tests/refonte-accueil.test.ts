@@ -39,9 +39,9 @@ test('carte de restaurant : ni délai ni frais inventés (connus seulement à la
 
 test('entrée : plus de « Qui êtes-vous ? », la visite mène droit aux restaurants', () => {
   const entree = lire('accueil/AccueilPremierLancement.tsx');
-  assert.match(entree, /if \(e\.versChoix\) \{ terminer\(\); return; \}/);
-  assert.match(entree, /<Bouton titre="Passer" variante="texte" onPress=\{terminer\} \/>/);
-  assert.match(entree, /'Voir les restaurants'/);
+  assert.match(entree, /if \(e\.versChoix\) \{ fermer\(\); return; \}/);
+  assert.match(entree, /<Bouton titre="Passer" variante="texte" onPress=\{fermer\} \/>/);
+  assert.match(entree, /libelleFinVisite\(rejouee\)/, '« Explorer les plats » au premier lancement, « Terminer la visite » rejouée (29/11/2026)');
 });
 
 test('lot 2 : fiche avec grande photo, catégories fixes qui suivent la lecture, plats photo à droite, barre panier rouge', () => {

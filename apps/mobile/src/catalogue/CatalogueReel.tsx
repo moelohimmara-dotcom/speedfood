@@ -44,7 +44,7 @@ import { rejouerAccueil } from '../accueil/AccueilPremierLancement';
 import { LEGENDE_A_CONFIRMER, commandabilite, motifNonCommandable, nombreAConfirmer, ordonnerPlats, ordonnerRestaurants } from './parcours-client';
 import { CandidatureReel } from '../connexion/CandidatureReel';
 import { useMaintenant } from './useMaintenant';
-import { abonnerOrientation, prendreOrientation } from '../accueil/orientation';
+import { abonnerCompteVisiteur, abonnerFinVisite, abonnerOrientation, prendreOrientation } from '../accueil/orientation';
 import type { OrientationAccueil } from '../accueil/parcours-accueil';
 import { enteteAccueil } from './accueil-vivant';
 import { useCommandeEnCours } from './useCommandeEnCours';
@@ -78,6 +78,13 @@ export function CatalogueReel() {
     const ouvrir = (o: OrientationAccueil) => { prendreOrientation(); setOrientation(o); setDemandeCompte(null); setCompteOuvert(true); };
     const deja = prendreOrientation(); if (deja) ouvrir(deja);
     return abonnerOrientation(ouvrir);
+  }, []);
+  // Visite guidée (29/11/2026) : « Je suis restaurateur ou livreur » ouvre « Mon compte » en visiteur, sélecteur en haut, sans espace choisi ;
+  // toute fin de visite remet « Mon compte » en haut pour la prochaine entrée.
+  useEffect(() => {
+    const finCompte = abonnerCompteVisiteur(() => { setOrientation(null); setDemandeCompte(null); setPanierOuvert(false); setCompteOuvert(true); setRemonterCompte(n => n + 1); });
+    const finVisite = abonnerFinVisite(() => setRemonterCompte(n => n + 1));
+    return () => { finCompte(); finVisite(); };
   }, []);
   const [demandeCompte, setDemandeCompte] = useState<{ reference: string | null; espaceRestaurateur?: boolean } | null>(null);
   const [messagePanier, setMessagePanier] = useState('');
@@ -383,7 +390,6 @@ export function CatalogueReel() {
       {/* Chargement initial ou d'un menu : en haut. La SUITE de la liste se charge en bas, à la place du bouton : la recherche et les filtres ne bougent plus. */}
       {/* Essai Android : l'indicateur de chargement au-dessus du champ déplaçait la recherche et les filtres (un toucher tombait sur le champ et rouvrait le clavier). Sur l'accueil, il est désormais SOUS les filtres. */}
       {charge && !chargeSuite && selection && <View accessibilityLiveRegion="polite" style={{ gap: 10, alignItems: 'center' }}><ActivityIndicator color={c.action} /><Text style={s.texte}>Chargement du menu…</Text></View>}
-      {charge && restaurants.length === 0 && !selection && <Squelette lignes={4} />}
       {!selection && enCours.commande !== null && <CarteCommandeEnCours commande={enCours.commande} suivre={voirCommandeEnCours} />}
       {!selection && <>
         <Text accessibilityRole="header" style={s.titreRecherche}>Qu’est-ce que vous cherchez ?</Text>
@@ -397,7 +403,9 @@ export function CatalogueReel() {
         {/* Pendant une recherche d'article, les offres ont leurs propres tris et filtres : les cuisines et filtres de restaurants s'effacent pour remonter les produits. */}
         {recherche.trim().length < 2 && cuisines.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangeeCuisines}>{[null, ...cuisines].map(cuisine => { const choisie = cuisineChoisie === cuisine; const nom = cuisine ?? 'Tout'; return <Pressable key={nom} accessibilityRole="button" accessibilityLabel={cuisine === null ? 'Toutes les cuisines' : `Cuisine ${cuisine}`} accessibilityState={{ selected: choisie }} onPress={() => setCuisineChoisie(cuisine === null || choisie ? null : cuisine)} style={s.cuisine}><View style={[s.cuisineRond, choisie && s.cuisineRondChoisi]}>{cuisine === null ? <Icone nom="restaurant" taille={26} couleur={choisie ? c.encre : c.actionTeinteTexte} /> : photosDesCuisines.get(cuisine) ? <Image source={{ uri: photosDesCuisines.get(cuisine) }} accessible={false} resizeMode="cover" style={s.cuisinePhoto} /> : <Text style={s.cuisineInitiale}>{nom.charAt(0).toUpperCase()}</Text>}</View><Text style={[s.cuisineNom, choisie && { fontWeight: '800' }]} numberOfLines={2}>{nom}</Text></Pressable>; })}</ScrollView>}
         {recherche.trim().length < 2 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center', paddingVertical: 2 }}>{FILTRES.map(f => <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: filtre === f.id }} onPress={() => setFiltre(f.id)} style={[s.puce, filtre === f.id && s.puceChoisie]}><Text style={[s.puceTexte, filtre === f.id && s.puceTexteChoisi]}>{f.libelle}</Text></Pressable>)}{favorisIds.size > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Mes favoris" accessibilityState={{ selected: favorisSeulement }} onPress={() => setFavorisSeulement(v => !v)} style={[s.puce, favorisSeulement && s.puceChoisie]}><Text style={[s.puceTexte, favorisSeulement && s.puceTexteChoisi]}>Mes favoris</Text></Pressable>}</ScrollView>}
+        {/* Premier chargement : l'accueil est déjà utilisable (recherche en haut) ; l'attente s'affiche SOUS la recherche et les filtres, sans les déplacer (29/11/2026). */}
         {charge && !chargeSuite && <View accessibilityLiveRegion="polite" style={s.chargeSuite}><ActivityIndicator color={c.action} /><Text style={s.secondaire}>Chargement des restaurants…</Text></View>}
+        {charge && restaurants.length === 0 && <Squelette lignes={4} />}
         {recherche.trim() === '' && budget === null && <View style={s.bandeauPaiement}><View style={{ flex: 1, gap: 2 }}><Text style={s.bandeauPaiementTitre}>Vous payez après confirmation</Text><Text style={s.bandeauPaiementTexte}>Orange Money, MTN MoMo ou espèces, une fois que le restaurant a accepté.</Text></View><Icone nom="coche" taille={30} couleur={c.encre} /></View>}
         {recherche.trim().length >= 2 && <ResultatsOffres etatIndex={rechercheArticles.etat} index={rechercheArticles.index} saisie={rechercheArticles.saisieRetenue} perso={resultatPerso} ecartes={ecartes} repere={repere} position={personnalisation.contexte.position} etat={{ ...etatOffres, filtres: { ...etatOffres.filtres, budgetMax: budget ?? etatOffres.filtres.budgetMax } }} changer={changerOffres} ouvrir={ouvrirOffre} situer={() => { void personnalisation.situer(); }} />}
         {recherche.trim().length < 2 && budget !== null && <ResultatsBudget etatIndex={rechercheArticles.etat} index={rechercheArticles.index} budget={budget} repere={repere} position={personnalisation.contexte.position} ouvrir={ouvrirOffre} />}

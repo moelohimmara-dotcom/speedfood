@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  CLE_ACCUEIL_VU, DIAPOS_ACCUEIL, MESSAGE_LIVREUR_A_ACTIVER, MESSAGE_PAS_LIVREUR, MESSAGE_PAS_RESTAURATEUR, PROFILS_ACCUEIL,
+  CLE_ACCUEIL_VU, DIAPOS_ACCUEIL, LIEN_ESPACE_PRO, etapePrecedente, libelleFinVisite, MESSAGE_LIVREUR_A_ACTIVER, MESSAGE_PAS_LIVREUR, MESSAGE_PAS_RESTAURATEUR, PROFILS_ACCUEIL,
   accesDepuisAction, doitAfficherAccueil, etapeAccueil, orienterApresConnexion,
 } from '../src/accueil/parcours-accueil.ts';
 import { abonnerOrientation, deposerOrientation, prendreOrientation } from '../src/accueil/orientation.ts';
@@ -10,10 +10,17 @@ import { abonnerOrientation, deposerOrientation, prendreOrientation } from '../s
 /** Parcours d'accueil du premier lancement (27/11/2026) : visite en quatre écrans, « Qui êtes-vous ? », puis l'espace du profil choisi. */
 const lire = (p: string) => readFileSync(new URL('../src/' + p, import.meta.url), 'utf8');
 
-test('accueil : quatre écrans de visite, le dernier invite restaurateurs et livreurs ; trois profils proposés', () => {
-  assert.deepEqual(DIAPOS_ACCUEIL.map(d => d.scene), ['restaurants', 'commande', 'livraison', 'pros']);
-  for (const d of DIAPOS_ACCUEIL) { assert.ok(d.titre.length > 5 && d.titre.length <= 48, d.titre); assert.ok(d.texte.length > 20 && d.texte.length <= 140, d.texte); }
-  assert.match(DIAPOS_ACCUEIL[1].texte, /Orange Money/); assert.match(DIAPOS_ACCUEIL[2].texte, /repère/);
+test('visite (29/11/2026) : recherche, paiement après confirmation, repère, entrée ; textes de Malika, plus de « menus confirmés chaque jour »', () => {
+  assert.deepEqual(DIAPOS_ACCUEIL.map(d => d.scene), ['recherche', 'commande', 'livraison', 'entree']);
+  for (const d of DIAPOS_ACCUEIL) { assert.ok(d.titre.length > 5 && d.titre.length <= 48, d.titre); assert.ok(d.texte.length > 20 && d.texte.length <= 160, d.texte); }
+  assert.deepEqual(DIAPOS_ACCUEIL.map(d => d.titre), ['Trouvez le plat qui vous fait envie', 'Commandez sans payer d’avance', 'Guidez le livreur jusqu’à vous', 'Que cherchez-vous aujourd’hui ?']);
+  assert.equal(DIAPOS_ACCUEIL[0].texte, 'Cherchez un plat, une boisson ou un produit. Comparez les établissements qui le proposent, près de vous ou plus loin.');
+  assert.equal(DIAPOS_ACCUEIL[1].texte, 'Le restaurant confirme votre commande. Vous réglez ensuite avec l’un des moyens qu’il accepte.');
+  assert.equal(DIAPOS_ACCUEIL[2].texte, 'Pour une livraison, indiquez un repère facile à reconnaître, comme la pharmacie ou le carrefour voisin. Vous pouvez aussi partager votre position.');
+  assert.ok(DIAPOS_ACCUEIL.every(d => !/confirmés chaque jour|en direct/.test(d.texte)), 'ni promesse de menus confirmés chaque jour, ni suivi en direct');
+  assert.equal(libelleFinVisite(false), 'Explorer les plats'); assert.equal(libelleFinVisite(true), 'Terminer la visite');
+  assert.equal(LIEN_ESPACE_PRO, 'Je suis restaurateur ou livreur');
+  assert.equal(etapePrecedente(0), 0); assert.equal(etapePrecedente(2), 1);
   assert.deepEqual(PROFILS_ACCUEIL.map(p => p.profil), ['client', 'restaurateur', 'livreur']);
   assert.equal(CLE_ACCUEIL_VU, 'speedfood.accueil.vu.v1');
 });
@@ -58,35 +65,55 @@ test('orientation déposée : prise une seule fois, les écouteurs sont prévenu
   fin(); deposerOrientation({ profil: 'client', action: 'existant' }); assert.equal(recues.length, 1); prendreOrientation();
 });
 
-test('câblage : le layout monte l’accueil après l’intro, le catalogue transmet l’orientation à « Mon compte », la session est restaurée une seule fois', () => {
+test('câblage : intro hors zone sûre, visite après l’intro, orientation transmise, lien « espace pro » vers Mon compte, session restaurée une seule fois', () => {
   const layout = lire('app/_layout.tsx');
-  assert.match(layout, /\{introTerminee && <AccueilPremierLancement \/>\}/);
+  assert.match(layout, /\{introTerminee && <AccueilPremierLancement \/>\}<\/SafeAreaView>\{!introTerminee && <IntroLogo/, 'l’intro couvre toute la fenêtre, comme l’écran de lancement');
   const catalogue = lire('catalogue/CatalogueReel.tsx');
   assert.match(catalogue, /abonnerOrientation\(ouvrir\)/); assert.match(catalogue, /<CompteReel [^\n]*? orientation=\{orientation\} orientationTraitee=/);
+  assert.match(catalogue, /abonnerCompteVisiteur\(\(\) => \{ setOrientation\(null\); setDemandeCompte\(null\); setPanierOuvert\(false\); setCompteOuvert\(true\); setRemonterCompte\(n => n \+ 1\); \}\)/, 'sans orientation : aucun espace choisi d’avance');
+  assert.match(catalogue, /abonnerFinVisite\(\(\) => setRemonterCompte\(n => n \+ 1\)\)/);
   const compte = lire('connexion/CompteReel.tsx');
   assert.match(compte, /export function restaurerSession\(\)/);
   assert.equal((compte.match(/gestion\.restaurer\(\)/g) ?? []).length, 2, 'restaurerSession + le bouton « Relire la session protégée »');
   assert.match(compte, /orienterApresConnexion\(orientation,\{restaurateur,livreur\}\)/);
+  assert.match(compte, /\},\[ouvert,vue,remonter\]\);/, 'chaque fin de visite remet le sélecteur d’espace à zéro');
   const accueil = lire('accueil/AccueilPremierLancement.tsx');
-  assert.match(accueil, /restaurerSession\(\)/); assert.match(accueil, /Nouveau, je crée mon compte/); assert.match(accueil, /J’ai déjà un compte, je me connecte/); assert.match(accueil, /Découvrir les restaurants sans compte/);
+  assert.match(accueil, /restaurerSession\(\)/);
+  assert.match(accueil, /<Bouton titre="Passer" variante="texte" onPress=\{fermer\} \/>/);
+  assert.match(accueil, /\{page > 0 && <Bouton titre="Précédent"/);
+  assert.match(accueil, /titre=\{derniere \? libelleFinVisite\(rejouee\) : 'Suivant'\}/);
+  assert.match(accueil, /function espacePro\(\) \{ fermer\(\); demanderCompteVisiteur\(\); \}/);
+  assert.match(accueil, /\{derniere && <View style=\{st\.lienPro\}><Bouton titre=\{LIEN_ESPACE_PRO\}/, 'lien pro dans le contenu, pas dans la barre du bas');
+  assert.match(accueil, /secondaires: \{[^}]*height: 52 \}/, 'barre du bas de hauteur fixe : bouton principal immobile');
+  assert.match(accueil, /AccessibilityInfo\.setAccessibilityFocus/, 'focus du lecteur d’écran sur le titre à chaque écran');
+  assert.match(accueil, /onRequestClose=\{\(\) => \(page > 0 \? precedent\(\) : fermer\(\)\)\}/, 'Retour Android : écran précédent, ou fermeture');
+  assert.doesNotMatch(accueil, /Qui êtes-vous/);
 });
 
-test('animations : intro et illustrations respectent le mouvement réduit et restent décoratives pour les lecteurs d’écran', () => {
+test('intro : même logo, même place que l’écran de lancement ; vapeur une fois ; mouvement réduit = logo fixe et même fondu ; décorative', () => {
   const intro = lire('design/IntroLogo.tsx'); const illus = lire('accueil/Illustrations.tsx');
-  assert.match(intro, /useMouvementReduit/); assert.match(intro, /setTimeout\(terminer, 3500\)/, 'garde-fou : jamais plus de 3,5 s de masque');
-  assert.match(intro, /<LogoAnime /); assert.doesNotMatch(intro, /speedfood\.png/, 'le logo n’est plus une image figée dans son cadre');
-  assert.match(intro, /pointerEvents="none"/, 'l’intro ne capte jamais les touchers'); assert.match(intro, /apres\(2240, t\(sortie, 0/, 'l’effacement est programmé d’avance sur le moteur natif');
-  assert.doesNotMatch(intro, /surFin=/, 'l’effacement ne dépend plus d’un rappel JavaScript');
+  assert.match(intro, /useMouvementReduit/); assert.match(intro, /setTimeout\(terminer, 2000\)/, 'garde-fou : jamais plus de 2 s de masque');
+  assert.match(intro, /<LogoAnime taille=\{TAILLE_LOGO\} reduit=\{reduit\} mode="vapeur" \/>/);
+  assert.match(intro, /export const CADRE_DEMARRAGE = 288;/); assert.match(intro, /export const TAILLE_LOGO = 140;/);
+  assert.match(intro, /pointerEvents="none"/, 'l’intro ne capte jamais les touchers');
+  assert.match(intro, /Animated\.sequence\(\[Animated\.delay\(500\), t\(sortie, 0, 160, Easing\.linear\)\]\)/, 'mouvement réduit : logo fixe puis fondu');
   assert.match(illus, /useMouvementReduit/); assert.match(illus, /importantForAccessibility="no-hide-descendants"/);
+  assert.match(illus, /poulet braisé/); assert.match(illus, /selon le restaurant/);
   assert.doesNotMatch(illus + intro, /useNativeDriver: false/);
 });
 
-test('logo vectoriel : chaque pièce est un calque à part (4 plumes, pains, steak, reflet, 3 vapeurs) et l’écran de démarrage n’a plus de cadre', () => {
+test('logo et écran de lancement : pièces vectorielles, mode « vapeur » (une montée, sans boucle), symbole dès l’écran natif, bibliothèques extraites', () => {
   const logo = lire('design/LogoSpeedfood.tsx');
   assert.equal((logo.match(/^  'M\d+ \d+ C/gm) ?? []).length, 7, '4 plumes et 3 filets de vapeur');
   assert.match(logo, /PLUMES\.map/); assert.match(logo, /VAPEURS\.map/); assert.match(logo, /PAIN_HAUT/); assert.match(logo, /PAIN_BAS/); assert.match(logo, /REFLET/);
-  assert.match(logo, /useNativeDriver: true/); assert.doesNotMatch(logo, /useNativeDriver: false/); assert.doesNotMatch(logo, /Animated.spring/, 'durées fixes : un ressort lent retardait les ailes et la vapeur au-delà du garde-fou');
+  assert.match(logo, /if \(mode === 'vapeur'\) \{/); assert.match(logo, /Animated\.stagger\(90, vapeurs\.map/);
+  assert.doesNotMatch(logo, /useNativeDriver: false/);
   const config = readFileSync(new URL('../app.json', import.meta.url), 'utf8');
-  assert.match(config, /"image": "\.\/assets\/images\/demarrage-vide\.png"/, 'écran natif crème seul : c’est l’intro qui construit le logo');
+  assert.match(config, /"image": "\.\/assets\/images\/demarrage-logo\.png",\s*"imageWidth": 288/, 'le symbole dès l’écran de lancement Android');
+  assert.match(config, /"\.\/plugins\/extraction-bibliotheques-natives"/, 'bibliothèques natives extraites (crash libreactnative.so sur x86_64)');
+  const generateur = readFileSync(new URL('../scripts/generer-demarrage-logo.mjs', import.meta.url), 'utf8');
+  assert.match(generateur, /CADRE = 288, HALO_EXT = 192, HALO_INT = 150, LOGO = 140/, 'mêmes mesures que l’intro');
   assert.match(lire('app/_layout.tsx'), /SplashScreen\.preventAutoHideAsync\(\)/); assert.match(lire('design/IntroLogo.tsx'), /SplashScreen\.hideAsync\(\)/);
+  const plugin = readFileSync(new URL('../plugins/extraction-bibliotheques-natives.js', import.meta.url), 'utf8');
+  assert.match(plugin, /key: 'expo\.useLegacyPackaging', value: 'true'/); assert.match(plugin, /useLegacyPackaging true/);
 });

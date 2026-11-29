@@ -71,7 +71,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
   const [espaceVisiteur,setEspaceVisiteur]=useState<EspaceVisiteur|null>(null);const [formulaireVisiteur,setFormulaireVisiteur]=useState(false);const [devenirLivreur,setDevenirLivreur]=useState(false);
   // Nouvelle entrée dans « Compte » en visiteur (29/11/2026) : le sélecteur d'espace revient en haut, SANS choix fait d'avance, même si l'on avait quitté
   // la page au niveau des paramètres ou après « Dernière étape » (qui choisit « client » pour la commande). Une orientation reçue juste après l'emporte.
-  useEffect(()=>{if(!ouvert||vue!=='compte'||gestion.connectee||orientation)return;setEspaceVisiteur(null);setFormulaireVisiteur(false);setDevenirLivreur(false);setAcces('connexion');setErreur(null);},[ouvert,vue]);
+  useEffect(()=>{if(!ouvert||vue!=='compte'||gestion.connectee||orientation)return;setEspaceVisiteur(null);setFormulaireVisiteur(false);setDevenirLivreur(false);setAcces('connexion');setErreur(null);},[ouvert,vue,remonter]);
   useEffect(()=>{if(!ouvert||!orientation||orientationAppliquee.current===orientation)return;orientationAppliquee.current=orientation;if(!gestion.connectee){setErreur(null);setEspaceVisiteur(orientation.profil);setFormulaireVisiteur(true);setDevenirLivreur(false);setAcces(accesDepuisAction(orientation.action));}},[ouvert,orientation]);
   function choisirEspace(e:EspaceVisiteur){setEspaceVisiteur(e);setFormulaireVisiteur(false);setDevenirLivreur(false);setErreur(null);setAcces('connexion');}
   // « Changer d’espace » : retour au choix (menu rouvert, aucun espace présélectionné) et en haut de page, là où se trouve la question.

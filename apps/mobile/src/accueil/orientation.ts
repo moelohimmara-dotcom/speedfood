@@ -14,6 +14,19 @@ export function deposerOrientation(o: OrientationAccueil): void {
 export function prendreOrientation(): OrientationAccueil | null {
   const o = enAttente; enAttente = null; return o;
 }
+/**
+ * « Je suis restaurateur ou livreur » (dernier écran de la visite, 29/11/2026) : ouvrir « Mon compte » en visiteur, sélecteur d'espace en haut, SANS choix fait d'avance
+ * (la personne choisit elle-même Client, Restaurateur ou Livreur). Aucune orientation n'est déposée.
+ */
+const ecouteursCompte = new Set<() => void>();
+export function demanderCompteVisiteur(): void { for (const e of [...ecouteursCompte]) e(); }
+export function abonnerCompteVisiteur(e: () => void): () => void { ecouteursCompte.add(e); return () => { ecouteursCompte.delete(e); }; }
+
+/** Fin de la visite (passée ou terminée) : « Mon compte » se remet en haut, sélecteur d'espace visible, pour la prochaine entrée. */
+const ecouteursFin = new Set<() => void>();
+export function signalerFinVisite(): void { for (const e of [...ecouteursFin]) e(); }
+export function abonnerFinVisite(e: () => void): () => void { ecouteursFin.add(e); return () => { ecouteursFin.delete(e); }; }
+
 export function abonnerOrientation(e: Ecouteur): () => void {
   ecouteurs.add(e);
   return () => { ecouteurs.delete(e); };

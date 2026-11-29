@@ -65,49 +65,35 @@ function Scooter({ taille = 92 }: { taille?: number }) {
   </Svg>;
 }
 
-/** 1. Carte du quartier : les restaurants apparaissent l'un après l'autre, votre position pulse. */
-function SceneRestaurants() {
-  const r1 = useEntree(150); const r2 = useEntree(450); const r3 = useEntree(750);
-  const pulse = useBoucle(1400, 300, 200);
-  const chute = (v: Animated.Value) => ({ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-36, 0] }) }] });
+/** 1. Recherche par article (29/11/2026) : « poulet braisé » est tapé, puis deux offres arrivent, une près de vous et une plus loin : tout le catalogue est cherché. */
+function SceneRecherche() {
+  const saisie = useEntree(120); const o1 = useEntree(520); const o2 = useEntree(820);
+  const glisse = (v: Animated.Value, d = 30) => ({ opacity: v, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [d, 0] }) }] });
   return <>
-    <Svg width={L} height={H} viewBox={`0 0 ${L} ${H}`}>
-      <Rect x={10} y={16} width={L - 20} height={H - 32} rx={28} fill={c.surface} stroke={c.bordure} strokeWidth={2} />
-      <Path d="M10 120 C80 100 140 150 270 110" stroke={c.mangue} strokeWidth={14} fill="none" strokeLinecap="round" opacity={0.55} />
-      <Path d="M120 16 C110 80 160 140 140 204" stroke={c.bordure} strokeWidth={10} fill="none" strokeLinecap="round" />
-      <Path d="M30 60h70M180 170h70" stroke={c.bordure} strokeWidth={8} strokeLinecap="round" />
-    </Svg>
-    <Couche x={128} y={118} l={34} h={34} style={{ opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 2.2] }) }] }}>
-      <View style={[st.disque, { backgroundColor: c.orange }]} />
+    <Couche x={10} y={8} l={L - 20} h={44} style={{ opacity: saisie }}>
+      <View style={st.barre}><Svg width={18} height={18} viewBox="0 0 24 24"><Circle cx={10} cy={10} r={7} stroke={c.secondaire} strokeWidth={2.5} fill="none" /><Path d="M15 15l6 6" stroke={c.secondaire} strokeWidth={2.5} strokeLinecap="round" /></Svg><Text style={st.barreTexte}>poulet braisé</Text></View>
     </Couche>
-    <Couche x={137} y={127} l={16} h={16}><View style={[st.disque, { backgroundColor: c.orange, borderWidth: 3, borderColor: c.surface }]} /></Couche>
-    <Couche x={52} y={56} l={34} h={44} style={chute(r1)}><Repere couleur={c.action} /></Couche>
-    <Couche x={196} y={48} l={34} h={44} style={chute(r2)}><Repere couleur={c.rouge} /></Couche>
-    <Couche x={70} y={140} l={34} h={44} style={chute(r3)}><Repere couleur={c.action} /></Couche>
+    <Couche x={10} y={66} l={L - 20} h={66} style={glisse(o1)}>
+      <View style={st.offre}><View style={{ flex: 1 }}><Text style={st.offreNom}>Poulet braisé</Text><Text style={st.offreLieu}>Kipé · près de vous</Text></View><Text style={st.offrePrix}>40 000 GNF</Text><View style={[st.vignette, { backgroundColor: c.orange }]} /></View>
+    </Couche>
+    <Couche x={10} y={142} l={L - 20} h={66} style={glisse(o2, 50)}>
+      <View style={st.offre}><View style={{ flex: 1 }}><Text style={st.offreNom}>Poulet braisé entier</Text><Text style={st.offreLieu}>Kaloum · plus loin</Text></View><Text style={st.offrePrix}>75 000 GNF</Text><View style={[st.vignette, { backgroundColor: c.mangue }]} /></View>
+    </Couche>
   </>;
 }
 
-/** 2. Téléphone : un plat glisse dans la commande, la confirmation arrive, puis les moyens de paiement. */
+/** 2. Paiement après confirmation : commande envoyée → confirmée par le restaurant → vous réglez (exemples de moyens, selon le restaurant). */
 function SceneCommande() {
-  const plat = useEntree(150); const coche = useEntree(650); const om = useEntree(950); const momo = useEntree(1150);
-  const monte = (v: Animated.Value, d = 24) => ({ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [d, 0] }) }] });
+  const e1 = useEntree(150); const e2 = useEntree(600); const e3 = useEntree(1050);
+  const monte = (v: Animated.Value) => ({ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] });
+  const etape = (n: string, titre: string, fond: string, texte = c.surface) => <View style={st.etape}><View style={[st.etapeRond, { backgroundColor: fond }]}><Text style={[st.etapeNum, { color: texte }]}>{n}</Text></View><Text style={st.etapeTitre}>{titre}</Text></View>;
   return <>
-    <Svg width={L} height={H} viewBox={`0 0 ${L} ${H}`}>
-      <Rect x={90} y={10} width={100} height={200} rx={20} fill={c.encre} />
-      <Rect x={97} y={24} width={86} height={172} rx={12} fill={c.fond} />
-    </Svg>
-    <Couche x={104} y={44} l={72} h={60} style={monte(plat)}>
-      <Svg width={72} height={60} viewBox="0 0 72 60">
-        <Rect x={0} y={0} width={72} height={60} rx={12} fill={c.surface} />
-        <Circle cx={22} cy={30} r={15} fill={c.mangue} /><Circle cx={22} cy={30} r={8} fill={c.orange} />
-        <Path d="M44 22h20M44 32h14M44 42h18" stroke={c.bordure} strokeWidth={4} strokeLinecap="round" />
-      </Svg>
+    <Couche x={0} y={4} l={L} h={52} style={monte(e1)}>{etape('1', 'Commande envoyée', c.encre)}</Couche>
+    <Couche x={0} y={64} l={L} h={52} style={monte(e2)}>{etape('✓', 'Confirmée par le restaurant', c.succes)}</Couche>
+    <Couche x={0} y={124} l={L} h={92} style={monte(e3)}>
+      {etape('3', 'Vous réglez', c.mangue, c.encre)}
+      <Text style={st.exemples}>Par exemple Orange Money, MTN MoMo ou espèces, selon le restaurant</Text>
     </Couche>
-    <Couche x={124} y={116} l={32} h={32} style={{ opacity: coche, transform: [{ scale: coche }] }}>
-      <Svg width={32} height={32} viewBox="0 0 32 32"><Circle cx={16} cy={16} r={16} fill={c.succes} /><Path d="M9 16l5 5 9-10" stroke={c.surface} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
-    </Couche>
-    <Couche x={16} y={150} l={78} h={34} style={monte(om, 14)}><View style={[st.puce, { backgroundColor: c.orange }]}><Text style={st.puceTexte}>Orange Money</Text></View></Couche>
-    <Couche x={188} y={150} l={78} h={34} style={monte(momo, 14)}><View style={[st.puce, { backgroundColor: c.mangue }]}><Text style={[st.puceTexte, { color: c.encre }]}>MTN MoMo</Text></View></Couche>
   </>;
 }
 
@@ -135,8 +121,8 @@ function SceneLivraison() {
   </>;
 }
 
-/** 4. Restaurateurs et livreurs : la toque, l'auvent du restaurant et le scooter se rejoignent. */
-function ScenePros() {
+/** 4. Entrée dans Speedfood : la toque, l'auvent du restaurant et le scooter se rejoignent (plats à explorer, ou espace pro). */
+function SceneEntree() {
   const toque = useEntree(120); const auvent = useEntree(380); const scooter = useEntree(640);
   const flotte = useBoucle(1600, 900, 0, true);
   return <>
@@ -160,10 +146,10 @@ function ScenePros() {
 
 export function IllustrationAccueil({ scene }: { scene: SceneAccueil }) {
   return <View style={st.cadre} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-    {scene === 'restaurants' && <SceneRestaurants />}
+    {scene === 'recherche' && <SceneRecherche />}
     {scene === 'commande' && <SceneCommande />}
     {scene === 'livraison' && <SceneLivraison />}
-    {scene === 'pros' && <ScenePros />}
+    {scene === 'entree' && <SceneEntree />}
   </View>;
 }
 
@@ -172,4 +158,16 @@ const st = StyleSheet.create({
   disque: { flex: 1, borderRadius: 999 },
   puce: { flex: 1, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   puceTexte: { fontFamily: polices.texte, fontSize: 11, fontWeight: '700', color: c.surface },
+  barre: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, borderColor: c.contour, backgroundColor: c.surface },
+  barreTexte: { fontFamily: polices.texte, fontSize: 15, color: c.encre },
+  offre: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 14, backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure },
+  offreNom: { fontFamily: polices.texte, fontSize: 14, fontWeight: '800', color: c.encre },
+  offreLieu: { fontFamily: polices.texte, fontSize: 12, color: c.encre },
+  offrePrix: { fontFamily: polices.texte, fontSize: 12, fontWeight: '800', color: c.encre },
+  vignette: { width: 38, height: 38, borderRadius: 10 },
+  etape: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20 },
+  etapeRond: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  etapeNum: { fontFamily: polices.texte, fontSize: 17, fontWeight: '800' },
+  etapeTitre: { fontFamily: polices.texte, fontSize: 16, fontWeight: '700', color: c.encre, flexShrink: 1 },
+  exemples: { fontFamily: polices.texte, fontSize: 12.5, lineHeight: 17, color: c.encre, paddingLeft: 72, paddingRight: 12, marginTop: 4 },
 });

@@ -11,15 +11,25 @@ export interface OrientationAccueil { profil: ProfilAccueil; action: ActionAccue
 /** Le parcours a été vu (ou passé) sur cet appareil : valeur non secrète. */
 export const CLE_ACCUEIL_VU = 'speedfood.accueil.vu.v1';
 
-export type SceneAccueil = 'restaurants' | 'commande' | 'livraison' | 'pros';
+export type SceneAccueil = 'recherche' | 'commande' | 'livraison' | 'entree';
 export interface DiapoAccueil { scene: SceneAccueil; titre: string; texte: string }
 
+/** Visite révisée le 29/11/2026 (textes de Malika) : recherche par article, paiement après confirmation, livraison à un repère, entrée dans Speedfood. */
 export const DIAPOS_ACCUEIL: readonly DiapoAccueil[] = [
-  { scene: 'restaurants', titre: 'Les bons plats de votre quartier', texte: 'Des restaurants de Conakry et de toute la Guinée, avec des menus confirmés chaque jour.' },
-  { scene: 'commande', titre: 'Commandez sans payer d’avance', texte: 'Le restaurant confirme votre plat, puis vous réglez par Orange Money, MTN MoMo ou en espèces.' },
-  { scene: 'livraison', titre: 'Livré à votre repère', texte: 'Indiquez un repère connu ou partagez votre position : le livreur vous trouve, vous suivez la course en direct.' },
-  { scene: 'pros', titre: 'Restaurateurs et livreurs, rejoignez-nous', texte: 'Recevez des commandes, gérez votre menu ou faites des courses : votre espace se trouve dans Compte.' },
+  { scene: 'recherche', titre: 'Trouvez le plat qui vous fait envie', texte: 'Cherchez un plat, une boisson ou un produit. Comparez les établissements qui le proposent, près de vous ou plus loin.' },
+  { scene: 'commande', titre: 'Commandez sans payer d’avance', texte: 'Le restaurant confirme votre commande. Vous réglez ensuite avec l’un des moyens qu’il accepte.' },
+  { scene: 'livraison', titre: 'Guidez le livreur jusqu’à vous', texte: 'Pour une livraison, indiquez un repère facile à reconnaître, comme la pharmacie ou le carrefour voisin. Vous pouvez aussi partager votre position.' },
+  { scene: 'entree', titre: 'Que cherchez-vous aujourd’hui ?', texte: 'Explorez les plats autour de vous. Vous tenez un restaurant ou vous livrez ? Votre espace vous attend aussi.' },
 ];
+
+/** Bouton principal du dernier écran : au premier lancement il ouvre l'accueil ; une visite rejouée se termine et rend l'écran d'origine. */
+export const libelleFinVisite = (rejouee: boolean): string => (rejouee ? 'Terminer la visite' : 'Explorer les plats');
+export const LIEN_ESPACE_PRO = 'Je suis restaurateur ou livreur';
+
+/** Écran précédent (jamais avant le premier). */
+export function etapePrecedente(page: number): number {
+  return Math.max(0, Math.trunc(page) - 1);
+}
 
 export interface ChoixProfil { profil: ProfilAccueil; titre: string; texte: string }
 export const PROFILS_ACCUEIL: readonly ChoixProfil[] = [

@@ -51,10 +51,12 @@ function creerValeurs(depart: number) {
  * une à une puis l'aile bat une fois ; la vapeur s'élève puis ondule doucement tant que le logo est à l'écran. `reduit` : tout est immobile, à sa place.
  * `fond` : couleur des fines séparations entre les plumes (celle de l'écran).
  */
-export function LogoAnime({ taille, reduit, fond = c.fond, surFin }: { taille: number; reduit: boolean; fond?: string; surFin?: () => void }) {
+export function LogoAnime({ taille, reduit, fond = c.fond, surFin, mode = 'montage' }: { taille: number; reduit: boolean; fond?: string; surFin?: () => void;
+  /** `montage` : le burger se monte pièce par pièce ; `vapeur` (démarrage, 29/11/2026) : le logo est déjà en place, comme sur l'écran de lancement, et seule la vapeur monte une fois. */
+  mode?: 'montage' | 'vapeur' }) {
   // Toutes les valeurs animées, créées une seule fois (à 1 en mouvement réduit : chaque pièce est déjà à sa place).
   const valeurs = useRef<ReturnType<typeof creerValeurs> | null>(null);
-  if (!valeurs.current) valeurs.current = creerValeurs(reduit ? 1 : 0);
+  if (!valeurs.current) { valeurs.current = creerValeurs(reduit || mode === 'vapeur' ? 1 : 0); if (mode === 'vapeur' && !reduit) for (const v of valeurs.current.vapeurs) v.setValue(0); }
   const { painBas, steak, painHaut, reflet, plumes, vapeurs, ondule } = valeurs.current;
   const battement = valeurs.current.battement;
   const fin = useRef(surFin); fin.current = surFin;
@@ -62,6 +64,12 @@ export function LogoAnime({ taille, reduit, fond = c.fond, surFin }: { taille: n
   useEffect(() => {
     if (reduit) { fin.current?.(); return; }
     const d = (ms: number) => dureeMouvement(reduit, ms);
+    if (mode === 'vapeur') {
+      // Une seule montée de vapeur (0 à 0,62 s), pas d'ondulation en boucle : l'écran suivant enchaîne aussitôt.
+      const monte = Animated.stagger(90, vapeurs.map(v => Animated.timing(v, { toValue: 1, duration: d(440), easing: Easing.out(Easing.cubic), useNativeDriver: true })));
+      monte.start(({ finished }) => { if (finished) fin.current?.(); });
+      return () => monte.stop();
+    }
     // Durées FIXES (un ressort peut mettre plusieurs secondes à se stabiliser et retarder tout le reste) ; le rebond est dessiné par la courbe `back`.
     // Les étapes se chevauchent : burger de 0 à 0,56 s, plumes de 0,3 à 0,9 s, vapeur de 0,5 à 1,16 s, battement de 0,9 à 1,3 s.
     const vers = (x: Animated.Value, apres: number, duree: number, courbe: (t: number) => number) =>

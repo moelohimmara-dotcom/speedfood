@@ -1,42 +1,44 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Modal, ScrollView, StyleSheet, Text, View, findNodeHandle } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bouton } from '../design/Composants';
-import { Icone, type NomIcone } from '../design/Icone';
 import { couleurs as c, dureeMouvement, polices } from '../design/tokens';
 import { useMouvementReduit } from '../design/mouvement';
 import { gestion } from '../connexion/gestion';
 import { restaurerSession } from '../connexion/CompteReel';
 import { IllustrationAccueil } from './Illustrations';
-import { deposerOrientation } from './orientation';
-import { CLE_ACCUEIL_VU, DIAPOS_ACCUEIL, PROFILS_ACCUEIL, doitAfficherAccueil, etapeAccueil, type ActionAccueil, type ProfilAccueil } from './parcours-accueil';
-
-const ICONES: Record<ProfilAccueil, NomIcone> = { client: 'panier', restaurateur: 'restaurateur', livreur: 'livreur' };
+import { demanderCompteVisiteur, signalerFinVisite } from './orientation';
+import { CLE_ACCUEIL_VU, DIAPOS_ACCUEIL, LIEN_ESPACE_PRO, doitAfficherAccueil, etapeAccueil, etapePrecedente, libelleFinVisite } from './parcours-accueil';
 
 async function marquerAccueilVu(): Promise<void> {
   try { await SecureStore.setItemAsync(CLE_ACCUEIL_VU, '1'); } catch { /* le parcours se reproposera au prochain lancement : sans gravité */ }
 }
 
-/**
- * Parcours d'accueil du premier lancement, par-dessus le catalogue déjà monté : quatre écrans de visite illustrés et animés (« Passer » à tout moment),
- * puis « Qui êtes-vous ? ». Le choix dépose une orientation que le catalogue prend pour ouvrir la création de compte ou la connexion, puis l'espace du profil.
- * Jamais affiché à une personne déjà connectée ; vu une fois par appareil.
- */
-/** « Visite guidée » (accueil et Paramètres) rejoue CETTE visite de quatre écrans, plus l'ancienne visite de deux écrans (essai du 29/11/2026). */
+/** « Visite guidée » (accueil et Paramètres) rejoue CETTE visite de quatre écrans. */
 let rejouer: (() => void) | null = null;
 export function rejouerAccueil(): boolean { if (!rejouer) return false; rejouer(); return true; }
 
+/**
+ * Visite guidée en quatre écrans (révisée le 29/11/2026), par-dessus le catalogue déjà monté (il continue de charger dessous).
+ *  - « Passer » sur chaque écran, « Précédent » dès le deuxième, le bouton principal toujours au même endroit.
+ *  - Dernier écran : au premier lancement « Explorer les plats » (l'accueil, recherche visible, est juste dessous) ; visite rejouée : « Terminer la visite »
+ *    (rend l'écran d'où elle a été lancée). Lien « Je suis restaurateur ou livreur » : « Mon compte » en visiteur, sélecteur d'espace en haut, rien de choisi.
+ *  - « Passer » : premier lancement → l'accueil ; visite rejouée → l'écran d'origine. Toute fin remet « Mon compte » en haut pour la prochaine entrée.
+ *  - Accessibilité : progression annoncée (« Écran 2 sur 4 »), focus du lecteur d'écran posé sur le titre à chaque changement, contenu défilant
+ *    avec de grands caractères, transitions immédiates en mouvement réduit.
+ * Jamais affichée d'office à une personne déjà connectée ; vue une fois par appareil.
+ */
 export function AccueilPremierLancement() {
   const [visible, setVisible] = useState(false);
-  const [etape, setEtape] = useState<'visite' | 'choix'>('visite');
+  const [rejouee, setRejouee] = useState(false);
   const [page, setPage] = useState(0);
-  const [profilOuvert, setProfilOuvert] = useState<ProfilAccueil | null>(null);
   const reduit = useMouvementReduit();
   const apparition = useRef(new Animated.Value(1)).current;
+  const titre = useRef<Text>(null);
 
   useEffect(() => {
-    rejouer = () => { setEtape('visite'); setPage(0); setProfilOuvert(null); apparition.setValue(1); setVisible(true); };
+    rejouer = () => { setPage(0); setRejouee(true); apparition.setValue(1); setVisible(true); };
     return () => { rejouer = null; };
   }, [apparition]);
 
@@ -46,98 +48,89 @@ export function AccueilPremierLancement() {
       let vu: string | null = null;
       try { vu = await SecureStore.getItemAsync(CLE_ACCUEIL_VU); } catch { vu = null; }
       try { await restaurerSession(); } catch { /* session illisible : traitée par « Mon compte » */ }
-      if (actif && doitAfficherAccueil(vu, gestion.connectee)) setVisible(true);
+      if (actif && doitAfficherAccueil(vu, gestion.connectee)) { setRejouee(false); setVisible(true); }
       else if (gestion.connectee) void marquerAccueilVu();
     })();
     return () => { actif = false; };
   }, []);
 
+  // Lecteur d'écran : à chaque écran, le focus va au titre (la progression est lue juste avant, dans l'ordre de l'écran).
+  useEffect(() => {
+    if (!visible) return;
+    const m = setTimeout(() => { const n = titre.current ? findNodeHandle(titre.current) : null; if (n) AccessibilityInfo.setAccessibilityFocus(n); }, 350);
+    return () => clearTimeout(m);
+  }, [page, visible]);
+
   /** Chaque changement d'écran : fondu et léger glissement (immédiat en mouvement réduit). */
   function changer(f: () => void) {
-    const d = dureeMouvement(reduit, 220);
+    const d = dureeMouvement(reduit, 200);
     Animated.timing(apparition, { toValue: 0, duration: d, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(() => {
       f();
-      Animated.timing(apparition, { toValue: 1, duration: dureeMouvement(reduit, 320), easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+      Animated.timing(apparition, { toValue: 1, duration: dureeMouvement(reduit, 300), easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     });
   }
+  function fermer() { void marquerAccueilVu(); setVisible(false); signalerFinVisite(); }
   function suivant() {
     const e = etapeAccueil(page, DIAPOS_ACCUEIL.length);
-    // Refonte du 29/11/2026 : après la visite, on arrive sur les restaurants (plus de « Qui êtes-vous ? » ; les pros passent par Compte > Espace pro).
-    if (e.versChoix) { terminer(); return; }
+    if (e.versChoix) { fermer(); return; }
     changer(() => setPage(e.page));
   }
-  function terminer() { void marquerAccueilVu(); setVisible(false); }
-  function choisir(profil: ProfilAccueil, action: ActionAccueil) {
-    void marquerAccueilVu();
-    setVisible(false);
-    deposerOrientation({ profil, action });
-  }
+  function precedent() { changer(() => setPage(p => etapePrecedente(p))); }
+  function espacePro() { fermer(); demanderCompteVisiteur(); }
 
   if (!visible) return null;
-  const glisse = { opacity: apparition, transform: [{ translateY: apparition.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] };
+  const glisse = { opacity: apparition, transform: [{ translateY: apparition.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] };
   const diapo = DIAPOS_ACCUEIL[page];
-  return <Modal visible transparent={false} animationType="fade" onRequestClose={etape === 'choix' ? () => changer(() => setEtape('visite')) : terminer}>
+  const derniere = page >= DIAPOS_ACCUEIL.length - 1;
+  // Retour Android : écran précédent, ou fermeture depuis le premier écran (comme « Passer »).
+  return <Modal visible transparent={false} animationType="fade" onRequestClose={() => (page > 0 ? precedent() : fermer())}>
     <SafeAreaView style={st.page}>
-      {etape === 'visite' ? <View style={st.visite}>
+      <View style={st.visite}>
         <View style={st.haut}>
           <Text style={st.progression} accessibilityLabel={`Écran ${page + 1} sur ${DIAPOS_ACCUEIL.length}`}>{page + 1} / {DIAPOS_ACCUEIL.length}</Text>
-          <Bouton titre="Passer" variante="texte" onPress={terminer} />
+          <Bouton titre="Passer" variante="texte" onPress={fermer} />
         </View>
-        <Animated.View key={diapo.scene} style={[st.centre, glisse]}>
-          <IllustrationAccueil scene={diapo.scene} />
-          <Text accessibilityRole="header" style={st.titre}>{diapo.titre}</Text>
-          <Text style={st.texte}>{diapo.texte}</Text>
-        </Animated.View>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={st.defile} showsVerticalScrollIndicator={false}>
+          <Animated.View key={diapo.scene} style={[st.centre, glisse]}>
+            <IllustrationAccueil scene={diapo.scene} />
+            <Text ref={titre} accessibilityRole="header" style={st.titre}>{diapo.titre}</Text>
+            <Text style={st.texte}>{diapo.texte}</Text>
+            {/* Lien « espace pro » DANS le contenu, sous le texte : le bouton principal ne bouge pas d'un écran à l'autre. */}
+            {derniere && <View style={st.lienPro}><Bouton titre={LIEN_ESPACE_PRO} variante="texte" onPress={espacePro} /></View>}
+          </Animated.View>
+        </ScrollView>
         <View style={st.bas}>
           <View style={st.points} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             {DIAPOS_ACCUEIL.map((d, i) => <View key={d.scene} style={[st.point, i === page && st.pointActif]} />)}
           </View>
-          <Bouton titre={page >= DIAPOS_ACCUEIL.length - 1 ? 'Voir les restaurants' : 'Suivant'} onPress={suivant} />
+          <Bouton titre={derniere ? libelleFinVisite(rejouee) : 'Suivant'} onPress={suivant} />
+          <View style={st.secondaires}>
+            {page > 0 && <Bouton titre="Précédent" variante="texte" icone="retour" onPress={precedent} />}
+          </View>
         </View>
-      </View> : <Animated.View style={[{ flex: 1 }, glisse]}>
-        <ScrollView contentContainerStyle={st.choix}>
-          <Text accessibilityRole="header" style={st.titre}>Qui êtes-vous ?</Text>
-          <Text style={st.texte}>Choisissez votre profil : Speedfood vous ouvre le bon espace.</Text>
-          {PROFILS_ACCUEIL.map(p => {
-            const ouvert = profilOuvert === p.profil;
-            return <View key={p.profil} style={[st.carte, ouvert && st.carteOuverte]}>
-              <Pressable accessibilityRole="button" accessibilityState={{ expanded: ouvert }} accessibilityLabel={`${p.titre}. ${p.texte}`} onPress={() => setProfilOuvert(ouvert ? null : p.profil)} style={st.carteTete}>
-                <View style={[st.pastille, ouvert && st.pastilleActive]}><Icone nom={ICONES[p.profil]} couleur={ouvert ? c.surface : c.action} /></View>
-                <View style={{ flex: 1, gap: 2 }}><Text style={st.carteTitre}>{p.titre}</Text><Text style={st.carteTexte}>{p.texte}</Text></View>
-                <Icone nom={ouvert ? 'bas' : 'chevron'} couleur={c.secondaire} taille={20} />
-              </Pressable>
-              {ouvert && <View style={st.actions}>
-                <Bouton titre="Nouveau, je crée mon compte" onPress={() => choisir(p.profil, 'nouveau')} />
-                <Bouton titre="J’ai déjà un compte, je me connecte" variante="contour" onPress={() => choisir(p.profil, 'existant')} />
-              </View>}
-            </View>;
-          })}
-          <Bouton titre="Découvrir les restaurants sans compte" variante="texte" onPress={terminer} />
-        </ScrollView>
-      </Animated.View>}
+      </View>
     </SafeAreaView>
   </Modal>;
 }
 
 const st = StyleSheet.create({
   page: { flex: 1, backgroundColor: c.fond },
-  visite: { flex: 1, paddingHorizontal: 24, paddingVertical: 12, width: '100%', maxWidth: 620, alignSelf: 'center' },
+  visite: { flex: 1, paddingHorizontal: 24, paddingVertical: 8, width: '100%', maxWidth: 620, alignSelf: 'center' },
   haut: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  progression: { fontFamily: polices.texte, fontSize: 13, color: c.secondaire },
-  centre: { flex: 1, justifyContent: 'center', gap: 18 },
-  titre: { fontFamily: polices.titre, fontSize: 30, lineHeight: 36, color: c.encre, textAlign: 'center' },
-  texte: { fontFamily: polices.texte, fontSize: 16, lineHeight: 24, color: c.encre, textAlign: 'center' },
-  bas: { gap: 18, paddingBottom: 8 },
+  // Contraste renforcé (29/11/2026) : compteur et texte en encre, plus en gris secondaire.
+  progression: { fontFamily: polices.texte, fontSize: 15, fontWeight: '700', color: c.encre },
+  // Moins de vide au-dessus de l'illustration : le bloc est centré un peu plus haut.
+  defile: { flexGrow: 1, justifyContent: 'center', paddingTop: 4, paddingBottom: 32 },
+  centre: { gap: 18 },
+  titre: { fontFamily: polices.titre, fontSize: 28, lineHeight: 34, color: c.encre, textAlign: 'center' },
+  // Texte explicatif renforcé : un cran plus grand, en encre, en police système normale (400). Manrope n'est embarquée qu'en variable,
+  // ouverte à 200 (ExtraLight) sur Android, où les graisses 500 et 600 ne s'appliquent pas : trop pâle pour un paragraphe.
+  texte: { fontSize: 17, lineHeight: 26, color: c.encre, textAlign: 'center' },
+  lienPro: { alignItems: 'center' },
+  bas: { gap: 12, paddingBottom: 6 },
   points: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
-  point: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.bordure },
+  point: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.contour },
   pointActif: { width: 28, backgroundColor: c.action },
-  choix: { padding: 24, gap: 16, width: '100%', maxWidth: 620, alignSelf: 'center' },
-  carte: { backgroundColor: c.surface, borderRadius: 22, borderWidth: 1, borderColor: c.bordure, overflow: 'hidden' },
-  carteOuverte: { borderColor: c.action, borderWidth: 1.5 },
-  carteTete: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, minHeight: 72 },
-  pastille: { width: 48, height: 48, borderRadius: 24, backgroundColor: c.actionTeinte, alignItems: 'center', justifyContent: 'center' },
-  pastilleActive: { backgroundColor: c.action },
-  carteTitre: { fontFamily: polices.titre, fontSize: 19, color: c.encre },
-  carteTexte: { fontFamily: polices.texte, fontSize: 14, lineHeight: 20, color: c.secondaire },
-  actions: { paddingHorizontal: 16, paddingBottom: 16, gap: 10 },
+  // Hauteur fixe : avec ou sans « Précédent », le bouton principal reste au même endroit.
+  secondaires: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', height: 52 },
 });
