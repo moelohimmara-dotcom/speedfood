@@ -137,7 +137,7 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
         {estimation?.statut === 'non_calcule' && <Text accessibilityLiveRegion="polite" style={s.texte}>Frais de livraison : à convenir avec le restaurant (non calculés par l’application).</Text>}
         {total !== null && <Text accessibilityRole="header" style={s.nom}>Total estimé : {gnf(total)}</Text>}
       </>}
-      <Text style={s.secondaire}>{livraison ? 'Livraison : les frais affichés sont une estimation de Speedfood ; Speedfood les recalcule à l’envoi et vous demande de confirmer s’ils ont changé.' : 'À emporter : pas de frais de livraison.'} Le restaurant confirme votre commande ; le montant final est recalculé par Speedfood.</Text>
+      <Text style={s.secondaire}>{livraison ? 'Livraison : frais estimés ; s’ils changent à l’envoi, on vous demande de confirmer.' : 'À emporter : pas de frais de livraison.'} Le restaurant confirmera le prix et la disponibilité à réception. Vous le réglez directement.</Text>
     </View>
     {bloque && <View accessibilityRole="alert" style={s.alerte}><Text style={s.alerteTitre}>{dispo.titre}</Text><Text style={s.alerteTexte}>{dispo.message} Votre panier est gardé.</Text></View>}
     <View style={s.carte}>
@@ -190,7 +190,7 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
     </>}
     <Text style={s.texte}>Code promo (facultatif)</Text>
     <TextInput ref={k.reference('codePromo')} onFocus={k.auFocus('codePromo')} onBlur={k.auBlur} accessibilityLabel="Code promo" placeholder="Exemple : BIENVENUE10" value={m.codePromo} onChangeText={v => m.saisir('codePromo', v)} editable={!verrouille} autoCapitalize="characters" autoCorrect={false} maxLength={32} style={s.champ} />
-    {m.codePromo.trim() !== '' && <Text style={s.secondaire}>La remise sera calculée et confirmée par le serveur à l’envoi ; un code invalide refuse la commande avec son motif.</Text>}
+    {m.codePromo.trim() !== '' && <Text style={s.secondaire}>La remise est vérifiée à l’envoi : si le code n’est pas valable, on vous dit pourquoi et rien n’est envoyé.</Text>}
     <Pressable accessibilityRole="checkbox" accessibilityLabel={TEXTE_CONSENTEMENT} accessibilityState={{ checked: m.consentement, disabled: verrouille }} disabled={verrouille} onPress={() => m.saisir('consentement', !m.consentement)} style={s.consentement}>
       <View style={[s.case, m.consentement && s.caseCochee]}>{m.consentement && <Text style={s.coche}>✓</Text>}</View>
       <Text style={s.consentementTexte}>{TEXTE_CONSENTEMENT}</Text>

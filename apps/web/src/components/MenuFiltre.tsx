@@ -94,7 +94,12 @@ export function MenuFiltre({ groupes, niveauSection }: { groupes: GroupeDuMenu[]
         </div>
       ) : null}
 
-      {rechercheEnCours && total === 0 ? <p className="fm-aucun">Aucun article ne correspond à « {recherche.trim()} ».</p> : null}
+      {rechercheEnCours && total === 0 ? (
+        <div className="fm-aucun" role="status">
+          <p>Aucun plat trouvé pour « {recherche.trim()} »</p>
+          <button type="button" className="btn btn-secondary" onClick={() => setRecherche("")}>Afficher tout le menu</button>
+        </div>
+      ) : null}
 
       {visibles.map((g, indexGroupe) => {
         const titreGroupe = niveauSection ? titresDeGroupe(visibles.map((v) => v.nom))[indexGroupe] : null;

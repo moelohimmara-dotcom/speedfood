@@ -112,8 +112,8 @@ export async function AccueilAccroche({ zone = null }: { zone?: ZoneChoisie | nu
 
         {zone ? (
           <p className="pub-zone-active">
-            Zone sélectionnée : <strong>{descriptionZone(zone)}</strong>
-            {" — "}
+            <strong>{descriptionZone(zone)}</strong>
+            {" · "}
             <Link href="/" className="lien-texte">
               Modifier
             </Link>

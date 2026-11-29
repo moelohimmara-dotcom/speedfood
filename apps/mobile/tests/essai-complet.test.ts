@@ -94,3 +94,11 @@ test('vérification à l’écran : pas deux cuisines avec la même photo quand 
   assert.equal(photos.get('Fast-food'), 'https://x/poulet.jpg', 'aucune autre photo : on réutilise plutôt que de revenir à l’initiale');
   assert.match(lire('catalogue/CommandeReelle.tsx'), /\(\(!m\.position && !m\.quartierId\) \|\| recherche\.trim\(\) !== ''\) && propositions\.map/);
 });
+
+test('Mon compte : chaque nouvelle entrée en visiteur remet le sélecteur en haut, sans espace choisi d’avance ; texte de session adapté au visiteur', () => {
+  const compte = lire('connexion/CompteReel.tsx');
+  assert.match(compte, /useEffect\(\(\)=>\{if\(!ouvert\|\|vue!=='compte'\|\|gestion\.connectee\|\|orientation\)return;setEspaceVisiteur\(null\);setFormulaireVisiteur\(false\);/);
+  assert.ok(compte.indexOf("setEspaceVisiteur(null);setFormulaireVisiteur(false);setDevenirLivreur(false);setAcces('connexion');setErreur(null);},[ouvert,vue]);") < compte.indexOf('if(!gestion.connectee){setErreur(null);setEspaceVisiteur(orientation.profil)'), 'une orientation reçue l’emporte sur la remise à zéro');
+  assert.match(compte, /Une fois connecté, vous le restez sur ce téléphone/);
+  assert.match(lire('connexion/SelecteurEspace.tsx'), /useState\(espace === null\)/, 'sans espace choisi, la liste des trois espaces est ouverte d’emblée');
+});
