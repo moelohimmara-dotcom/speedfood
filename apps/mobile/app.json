@@ -57,12 +57,13 @@
           "microphonePermission": false
         }
       ],
+      "./plugins/extraction-bibliotheques-natives",
       [
         "expo-splash-screen",
         {
           "backgroundColor": "#FFF6ED",
-          "image": "./assets/images/demarrage-vide.png",
-          "imageWidth": 1
+          "image": "./assets/images/demarrage-logo.png",
+          "imageWidth": 288
         }
       ]
     ],

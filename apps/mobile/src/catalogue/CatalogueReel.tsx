@@ -44,7 +44,7 @@ import { rejouerAccueil } from '../accueil/AccueilPremierLancement';
 import { LEGENDE_A_CONFIRMER, commandabilite, motifNonCommandable, nombreAConfirmer, ordonnerPlats, ordonnerRestaurants } from './parcours-client';
 import { CandidatureReel } from '../connexion/CandidatureReel';
 import { useMaintenant } from './useMaintenant';
-import { abonnerOrientation, prendreOrientation } from '../accueil/orientation';
+import { abonnerCompteVisiteur, abonnerFinVisite, abonnerOrientation, prendreOrientation } from '../accueil/orientation';
 import type { OrientationAccueil } from '../accueil/parcours-accueil';
 import { enteteAccueil } from './accueil-vivant';
 import { useCommandeEnCours } from './useCommandeEnCours';
@@ -78,6 +78,13 @@ export function CatalogueReel() {
     const ouvrir = (o: OrientationAccueil) => { prendreOrientation(); setOrientation(o); setDemandeCompte(null); setCompteOuvert(true); };
     const deja = prendreOrientation(); if (deja) ouvrir(deja);
     return abonnerOrientation(ouvrir);
+  }, []);
+  // Visite guidée (29/11/2026) : « Je suis restaurateur ou livreur » ouvre « Mon compte » en visiteur, sélecteur en haut, sans espace choisi ;
+  // toute fin de visite remet « Mon compte » en haut pour la prochaine entrée.
+  useEffect(() => {
+    const finCompte = abonnerCompteVisiteur(() => { setOrientation(null); setDemandeCompte(null); setPanierOuvert(false); setCompteOuvert(true); setRemonterCompte(n => n + 1); });
+    const finVisite = abonnerFinVisite(() => setRemonterCompte(n => n + 1));
+    return () => { finCompte(); finVisite(); };
   }, []);
   const [demandeCompte, setDemandeCompte] = useState<{ reference: string | null; espaceRestaurateur?: boolean } | null>(null);
   const [messagePanier, setMessagePanier] = useState('');
