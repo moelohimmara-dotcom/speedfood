@@ -297,6 +297,32 @@ verifier(
   ["400", "600", "700"].filter((g) => !fonctionnalitesOpenType(path.join(racine, `src/app/fonts/dm-sans-${g}.ttf`)).includes("tnum")),
   [],
 );
+/** Nombre de glyphes que la fonctionnalité tnum REMPLACE vraiment (substitution non identité). Copie Speedfood de DM Sans : les 10 chiffres seulement. */
+function substitutionsTnum(fichier: string) {
+  const b = fs.readFileSync(fichier);
+  const table = (tag: string) => { for (let i = 0; i < b.readUInt16BE(4); i++) { const o = 12 + 16 * i; if (b.toString("latin1", o, o + 4) === tag) return b.readUInt32BE(o + 8); } throw new Error(tag); };
+  const g = table("GSUB"); const fl = g + b.readUInt16BE(g + 6), ll = g + b.readUInt16BE(g + 8);
+  let n = 0;
+  for (let i = 0; i < b.readUInt16BE(fl); i++) {
+    if (b.toString("latin1", fl + 2 + 6 * i, fl + 6 + 6 * i) !== "tnum") continue;
+    const f = fl + b.readUInt16BE(fl + 6 + 6 * i);
+    for (let k = 0; k < b.readUInt16BE(f + 2); k++) {
+      const lo = ll + b.readUInt16BE(ll + 2 + 2 * b.readUInt16BE(f + 4 + 2 * k));
+      for (let j = 0; j < b.readUInt16BE(lo + 4); j++) {
+        const st = lo + b.readUInt16BE(lo + 6 + 2 * j); const cv = st + b.readUInt16BE(st + 2); const glyphes: number[] = [];
+        if (b.readUInt16BE(cv) === 1) for (let x = 0; x < b.readUInt16BE(cv + 2); x++) glyphes.push(b.readUInt16BE(cv + 4 + 2 * x));
+        else for (let x = 0; x < b.readUInt16BE(cv + 2); x++) for (let y = b.readUInt16BE(cv + 4 + 6 * x); y <= b.readUInt16BE(cv + 6 + 6 * x); y++) glyphes.push(y);
+        glyphes.forEach((gl, x) => { const sub = b.readUInt16BE(st) === 1 ? (gl + b.readInt16BE(st + 4)) & 0xffff : b.readUInt16BE(st + 6 + 2 * x); if (sub !== gl) n++; });
+      }
+    }
+  }
+  return n;
+}
+verifier(
+  "DM Sans du site : tnum ne change que les 10 chiffres (espaces et ponctuation gardent leur chasse)",
+  ["400", "600", "700"].map((g) => substitutionsTnum(path.join(racine, `src/app/fonts/dm-sans-${g}.ttf`))),
+  [10, 10, 10],
+);
 const mise = fs.readFileSync(path.join(racine, "src/app/layout.tsx"), "utf8");
 verifier("DM Sans chargée depuis les fichiers des auteurs, pas depuis Google Fonts", /DM_Sans|next\/font\/google/.test(mise), false);
 
