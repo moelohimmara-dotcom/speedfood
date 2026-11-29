@@ -11,10 +11,10 @@ import { cotation } from '@speedfood/shared/notation/cotation';
 // Colonnes de la liste (légère) et de la fiche (liste + consignes et moyens de paiement). `avis_somme` et `avis_total` existent en base (migration notation) mais pas encore dans
 // les types générés : les requêtes sont donc typées à la main (`LigneRestaurant`) au lieu de s'appuyer sur l'inférence.
 const COLONNES_LISTE = 'id, nom, ouvert, accepte_commandes, statut_mis_a_jour_le, photo_url, logo_url, avis_somme, avis_total, horaires, menu_categories(nom), neighborhoods(nom, generique, communes(nom))';
-const COLONNES_FICHE = COLONNES_LISTE + ', consignes, moyens_paiement';
+const COLONNES_FICHE = COLONNES_LISTE + ', consignes, moyens_paiement, minimum_commande_gnf';
 type LigneRestaurant = {
   id: string; nom: string; ouvert: boolean; accepte_commandes: boolean; statut_mis_a_jour_le: string;
-  photo_url?: string | null; logo_url?: string | null; avis_somme?: number | null; avis_total?: number | null; horaires?: string | null; consignes?: string | null; moyens_paiement?: string[] | null;
+  photo_url?: string | null; logo_url?: string | null; avis_somme?: number | null; avis_total?: number | null; horaires?: string | null; consignes?: string | null; moyens_paiement?: string[] | null; minimum_commande_gnf?: number | null;
   menu_categories: { nom: string } | null; neighborhoods: { nom: string; generique: boolean; communes: { nom: string } | null } | null;
 };
 /** Une adresse d'image n'est transmise qu'en HTTPS, sans espace ni caractère de contrôle, de 2000 caractères au plus ; sinon `null`. */
@@ -40,7 +40,8 @@ function projeter(r: LigneRestaurant, fiche = false): RestaurantPublic {
   };
   if (!fiche) return base;
   const moyens = Array.isArray(r.moyens_paiement) ? r.moyens_paiement.filter(m => typeof m === 'string' && m.trim().length > 0 && m.length <= 60).slice(0, 12) : [];
-  return { ...base, consignes: texteFacultatif(r.consignes, 1000), moyensPaiement: moyens };
+  const minimum = Number.isSafeInteger(r.minimum_commande_gnf) && (r.minimum_commande_gnf as number) > 0 && (r.minimum_commande_gnf as number) <= 2_000_000 ? (r.minimum_commande_gnf as number) : 0;
+  return { ...base, consignes: texteFacultatif(r.consignes, 1000), moyensPaiement: moyens, ...(minimum > 0 ? { minimumCommandeGnf: minimum } : {}) };
 }
 /** Lecture directe des couvertures d'une page : plats avec photo, par restaurant puis par prix décroissant, page par page (la base plafonne chaque réponse à 1000 lignes). */
 export async function lireCouverturesDirect(db: SupabaseClient<Database>, ids: readonly string[]): Promise<Map<string, string>> {

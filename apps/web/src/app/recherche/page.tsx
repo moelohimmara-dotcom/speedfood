@@ -14,12 +14,14 @@ import {
   type TriOffres,
 } from "@/lib/menu/offres-recherche";
 import { estImageIllustrative } from "@/lib/menu/image-illustrative";
+import { BUDGETS_PROPOSES_GNF, RECHERCHE_LONGUEUR_MAX, SEUIL_LIVRAISON_INCLUSE_GNF } from "@/lib/commande/regles-commande";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Rechercher un plat", alternates: { canonical: "/recherche" } };
 
 interface Params { q?: string; quartier?: string; tri?: string; ouvert?: string; livre?: string; emporter?: string; budget?: string; tout?: string }
-const BUDGETS = [20000, 30000, 50000, 75000];
+/** Montants proposés : règle partagée (jamais sous le budget plancher). */
+const BUDGETS: readonly number[] = BUDGETS_PROPOSES_GNF;
 const PREMIERES = 30;
 const gnf = (n: number) => `${n.toLocaleString("fr-FR")} GNF`;
 const estTri = (t: string | undefined): t is TriOffres => t === "pertinence" || t === "prix" || t === "distance";
@@ -39,7 +41,7 @@ function lien(etat: Params, change: Partial<Params>): string {
  */
 export default async function RecherchePage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
-  const q = (params.q ?? "").trim().slice(0, 100);
+  const q = (params.q ?? "").trim().slice(0, RECHERCHE_LONGUEUR_MAX);
   const tri: TriOffres = estTri(params.tri) ? params.tri : "pertinence";
   const budget = BUDGETS.includes(Number(params.budget)) ? Number(params.budget) : null;
   const etat: Params = { q: q || undefined, quartier: params.quartier, tri: tri === "pertinence" ? undefined : tri, ouvert: params.ouvert === "1" ? "1" : undefined, livre: params.livre === "1" ? "1" : undefined, emporter: params.emporter === "1" ? "1" : undefined, budget: budget ? String(budget) : undefined };
@@ -93,7 +95,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
       <form action="/recherche" method="GET" role="search" className="recherche-offres-form">
         <label htmlFor="recherche-q" className="recherche-offres-titre">Qu&apos;est-ce que vous cherchez ?</label>
         <div className="recherche-offres-ligne">
-          <input id="recherche-q" name="q" type="search" defaultValue={q} placeholder="Un plat, une boisson, un produit…" autoComplete="off" className="input" />
+          <input id="recherche-q" name="q" type="search" maxLength={RECHERCHE_LONGUEUR_MAX} defaultValue={q} placeholder="Un plat, une boisson, un produit…" autoComplete="off" className="input" />
           {etat.budget ? <input type="hidden" name="budget" value={etat.budget} /> : null}
           <button type="submit" className="btn btn-primary">Chercher</button>
         </div>
@@ -160,7 +162,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
       {modeBudget ? (
         <section aria-labelledby="budget-titre" className="recherche-offres-resultats">
           <h1 id="budget-titre" className="recherche-offres-h1">{budgetOffres.length} plat{budgetOffres.length > 1 ? "s" : ""} à {gnf(budget!)} ou moins</h1>
-          <p className="recherche-offres-aide">{repere ? `Les plats livrés à ${repere.nom} d'abord, puis les autres quartiers.` : "Choisissez votre quartier pour voir d'abord les plats livrés chez vous."} Le budget porte sur le plat ; les frais de livraison sont indiqués quand le restaurant les a déclarés.</p>
+          <p className="recherche-offres-aide">{repere ? `Les plats livrés à ${repere.nom} d'abord, puis les autres quartiers.` : "Choisissez votre quartier pour voir d'abord les plats livrés chez vous."} {budget! <= SEUIL_LIVRAISON_INCLUSE_GNF ? ` Jusqu'à ${gnf(SEUIL_LIVRAISON_INCLUSE_GNF)}, la livraison est comptée dans le budget : si elle le fait dépasser, le plat est proposé à retirer sur place.` : " Le budget porte sur le plat ; les frais de livraison sont indiqués quand le restaurant les a déclarés."}</p>
           <ol className="recherche-offres-liste">{budgetOffres.slice(0, tout ? undefined : PREMIERES).map((o) => carte(o, phraseBudget(o, budget!, repere)))}</ol>
           {!tout && budgetOffres.length > PREMIERES ? <Link href={lien(etat, { tout: "1" })} className="btn btn-secondary">Voir {budgetOffres.length - PREMIERES} plats de plus</Link> : null}
         </section>

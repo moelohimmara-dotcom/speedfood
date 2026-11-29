@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { creerClientAdmin } from "@/lib/db/admin";
+import { MESSAGE_ZONE_NON_DESSERVIE, livraisonVersZoneAutorisee } from "@/lib/commande/regles-commande";
 import { livreurUtilisableProche, modeEffectifLivraison } from "./garde-fou-speedfood";
 import {
   REGLAGES_PAR_DEFAUT,
@@ -71,7 +72,7 @@ export interface DestinationLivraison {
 export type EstimationLivraison =
   | { statut: "non_calcule" }
   | { statut: "ok"; fraisGnf: number; distanceKm: number; gratuite: boolean; dureeMinutes: number; arrivee: Point; libelle: string }
-  | { statut: "erreur"; code: "pas_de_livraison" | "hors_rayon" | "destination_inconnue" | "depart_inconnu"; message: string };
+  | { statut: "erreur"; code: "pas_de_livraison" | "hors_rayon" | "destination_inconnue" | "depart_inconnu" | "zone_non_desservie"; message: string };
 
 interface LignePoint {
   latitude: number | null;
@@ -85,6 +86,18 @@ function pointDe(ligne: LignePoint | null | undefined): Point | null {
 }
 
 /** Centre d'un quartier ; à défaut, centre de sa commune. */
+/** Le restaurant livre-t-il ce quartier ? Lecture des zones déclarées et de la commune du quartier. Lecture en panne : `null` (on ne bloque pas sur une panne). */
+async function zoneAutorisee(db: SupabaseClient, restaurantId: string, quartierId: string): Promise<{ autorisee: boolean | null; nomQuartier: string | null }> {
+  const [zones, quartier] = await Promise.all([
+    db.from("restaurant_zones_desservies").select("commune_id, neighborhood_id").eq("restaurant_id", restaurantId).limit(500),
+    db.from("neighborhoods").select("nom, commune_id").eq("id", quartierId).maybeSingle(),
+  ]);
+  if (zones.error || quartier.error || !quartier.data) return { autorisee: null, nomQuartier: null };
+  const lignes = ((zones.data ?? []) as { commune_id: string | null; neighborhood_id: string | null }[]).map((z) => ({ communeId: z.commune_id, quartierId: z.neighborhood_id }));
+  const q = quartier.data as { nom: string; commune_id: string | null };
+  return { autorisee: livraisonVersZoneAutorisee(lignes, { quartierId, communeId: q.commune_id }), nomQuartier: q.nom };
+}
+
 export async function pointDuQuartier(db: SupabaseClient, quartierId: string): Promise<Point | null> {
   const { data: quartier } = await db.from("neighborhoods").select("latitude, longitude, commune_id").eq("id", quartierId).maybeSingle();
   if (!quartier) return null;
@@ -145,6 +158,12 @@ export async function estimerLivraison(
   const [parametres, depart] = await Promise.all([lireReglagesLivraison(db), pointDuRestaurant(db, restaurantId)]);
   if (depart.mode === "aucune") {
     return { statut: "erreur", code: "pas_de_livraison", message: "Ce restaurant ne livre pas : choisissez « À emporter »." };
+  }
+  // Règle du 29/11/2026 : livraison seulement vers une zone DÉCLARÉE par le restaurant (quartier, ou sa commune entière). Vérifiée même frais éteints.
+  // Destination donnée par la seule position (sans quartier) : la règle de distance ci-dessous décide.
+  if (destination?.quartierId) {
+    const zone = await zoneAutorisee(db, restaurantId, destination.quartierId);
+    if (zone.autorisee === false) return { statut: "erreur", code: "zone_non_desservie", message: MESSAGE_ZONE_NON_DESSERVIE(zone.nomQuartier) };
   }
   if (!parametres.fraisActifs) return { statut: "non_calcule" };
 

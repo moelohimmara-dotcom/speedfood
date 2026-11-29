@@ -125,7 +125,7 @@ test('câblage : accueil direct, fiche et commande bloquées si fermé, divulgat
   const panier = lire('../src/catalogue/PanierReelVue.tsx');
   assert.match(panier, /\(dispo !== null && !dispo\.commandable\)\} onPress=\{commander\}/);
   const commande = lire('../src/catalogue/CommandeReelle.tsx');
-  assert.match(commande, /disabled=\{!peutEnvoyer \|\| bloque\}/);
+  assert.match(commande, /disabled=\{!peutEnvoyer \|\| bloque \|\| manqueMinimum !== null\}/);
   assert.ok(commande.includes('{TEXTE_CONSENTEMENT}') && commande.includes('etapesParcours(etat.menu?.restaurant.moyensPaiement)'));
   const compte = lire('../src/connexion/CompteReel.tsx');
   assert.match(compte, /\{choixVisiteur&&<SelecteurEspace /, 'visiteur : le choix d’espace remplace l’ancienne rubrique « Restaurateur ou livreur ? »'); assert.match(compte, /!restaurateur&&ouvrirCandidature&&<LigneNavigation titre="J’ai un restaurant"/);

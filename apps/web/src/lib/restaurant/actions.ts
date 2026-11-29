@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { minimumCommandeSaisiValide } from "@/lib/commande/regles-commande";
 import { lireDelaiPreparation } from "@/lib/commande/estimation";
 import { creerClientServeur } from "@/lib/db/server";
 import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
@@ -38,6 +39,11 @@ export async function modifierProfilAction(
   const delai = lireDelaiPreparation(formData.get("delai_preparation_minutes"));
   if (!delai.ok) {
     return { erreur: delai.message };
+  }
+  // Minimum de commande : champ absent (ancien formulaire) = inchangé ; sinon entier de 0 à 2 000 000 GNF.
+  const minimumSaisi = formData.has("minimum_commande_gnf") ? minimumCommandeSaisiValide(String(formData.get("minimum_commande_gnf") ?? "").trim() || "0") : undefined;
+  if (minimumSaisi === null) {
+    return { erreur: "Le minimum de commande est un montant en GNF, entre 0 et 2 000 000." };
   }
 
   // Moyens de paiement déclarés : liste fermée, jamais une valeur libre.
@@ -86,6 +92,7 @@ export async function modifierProfilAction(
     horaires,
     consignes,
     delai_preparation_minutes: delai.valeur,
+    ...(minimumSaisi !== undefined ? { minimum_commande_gnf: minimumSaisi } : {}),
     couleur_accent: couleurAccent,
     moyens_paiement: moyensPaiement,
   };

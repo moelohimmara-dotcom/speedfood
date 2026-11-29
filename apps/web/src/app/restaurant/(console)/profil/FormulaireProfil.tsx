@@ -17,6 +17,7 @@ export function FormulaireProfil({
   horaires,
   consignes,
   delaiPreparation,
+  minimumCommande = 0,
   photoUrl,
   logoUrl,
   couleurAccent,
@@ -30,6 +31,8 @@ export function FormulaireProfil({
   horaires: string;
   consignes: string;
   delaiPreparation: number | null;
+  /** Minimum de commande en GNF (0 = aucun). */
+  minimumCommande?: number;
   photoUrl: string | null;
   logoUrl: string | null;
   couleurAccent: string | null;
@@ -146,6 +149,22 @@ export function FormulaireProfil({
           />
           <p className="aide-champ">
             Facultatif. Une fois la commande acceptée, vos clients voient « prête vers HH:MM » (heure d&apos;acceptation + ce délai). Laissez vide pour ne rien annoncer.
+          </p>
+        </div>
+        <div className="field">
+          <label htmlFor="minimum_commande_gnf">Minimum de commande (GNF)</label>
+          <input
+            id="minimum_commande_gnf"
+            name="minimum_commande_gnf"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={2000000}
+            step={500}
+            defaultValue={minimumCommande}
+          />
+          <p className="aide-champ">
+            0 = aucun minimum. Sinon, une commande dont le montant des plats (hors livraison) est plus bas ne peut pas être envoyée ; vos clients le voient sur votre fiche et dans leur panier.
           </p>
         </div>
       </Card>

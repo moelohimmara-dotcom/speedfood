@@ -88,9 +88,24 @@ test('Dans mon budget : plats à 30 000 GNF ou moins, livrés à Kipé d’abord
   assert.ok(r.every(o => o.article.prixGnf <= 30000));
   assert.equal(r[0].restaurant.id, 'proche', 'livré à Kipé en premier');
   assert.equal(r[0].article.id, 'a1', 'le plus copieux pour le budget d’abord');
-  assert.equal(phraseBudget(r[0], 30000, KIPE).replace(/\s/g, ' '), '30 000 GNF avec la livraison à Kipé');
-  assert.match(phraseBudget(r[0], 25000, KIPE), /au-delà du budget/);
-  assert.equal(phraseBudget({ ...r[0], totalAvecLivraison: null }, 30000, KIPE), 'Budget : plat seul (frais de livraison à confirmer)');
+  assert.equal(r[0].dansLeBudget, 'livre');
+  assert.equal(phraseBudget(r[0], 30000, KIPE).replace(/\s/g, ' '), '30 000 GNF livraison à Kipé comprise : dans le budget');
+  assert.equal(phraseBudget({ ...r[0], dansLeBudget: 'plat_seul', totalAvecLivraison: null }, 50000, KIPE), 'Budget : plat seul (frais de livraison à confirmer)');
+});
+
+test('règles du budget : plancher 15 000 GNF ; jusqu’à 30 000 GNF la livraison compte, sinon « à retirer sur place »', async () => {
+  const { offresBudget, phraseBudget } = await import('../../../packages/shared/src/menu/offres-recherche.ts');
+  const { verifierBudget, BUDGETS_PROPOSES_GNF, BUDGET_PLANCHER_GNF } = await import('../../../packages/shared/src/commande/regles-commande.ts');
+  assert.ok(BUDGETS_PROPOSES_GNF.every(b => b >= BUDGET_PLANCHER_GNF));
+  assert.equal(verifierBudget(10000).ok, false);
+  assert.deepEqual(offresBudget(cat, 10000, { repere: KIPE, maintenant: MAINTENANT }), [], 'sous le plancher : aucune offre');
+  const r = offresBudget(cat, 25000, { repere: KIPE, maintenant: MAINTENANT });
+  const sandwich = r.find(o => o.article.id === 'a1')!; // 20 000 + 10 000 de livraison = 30 000 > 25 000
+  assert.equal(sandwich.dansLeBudget, 'retrait');
+  assert.equal(sandwich.libelles.reception, 'À retirer sur place pour rester dans le budget');
+  assert.match(phraseBudget(sandwich, 25000, KIPE), /le budget serait dépassé : à retirer sur place/);
+  assert.ok(r.findIndex(o => o.dansLeBudget === 'retrait') >= r.filter(o => o.dansLeBudget === 'livre').length, 'les offres livrables dans le budget d’abord');
+  assert.ok(offresBudget(cat, 50000, { repere: KIPE }).every(o => o.dansLeBudget === 'plat_seul'), 'au-delà de 30 000 GNF : budget sur le plat seul');
 });
 
 test('filtre qui écarte toutes les correspondances exactes (il ne reste que des suggestions) : état « filtre vide », pas « pas d’offre exacte »', () => {

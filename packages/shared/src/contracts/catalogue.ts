@@ -23,6 +23,8 @@ export interface RestaurantPublic {
   /** Vrai si au moins un plat disponible est en promotion (prix promo inférieur au prix normal). Sert à la section « Offres » de l'accueil. */
   aDesPromos?: boolean;
   horaires?: string | null; consignes?: string | null; moyensPaiement?: string[];
+  /** Minimum de commande en GNF (fiche seulement ; absent ou 0 = aucun). Règle du 29/11/2026, appliquée par le serveur à l'envoi. */
+  minimumCommandeGnf?: number;
 }
 /** Supplément facultatif d'un plat (par exemple « Piment »). Seuls les suppléments disponibles sont transmis. `prixGnf` est un montant entier ≥ 0. */
 export interface OptionPlatPublic { id: string; nom: string; prixGnf: number }

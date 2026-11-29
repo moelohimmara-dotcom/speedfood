@@ -1,4 +1,5 @@
 import "server-only";
+import { manqueMinimumCommande, messageMinimumCommande } from "@/lib/commande/regles-commande";
 import { ErreurMetier } from "@/lib/contracts/erreurs";
 import type { CreationCommandePayload } from "@/lib/contracts/commande";
 import { creerClientAdmin } from "@/lib/db/admin";
@@ -229,6 +230,12 @@ export async function creerCommande(payload: CreationCommandePayload, utilisateu
       if (erreurAnciennete) throw new ErreurMetier("ERREUR_SERVEUR", "Impossible de vérifier si ce code vous est destiné. Réessayez dans un instant.");
       if ((count ?? 0) > 0) throw new ErreurMetier("VALIDATION", "Ce code est réservé aux nouveaux clients.", { codePromo: "Code réservé aux nouveaux clients." });
     }
+    // Règle du 29/11/2026 : un code promo s'utilise UNE fois par compte (une commande refusée ou annulée ne compte pas).
+    if (utilisateurId !== null) {
+      const { count: dejaUtilise, error: erreurUsage } = await db.from("orders").select("id", { count: "exact", head: true }).eq("client_user_id", utilisateurId).filter("code_promo", "eq", campagnePromo.code).not("statut", "in", "(refusee,annulee)");
+      if (erreurUsage) throw new ErreurMetier("ERREUR_SERVEUR", "Impossible de vérifier ce code promo. Réessayez dans un instant.");
+      if ((dejaUtilise ?? 0) > 0) throw new ErreurMetier("VALIDATION", "Vous avez déjà utilisé ce code promo : il ne sert qu'une fois par compte.", { codePromo: "Code déjà utilisé avec ce compte." });
+    }
   }
   // Comptage seulement au moment d'insérer (après toutes les validations) : aucun échec de livraison ou de table ne consomme une utilisation.
   const compterUtilisationPromo = async () => {
@@ -247,6 +254,15 @@ export async function creerCommande(payload: CreationCommandePayload, utilisateu
     if (!promoCompte) throw new ErreurMetier("VALIDATION", "Code expiré ou plafond atteint. Choisissez un autre code.", { codePromo: "Code expiré ou plafond atteint." });
   };
   const sousTotalStocke = sousTotal - remisePromo;
+
+  // Minimum de commande du restaurant (règle du 29/11/2026) : sous-total après remise, hors livraison. La saisie par le personnel n'y est pas soumise.
+  if (saisiePar === null) {
+    const { data: reglageMinimum, error: erreurMinimum } = await db.from("restaurants").select("minimum_commande_gnf").eq("id", payload.restaurantId).maybeSingle();
+    if (erreurMinimum) throw new ErreurMetier("ERREUR_SERVEUR", "Impossible de vérifier le minimum de commande. Réessayez dans un instant.");
+    const minimum = (reglageMinimum as { minimum_commande_gnf?: number } | null)?.minimum_commande_gnf ?? 0;
+    const manque = manqueMinimumCommande(sousTotalStocke, minimum);
+    if (manque !== null) throw new ErreurMetier("VALIDATION", messageMinimumCommande(minimum, manque), { minimumCommande: String(minimum) });
+  }
 
   // Le client doit avoir vu le bon total : si un prix a changé entre l'affichage et
   // l'envoi, rien n'est créé et le nouveau total lui est présenté (revue de sécurité,

@@ -13,6 +13,7 @@
 import { etatDepuisTexte, heureLisible, momentConakry } from "../horaires/horaires.ts";
 import { ecarterPourCouverture } from "./couverture-restaurant.ts";
 import { typeDePlat } from "./types-plats.ts";
+import { SEUIL_LIVRAISON_INCLUSE_GNF, verifierBudget } from "../commande/regles-commande.ts";
 import { indexerArticle, preparerRequete, rechercherArticles, resoudreRequete, type IndexArticles, type NiveauArticle } from "./recherche-articles.ts";
 
 export type DisponibiliteOffre = "disponible" | "a_confirmer" | "epuise";
@@ -231,12 +232,21 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
  * puis ceux qu'on peut commander maintenant, plat confirmé, et le plat le plus copieux pour le budget (prix décroissant).
  * Le budget porte sur le PLAT SEUL ; `totalAvecLivraison` est donné quand les frais vers le repère sont connus.
  */
-export function offresBudget(catalogue: CatalogueOffres, budgetMax: number, options: Omit<OptionsOffres, "tri"> = {}): (Offre & { totalAvecLivraison: number | null })[] {
+export interface OffreBudget extends Offre {
+  totalAvecLivraison: number | null;
+  /** Sous le seuil de livraison incluse : `retrait` quand la livraison ferait dépasser le budget (ou n'est pas confirmée) ; l'offre reste valable à emporter. */
+  dansLeBudget: "livre" | "retrait" | "plat_seul";
+}
+
+export function offresBudget(catalogue: CatalogueOffres, budgetMax: number, options: Omit<OptionsOffres, "tri"> = {}): OffreBudget[] {
+  // Règle du budget plancher : sous 15 000 GNF, aucune offre (l'écran affiche le message de `verifierBudget`).
+  const verdict = verifierBudget(budgetMax);
+  if (!verdict.ok) return [];
   const maintenant = options.maintenant ?? new Date();
   const repere = options.repere ?? null; const origine = options.origine ?? null;
   const f = options.filtres ?? {};
   const rang = (o: Offre) => (o.livraison === "livre" || (repere && o.restaurant.quartierId && o.restaurant.quartierId === repere.quartierId) ? 0 : o.livraison === "a_confirmer" ? 1 : 2);
-  const offres: (Offre & { totalAvecLivraison: number | null })[] = [];
+  const offres: OffreBudget[] = [];
   for (const article of catalogue.articles.values()) {
     if (article.prixGnf > budgetMax || article.disponibilite === "epuise") continue;
     const restaurant = catalogue.restaurants.get(article.restaurantId); if (!restaurant) continue;
@@ -246,11 +256,18 @@ export function offresBudget(catalogue: CatalogueOffres, budgetMax: number, opti
     const distance = origine && typeof restaurant.latitude === "number" && typeof restaurant.longitude === "number" ? distanceKm(origine, { latitude: restaurant.latitude, longitude: restaurant.longitude }) : null;
     offres.push({ article, restaurant, niveau: "exact", score: 1, commandable: restaurant.ouvert && restaurant.accepteCommandes, livraison: livraison.statut, fraisLivraisonGnf: livraison.fraisGnf, distanceKm: distance,
       libelles: { plat: libellePlat(article, maintenant), commandes: libelleCommandes(restaurant, maintenant), reception: libelleReception(livraison.statut, repere, livraison.fraisGnf) },
-      totalAvecLivraison: livraison.statut === "livre" && livraison.fraisGnf !== null ? article.prixGnf + livraison.fraisGnf : null });
+      totalAvecLivraison: livraison.statut === "livre" && livraison.fraisGnf !== null ? article.prixGnf + livraison.fraisGnf : null, dansLeBudget: "plat_seul" });
   }
+  // Livraison incluse sous le seuil (30 000 GNF) : le total AVEC livraison doit tenir ; sinon l'offre est proposée à retirer sur place, et le dit.
+  if (verdict.livraisonIncluse) for (const o of offres) {
+    const tient = o.livraison === "livre" && o.totalAvecLivraison !== null && o.totalAvecLivraison <= budgetMax;
+    o.dansLeBudget = tient ? "livre" : "retrait";
+    if (!tient) o.libelles = { ...o.libelles, reception: "À retirer sur place pour rester dans le budget" };
+  }
+  const rangBudget = (o: OffreBudget) => (o.dansLeBudget === "retrait" ? 1 : 0);
   // Un budget sert d'abord à trouver un REPAS : boissons, alcools et desserts passent après les plats (même règle que la photo de couverture).
   const repas = (o: Offre) => (estRepas(o.article.nom) ? 0 : 1);
-  return offres.sort((a, b) => rang(a) - rang(b) || repas(a) - repas(b) || Number(b.commandable) - Number(a.commandable) || RANG_DISPO[a.article.disponibilite] - RANG_DISPO[b.article.disponibilite] || b.article.prixGnf - a.article.prixGnf || (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
+  return offres.sort((a, b) => rangBudget(a) - rangBudget(b) || rang(a) - rang(b) || repas(a) - repas(b) || Number(b.commandable) - Number(a.commandable) || RANG_DISPO[a.article.disponibilite] - RANG_DISPO[b.article.disponibilite] || b.article.prixGnf - a.article.prixGnf || (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
 }
 
 /** Types de plat qui ne font pas un repas : boissons, alcools, desserts, en-cas et accompagnements (reconnus par `typeDePlat`). */
@@ -263,7 +280,9 @@ export function estRepas(nom: string): boolean {
 }
 
 /** « Plat seul » ou « 35 000 GNF avec la livraison à Kipé », et si la livraison fait dépasser le budget. */
-export function phraseBudget(o: Offre & { totalAvecLivraison: number | null }, budgetMax: number, repere: RepereLivraison | null): string {
+export function phraseBudget(o: OffreBudget, budgetMax: number, repere: RepereLivraison | null): string {
+  if (o.dansLeBudget === "livre" && repere && o.totalAvecLivraison !== null) return `${o.totalAvecLivraison.toLocaleString("fr-FR")} GNF livraison à ${repere.nom} comprise : dans le budget`;
+  if (o.dansLeBudget === "retrait") return budgetMax <= SEUIL_LIVRAISON_INCLUSE_GNF && o.totalAvecLivraison !== null ? `Avec la livraison (${o.totalAvecLivraison.toLocaleString("fr-FR")} GNF), le budget serait dépassé : à retirer sur place` : "À retirer sur place : livraison non confirmée dans ce budget";
   if (o.totalAvecLivraison === null || !repere) return "Budget : plat seul (frais de livraison à confirmer)";
   const total = `${o.totalAvecLivraison.toLocaleString("fr-FR")} GNF avec la livraison à ${repere.nom}`;
   return o.totalAvecLivraison <= budgetMax ? total : `${total} (au-delà du budget)`;

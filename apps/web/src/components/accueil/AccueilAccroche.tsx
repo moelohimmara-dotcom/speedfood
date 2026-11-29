@@ -92,7 +92,7 @@ export async function AccueilAccroche({ zone = null }: { zone?: ZoneChoisie | nu
         <form action="/recherche" method="GET" role="search" className="accueil-recherche-article">
           <label htmlFor="accueil-q" className="accueil-recherche-article-titre">Qu&apos;est-ce que vous cherchez ?</label>
           <div className="recherche-offres-ligne">
-            <input id="accueil-q" name="q" type="search" placeholder="Un plat, une boisson, un produit…" autoComplete="off" className="input" />
+            <input id="accueil-q" name="q" type="search" maxLength={100} placeholder="Un plat, une boisson, un produit…" autoComplete="off" className="input" />
             <button type="submit" className="btn btn-primary">Chercher</button>
           </div>
           <div className="recherche-offres-raccourcis">

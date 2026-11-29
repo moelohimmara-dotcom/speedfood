@@ -13,6 +13,7 @@ import { EnvoiCommande } from './envoi-commande';
 import { COMMENTAIRE_PLATS_A_CONFIRMER, TEXTE_CONSENTEMENT, TITRE_PARCOURS, aideEnvoi, commandabilite, etapesParcours, nombreAConfirmer, phraseARegler } from './parcours-client';
 import { creerLecteurCatalogue } from './client';
 import { quartierDepuisZone } from './accueil';
+import { manqueMinimumCommande, messageMinimumCommande } from '../../../../packages/shared/src/commande/regles-commande.ts';
 import type { usePanierReel } from './usePanierReel';
 import { gestion } from '../connexion/gestion';
 import { useClavierFormulaire } from '../connexion/useClavierFormulaire';
@@ -70,6 +71,9 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
   // Restaurant fermé ou en pause depuis l'ajout au panier : l'écran le dit et ne laisse pas envoyer (le serveur refuserait de toute façon).
   const dispo = etat.menu ? commandabilite(etat.menu.restaurant) : null;
   const bloque = dispo !== null && !dispo.commandable;
+  // Minimum de commande du restaurant (règle du 29/11/2026) : affiché avant, l'envoi reste bloqué tant qu'il manque un montant (le serveur le revérifie).
+  const minimumGnf = etat.menu?.restaurant.minimumCommandeGnf ?? 0;
+  const manqueMinimum = bilan.total !== null ? manqueMinimumCommande(bilan.total, minimumGnf) : null;
   const aConfirmer = nombreAConfirmer(bilan.lignes.map(l => l.plat));
   const aRegler = phraseARegler(livraison ? total : bilan.total);
   const quartierChoisi = quartiers.liste.find(q => q.id === m.quartierId) ?? null;
@@ -208,8 +212,8 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
     </View>}
   </ScrollView>
     {m.phase !== 'incertain' && <View style={s.pied}>
-      <Bouton titre={m.phase === 'envoi' ? 'Envoi en cours…' : 'Envoyer ma commande'} libelle={m.phase !== 'envoi' && (livraison ? total : bilan.total) !== null ? `Envoyer ma commande · ${gnf((livraison ? total : bilan.total) as number)}` : undefined} disabled={!peutEnvoyer || bloque} onPress={() => { void envoyer(); }} />
-      <Text accessibilityLiveRegion="polite" style={s.piedTexte}>{aideEnvoi({ connectee, bloque, consentement: m.consentement, peutEnvoyer })}</Text>
+      <Bouton titre={m.phase === 'envoi' ? 'Envoi en cours…' : 'Envoyer ma commande'} libelle={m.phase !== 'envoi' && (livraison ? total : bilan.total) !== null ? `Envoyer ma commande · ${gnf((livraison ? total : bilan.total) as number)}` : undefined} disabled={!peutEnvoyer || bloque || manqueMinimum !== null} onPress={() => { void envoyer(); }} />
+      <Text accessibilityLiveRegion="polite" style={s.piedTexte}>{manqueMinimum !== null ? messageMinimumCommande(minimumGnf, manqueMinimum) : aideEnvoi({ connectee, bloque, consentement: m.consentement, peutEnvoyer })}</Text>
     </View>}
   </SafeAreaView></Modal>;
 }

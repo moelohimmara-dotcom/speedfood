@@ -5,10 +5,16 @@
  * Un cache de plus de 7 jours n'est plus servi — mieux vaut une erreur honnête qu'un menu d'il y a longtemps.
  */
 import { avecNouveauxEssais } from './nouveaux-essais.ts';
-export interface StockageCache { lire(cle: string): Promise<string | null>; ecrire(cle: string, valeur: string): Promise<void> }
+export interface StockageCache { lire(cle: string): Promise<string | null>; ecrire(cle: string, valeur: string): Promise<void>; /** Retire les entrées écrites avant `avantLe` et ne garde que les `garder` plus récentes. */ purger?(avantLe: number, garder: number): Promise<void> }
 export interface ResultatCache<T> { donnees: T; ageMs: number | null }
 
 export const VALIDITE_CACHE_MS = 7 * 24 * 3600 * 1000;
+/**
+ * Protection de la mémoire du téléphone (29/11/2026) : une entrée de plus de 3 Mo n'est jamais gardée (l'index d'articles complet pèse environ 0,7 Mo),
+ * et le stockage ne garde que les 150 entrées les plus récentes, purgées des entrées de plus de 7 jours à chaque ouverture.
+ */
+export const TAILLE_MAX_ENTREE = 3_000_000;
+export const ENTREES_MAX = 150;
 
 /** Cache sans mémoire : rien à relire, rien à garder. Le catalogue se lit alors en frais, sans filet hors ligne. */
 export const STOCKAGE_CACHE_ABSENT: StockageCache = { lire: async () => null, ecrire: async () => undefined };
@@ -36,7 +42,7 @@ export function creerCacheCatalogue(stockage: StockageCache, maintenant: () => n
     async lire<T>(cle: string, frais: () => Promise<T>, valider: (v: unknown) => T): Promise<ResultatCache<T>> {
       try {
         const donnees = await frais();
-        try { await stockage.ecrire(cle, JSON.stringify({ le: maintenant(), donnees })); } catch { /* confort seulement */ }
+        try { const valeur = JSON.stringify({ le: maintenant(), donnees }); if (valeur.length <= TAILLE_MAX_ENTREE) await stockage.ecrire(cle, valeur); } catch { /* confort seulement */ }
         return { donnees, ageMs: null };
       } catch (e) {
         let brut: string | null = null;

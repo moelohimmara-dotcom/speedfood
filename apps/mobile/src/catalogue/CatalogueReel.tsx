@@ -25,6 +25,7 @@ import { FavoriFiche } from '../connexion/FavoriFiche';
 import { verrouPro } from '../connexion/verrou-natif';
 import { CommandeReelle } from './CommandeReelle';
 import { CarteRestaurantAccueil } from './CarteRestaurantAccueil';
+import { RECHERCHE_LONGUEUR_MAX, saisieRechercheSure } from '../../../../packages/shared/src/commande/regles-commande.ts';
 import { BUDGETS_GNF, ETAT_OFFRES_INITIAL, ResultatsBudget, ResultatsOffres, repereDepuisZone, type EtatOffres } from './ResultatsOffres';
 import { useRechercheArticles } from './useRechercheArticles';
 import { usePersonnalisation } from './usePersonnalisation';
@@ -386,7 +387,7 @@ export function CatalogueReel() {
       {!selection && enCours.commande !== null && <CarteCommandeEnCours commande={enCours.commande} suivre={voirCommandeEnCours} />}
       {!selection && <>
         <Text accessibilityRole="header" style={s.titreRecherche}>Qu’est-ce que vous cherchez ?</Text>
-        <View style={s.rechercheBoite}><Icone nom="recherche" taille={20} couleur={c.secondaire} /><TextInput accessibilityLabel="Qu’est-ce que vous cherchez ? Un plat, une boisson, un produit" placeholder="Un plat, une boisson, un produit…" placeholderTextColor={c.secondaire} value={recherche} onChangeText={setRecherche} returnKeyType="search" style={s.rechercheChamp} />{recherche !== '' && <Pressable accessibilityRole="button" accessibilityLabel="Effacer la recherche" hitSlop={10} onPress={() => setRecherche('')}><Icone nom="fermer" taille={20} couleur={c.secondaire} /></Pressable>}</View>
+        <View style={s.rechercheBoite}><Icone nom="recherche" taille={20} couleur={c.secondaire} /><TextInput accessibilityLabel="Qu’est-ce que vous cherchez ? Un plat, une boisson, un produit" placeholder="Un plat, une boisson, un produit…" placeholderTextColor={c.secondaire} value={recherche} onChangeText={v => setRecherche(saisieRechercheSure(v))} maxLength={RECHERCHE_LONGUEUR_MAX} returnKeyType="search" style={s.rechercheChamp} />{recherche !== '' && <Pressable accessibilityRole="button" accessibilityLabel="Effacer la recherche" hitSlop={10} onPress={() => setRecherche('')}><Icone nom="fermer" taille={20} couleur={c.secondaire} /></Pressable>}</View>
         {/* Raccourcis facultatifs : la recherche marche sans position ni budget. */}
         <View style={s.raccourcis}>
           <Pressable accessibilityRole="button" accessibilityLabel="Près de moi : trier par distance (votre position reste sur le téléphone)" accessibilityState={{ selected: etatOffres.tri === 'distance' }} onPress={() => { void personnalisation.situer(); setEtatOffres(e => ({ ...e, tri: 'distance' })); }} style={[s.puce, etatOffres.tri === 'distance' && s.puceChoisie]}><Text style={[s.puceTexte, etatOffres.tri === 'distance' && s.puceTexteChoisi]}>Près de moi</Text></Pressable>

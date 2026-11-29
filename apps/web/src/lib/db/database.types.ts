@@ -3664,6 +3664,7 @@ export type Database = {
           couverture_illustration: Json | null
           cree_le: string
           delai_preparation_minutes: number | null
+          minimum_commande_gnf: number
           demo_lot: string | null
           donnees_demo: boolean
           gamme_validee: string | null
@@ -3705,6 +3706,7 @@ export type Database = {
           couverture_illustration?: Json | null
           cree_le?: string
           delai_preparation_minutes?: number | null
+          minimum_commande_gnf?: number
           demo_lot?: string | null
           donnees_demo?: boolean
           gamme_validee?: string | null
@@ -3746,6 +3748,7 @@ export type Database = {
           couverture_illustration?: Json | null
           cree_le?: string
           delai_preparation_minutes?: number | null
+          minimum_commande_gnf?: number
           demo_lot?: string | null
           donnees_demo?: boolean
           gamme_validee?: string | null

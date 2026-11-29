@@ -44,6 +44,7 @@ export function EnteteFiche({ restaurant: r, maintenant = new Date() }: { restau
     {badges.length > 0 && <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>{badges.map(b => <Pastille key={b} texte={b} ton="neutre" />)}</View>}
     {!dispo.commandable && <View accessibilityRole="alert" style={s.bandeau}><Text style={s.bandeauTitre}>{dispo.titre}</Text><Text style={s.bandeauTexte}>{dispo.message}</Text></View>}
     {dispo.commandable && <Text style={s.secondaire}>Commande {PHRASE_MODES_COMMANDE}.</Text>}
+    {(r.minimumCommandeGnf ?? 0) > 0 && <Text style={s.secondaire}>Minimum de commande : {new Intl.NumberFormat('fr-FR').format(r.minimumCommandeGnf as number)} GNF (plats, hors livraison).</Text>}
     {r.horaires && dispo.raison !== 'ferme' ? <Text style={s.secondaire}>Horaires : {r.horaires}</Text> : null}
     {r.consignes ? <Text style={s.secondaire}>{r.consignes}</Text> : null}
   </View>;

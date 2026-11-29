@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import type { RestaurantIndexPublic } from '../../../../packages/shared/src/contracts/catalogue.ts';
 import { chercherOffres, titreOffres, libelleDistance, messageFiltreVide, offresBudget, phraseBudget, preparerCatalogueOffres, type FiltreOffres, type FiltresOffres, type Offre, type Point, type RepereLivraison, type TriOffres } from '../../../../packages/shared/src/menu/offres-recherche.ts';
 import { Bouton } from '../design/Composants';
+import { BUDGETS_PROPOSES_GNF, SEUIL_LIVRAISON_INCLUSE_GNF } from '../../../../packages/shared/src/commande/regles-commande.ts';
 import { couleurs as c, polices } from '../design/tokens';
 import { VignettePlat } from './MentionIllustrative';
 import type { IndexRecherche, ResultatRecherche } from './recherche-appli';
@@ -15,7 +16,8 @@ const PREMIERES = 20;
 /** Ce que la recherche retient entre deux écrans (restitué au retour d'une fiche). */
 export interface EtatOffres { tri: TriOffres; filtres: FiltresOffres; toutVoir: boolean }
 export const ETAT_OFFRES_INITIAL: EtatOffres = { tri: 'pertinence', filtres: {}, toutVoir: false };
-export const BUDGETS_GNF = [20000, 30000, 50000, 75000] as const;
+/** Montants proposés : règle partagée (jamais sous le budget plancher de 15 000 GNF). */
+export const BUDGETS_GNF = BUDGETS_PROPOSES_GNF;
 
 /** Repère de livraison déduit de la zone choisie (« Commander à Kipé ») : le quartier et la commune d'un restaurant de cette zone. Jamais un filtre. */
 export function repereDepuisZone(restaurants: readonly RestaurantIndexPublic[], nomZone: string | null | undefined): RepereLivraison | null {
@@ -115,7 +117,7 @@ export function ResultatsBudget({ etatIndex, index, budget, repere, position, ou
   const premiers = offres.slice(0, 30);
   return <View style={{ gap: 12 }}>
     <Text accessibilityRole="header" style={s.titre}>{offres.length} plat{offres.length > 1 ? 's' : ''} à {gnf(budget)} ou moins{repere ? ` · repère ${repere.nom}` : ''}</Text>
-    <Text style={s.secondaire}>{repere ? `Les plats livrés à ${repere.nom} d’abord, puis les autres quartiers (à retirer, ou livraison à confirmer).` : 'Choisissez un quartier en haut pour voir d’abord les plats livrés chez vous.'} Le budget porte sur le plat ; les frais de livraison sont indiqués quand le restaurant les a déclarés.</Text>
+    <Text style={s.secondaire}>{repere ? `Les plats livrés à ${repere.nom} d’abord, puis les autres quartiers (à retirer, ou livraison à confirmer).` : 'Choisissez un quartier en haut pour voir d’abord les plats livrés chez vous.'} {budget <= SEUIL_LIVRAISON_INCLUSE_GNF ? ` Jusqu’à ${gnf(SEUIL_LIVRAISON_INCLUSE_GNF)}, la livraison est comptée dans le budget : si elle le fait dépasser, le plat est proposé à retirer sur place.` : ' Le budget porte sur le plat ; les frais de livraison sont indiqués quand le restaurant les a déclarés.'}</Text>
     {offres.length === 0 && <View style={s.vide}><Text style={s.videTitre}>Aucun plat à {gnf(budget)} ou moins pour le moment</Text><Text style={s.secondaire}>Essayez un montant un peu plus haut.</Text></View>}
     {premiers.map(o => <View key={o.article.id} style={{ gap: 4 }}><CarteOffre offre={o} distance={libelleDistance(o.distanceKm, position ? { type: 'position' } : null)} ouvrir={() => ouvrir(o.restaurant.id, o.article.id)} /><Text style={[s.secondaire, { paddingHorizontal: 6 }]}>{phraseBudget(o, budget, repere)}</Text></View>)}
     {offres.length > premiers.length && <Text style={s.secondaire}>{offres.length - premiers.length} autres plats : tapez un mot pour affiner (« riz », « poulet », « jus »…).</Text>}
