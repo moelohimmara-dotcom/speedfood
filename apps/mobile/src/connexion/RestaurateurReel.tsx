@@ -362,7 +362,7 @@ const s = StyleSheet.create({
   erreurChamp: { fontFamily: polices.texte, fontSize: 13, lineHeight: 19, color: c.action, fontWeight: '700' },
   carte: { gap: 8, padding: 16, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, backgroundColor: c.surface },
   contenu: { padding: 22, gap: 18, width: '100%', maxWidth: 620, alignSelf: 'center' },
-  titre: { fontFamily: polices.titre, fontSize: 34, color: c.encre },
+  titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre },
   nom: { fontFamily: polices.titre, fontSize: 20, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },

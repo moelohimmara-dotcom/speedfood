@@ -1,6 +1,6 @@
 /**
  * Tuile typographique : repli élégant quand un plat n'a pas (encore) de photo, au lieu d'un
- * trou ou d'une image générique trompeuse. Une lettre de Barlow Condensed sur un aplat de la
+ * trou ou d'une image générique trompeuse. Une lettre de Bricolage Grotesque sur un aplat de la
  * couleur de la catégorie (jamais de dégradé : réservé à l'action principale). Pur, testable.
  */
 

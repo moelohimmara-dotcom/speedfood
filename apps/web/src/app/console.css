@@ -62,9 +62,9 @@
   font-weight: 700;
 }
 .kpi-valeur {
-  font-family: var(--font-barlow), system-ui, sans-serif;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
   font-size: 3rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }
 .kpi-alerte .kpi-valeur {
@@ -173,9 +173,9 @@
 }
 .etat-vide .etat-vide-titre {
   color: var(--encre);
-  font-family: var(--font-barlow), system-ui, sans-serif;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
   font-size: 1.4rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .etat-vide-icone {
   display: inline-flex;
@@ -213,9 +213,9 @@
   display: block;
 }
 .plat-ligne-initiale {
-  font-family: var(--font-barlow), system-ui, sans-serif;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--rouge-fonce);
 }
 .plat-ligne-infos {
@@ -357,7 +357,7 @@
     border-radius: var(--radius-pill);
     background: var(--surface);
     color: var(--rouge-fonce);
-    font-weight: 800;
+    font-weight: 700;
     font-size: 0.9rem;
     text-decoration: none;
   }
@@ -752,7 +752,7 @@
   background: var(--danger-fond);
   border-radius: var(--radius-sm);
   color: var(--danger);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.9rem;
 }
 
@@ -831,7 +831,7 @@
   border: 2px solid var(--bordure);
   border-radius: 50%;
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .liste-demarrage-etapes li.fait .liste-demarrage-coche {
   background: var(--succes);
@@ -873,7 +873,7 @@
 }
 .echec-livraison-issues legend {
   margin-bottom: var(--space-2);
-  font-weight: 800;
+  font-weight: 700;
 }
 .echec-livraison-issue {
   display: flex;

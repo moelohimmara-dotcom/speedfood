@@ -69,7 +69,7 @@ export default async function DesignPage() {
             <li>Les logos et photos des restaurants restent gérés restaurant par restaurant, depuis leur console.</li>
             <li>Une couleur illisible sur son texte est refusée, jamais corrigée automatiquement : le choix reste le vôtre.</li>
             <li>
-              Les polices disponibles sont celles du site (Manrope, Bricolage, Barlow) et celles du téléphone. Aucune police distante : le
+              Les polices disponibles sont celles du site (DM Sans, Bricolage) et celles du téléphone. Aucune police distante : le
               navigateur du visiteur ne doit pas dépendre d&apos;un autre serveur.
             </li>
           </ul>

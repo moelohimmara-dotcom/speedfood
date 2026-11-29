@@ -23,7 +23,7 @@
   background: var(--surface);
   color: var(--encre);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
 }
@@ -269,7 +269,7 @@ body:has(.rc-bas) .sx-notifications {
 }
 .sx-fil [aria-current="page"] {
   color: var(--encre);
-  font-weight: 800;
+  font-weight: 700;
 }
 @media (prefers-reduced-motion: no-preference) {
   .sx-btn {

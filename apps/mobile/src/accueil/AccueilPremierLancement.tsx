@@ -122,10 +122,9 @@ const st = StyleSheet.create({
   // Moins de vide au-dessus de l'illustration : le bloc est centré un peu plus haut.
   defile: { flexGrow: 1, justifyContent: 'center', paddingTop: 4, paddingBottom: 32 },
   centre: { gap: 18 },
-  titre: { fontFamily: polices.titre, fontSize: 28, lineHeight: 34, color: c.encre, textAlign: 'center' },
-  // Texte explicatif renforcé : un cran plus grand, en encre, en police système normale (400). Manrope n'est embarquée qu'en variable,
-  // ouverte à 200 (ExtraLight) sur Android, où les graisses 500 et 600 ne s'appliquent pas : trop pâle pour un paragraphe.
-  texte: { fontSize: 17, lineHeight: 26, color: c.encre, textAlign: 'center' },
+  titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre, textAlign: 'center' },
+  // Texte explicatif : DM Sans 400, 16 sp, en encre.
+  texte: { fontFamily: polices.texte, fontWeight: '400', fontSize: 16, lineHeight: 24, color: c.encre, textAlign: 'center' },
   lienPro: { alignItems: 'center' },
   bas: { gap: 12, paddingBottom: 6 },
   points: { flexDirection: 'row', gap: 8, justifyContent: 'center' },

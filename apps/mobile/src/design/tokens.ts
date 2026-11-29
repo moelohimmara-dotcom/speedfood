@@ -10,7 +10,14 @@ export const couleurs = {
   // Contour des champs de saisie et des cases : 4,51:1 sur surface, 4,25:1 sur fond (la bordure décorative ne fait que 1,33:1).
   champBordure: '#80746A',
 };
-export const polices = { titre: 'Bricolage', texte: 'Manrope' };
+/**
+ * Direction typographique du 29/11/2026, la même que le site : Bricolage Grotesque 700 pour les titres, DM Sans pour tout le reste
+ * (700 : plats, prix, boutons ; 600 : navigation, filtres, libellés ; 400 : descriptions, aide).
+ * Sur Android, ce sont des FAMILLES natives à graisses fixes (plugin expo-font, `app.json`) : `fontWeight` choisit vraiment le fichier
+ * 400, 600 ou 700. Une graisse absente prend la plus proche (800 → 700). Tailles : titres 26 à 30, texte 16, boutons 15 à 16 ; l'agrandissement
+ * système s'applique.
+ */
+export const polices = { titre: 'Bricolage', texte: 'DMSans' };
 
 /** Échelles alignées sur le site (globals.css) — refonte 2026-11-09, phase 2. */
 export const espacements = { x1: 4, x2: 8, x3: 12, x4: 16, x5: 20, x6: 24, x8: 32 };

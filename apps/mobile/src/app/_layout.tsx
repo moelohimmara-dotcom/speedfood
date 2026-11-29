@@ -46,7 +46,9 @@ export default function Layout() {
       router.replace('/');
     }
   }, [chemin]);
-  const [chargees, erreur] = useFonts({ Manrope: require('../../assets/fonts/manrope.ttf'), Bricolage: require('../../assets/fonts/bricolage.ttf') });
+  // Android : DM Sans et Bricolage sont des familles natives déclarées dans app.json (une graisse par fichier). Le chargement à l'exécution
+  // ne sert qu'au web, où il ne connaît qu'une graisse par nom ; sur Android il écraserait la famille native.
+  const [chargees, erreur] = useFonts(Platform.OS === 'web' ? { DMSans: require('../../assets/fonts/dmsans_400.ttf'), Bricolage: require('../../assets/fonts/bricolage_700.ttf') } : {});
   const [introTerminee, setIntroTerminee] = useState(false);
   // Garde-fou : si les polices ne se chargent jamais, l'écran natif ne reste pas affiché plus de 4 s.
   useEffect(() => { const m = setTimeout(() => { void SplashScreen.hideAsync().catch(() => undefined); }, 4000); return () => clearTimeout(m); }, []);

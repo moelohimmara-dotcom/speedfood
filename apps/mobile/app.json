@@ -57,6 +57,23 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              { "fontFamily": "DMSans", "fontDefinitions": [
+                { "path": "./assets/fonts/dmsans_400.ttf", "weight": 400 },
+                { "path": "./assets/fonts/dmsans_600.ttf", "weight": 600 },
+                { "path": "./assets/fonts/dmsans_700.ttf", "weight": 700 }
+              ] },
+              { "fontFamily": "Bricolage", "fontDefinitions": [
+                { "path": "./assets/fonts/bricolage_700.ttf", "weight": 700 }
+              ] }
+            ]
+          }
+        }
+      ],
       "./plugins/extraction-bibliotheques-natives",
       [
         "expo-splash-screen",

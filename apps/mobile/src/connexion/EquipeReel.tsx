@@ -185,7 +185,7 @@ function FinancesEquipeReel() {
 const s = StyleSheet.create({
   modules: { gap: 8 },
   contenu: { padding: 22, gap: 16, width: '100%', maxWidth: 620, alignSelf: 'center', paddingBottom: 40 },
-  titre: { fontFamily: polices.titre, fontSize: 34, color: c.encre },
+  titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre },
   nom: { fontFamily: polices.titre, fontSize: 23, color: c.encre, marginTop: 8 },
   nomPetit: { fontFamily: polices.titre, fontSize: 17, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },

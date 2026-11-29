@@ -1,0 +1,7 @@
+/* Anciens noms des polices (Manrope, Barlow Condensed), retirées le 29/11/2026 : gardés en alias de DM Sans et de Bricolage,
+   car des jetons du studio enregistrés avant cette date les citent encore. Les variables --font-dm-sans et --font-bricolage
+   sont posées par next/font sur <html> (layout.tsx). */
+html {
+  --font-manrope: var(--font-dm-sans);
+  --font-barlow: var(--font-bricolage);
+}

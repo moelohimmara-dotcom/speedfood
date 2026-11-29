@@ -311,7 +311,7 @@ html[data-cache] :is(.pub-blob, .pub-accueil-sticker, .vignette-promo, .suivi-et
   background: var(--surface);
   text-align: center;
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
 }
 .suivi-etape-point {

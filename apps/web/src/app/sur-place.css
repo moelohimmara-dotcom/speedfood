@@ -9,7 +9,7 @@
 .table-total { display: flex; justify-content: space-between; font-size: 1.15rem; margin: 0 0 var(--space-3); font-variant-numeric: tabular-nums; }
 .table-aide { margin: 0 0 var(--space-3); color: var(--secondaire); font-size: 0.85rem; }
 .table-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.table-numero-appel { margin: 0; font-size: 4rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--rouge-fonce); }
+.table-numero-appel { margin: 0; font-size: 4rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--rouge-fonce); }
 
 /* Salle du restaurateur */
 .salle-grille { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
@@ -20,7 +20,7 @@
 .salle-etat { padding: 2px 10px; border-radius: var(--radius-pill); background: var(--creme); border: 1px solid var(--bordure); font-size: 0.8rem; font-weight: 700; }
 .salle-etat-alerte { background: var(--danger-fond); border-color: var(--danger); color: var(--danger); }
 .salle-lignes { margin: 0; padding-left: 1.1rem; font-size: 0.9rem; }
-.salle-total { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.salle-total { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .salle-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .salle-reglement { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 /* Revue du 19 octobre 2026 : ce sélecteur n'avait ni hauteur ni bordure (16 px de haut, impossible à toucher) alors que les champs du site font 48 px. */
@@ -51,9 +51,9 @@
 .ssp-tete > div { flex: 1 1 320px; min-width: 0; }
 .ssp-titre { margin: 0 0 4px; font-size: 1.2rem; }
 .ssp-titre-2 { padding: 0; }
-.ssp-sous-titre { margin: 0 0 var(--space-2); font-size: 1rem; font-weight: 800; }
+.ssp-sous-titre { margin: 0 0 var(--space-2); font-size: 1rem; font-weight: 700; }
 .ssp-aide { margin: 0; color: var(--secondaire); font-size: 0.9rem; max-width: 70ch; }
-.ssp-interrupteur { display: inline-flex; align-items: center; gap: var(--space-3); padding: 6px 14px 6px 6px; border: 2px solid var(--bordure); border-radius: var(--radius-pill); background: var(--surface); cursor: pointer; font: inherit; font-weight: 800; min-height: 48px; }
+.ssp-interrupteur { display: inline-flex; align-items: center; gap: var(--space-3); padding: 6px 14px 6px 6px; border: 2px solid var(--bordure); border-radius: var(--radius-pill); background: var(--surface); cursor: pointer; font: inherit; font-weight: 700; min-height: 48px; }
 .ssp-interrupteur-bouton { width: 40px; height: 28px; border-radius: var(--radius-pill); background: var(--bordure); position: relative; transition: background var(--duration-base) var(--ease); }
 .ssp-interrupteur-bouton::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: var(--shadow-sm); transition: transform var(--duration-base) var(--ease); }
 .ssp-interrupteur-actif { border-color: var(--succes); }
@@ -69,7 +69,7 @@
 .ssp-mode { display: grid; gap: 6px; align-content: start; padding: var(--space-4); border: 2px solid var(--bordure); border-radius: var(--radius-md); cursor: pointer; background: var(--surface); min-width: 0; }
 .ssp-mode input { justify-self: start; width: 20px; height: 20px; accent-color: var(--orange); }
 .ssp-mode-choisi { border-color: var(--orange); background: var(--creme); }
-.ssp-mode-titre { font-weight: 800; font-size: 1.05rem; }
+.ssp-mode-titre { font-weight: 700; font-size: 1.05rem; }
 .ssp-maquette { padding: 8px 10px; border-radius: var(--radius-sm); border: 1px dashed var(--bordure); background: var(--surface); font-size: 0.85rem; overflow-wrap: anywhere; }
 .ssp-bloc { display: grid; gap: var(--space-2); min-width: 0; }
 .ssp-case { display: flex; align-items: flex-start; gap: var(--space-2); min-height: 32px; cursor: pointer; }
@@ -84,7 +84,7 @@
 .ssp-etape { display: grid; gap: var(--space-3); }
 .ssp-nombre { display: grid; gap: var(--space-2); }
 .ssp-nombre-ligne { display: inline-flex; align-items: center; gap: var(--space-2); }
-.ssp-nombre-ligne input { width: 90px; min-height: 44px; text-align: center; padding: 8px; border: 1px solid var(--bordure); border-radius: var(--radius-sm); font: inherit; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--surface); }
+.ssp-nombre-ligne input { width: 90px; min-height: 44px; text-align: center; padding: 8px; border: 1px solid var(--bordure); border-radius: var(--radius-sm); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--surface); }
 .ssp-nombre-ligne .btn { min-width: 44px; min-height: 44px; padding: 0; font-size: 1.3rem; }
 @media print { .ssp, .ssp-onglets, .ssp-nombre, .ssp-etape > .ssp-titre, .ssp-etape > .ssp-aide { display: none !important; } }
 /* Téléphone et tablette : la barre d'enregistrement se pose au-dessus de la barre de navigation fixe du bas (≈ 72 px). */

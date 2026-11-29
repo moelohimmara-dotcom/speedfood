@@ -80,7 +80,7 @@
 .u-fs-1-8rem-mb-s3 { font-size: 1.8rem !important; margin-bottom: var(--space-3) !important; }
 .u-fw-700 { font-weight: 700 !important; }
 .u-fw-700-d-inline-flex-ai-center-minh-44px { font-weight: 700 !important; display: inline-flex !important; align-items: center !important; min-height: 44px !important; }
-.u-fw-800 { font-weight: 800 !important; }
+.u-fw-800 { font-weight: 700 !important; }
 .u-g-10px { gap: 10px !important; }
 .u-h-s5 { height: var(--space-5) !important; }
 .u-m-0 { margin: 0 !important; }

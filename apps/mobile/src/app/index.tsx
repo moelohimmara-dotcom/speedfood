@@ -19,7 +19,7 @@ export default function Accueil() {
       <View><Texte style={{ fontSize: 11, color: c.secondaire }}>CATALOGUE FICTIF · CONAKRY</Texte><Texte style={{ fontWeight: '700' }}>{zone ?? 'Toutes les zones'}</Texte></View><Icone nom="bas" taille={17} />
     </Pressable>
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 170 }}>
-      <View style={{ flex: 1, zIndex: 1 }}><Texte accessibilityRole="header" style={{ fontFamily: polices.titre, fontSize: 41, lineHeight: 44, fontWeight: '800' }}>Une envie.{ '\n' }<Texte style={{ fontFamily: polices.titre, fontSize: 41, lineHeight: 44, fontWeight: '800', color: c.action }}>Un bon repas.</Texte></Texte></View>
+      <View style={{ flex: 1, zIndex: 1 }}><Texte accessibilityRole="header" style={{ fontFamily: polices.titre, fontSize: 41, lineHeight: 44, fontWeight: '700' }}>Une envie.{ '\n' }<Texte style={{ fontFamily: polices.titre, fontSize: 41, lineHeight: 44, fontWeight: '700', color: c.action }}>Un bon repas.</Texte></Texte></View>
       <View style={{ width: 110, alignItems: 'center', marginRight: 5 }}><IllustrationPlat taille={165} /></View>
     </View>
     <Texte style={{ color: c.secondaire, marginTop: -12 }}>Des saveurs à découvrir, à votre rythme.</Texte>

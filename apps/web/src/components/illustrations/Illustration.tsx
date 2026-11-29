@@ -188,7 +188,7 @@ export function Illustration({
             x="50"
             y={yTexte + taille * 0.35}
             textAnchor="middle"
-            fontFamily="var(--font-barlow), 'Arial Narrow', sans-serif"
+            fontFamily="var(--font-bricolage), system-ui, sans-serif"
             fontWeight="800"
             fontSize={taille}
             letterSpacing=".5"

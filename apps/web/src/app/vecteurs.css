@@ -31,7 +31,7 @@
 .v-vert { fill: var(--succes); }
 .v-texte {
   font-family: var(--font-titre);
-  font-weight: 800;
+  font-weight: 700;
   fill: var(--encre);
   letter-spacing: 0.04em;
 }

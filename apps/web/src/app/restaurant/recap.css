@@ -68,7 +68,7 @@
 .recap-table tfoot td {
   border-bottom: none;
   border-top: 2px solid var(--encre);
-  font-weight: 800;
+  font-weight: 700;
 }
 .recap-total {
   font-size: 1rem;
