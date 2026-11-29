@@ -175,7 +175,8 @@
   border-radius: var(--radius-pill);
   padding: 9px 16px;
   font-size: 0.85rem;
-  font-weight: 700;
+  /* Filtres : DM Sans 600 (direction typographique du 29/11/2026). */
+  font-weight: 600;
   cursor: pointer;
   color: var(--secondaire);
   text-decoration: none;
