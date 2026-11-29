@@ -54,13 +54,13 @@ export const VERSION_APPLICATION: VersionApplication = {
   // l'ancienne appli ne peut pas installer cette appli (autre identifiant) et ne lit pas ce bloc. APK hébergée sur R2 (62 Mio > 25 Mio autorisés dans le Worker du site).
   // Plan : docs/plans/2026-11-11-nouvelle-identite-android.md.
   mobile: {
-    code: 126,
-    nom: "3.1.23",
-    notes: "Inscription et connexion en un geste avec Google, choix clair de votre espace (client, restaurateur ou livreur), commande reprise après connexion, et heure et horaires des restaurants toujours à jour.",
+    code: 127,
+    nom: "3.1.24",
+    notes: "Cherchez un plat dans tous les restaurants et comparez les offres, trouvez un repas dans votre budget, choisissez clairement votre espace, et commandez sur un seul écran.",
     obligatoire: false,
-    apkSha256: "3901bfaa994b0852fd2951f3b034531fe5c821bd9a1a17939232f3d8521d76bc",
-    apkTaille: 66201778,
+    apkSha256: "dfe8d29d5601c4113a97a8e38cae386c90a2eb4d90c3c476085e30b2a0e105b5",
+    apkTaille: 66255026,
     apkChemin: "/speedfood-mobile.apk",
-    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.23.apk",
+    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.24.apk",
   },
 };
