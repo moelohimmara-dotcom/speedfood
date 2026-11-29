@@ -95,6 +95,8 @@ export function AccueilPremierLancement() {
             <IllustrationAccueil scene={diapo.scene} />
             <Text ref={titre} accessibilityRole="header" style={st.titre}>{diapo.titre}</Text>
             <Text style={st.texte}>{diapo.texte}</Text>
+            {/* Lien « espace pro » DANS le contenu, sous le texte : le bouton principal ne bouge pas d'un écran à l'autre. */}
+            {derniere && <View style={st.lienPro}><Bouton titre={LIEN_ESPACE_PRO} variante="texte" onPress={espacePro} /></View>}
           </Animated.View>
         </ScrollView>
         <View style={st.bas}>
@@ -103,8 +105,7 @@ export function AccueilPremierLancement() {
           </View>
           <Bouton titre={derniere ? libelleFinVisite(rejouee) : 'Suivant'} onPress={suivant} />
           <View style={st.secondaires}>
-            {page > 0 ? <Bouton titre="Précédent" variante="texte" icone="retour" onPress={precedent} /> : <View />}
-            {derniere && <Bouton titre={LIEN_ESPACE_PRO} variante="texte" onPress={espacePro} />}
+            {page > 0 && <Bouton titre="Précédent" variante="texte" icone="retour" onPress={precedent} />}
           </View>
         </View>
       </View>
@@ -122,10 +123,13 @@ const st = StyleSheet.create({
   defile: { flexGrow: 1, justifyContent: 'center', paddingTop: 4, paddingBottom: 32 },
   centre: { gap: 18 },
   titre: { fontFamily: polices.titre, fontSize: 28, lineHeight: 34, color: c.encre, textAlign: 'center' },
-  texte: { fontFamily: polices.texte, fontSize: 16, lineHeight: 24, color: c.encre, textAlign: 'center' },
+  // Texte explicatif renforcé : un cran plus grand, en encre.
+  texte: { fontFamily: polices.texte, fontSize: 17, lineHeight: 26, color: c.encre, textAlign: 'center' },
+  lienPro: { alignItems: 'center' },
   bas: { gap: 12, paddingBottom: 6 },
   points: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
   point: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.contour },
   pointActif: { width: 28, backgroundColor: c.action },
-  secondaires: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, minHeight: 48 },
+  // Hauteur fixe : avec ou sans « Précédent », le bouton principal reste au même endroit.
+  secondaires: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', height: 52 },
 });

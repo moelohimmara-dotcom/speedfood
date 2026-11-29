@@ -80,9 +80,11 @@ test('câblage : intro hors zone sûre, visite après l’intro, orientation tra
   const accueil = lire('accueil/AccueilPremierLancement.tsx');
   assert.match(accueil, /restaurerSession\(\)/);
   assert.match(accueil, /<Bouton titre="Passer" variante="texte" onPress=\{fermer\} \/>/);
-  assert.match(accueil, /\{page > 0 \? <Bouton titre="Précédent"/);
+  assert.match(accueil, /\{page > 0 && <Bouton titre="Précédent"/);
   assert.match(accueil, /titre=\{derniere \? libelleFinVisite\(rejouee\) : 'Suivant'\}/);
   assert.match(accueil, /function espacePro\(\) \{ fermer\(\); demanderCompteVisiteur\(\); \}/);
+  assert.match(accueil, /\{derniere && <View style=\{st\.lienPro\}><Bouton titre=\{LIEN_ESPACE_PRO\}/, 'lien pro dans le contenu, pas dans la barre du bas');
+  assert.match(accueil, /secondaires: \{[^}]*height: 52 \}/, 'barre du bas de hauteur fixe : bouton principal immobile');
   assert.match(accueil, /AccessibilityInfo\.setAccessibilityFocus/, 'focus du lecteur d’écran sur le titre à chaque écran');
   assert.match(accueil, /onRequestClose=\{\(\) => \(page > 0 \? precedent\(\) : fermer\(\)\)\}/, 'Retour Android : écran précédent, ou fermeture');
   assert.doesNotMatch(accueil, /Qui êtes-vous/);
