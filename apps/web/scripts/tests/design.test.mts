@@ -279,5 +279,26 @@ for (const [cle, valeur] of semences) {
 }
 verifier("toutes les valeurs semées passent leur validation", invalides, []);
 
+// Montants à chiffres fixes : `font-variant-numeric: tabular-nums` n'a d'effet que si DM Sans contient la fonctionnalité tnum.
+// Les fichiers servis par Google Fonts ne l'ont pas ; ceux des auteurs (googlefonts/dm-fonts), embarqués par le site, l'ont.
+function fonctionnalitesOpenType(fichier: string): string[] {
+  const b = fs.readFileSync(fichier);
+  for (let i = 0; i < b.readUInt16BE(4); i++) {
+    const o = 12 + 16 * i;
+    if (b.toString("latin1", o, o + 4) !== "GSUB") continue;
+    const gsub = b.readUInt32BE(o + 8);
+    const liste = gsub + b.readUInt16BE(gsub + 6);
+    return Array.from({ length: b.readUInt16BE(liste) }, (_, k) => b.toString("latin1", liste + 2 + 6 * k, liste + 6 + 6 * k));
+  }
+  return [];
+}
+verifier(
+  "DM Sans du site : les trois graisses contiennent les chiffres à largeur fixe (tnum)",
+  ["400", "600", "700"].filter((g) => !fonctionnalitesOpenType(path.join(racine, `src/app/fonts/dm-sans-${g}.ttf`)).includes("tnum")),
+  [],
+);
+const mise = fs.readFileSync(path.join(racine, "src/app/layout.tsx"), "utf8");
+verifier("DM Sans chargée depuis les fichiers des auteurs, pas depuis Google Fonts", /DM_Sans|next\/font\/google/.test(mise), false);
+
 console.log(`\n${total - ko}/${total} tests passent`);
 process.exit(ko === 0 ? 0 : 1);

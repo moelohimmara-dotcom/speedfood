@@ -12,6 +12,20 @@ function fichiers(d: string): string[] {
   return readdirSync(d).flatMap(n => { const q = join(d, n); return statSync(q).isDirectory() ? fichiers(q) : /\.tsx?$/.test(q) ? [q] : []; });
 }
 
+/** Étiquettes des fonctionnalités OpenType (table GSUB) d'un fichier TTF. */
+function fonctionnalites(fichier: string): Set<string> {
+  const b = readFileSync(fichier);
+  const tables = b.readUInt16BE(4);
+  for (let i = 0; i < tables; i++) {
+    const o = 12 + 16 * i;
+    if (b.toString('latin1', o, o + 4) !== 'GSUB') continue;
+    const gsub = b.readUInt32BE(o + 8);
+    const liste = gsub + b.readUInt16BE(gsub + 6);
+    return new Set(Array.from({ length: b.readUInt16BE(liste) }, (_, k) => b.toString('latin1', liste + 2 + 6 * k, liste + 6 + 6 * k)));
+  }
+  return new Set();
+}
+
 test('jetons : Bricolage pour les titres, DM Sans pour le reste ; plus de Manrope', () => {
   assert.match(lire('src/design/tokens.ts'), /export const polices = \{ titre: 'Bricolage', texte: 'DMSans' \};/);
   const tout = fichiers(join(racine, 'src')).concat(fichiers(join(racine, 'controle-livreur')), fichiers(join(racine, 'controle-reservation'))).map(f => readFileSync(f, 'utf8')).join('\n');
@@ -28,6 +42,8 @@ test('Android : familles natives déclarées avec une graisse par fichier, fichi
   assert.deepEqual(familles.Bricolage.map((d: { weight: number }) => d.weight), [700]);
   for (const d of [...familles.DMSans, ...familles.Bricolage]) assert.ok(existsSync(join(racine, d.path)), d.path);
   assert.ok(existsSync(join(racine, 'assets/fonts/OFL-dm-sans.txt')) && existsSync(join(racine, 'assets/fonts/OFL-bricolage-grotesque.txt')));
+  // Les fichiers DM Sans viennent des auteurs (googlefonts/dm-fonts) : ils contiennent les chiffres à largeur fixe (tnum), que demandent les montants du panier.
+  for (const d of familles.DMSans) assert.ok(fonctionnalites(join(racine, d.path)).has('tnum'), `${d.path} : chiffres à largeur fixe (tnum) absents`);
   // Sur Android, un chargement à l'exécution écraserait la famille native par une seule graisse.
   assert.match(lire('src/app/_layout.tsx'), /useFonts\(Platform\.OS === 'web' \? \{[^}]*\} : \{\}\)/);
 });

@@ -1,6 +1,5 @@
 import { PROMESSE_PAR_DEFAUT } from "@/lib/parametres/promesse-defauts";
 import type { Metadata, Viewport } from "next";
-import { DM_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { ConsoleProviders } from "@/components/console/ConsoleProviders";
@@ -65,10 +64,16 @@ const bricolage = localFont({
   preload: false,
 });
 
-const dmSans = DM_Sans({
+// DM Sans des auteurs (googlefonts/dm-fonts, licence OFL jointe) : contrairement aux fichiers servis par Google Fonts, ils contiennent
+// les chiffres à largeur fixe (tnum), que les montants du panier, de la commande et du paiement demandent par `font-variant-numeric`.
+const dmSans = localFont({
+  src: [
+    { path: "./fonts/dm-sans-400.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/dm-sans-600.ttf", weight: "600", style: "normal" },
+    { path: "./fonts/dm-sans-700.ttf", weight: "700", style: "normal" },
+  ],
   variable: "--font-dm-sans",
-  weight: ["400", "600", "700"],
-  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
