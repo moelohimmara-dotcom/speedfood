@@ -41,7 +41,7 @@ import Users from 'lucide-react-native/icons/users';
 import Utensils from 'lucide-react-native/icons/utensils';
 import X from 'lucide-react-native/icons/x';
 import Zap from 'lucide-react-native/icons/zap';
-import { couleurs } from './tokens';
+import { useCouleurs } from './theme';
 
 /**
  * Jeu d'icônes de l'application : Lucide (licence ISC), une grille de 24 px, trait de 2 px, extrémités arrondies : un seul dessin, cohérent partout.
@@ -57,7 +57,9 @@ const icones = {
   livreur: Bike, restaurateur: ChefHat, equipe: Users, restaurant: Store, recu: ReceiptText, aide: CircleHelp,
 } as const satisfies Record<string, ComponentType<PropsLucide>>;
 export type NomIcone = keyof typeof icones;
-export function Icone({ nom, taille = 24, couleur = couleurs.encre, rempli = false }: { nom: NomIcone; taille?: number; couleur?: string; rempli?: boolean }) {
+/** Sans couleur donnée, l'icône prend l'encre de la palette appliquée (thème à chaud). */
+export function Icone({ nom, taille = 24, couleur, rempli = false }: { nom: NomIcone; taille?: number; couleur?: string; rempli?: boolean }) {
+  const encre = useCouleurs().encre; couleur ??= encre;
   const Dessin: ComponentType<PropsLucide> = icones[nom];
   return <Dessin size={taille} color={couleur} strokeWidth={2} fill={rempli ? couleur : 'none'} aria-hidden={true} />;
 }

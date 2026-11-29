@@ -27,9 +27,10 @@ import {
 } from './restaurateur';
 import { MOTIFS_ECHEC_APP, lireMotifEchecApp, type MotifEchecApp } from '../../../../packages/shared/src/contracts/restaurant-livraison.ts';
 import { cibleDefilement, margeBasseClavier } from './clavier';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
 import { libelleModeClient } from '../domaine/libelle-mode';
 import { Icone, type NomIcone } from '../design/Icone';
+import { feuille, useCouleurs } from '../design/theme';
 
 /** Icône de chaque onglet de l'espace restaurateur (même famille visuelle que l'accueil client). */
 export const ICONES_SECTIONS: Record<SectionRestaurateur, NomIcone> = {
@@ -44,7 +45,7 @@ export const ICONES_SECTIONS: Record<SectionRestaurateur, NomIcone> = {
  * clavier numérique, champ visible clavier ouvert) et « Annuler la livraison » (avec confirmation), selon l'état que le serveur a donné.
  * Toute règle (verrou, un seul essai, relecture après réponse incertaine) est dans `restaurateur.ts` ; cet écran n'envoie jamais le restaurant (le serveur le tire du compte).
  */
-export function RestaurateurReel({ fermer, signalerOccupe }: { fermer(): void; signalerOccupe?(occupe: boolean): void }) {
+export function RestaurateurReel({ fermer, signalerOccupe }: { fermer(): void; signalerOccupe?(occupe: boolean): void }) { const s = useSTheme(); const c = useCouleurs();
   const [liste, setListe] = useState<ListeRestaurateur | null>(null);
   const [luLe, setLuLe] = useState<string | null>(null);
   const [lecture, setLecture] = useState(0);
@@ -350,7 +351,7 @@ export function RestaurateurReel({ fermer, signalerOccupe }: { fermer(): void; s
   </KeyboardAvoidingView>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   alerte: { fontFamily: polices.texte, fontSize: 16, lineHeight: 24, fontWeight: '700', color: c.action },
   entete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   ligneTitre: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -366,4 +367,4 @@ const s = StyleSheet.create({
   nom: { fontFamily: polices.titre, fontSize: 20, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
-});
+}));

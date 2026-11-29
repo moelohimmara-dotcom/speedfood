@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { RestaurantIndexPublic } from '../../../../packages/shared/src/contracts/catalogue.ts';
 import { Bouton } from '../design/Composants';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
 import { Pastille } from './FicheRestaurant';
 import { VignettePlat } from './MentionIllustrative';
 import { badgesAffichables, libelleCoteRestaurant, libelleHoraire } from './menu-groupes';
@@ -10,6 +10,7 @@ import { LIBELLE_NIVEAU, type RestaurantTrouve, type ResultatRecherche } from '.
 import type { EtatRecherche } from './useRechercheArticles';
 import type { EtatPersonnalisation } from './usePersonnalisation';
 import { MESSAGE_AVERTISSEMENT_ALLERGIES } from '../connexion/preferences-client';
+import { feuille, useCouleurs } from '../design/theme';
 
 const gnf = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' GNF';
 /** Restaurants affichés avant « Voir plus » : la liste reste courte, la recherche reste complète. */
@@ -19,7 +20,7 @@ const PREMIERS = 10;
  * Résultats de la recherche de plats sous la zone de recherche de l'accueil : les restaurants qui proposent l'article tapé (ou un article proche ou similaire), du meilleur au moins bon,
  * avec ses plats, leur photo, leur prix. Un appui ouvre le menu du restaurant. Sans résultat, un texte honnête ; si l'index est indisponible, un mot discret (la recherche de restaurants continue).
  */
-export function ResultatsRecherche({ etat, resultat, saisie, ouvrir, perso }: { etat: EtatRecherche; resultat: ResultatRecherche | null; saisie: string; ouvrir(restaurant: RestaurantIndexPublic): void; perso: EtatPersonnalisation }) {
+export function ResultatsRecherche({ etat, resultat, saisie, ouvrir, perso }: { etat: EtatRecherche; resultat: ResultatRecherche | null; saisie: string; ouvrir(restaurant: RestaurantIndexPublic): void; perso: EtatPersonnalisation }) { const s = useSTheme(); const c = useCouleurs();
   const [toutVoir, setToutVoir] = useState(false);
   if (!resultat) {
     if (etat === 'chargement') return <View accessibilityLiveRegion="polite" style={s.ligne}><ActivityIndicator color={c.action} /><Text style={s.secondaire}>Préparation de la recherche de plats…</Text></View>;
@@ -51,7 +52,7 @@ export function ResultatsRecherche({ etat, resultat, saisie, ouvrir, perso }: { 
 }
 
 const PLATS_VISIBLES = 4;
-function BlocRestaurant({ r, ouvrir }: { r: RestaurantTrouve; ouvrir(restaurant: RestaurantIndexPublic): void }) {
+function BlocRestaurant({ r, ouvrir }: { r: RestaurantTrouve; ouvrir(restaurant: RestaurantIndexPublic): void }) { const s = useSTheme();
   const [tousLesPlats, setTousLesPlats] = useState(false);
   const plats = tousLesPlats ? r.articles : r.articles.slice(0, PLATS_VISIBLES);
   const lieu = [r.restaurant.categorie, r.restaurant.lieu].filter(Boolean).join(' · ');
@@ -82,7 +83,7 @@ function BlocRestaurant({ r, ouvrir }: { r: RestaurantTrouve; ouvrir(restaurant:
     {!tousLesPlats && r.articles.length > PLATS_VISIBLES && <Bouton titre={`Voir les ${r.articles.length - PLATS_VISIBLES} autres plats`} secondaire icone="plus" onPress={() => setTousLesPlats(true)} />}
   </View>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 16, padding: 14, gap: 10 },
   titreSection: { color: c.encre, fontFamily: polices.titre, fontSize: 22, marginTop: 4 },
@@ -100,4 +101,4 @@ const s = StyleSheet.create({
   alerteGrave: { color: c.danger, fontFamily: polices.texte, fontSize: 12, lineHeight: 18, fontWeight: '700' },
   avertissement: { color: c.avertissement, backgroundColor: c.avertissementFond, fontFamily: polices.texte, fontSize: 13, lineHeight: 19, padding: 12, borderRadius: 12 },
   secondaire: { color: c.secondaire, fontFamily: polices.texte, fontSize: 12, lineHeight: 19 },
-});
+}));
