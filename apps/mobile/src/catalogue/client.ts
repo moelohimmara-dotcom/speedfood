@@ -117,6 +117,12 @@ function restaurantIndex(x: unknown): RestaurantIndexPublic {
     if (typeof r.latitude !== 'number' || typeof r.longitude !== 'number' || !(r.latitude >= -90 && r.latitude <= 90) || !(r.longitude >= -180 && r.longitude <= 180)) throw Error('CATALOGUE_INVALIDE');
     lu.latitude = r.latitude; lu.longitude = r.longitude;
   }
+  if (r.quartierId !== undefined) lu.quartierId = identifiant(r.quartierId);
+  if (r.communeId !== undefined) lu.communeId = identifiant(r.communeId);
+  if (r.zones !== undefined) {
+    if (!Array.isArray(r.zones) || r.zones.length > 200) throw Error('CATALOGUE_INVALIDE');
+    lu.zones = r.zones.map(z => { const o = objet(z); const zone: { c?: string; q?: string; f?: number } = {}; if (o.c !== undefined) zone.c = identifiant(o.c); if (o.q !== undefined) zone.q = identifiant(o.q); if (o.f !== undefined) zone.f = entier(o.f); return zone; });
+  }
   return lu;
 }
 function articleIndex(x: unknown, nombreRestaurants: number): ArticleIndexPublic {
@@ -125,6 +131,7 @@ function articleIndex(x: unknown, nombreRestaurants: number): ArticleIndexPublic
   if (rang >= nombreRestaurants || !DISPOS.includes(a.disponibilite as string)) throw Error('CATALOGUE_INVALIDE');
   const lu: ArticleIndexPublic = { id: identifiant(a.id), r: rang, nom: texte(a.nom, 256), prixGnf: entier(a.prixGnf), disponibilite: a.disponibilite as ArticleIndexPublic['disponibilite'] };
   if (a.description !== undefined) lu.description = texte(a.description, 400);
+  if (a.confirmeLe !== undefined) lu.confirmeLe = date(a.confirmeLe);
   if (a.photo !== undefined) { const p = texte(a.photo, 2000); if (/[\s\x00-\x1f]/.test(p)) throw Error('CATALOGUE_INVALIDE'); lu.photo = p; }
   if (a.illustrative !== undefined) { if (a.illustrative !== true) throw Error('CATALOGUE_INVALIDE'); lu.illustrative = true; }
   if (a.allergenes !== undefined) { if (!Array.isArray(a.allergenes) || a.allergenes.length > 14 || a.allergenes.some(x => typeof x !== 'string' || x.length > 40)) throw Error('CATALOGUE_INVALIDE'); lu.allergenes = a.allergenes as string[]; }
