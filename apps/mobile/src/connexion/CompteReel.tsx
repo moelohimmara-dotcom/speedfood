@@ -276,6 +276,8 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
   // Refonte du 29/11/2026 : venue de « Commander », la personne voit « Dernière étape » (Google d'abord, puis l'e-mail), sans choix d'espace ni paramètres ; la commande reprend dès la connexion.
   const pourCommander=!connectee&&vue==='compte'&&orientation?.reprise==='commande';
   const choixVisiteur=vue==='compte'&&!connectee&&!pourCommander;
+  // Google et Facebook créent ou ouvrent un compte CLIENT : jamais proposés sur la connexion restaurateur ou livreur (même règle que le site).
+  const socialClient=espaceVisiteur!=='restaurateur'&&espaceVisiteur!=='livreur';
   const formulaireOuvert=!connectee&&(vue!=='compte'||formulaireVisiteur);
   const corps=<ScrollView ref={defilement} style={enModal?undefined:{flex:1,backgroundColor:c.fond}} keyboardShouldPersistTaps="handled" contentContainerStyle={s.contenu}>
     {enModal&&<Action titre="Retour au catalogue" icone="retour" iconeSeule secondaire agir={fermerFormulaire}/>}
@@ -298,9 +300,9 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
     {erreur&&!(!connectee&&formulaireOuvert&&acces==='connexion')&&<Text accessibilityRole="alert" style={s.texte}>{erreur}</Text>}{message!==''&&<Text accessibilityLiveRegion="polite" style={s.texte}>{message}</Text>}
     {formulaireOuvert&&acces==='inscription'?<>
       {/* Inscription en un geste : Google (ou Facebook) crée le compte client au premier passage, sans mot de passe à retenir. */}
-      {(sociaux.has('google')||sociaux.has('facebook'))&&<View style={{gap:10}}>
-        {sociaux.has('google')&&<Action titre="Continuer avec Google" variante="contour" logo={<LogoGoogle/>} disabled={attente} agir={()=>{void commencerSocial('google');}}/>}
-        {sociaux.has('facebook')&&<Action titre="Continuer avec Facebook" variante="contour" logo={<LogoFacebook/>} disabled={attente} agir={()=>{void commencerSocial('facebook');}}/>}
+      {socialClient&&(sociaux.has('google')||sociaux.has('facebook'))&&<View style={{gap:10}}>
+        {socialClient&&sociaux.has('google')&&<Action titre="Continuer avec Google" variante="contour" logo={<LogoGoogle/>} disabled={attente} agir={()=>{void commencerSocial('google');}}/>}
+        {socialClient&&sociaux.has('facebook')&&<Action titre="Continuer avec Facebook" variante="contour" logo={<LogoFacebook/>} disabled={attente} agir={()=>{void commencerSocial('facebook');}}/>}
         <Text style={s.secondaire}>{TEXTE_INSCRIPTION_SOCIALE}</Text>
       </View>}
       <InscriptionReelle emailInitial={email} retour={e=>{setEmail(e);setAcces('connexion');}} sessionOuverte={()=>{setAcces('connexion');void executer(async()=>{setProfil(await gestion.espace());});}}/></>
@@ -308,9 +310,9 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
     :!connectee?(!formulaireOuvert?null:<>
       {pourCommander?<Text style={s.texte}>Connectez-vous pour que le restaurant sache à qui répondre. Votre panier est gardé.</Text>:formulaireVisiteur&&<Text accessibilityRole="header" style={s.rubrique}>{titreConnexion(espaceVisiteur)}</Text>}
       {/* Google d'abord : se connecter (ou créer son compte) en un geste ; l'e-mail en dessous. */}
-      {sociaux.has('google')&&<Action titre="Continuer avec Google" variante="contour" logo={<LogoGoogle/>} disabled={attente} agir={()=>{void commencerSocial('google');}}/>}
-      {sociaux.has('facebook')&&<Action titre="Continuer avec Facebook" variante="contour" logo={<LogoFacebook/>} disabled={attente} agir={()=>{void commencerSocial('facebook');}}/>}
-      {(sociaux.has('google')||sociaux.has('facebook'))&&<Text style={s.separateur}>ou avec votre adresse e-mail</Text>}
+      {socialClient&&sociaux.has('google')&&<Action titre="Continuer avec Google" variante="contour" logo={<LogoGoogle/>} disabled={attente} agir={()=>{void commencerSocial('google');}}/>}
+      {socialClient&&sociaux.has('facebook')&&<Action titre="Continuer avec Facebook" variante="contour" logo={<LogoFacebook/>} disabled={attente} agir={()=>{void commencerSocial('facebook');}}/>}
+      {socialClient&&(sociaux.has('google')||sociaux.has('facebook'))&&<Text style={s.separateur}>ou avec votre adresse e-mail</Text>}
       {vue==='commandes'&&<CommandesAppareilReel oublier={parametres?parametres.oublierCommandes:()=>gestion.oublierCommandesAppareil()} apresOubli={()=>setMessage('Les commandes de cet appareil ont été oubliées.')}/>}
       <Text style={s.texte}>{vue==='commandes'?'Connectez-vous pour retrouver toutes vos commandes, les annuler ou régler.':'Connectez-vous avec votre compte Speedfood.'}</Text>
       <Text style={s.texte}>Adresse e-mail</Text><TextInput accessibilityLabel="Adresse e-mail" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!attente} style={s.champ}/>

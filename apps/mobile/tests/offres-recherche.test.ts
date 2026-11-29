@@ -105,3 +105,11 @@ test('budget « repas » : boissons, desserts et accompagnements passent après 
   for (const n of ['Milkshake chocolat', 'Sundae chocolat', 'Potatoes', 'Bière brune 33 cl', 'Cocktail de fruits frais', 'Jus de bissap']) assert.equal(estRepas(n), false, n);
   for (const n of ['Riz gras au poulet', 'Poulet DG', 'Burger classique', 'Attiéké poisson', 'Brochettes de boeuf']) assert.equal(estRepas(n), true, n);
 });
+
+test('à pertinence égale, sans position : l’offre livrée au quartier choisi passe devant celle qui n’y livre pas', () => {
+  const r2 = preparerCatalogueOffres(
+    [{ id: 'k', restaurantId: 'loin', nom: 'Attiéké', prixGnf: 11000, disponibilite: 'disponible' }, { id: 'v', restaurantId: 'proche', nom: 'Attiéké', prixGnf: 12500, disponibilite: 'disponible' }],
+    [{ ...restos[1], ouvert: true, accepteCommandes: true }, restos[0]],
+  );
+  assert.deepEqual(chercherOffres('attieke', r2, { repere: KIPE }).offres.map(o => o.article.id), ['v', 'k']);
+});

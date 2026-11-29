@@ -102,3 +102,10 @@ test('Mon compte : chaque nouvelle entrée en visiteur remet le sélecteur en ha
   assert.match(compte, /Une fois connecté, vous le restez sur ce téléphone/);
   assert.match(lire('connexion/SelecteurEspace.tsx'), /useState\(espace === null\)/, 'sans espace choisi, la liste des trois espaces est ouverte d’emblée');
 });
+
+test('connexion restaurateur ou livreur : jamais de Google ni de Facebook (comptes clients seulement)', () => {
+  const compte = lire('connexion/CompteReel.tsx');
+  assert.match(compte, /const socialClient=espaceVisiteur!=='restaurateur'&&espaceVisiteur!=='livreur';/);
+  assert.equal((compte.match(/\{socialClient&&sociaux\.has\('google'\)&&<Action titre="Continuer avec Google"/g) ?? []).length, 2);
+  assert.equal((compte.match(/\{sociaux\.has\('google'\)&&<Action titre="Continuer avec Google"/g) ?? []).length, 0);
+});

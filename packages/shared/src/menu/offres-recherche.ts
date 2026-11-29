@@ -207,9 +207,12 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
   const principalesGardees = gardees.some((o) => o.niveau !== "similaire");
 
   const tri = options.tri ?? "pertinence";
+  // Proximité connue sans position : une offre livrée au quartier choisi passe devant une offre qui n'y livre pas (Kipé avant Kamsar à pertinence égale).
+  const rangLivraison = (o: Offre) => (o.livraison === "livre" ? 0 : o.livraison === "a_confirmer" ? 1 : 2);
   const departage = (a: Offre, b: Offre) =>
     RANG_DISPO[a.article.disponibilite] - RANG_DISPO[b.article.disponibilite] ||
     Number(b.commandable) - Number(a.commandable) ||
+    rangLivraison(a) - rangLivraison(b) ||
     (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY);
   gardees.sort((a, b) => {
     // Les correspondances exactes et proches restent devant les suggestions larges, quel que soit le tri.
