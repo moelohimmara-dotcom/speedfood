@@ -77,6 +77,8 @@ export function CatalogueReel() {
   const [messagePanier, setMessagePanier] = useState('');
   const [messageNotifications, setMessageNotifications] = useState('');
   function voirPanier() { setPanierOuvert(true); void panier.recharger(); }
+  /** Refonte du 29/11/2026 : depuis le menu, la barre rouge ouvre directement « Votre commande » (plats modifiables, adresse, paiement, envoi) après relecture des prix. */
+  function validerCommande() { setPanierOuvert(false); setCommandeOuverte(true); void panier.recharger(); }
   const [restaurants, setRestaurants] = useState<RestaurantPublic[]>([]);
   const [suivant, setSuivant] = useState<string | null>(null);
   const [selection, setSelection] = useState<RestaurantPublic | null>(null);
@@ -366,7 +368,7 @@ export function CatalogueReel() {
       <Action titre={selection ? 'Actualiser le menu' : 'Actualiser les restaurants'} disabled={charge} agir={() => { void charger(selection); }} icone="actualiser" iconeSeule secondaire />
     </ScrollView>
     {barrePanierVisible && <Animated.View style={[s.barrePanierZone, { transform: [{ scale: echelleBarrePanier }] }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Voir le panier : ${nombreArticles} article${nombreArticles > 1 ? 's' : ''}, ${sousTotal === null ? 'total à vérifier' : `sous-total indicatif ${new Intl.NumberFormat('fr-FR').format(sousTotal)} GNF`}`} onPress={voirPanier} style={s.barrePanier}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Voir le panier : ${nombreArticles} article${nombreArticles > 1 ? 's' : ''}, ${sousTotal === null ? 'total à vérifier' : `sous-total indicatif ${new Intl.NumberFormat('fr-FR').format(sousTotal)} GNF`}`} onPress={validerCommande} style={s.barrePanier}>
         <View style={s.barrePanierCompte}><Text style={s.barrePanierCompteTexte}>{nombreArticles}</Text></View>
         <Text style={s.barrePanierTitre}>Voir le panier</Text>
         <Text style={s.barrePanierSousTitre}>{sousTotal === null ? 'À vérifier' : `${new Intl.NumberFormat('fr-FR').format(sousTotal)} GNF`}</Text>
@@ -375,7 +377,7 @@ export function CatalogueReel() {
     <PanierReelVue enModal={false} information={messageRecommande} ouvert={onglet === 'panier'} fermer={() => setPanierOuvert(false)} parcourir={() => { choisirOnglet('restaurants'); if (selection) retour(); }} etat={panier} commander={() => { setPanierOuvert(false); setCommandeOuverte(true); }} />
     <CompteReel revenirCommande={() => { setOrientation(null); setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); }} ouvrirCommandes={() => choisirOnglet('commandes')} orientation={orientation} orientationTraitee={() => { const reprendre = orientation?.reprise === 'commande'; setOrientation(null); if (reprendre) { setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); } }} ouvrirAide={() => setAideOuverte(true)} remonter={remonterCompte} enModal={false} vue={onglet === 'commandes' ? 'commandes' : 'compte'} ouvert={onglet === 'compte' || onglet === 'commandes'} fermer={() => { setCompteOuvert(false); setDemandeCompte(null); }} demande={demandeCompte} recommander={{ references: new Set(memos.map(m => m.reference)), lancer: lancerRecommande }} ouvrirCandidature={() => setCandidatureOuverte(true)} parametres={{ ouvrirVisite: () => setVisiteOuverte(true), oublierCommandes: async () => { const m = await ouvrirCommandesEnvoyees(); await m.oublier(); setMemos([]); await gestion.oublierCommandesAppareil(); } }} />
     <BarreOnglets actif={onglet} articles={nombreArticles} commandeEnCours={enCours.commande !== null} choisir={choisirOnglet} />
-    <CommandeReelle ouvert={commandeOuverte} surVerrou={v => { commandeVerrouillee.current = v; ouvertureSuivi.verrouillageChange(); ouvertureResto.verrouillageChange(); ouvertureReservations.verrouillageChange(); }} fermer={() => { setCommandeOuverte(false); setPanierOuvert(true); void panier.recharger(); }} etat={panier}
+    <CommandeReelle ajouterPlats={() => { setCommandeOuverte(false); setPanierOuvert(false); }} ouvert={commandeOuverte} surVerrou={v => { commandeVerrouillee.current = v; ouvertureSuivi.verrouillageChange(); ouvertureResto.verrouillageChange(); ouvertureReservations.verrouillageChange(); }} fermer={() => { setCommandeOuverte(false); setPanierOuvert(true); void panier.recharger(); }} etat={panier}
       ouvrirCompte={() => { setCommandeOuverte(false); setDemandeCompte(null); setOrientation({ profil: 'client', action: 'existant', reprise: 'commande' }); setCompteOuvert(true); }}
       verifierCommandes={() => { setCommandeOuverte(false); setDemandeCompte({ reference: null }); setCompteOuvert(true); }}
       apresSucces={(reference, envoye) => { memoriserEnvoi(reference, envoye); setTimeout(() => enCours.recharger(), 2000); setMessageRecommande(''); setCommandeOuverte(false); setPanierOuvert(false); setDemandeCompte({ reference }); setCompteOuvert(true); void notifications.apresCommande().then(e => setMessageNotifications(e ? MESSAGES_ETAT[e] : '')); }} />

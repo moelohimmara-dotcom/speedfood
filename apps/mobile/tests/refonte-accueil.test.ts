@@ -75,3 +75,18 @@ test('lot 3 : « Dernière étape » depuis Commander, Google d’abord, retour 
   }
   assert.match(lire('catalogue/CatalogueReel.tsx'), /revenirCommande=\{\(\) => \{ setOrientation\(null\); setCompteOuvert\(false\); setDemandeCompte\(null\); setCommandeOuverte\(true\); \}\}/);
 });
+
+test('panier et validation sur un seul écran : plats modifiables, envoi fixe avec total, barre rouge vers la validation', () => {
+  const commande = lire('catalogue/CommandeReelle.tsx');
+  assert.match(commande, />Votre commande<\/Text>/);
+  assert.match(commande, /<Text accessibilityRole="header" style=\{s\.nom\}>Vos plats<\/Text>/);
+  assert.match(commande, /agir=\{\(\) => etat\.quantite\(l\.cle, l\.quantite - 1\)\}/);
+  assert.match(commande, /disabled=\{verrouille \|\| etat\.lecture\}/, 'pas de modification pendant un envoi ou une relecture');
+  assert.match(commande, /<View style=\{s\.pied\}>/);
+  assert.match(commande, /titre=\{m\.phase === 'envoi' \? 'Envoi en cours…' : 'Envoyer ma commande'\}/, 'le nom accessible reste « Envoyer ma commande »');
+  assert.match(commande, /disabled=\{!peutEnvoyer \|\| bloque\}/);
+  assert.doesNotMatch(commande, /false &&/);
+  const cat = lire('catalogue/CatalogueReel.tsx');
+  assert.match(cat, /function validerCommande\(\) \{ setPanierOuvert\(false\); setCommandeOuverte\(true\); void panier\.recharger\(\); \}/);
+  assert.match(cat, /onPress=\{validerCommande\} style=\{s\.barrePanier\}/);
+});
