@@ -7,7 +7,7 @@ import { ouvrirStockageCacheCatalogue } from './cache-catalogue-natif';
 import { chiffrer, type PanierReel } from './panier-reel';
 import { libelleRecommande, trouverMemo, type MemoCommande } from './recommande';
 import * as SecureStore from 'expo-secure-store';
-import { CLE_ZONE_ACCUEIL, FILTRES, categoriesDisponibles, filtrerRestaurants, libelleZone, nombreParZone, restaurantsDansZone, sectionsAccueil, zoneEffective, zonesDisponibles, type IdFiltre } from './accueil';
+import { CLE_ZONE_ACCUEIL, FILTRES, categoriesDisponibles, filtrerRestaurants, lieuLivraison, nombreParZone, repartirAccueil, restaurantsDansZone, zoneEffective, zonesDisponibles, type IdFiltre } from './accueil';
 import { ChoixZone } from './ChoixZone';
 import { ouvrirCommandesEnvoyees } from '../stockage/commandes-envoyees';
 import { couleurs as c, dureeMouvement, durees, polices } from '../design/tokens';
@@ -24,17 +24,15 @@ import { AideReelle } from '../connexion/AideReelle';
 import { FavoriFiche } from '../connexion/FavoriFiche';
 import { verrouPro } from '../connexion/verrou-natif';
 import { CommandeReelle } from './CommandeReelle';
-import { PHRASE_MODES_COMMANDE } from './commande-reelle';
-import { Vignette } from './Vignette';
-import { CouvertureRestaurant } from './CouvertureRestaurant';
+import { CarteRestaurantAccueil } from './CarteRestaurantAccueil';
 import { ResultatsRecherche } from './ResultatsRecherche';
 import { useRechercheArticles } from './useRechercheArticles';
 import { usePersonnalisation } from './usePersonnalisation';
 import { personnaliser } from './recherche-perso';
-import { BadgeScore, CartePlat, EnteteFiche, Pastille } from './FicheRestaurant';
+import { CartePlat, EnteteFiche } from './FicheRestaurant';
 import { DetailPlat } from './DetailPlat';
 import { adresseWhatsApp, lireAide } from '../connexion/aide';
-import { badgesAffichables, grouperMenu, libelleCoteRestaurant, libelleHoraire, titreEtatRestaurant } from './menu-groupes';
+import { grouperMenu } from './menu-groupes';
 import { ChangerRestaurant, ChoixSupplements } from './ChoixSupplements';
 import { BarreOnglets } from './BarreOnglets';
 import { etatPourOnglet, ongletActif, type IdOnglet } from './onglets';
@@ -255,20 +253,8 @@ export function CatalogueReel() {
   const cuisines = categoriesDisponibles(restaurantsDansZone(restaurants, zone));
   const filtrees = ordonnerRestaurants(filtrerRestaurants(restaurantsDansZone(restaurants, zone), recherche, filtre, cuisineChoisie));
   const visibles = favorisSeulement ? filtrees.filter(r => favorisIds.has(r.id)) : filtrees;
-  const sections = cuisineChoisie === null && !favorisSeulement ? sectionsAccueil(visibles, recherche, filtre) : null;
-  const carteRestaurant = (r: RestaurantPublic, cle: string, vedette = false) => { const etat = titreEtatRestaurant(r); const note = libelleCoteRestaurant(r); const horaire = libelleHoraire(r, new Date()); return <Pressable key={cle} accessibilityRole="button" accessibilityLabel={`Voir le menu de ${r.nom}`} onPress={() => ouvrir(r)} style={[s.carte, { gap: 12 }, vedette && s.carteVedette, !r.ouvert && { opacity: 0.72 }]}>
-    {r.couvertureUrl ? <CouvertureRestaurant url={r.couvertureUrl} illustrative={r.couvertureIllustrative === true} /> : null}
-    <View style={{ flexDirection: 'row', gap: 14 }}>
-    <Vignette url={r.logoUrl ?? r.photoUrl} nom={r.nom} taille={72} />
-    <View style={{ flex: 1, gap: 8 }}>
-      <Text style={s.nom}>{r.nom}</Text><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icone nom="position" taille={16} couleur={c.secondaire} /><Text style={[s.texte, { flex: 1 }]}>{[r.categorie, r.lieu].filter(Boolean).join(' \u00b7 ') || 'Localisation non renseign\u00e9e'}</Text></View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Pastille texte={etat.texte} ton={etat.ton} /><BadgeScore palier={r.scorePalier} />{badgesAffichables(r.badges).map(b => <Pastille key={b} texte={b} ton="neutre" />)}{note && <Text style={s.secondaire}>{note}</Text>}</View>
-      {horaire && <Text style={s.secondaire}>{horaire}</Text>}
-      {r.aDesPromos ? <Text style={{ color: c.action, fontFamily: polices.texte, fontWeight: '700' }}>Plats en promotion</Text> : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Text style={{ color: c.action, fontFamily: polices.texte, fontWeight: '700' }}>Voir le menu</Text><Icone nom="fleche" taille={16} couleur={c.action} /></View>
-    </View>
-    </View>
-  </Pressable>; };
+  // Refonte du parcours client (29/11/2026) : les restaurants ouverts d'abord, en grandes cartes photo ; les fermés ensuite, regroupés en lignes compactes.
+  const accueilListe = repartirAccueil(visibles);
   const titreRestaurant = menu?.restaurant ?? selection;
   const groupesMenu = menu ? grouperMenu(menu.sections, menu.plats) : [];
   const entete = enteteAccueil({ maintenant, restaurants: restaurantsDansZone(restaurants, zone), listeComplete: suivant === null });
@@ -312,11 +298,19 @@ export function CatalogueReel() {
     return () => abonnement.remove();
   }, [selection, onglet]);
   return <View style={{ flex: 1, backgroundColor: c.fond }}>
-    <View style={s.entete}>
+    {/* Accueil : « Commander à … » en tête, toujours visible (le quartier est l'identité de Speedfood) ; la visite guidée reste dans Compte. */}
+    {!selection && surRestaurants ? <View style={s.enteteAccueil}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Commander à ${lieuLivraison(zone)}. Changer de quartier`} disabled={zones.length < 2} onPress={() => setZoneOuverte(true)} style={s.lieu}>
+        <Icone nom="position" taille={24} couleur={c.action} />
+        <View style={{ flex: 1 }}><Text style={s.lieuSurtitre}>Commander à</Text><Text style={s.lieuTexte} numberOfLines={1}>{lieuLivraison(zone)}</Text></View>
+        {zones.length >= 2 && <Icone nom="bas" taille={18} couleur={c.encre} />}
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Aide et contact" onPress={() => setAideOuverte(true)} style={s.rondEntete}><Icone nom="message" taille={22} couleur={c.encre} /></Pressable>
+    </View> : <View style={s.entete}>
       <Image source={require('../../assets/images/speedfood.png')} style={{ width: 36, height: 36 }} /><Text style={s.marque}>Speedfood</Text>
       <Pressable accessibilityRole="button" accessibilityLabel="Aide et contact" onPress={() => setAideOuverte(true)} style={s.rondEntete}><Icone nom="message" taille={22} couleur={c.encre} /></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Visite guidée" onPress={() => setVisiteOuverte(true)} style={s.rondEntete}><Icone nom="info" taille={22} couleur={c.encre} /></Pressable>
-    </View>
+    </View>}
     {surRestaurants && ageHorsLigne !== null && <View accessibilityRole="alert" style={s.bandeauHorsLigne}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
         <Icone nom="alerte" taille={20} couleur={c.avertissement} />
@@ -326,9 +320,7 @@ export function CatalogueReel() {
     </View>}
     <ScrollView ref={defilementCatalogue} style={surRestaurants ? { flex: 1 } : { display: 'none' }} contentContainerStyle={s.contenu} keyboardShouldPersistTaps="handled">
       {selection && <Action titre="Retour aux restaurants" agir={retour} icone="retour" iconeSeule secondaire />}
-      <Text accessibilityRole="header" style={s.titre}>{titreRestaurant?.nom ?? entete.titre}</Text>
-      {!selection && entete.ligne !== null && <Text style={[s.texte, { fontWeight: '700' }]}>{entete.ligne}</Text>}
-      {!selection && <Text style={s.texte}>Commandez {PHRASE_MODES_COMMANDE}. Vous réglez le restaurant après sa confirmation.</Text>}
+      {selection && <Text accessibilityRole="header" style={s.titre}>{titreRestaurant?.nom ?? selection.nom}</Text>}
       {selection && <FavoriFiche restaurantId={selection.id} nom={titreRestaurant?.nom ?? selection.nom ?? 'ce restaurant'} version={compteOuvert ? 1 : 0} ouvrirCompte={() => setCompteOuvert(true)} />}
       {panier.statut !== '' && <Text accessibilityLiveRegion="polite" style={s.secondaire}>{panier.statut}</Text>}
       {panier.erreur && <><Text accessibilityRole="alert" style={s.texte}>{panier.erreur}</Text><Action titre="Réessayer l’enregistrement du panier" agir={panier.reessayer} icone="actualiser" secondaire /></>}
@@ -341,19 +333,18 @@ export function CatalogueReel() {
       {charge && restaurants.length === 0 && !selection && <Squelette lignes={4} />}
       {!selection && enCours.commande !== null && <CarteCommandeEnCours commande={enCours.commande} suivre={voirCommandeEnCours} />}
       {!selection && <>
-        <View style={s.rechercheBoite}><Icone nom="recherche" taille={20} couleur={c.secondaire} /><TextInput accessibilityLabel="Rechercher un plat, un restaurant, un quartier ou une cuisine" placeholder="Un plat, un restaurant, un quartier…" placeholderTextColor={c.secondaire} value={recherche} onChangeText={setRecherche} style={s.rechercheChamp} /></View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center', paddingVertical: 2 }}>{zones.length >= 2 && <Pressable accessibilityRole="button" accessibilityLabel={libelleZone(zone)} onPress={() => setZoneOuverte(true)} style={s.puceZone}><Icone nom="position" taille={16} couleur={c.encre} /><Text style={s.puceTexte}>{libelleZone(zone)}</Text></Pressable>}{FILTRES.map(f => <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: filtre === f.id }} onPress={() => setFiltre(f.id)} style={[s.puceZone, filtre === f.id && { backgroundColor: c.mangue }]}><Text style={s.puceTexte}>{f.libelle}</Text></Pressable>)}{favorisIds.size > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Mes favoris" accessibilityState={{ selected: favorisSeulement }} onPress={() => setFavorisSeulement(v => !v)} style={[s.puceZone, favorisSeulement && { backgroundColor: c.mangue }]}><Text style={s.puceTexte}>Mes favoris</Text></Pressable>}</ScrollView>
+        <View style={s.rechercheBoite}><Icone nom="recherche" taille={20} couleur={c.secondaire} /><TextInput accessibilityLabel="Rechercher un plat, un restaurant, un quartier ou une cuisine" placeholder="Plat, restaurant, cuisine…" placeholderTextColor={c.secondaire} value={recherche} onChangeText={setRecherche} style={s.rechercheChamp} /></View>
+        {cuisines.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangeeCuisines}>{[null, ...cuisines].map(cuisine => { const choisie = cuisineChoisie === cuisine; const nom = cuisine ?? 'Tout'; return <Pressable key={nom} accessibilityRole="button" accessibilityLabel={cuisine === null ? 'Toutes les cuisines' : `Cuisine ${cuisine}`} accessibilityState={{ selected: choisie }} onPress={() => setCuisineChoisie(cuisine === null || choisie ? null : cuisine)} style={s.cuisine}><View style={[s.cuisineRond, choisie && s.cuisineRondChoisi]}><Text style={s.cuisineInitiale}>{nom.charAt(0).toUpperCase()}</Text></View><Text style={[s.cuisineNom, choisie && { fontWeight: '800' }]} numberOfLines={2}>{nom}</Text></Pressable>; })}</ScrollView>}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center', paddingVertical: 2 }}>{FILTRES.map(f => <Pressable key={f.id} accessibilityRole="button" accessibilityState={{ selected: filtre === f.id }} onPress={() => setFiltre(f.id)} style={[s.puce, filtre === f.id && s.puceChoisie]}><Text style={[s.puceTexte, filtre === f.id && s.puceTexteChoisi]}>{f.libelle}</Text></Pressable>)}{favorisIds.size > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Mes favoris" accessibilityState={{ selected: favorisSeulement }} onPress={() => setFavorisSeulement(v => !v)} style={[s.puce, favorisSeulement && s.puceChoisie]}><Text style={[s.puceTexte, favorisSeulement && s.puceTexteChoisi]}>Mes favoris</Text></Pressable>}</ScrollView>
+        {recherche.trim() === '' && <View style={s.bandeauPaiement}><View style={{ flex: 1, gap: 2 }}><Text style={s.bandeauPaiementTitre}>Vous payez après confirmation</Text><Text style={s.bandeauPaiementTexte}>Orange Money, MTN MoMo ou espèces, une fois que le restaurant a accepté.</Text></View><Icone nom="coche" taille={30} couleur={c.encre} /></View>}
         {recherche.trim().length >= 2 && <ResultatsRecherche etat={rechercheArticles.etat} resultat={resultatPerso} saisie={rechercheArticles.saisieRetenue} ouvrir={ouvrirDepuisRecherche} perso={personnalisation} />}
         {recherche.trim().length >= 2 && visibles.length > 0 && <Text accessibilityRole="header" style={s.titreSection}>Restaurants</Text>}
         {memos.length > 0 && <><Text accessibilityRole="header" style={s.titreSection}>Vos habitudes</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangeeVedette}>{memos.map(m => { const resto = restaurants.find(r => r.id === m.restaurantId); return <Pressable key={m.reference} accessibilityRole="button" accessibilityLabel={`Commander à nouveau ${resto?.nom ?? m.reference}`} onPress={() => lancerRecommande(m.reference)} style={[s.carte, s.carteVedette]}><Text style={s.nom}>{resto?.nom ?? 'Ancienne commande'}</Text><Text style={s.texte}>{m.reference} · {m.lignes.reduce((t, l) => t + l.quantite, 0)} article{m.lignes.reduce((t, l) => t + l.quantite, 0) > 1 ? 's' : ''}</Text><Text style={{ color: c.action, fontFamily: polices.texte, fontWeight: '700' }}>Commander à nouveau</Text></Pressable>; })}</ScrollView></>}
-        {cuisines.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangeeVedette}><Pressable accessibilityRole="button" accessibilityLabel="Toutes les cuisines" accessibilityState={{ selected: cuisineChoisie === null }} onPress={() => setCuisineChoisie(null)} style={[s.puceZone, cuisineChoisie === null && { backgroundColor: c.mangue }]}><Text style={s.puceTexte}>Toutes</Text></Pressable>{cuisines.map(cuisine => <Pressable key={cuisine} accessibilityRole="button" accessibilityLabel={`Cuisine ${cuisine}`} accessibilityState={{ selected: cuisineChoisie === cuisine }} onPress={() => setCuisineChoisie(cuisineChoisie === cuisine ? null : cuisine)} style={[s.puceZone, cuisineChoisie === cuisine && { backgroundColor: c.mangue }]}><Text style={s.puceTexte}>{cuisine}</Text></Pressable>)}</ScrollView>}
-        {visibles.length !== restaurants.length && <Text style={s.secondaire}>{visibles.length} restaurant{visibles.length > 1 ? 's' : ''} sur {restaurants.length}.</Text>}
-        {sections ? <>
-          {sections.offres.length > 0 && <><Text accessibilityRole="header" style={s.titreSection}>Offres du moment</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangeeVedette}>{sections.offres.map(r => carteRestaurant(r, 'offres-' + r.id, true))}</ScrollView></>}
-          {sections.ouverts.length > 0 && <><Text accessibilityRole="header" style={s.titreSection}>Ouverts maintenant</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangeeVedette}>{sections.ouverts.map(r => carteRestaurant(r, 'ouverts-' + r.id, true))}</ScrollView></>}
-          {sections.mieuxNotes.length > 0 && <><Text accessibilityRole="header" style={s.titreSection}>Les mieux notés</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangeeVedette}>{sections.mieuxNotes.map(r => carteRestaurant(r, 'notes-' + r.id, true))}</ScrollView></>}
-          <Text accessibilityRole="header" style={s.titreSection}>Tous les restaurants</Text>{visibles.map(r => carteRestaurant(r, 'tous-' + r.id))}
-        </> : visibles.map(r => carteRestaurant(r, r.id))}
+        {accueilListe.ouverts.length > 0 && <View style={s.teteSection}><Text accessibilityRole="header" style={s.titreSection}>Ouverts maintenant</Text><Text style={s.compteSection}>{accueilListe.ouverts.length} restaurant{accueilListe.ouverts.length > 1 ? 's' : ''}</Text></View>}
+        {accueilListe.ouverts.map(r => <CarteRestaurantAccueil key={'ouvert-' + r.id} restaurant={r} maintenant={maintenant} ouvrir={() => ouvrir(r)} />)}
+        {accueilListe.ouverts.length === 0 && accueilListe.fermes.length > 0 && entete.ligne !== null && <View style={s.note}><Text style={s.texte}>{entete.ligne} Vous pouvez déjà parcourir les menus.</Text></View>}
+        {accueilListe.fermes.length > 0 && <Text accessibilityRole="header" style={[s.titreSection, s.titreFermes]}>Fermés pour le moment</Text>}
+        {accueilListe.fermes.map(r => <CarteRestaurantAccueil key={'ferme-' + r.id} variante="compacte" restaurant={r} maintenant={maintenant} ouvrir={() => ouvrir(r)} />)}
         {!charge && !erreur && visibles.length === 0 && !(resultatPerso?.restaurants.length) && <Text style={s.texte}>{restaurants.length ? 'Aucun restaurant ne correspond à votre recherche.' : 'Aucun restaurant disponible au catalogue pour le moment.'}</Text>}
         {chargeSuite ? <View accessibilityLiveRegion="polite" style={s.chargeSuite}><ActivityIndicator color={c.action} /><Text style={s.secondaire}>Chargement d’autres restaurants…</Text></View>
           : suivant && <Action titre="Charger plus de restaurants" disabled={charge} agir={() => { void charger(null, suivant); }} icone="plus" secondaire />}
@@ -399,15 +390,21 @@ export function CatalogueReel() {
 const s = StyleSheet.create({
   entete: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 20, backgroundColor: c.surface, borderBottomWidth: 1, borderBottomColor: c.bordure },
   marque: { fontFamily: polices.titre, fontSize: 26, color: c.encre, flex: 1 }, badge: { color: c.encre, backgroundColor: c.mangue, padding: 8, borderRadius: 10, fontSize: 11, fontFamily: polices.texte },
-  contenu: { padding: 22, gap: 18, width: '100%', maxWidth: 760, alignSelf: 'center', paddingBottom: 40 },
+  contenu: { padding: 16, gap: 18, width: '100%', maxWidth: 760, alignSelf: 'center', paddingBottom: 40 },
   bandeauHorsLigne: { marginHorizontal: 16, marginBottom: 8, padding: 12, gap: 10, borderRadius: 14, backgroundColor: c.avertissementFond },
   bandeauHorsLigneTexte: { flex: 1, fontFamily: polices.texte, fontSize: 14, lineHeight: 20, color: c.avertissement },
   surtitre: { color: c.secondaire, fontFamily: polices.texte, fontSize: 11 }, titre: { color: c.encre, fontFamily: polices.titre, fontSize: 32, lineHeight: 37 },
   texte: { color: c.encre, fontFamily: polices.texte, fontSize: 15, lineHeight: 23 }, secondaire: { color: c.secondaire, fontFamily: polices.texte, fontSize: 12, lineHeight: 19 },
   puceZone: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 48, paddingHorizontal: 14, borderRadius: 24, borderWidth: 1.5, borderColor: c.encre, backgroundColor: c.surface }, puceTexte: { color: c.encre, fontFamily: polices.texte, fontSize: 14 },
-  carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 22, padding: 20, gap: 10 }, carteVedette: { width: 248 }, rangeeVedette: { gap: 12, paddingVertical: 2 }, nom: { color: c.encre, fontFamily: polices.titre, fontSize: 22 }, titreSection: { color: c.encre, fontFamily: polices.titre, fontSize: 24, marginTop: 8 },
+  carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 22, padding: 20, gap: 10 }, carteVedette: { width: 248 }, rangeeVedette: { gap: 12, paddingVertical: 2 }, nom: { color: c.encre, fontFamily: polices.titre, fontSize: 22 }, titreSection: { color: c.encre, fontFamily: polices.titre, fontSize: 22 },
   chargeSuite: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 48 },
   note: { backgroundColor: c.avertissementFond, borderRadius: 16, padding: 16, gap: 12 }, rechercheBoite: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.surface, borderWidth: 1, borderColor: c.champBordure, borderRadius: 18, minHeight: 56, paddingHorizontal: 16 }, rechercheChamp: { flex: 1, minHeight: 54, fontFamily: polices.texte, fontSize: 15, color: c.encre },
+  enteteAccueil: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: c.surface, borderBottomWidth: 1, borderBottomColor: c.bordure },
+  lieu: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }, lieuSurtitre: { color: c.secondaire, fontFamily: polices.texte, fontSize: 12, fontWeight: '600' }, lieuTexte: { color: c.encre, fontFamily: polices.texte, fontSize: 17, fontWeight: '800' },
+  rangeeCuisines: { gap: 12, paddingVertical: 2 }, cuisine: { width: 72, alignItems: 'center', gap: 6 }, cuisineRond: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: c.actionTeinte, borderWidth: 2, borderColor: 'transparent' }, cuisineRondChoisi: { backgroundColor: c.mangue, borderColor: c.encre }, cuisineInitiale: { color: c.actionTeinteTexte, fontFamily: polices.titre, fontSize: 22 }, cuisineNom: { color: c.encre, fontFamily: polices.texte, fontSize: 12, textAlign: 'center', lineHeight: 15 },
+  puce: { minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: c.contour, backgroundColor: c.surface, justifyContent: 'center' }, puceChoisie: { backgroundColor: c.encre, borderColor: c.encre }, puceTexteChoisi: { color: c.surface, fontWeight: '800' },
+  bandeauPaiement: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: c.mangue }, bandeauPaiementTitre: { color: c.encre, fontFamily: polices.titre, fontSize: 18 }, bandeauPaiementTexte: { color: c.encre, fontFamily: polices.texte, fontSize: 13, lineHeight: 18 },
+  teteSection: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: 4 }, compteSection: { color: c.secondaire, fontFamily: polices.texte, fontSize: 13, fontWeight: '600' }, titreFermes: { color: c.secondaire, fontSize: 20 },
   rondEntete: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.bordure, backgroundColor: c.surface },
   action: { backgroundColor: c.action, minHeight: 48, padding: 14, borderRadius: 26, justifyContent: 'center', alignItems: 'center' }, actionTexte: { color: c.surface, fontFamily: polices.texte, fontWeight: '700', fontSize: 14 },
   barrePanier: { flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 16, marginBottom: 12, padding: 14, borderRadius: 18, backgroundColor: c.encre, shadowColor: c.encre, shadowOpacity: 0.16, shadowRadius: 10, elevation: 4 }, barrePanierTitre: { color: c.surface, fontFamily: polices.texte, fontSize: 15, fontWeight: '700' }, barrePanierSousTitre: { color: c.fond, fontFamily: polices.texte, fontSize: 12 }, barrePanierAction: { minHeight: 48, paddingHorizontal: 16, borderRadius: 24, justifyContent: 'center', backgroundColor: c.mangue }, barrePanierActionTexte: { color: c.encre, fontFamily: polices.texte, fontWeight: '700', fontSize: 13 },

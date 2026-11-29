@@ -18,7 +18,7 @@ export const DIAPOS_ACCUEIL: readonly DiapoAccueil[] = [
   { scene: 'restaurants', titre: 'Les bons plats de votre quartier', texte: 'Des restaurants de Conakry et de toute la Guinée, avec des menus confirmés chaque jour.' },
   { scene: 'commande', titre: 'Commandez sans payer d’avance', texte: 'Le restaurant confirme votre plat, puis vous réglez par Orange Money, MTN MoMo ou en espèces.' },
   { scene: 'livraison', titre: 'Livré à votre repère', texte: 'Indiquez un repère connu ou partagez votre position : le livreur vous trouve, vous suivez la course en direct.' },
-  { scene: 'pros', titre: 'Restaurateurs et livreurs, rejoignez-nous', texte: 'Recevez des commandes, gérez votre menu ou faites des courses : Speedfood vous accompagne.' },
+  { scene: 'pros', titre: 'Restaurateurs et livreurs, rejoignez-nous', texte: 'Recevez des commandes, gérez votre menu ou faites des courses : votre espace se trouve dans Compte.' },
 ];
 
 export interface ChoixProfil { profil: ProfilAccueil; titre: string; texte: string }

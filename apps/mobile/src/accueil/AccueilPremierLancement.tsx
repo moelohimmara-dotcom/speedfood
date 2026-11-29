@@ -53,7 +53,9 @@ export function AccueilPremierLancement() {
   }
   function suivant() {
     const e = etapeAccueil(page, DIAPOS_ACCUEIL.length);
-    changer(() => { if (e.versChoix) setEtape('choix'); else setPage(e.page); });
+    // Refonte du 29/11/2026 : après la visite, on arrive sur les restaurants (plus de « Qui êtes-vous ? » ; les pros passent par Compte > Espace pro).
+    if (e.versChoix) { terminer(); return; }
+    changer(() => setPage(e.page));
   }
   function terminer() { void marquerAccueilVu(); setVisible(false); }
   function choisir(profil: ProfilAccueil, action: ActionAccueil) {
@@ -70,7 +72,7 @@ export function AccueilPremierLancement() {
       {etape === 'visite' ? <View style={st.visite}>
         <View style={st.haut}>
           <Text style={st.progression} accessibilityLabel={`Écran ${page + 1} sur ${DIAPOS_ACCUEIL.length}`}>{page + 1} / {DIAPOS_ACCUEIL.length}</Text>
-          <Bouton titre="Passer" variante="texte" onPress={() => changer(() => setEtape('choix'))} />
+          <Bouton titre="Passer" variante="texte" onPress={terminer} />
         </View>
         <Animated.View key={diapo.scene} style={[st.centre, glisse]}>
           <IllustrationAccueil scene={diapo.scene} />
@@ -81,7 +83,7 @@ export function AccueilPremierLancement() {
           <View style={st.points} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             {DIAPOS_ACCUEIL.map((d, i) => <View key={d.scene} style={[st.point, i === page && st.pointActif]} />)}
           </View>
-          <Bouton titre={page >= DIAPOS_ACCUEIL.length - 1 ? 'Commencer' : 'Suivant'} onPress={suivant} />
+          <Bouton titre={page >= DIAPOS_ACCUEIL.length - 1 ? 'Voir les restaurants' : 'Suivant'} onPress={suivant} />
         </View>
       </View> : <Animated.View style={[{ flex: 1 }, glisse]}>
         <ScrollView contentContainerStyle={st.choix}>
