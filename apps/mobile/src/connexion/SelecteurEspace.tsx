@@ -40,7 +40,7 @@ const st = StyleSheet.create({
   menu: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1.5, borderColor: c.champBordure, backgroundColor: c.surface },
   menuOuvert: { borderColor: c.action },
   menuTexte: { flex: 1, fontFamily: polices.texte, fontSize: 16, color: c.encre, fontWeight: '700' },
-  menuVide: { color: c.secondaire, fontWeight: '400' },
+  menuVide: { color: c.encre, fontWeight: '600' },
   liste: { gap: 6 },
   option: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: c.bordure, backgroundColor: c.surface },
   optionActive: { borderColor: c.action, backgroundColor: c.actionTeinte },
