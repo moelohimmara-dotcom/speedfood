@@ -25,8 +25,9 @@ test('détail du plat : grande photo agrandissable seulement si une photo existe
 
 test('lot 8 : couverture zoomable, partage, signalement et déjà commandé dans la fiche du plat', () => {
   const fiche = lire('../src/catalogue/FicheRestaurant.tsx');
-  assert.match(fiche, /Photo de \$\{r\.nom\}\. Touchez pour agrandir/, 'la couverture du restaurant ouvre le zoom');
-  assert.match(fiche, /<ZoomImage url=\{r\.photoUrl\}/, 'la couverture réutilise le zoom des plats');
+  // Refonte du 29/11/2026 : la photo du restaurant est en tête de fiche (HeroFiche), toujours agrandissable.
+  assert.match(fiche, /Photo de \$\{nom\}\. Touchez pour agrandir/, 'la photo en tête de fiche ouvre le zoom');
+  assert.match(fiche, /<ZoomImage url=\{photo\}/, 'la photo réutilise le zoom des plats');
   const detail = lire('../src/catalogue/DetailPlat.tsx');
   assert.match(detail, /Partager ce plat/, 'bouton de partage présent');
   assert.match(detail, /#plat-\$\{p\.id\}/, 'le partage pointe le plat lui-même, pas seulement le restaurant');

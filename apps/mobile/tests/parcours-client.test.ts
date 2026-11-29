@@ -120,7 +120,7 @@ test('câblage : accueil direct, fiche et commande bloquées si fermé, divulgat
   assert.match(catalogue, /if \(dispo && !dispo\.commandable\) \{ setMessagePanier\(/, 'un ajout est refusé même si le bouton était atteint');
   assert.match(catalogue, /ouvrirCandidature=\{\(\) => setCandidatureOuverte\(true\)\}/);
   const fiche = lire('../src/catalogue/FicheRestaurant.tsx');
-  assert.match(fiche, /disabled=\{desactive \|\| !commandable \|\| p\.disponibilite === 'epuise'\}/);
+  assert.match(fiche, /const bloque = desactive \|\| !commandable \|\| p\.disponibilite === 'epuise';/); assert.match(fiche, /disabled=\{bloque\}/);
   assert.match(fiche, /attention: c\.avertissement/);
   const panier = lire('../src/catalogue/PanierReelVue.tsx');
   assert.match(panier, /\(dispo !== null && !dispo\.commandable\)\} onPress=\{commander\}/);

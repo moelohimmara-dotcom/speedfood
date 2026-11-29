@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { PlatCataloguePublic } from '../../../../packages/shared/src/contracts/catalogue';
 import { Bouton } from '../design/Composants';
@@ -18,8 +18,12 @@ export function ChoixSupplements({ plat, annuler, confirmer, selectionInitiale =
   function basculer(id: string) { setChoisis(a => a.includes(id) ? a.filter(x => x !== id) : a.length >= OPTIONS_MAX_PAR_LIGNE ? a : [...a, id]); }
   function fermer() { setChoisis([]); annuler(); }
   return <Modal visible={plat !== null} transparent animationType="slide" onRequestClose={fermer}><View style={s.fond}><SafeAreaView style={s.feuille}><ScrollView contentContainerStyle={{ gap: 12 }}>
+    {/* Refonte du 29/11/2026 : on voit le plat qu'on compose (photo, description, prix de base) avant de choisir ses suppléments. */}
+    {plat?.photoUrl ? <Image source={{ uri: plat.photoUrl }} accessible={false} accessibilityIgnoresInvertColors resizeMode="cover" style={s.photo} /> : null}
     <Text accessibilityRole="header" style={s.titre}>{plat?.nom}</Text>
-    <Text style={s.secondaire}>Suppléments (facultatifs)</Text>
+    {plat && <Text style={s.prixBase}>{gnf(plat.prixGnf)}</Text>}
+    {plat?.description ? <Text style={s.description} numberOfLines={3}>{plat.description}</Text> : null}
+    <View style={s.groupe}><Text style={s.groupeTitre}>Suppléments</Text><Text style={s.groupeMention}>Facultatif</Text></View>
     {options.map(o => { const coche = choisis.includes(o.id); return <Pressable key={o.id} accessibilityRole="checkbox" accessibilityState={{ checked: coche }} accessibilityLabel={o.prixGnf > 0 ? `${o.nom}, plus ${gnf(o.prixGnf)}` : o.nom} onPress={() => basculer(o.id)} style={[s.ligne, coche && s.ligneActive]}>
       <View style={[s.case, coche && s.caseActive]}>{coche && <Text style={s.coche}>✓</Text>}</View>
       <Text style={[s.texte, { flex: 1 }]}>{o.nom}</Text>
@@ -43,6 +47,12 @@ const s = StyleSheet.create({
   fond: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
   feuille: { backgroundColor: c.fond, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22, gap: 14, maxHeight: '85%' },
   titre: { fontFamily: polices.titre, fontSize: 24, color: c.encre },
+  photo: { width: '100%', height: 170, borderRadius: 16, backgroundColor: c.bordure },
+  prixBase: { fontFamily: polices.texte, fontSize: 17, fontWeight: '800', color: c.encre },
+  description: { fontFamily: polices.texte, fontSize: 15, lineHeight: 21, color: c.secondaire },
+  groupe: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, backgroundColor: c.surfaceAlt },
+  groupeTitre: { fontFamily: polices.texte, fontSize: 16, fontWeight: '800', color: c.encre },
+  groupeMention: { fontFamily: polices.texte, fontSize: 12, fontWeight: '700', color: c.secondaire },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 22, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 13, color: c.secondaire },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: c.bordure, backgroundColor: c.surface },

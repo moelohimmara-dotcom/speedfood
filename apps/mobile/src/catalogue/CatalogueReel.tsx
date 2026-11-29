@@ -29,7 +29,7 @@ import { ResultatsRecherche } from './ResultatsRecherche';
 import { useRechercheArticles } from './useRechercheArticles';
 import { usePersonnalisation } from './usePersonnalisation';
 import { personnaliser } from './recherche-perso';
-import { CartePlat, EnteteFiche } from './FicheRestaurant';
+import { CartePlat, EnteteFiche, HeroFiche } from './FicheRestaurant';
 import { DetailPlat } from './DetailPlat';
 import { adresseWhatsApp, lireAide } from '../connexion/aide';
 import { grouperMenu } from './menu-groupes';
@@ -229,7 +229,8 @@ export function CatalogueReel() {
     const memo = trouverMemo(memos, reference); if (!memo) return;
     if (panier.panier.lignes.length > 0 && panier.panier.restaurantId !== memo.restaurantId) setRecommandeEnAttente(memo); else void recommander(memo);
   }
-  function ouvrir(r: RestaurantPublic) { setSelection(r); setMenu(null); void charger(r); }
+  const [sectionLue, setSectionLue] = useState<string | null>(null);
+  function ouvrir(r: RestaurantPublic) { setSelection(r); setMenu(null); setSectionLue(null); void charger(r); }
   // Un résultat de la recherche de plats ouvre le restaurant : la fiche connue si elle est déjà chargée, sinon une amorce construite avec l'index (le menu réel la remplace dès qu'il arrive).
   function ouvrirDepuisRecherche(i: RestaurantIndexPublic) { ouvrir(restaurantsRef.current.find(r => r.id === i.id) ?? { id: i.id, nom: i.nom, lieu: i.lieu, categorie: i.categorie, ouvert: i.ouvert, accepteCommandes: i.accepteCommandes, statutMisAJourLe: null }); }
   const rechercheArticles = useRechercheArticles(recherche);
@@ -318,8 +319,10 @@ export function CatalogueReel() {
       </View>
       <Action titre="Réessayer" secondaire agir={() => { void charger(selection); }} disabled={charge} />
     </View>}
-    <ScrollView ref={defilementCatalogue} style={surRestaurants ? { flex: 1 } : { display: 'none' }} contentContainerStyle={s.contenu} keyboardShouldPersistTaps="handled">
-      {selection && <Action titre="Retour aux restaurants" agir={retour} icone="retour" iconeSeule secondaire />}
+    {/* Fiche : les catégories restent visibles en haut pendant qu'on fait défiler le menu ; la catégorie lue est mise en avant. */}
+    {surRestaurants && menu && groupesMenu.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.barreCategories} contentContainerStyle={s.barreCategoriesContenu} accessibilityRole="tablist">{groupesMenu.map(g => { const actif = (sectionLue ?? groupesMenu[0].titre) === g.titre; return <Pressable key={'puce-' + g.titre} accessibilityRole="tab" accessibilityState={{ selected: actif }} accessibilityLabel={`Aller à la section ${g.titre}`} onPress={() => { setSectionLue(g.titre); const y = positionsSections.current[g.titre]; if (y !== undefined) defilementCatalogue.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }} style={[s.onglet, actif && s.ongletActif]}><Text style={[s.ongletTexte, actif && s.ongletTexteActif]}>{g.titre}</Text></Pressable>; })}</ScrollView>}
+    <ScrollView ref={defilementCatalogue} style={surRestaurants ? { flex: 1 } : { display: 'none' }} contentContainerStyle={s.contenu} keyboardShouldPersistTaps="handled" scrollEventThrottle={64} onScroll={e => { if (!menu) return; const y = e.nativeEvent.contentOffset.y + 24; let lue: string | null = null; for (const g of groupesMenu) { const p = positionsSections.current[g.titre]; if (p !== undefined && p <= y) lue = g.titre; } if (lue !== null && lue !== sectionLue) setSectionLue(lue); }}>
+      {selection && <HeroFiche url={(menu?.restaurant.photoUrl ?? selection.photoUrl) ?? selection.couvertureUrl ?? null} nom={titreRestaurant?.nom ?? selection.nom} retour={retour} />}
       {selection && <Text accessibilityRole="header" style={s.titre}>{titreRestaurant?.nom ?? selection.nom}</Text>}
       {selection && <FavoriFiche restaurantId={selection.id} nom={titreRestaurant?.nom ?? selection.nom ?? 'ce restaurant'} version={compteOuvert ? 1 : 0} ouvrirCompte={() => setCompteOuvert(true)} />}
       {panier.statut !== '' && <Text accessibilityLiveRegion="polite" style={s.secondaire}>{panier.statut}</Text>}
@@ -352,8 +355,7 @@ export function CatalogueReel() {
       {menu && <>
         <EnteteFiche key={menu.restaurant.id} restaurant={menu.restaurant} maintenant={maintenant} />
         {nombreAConfirmer(menu.plats) > 0 && <Text style={s.secondaire}>{LEGENDE_A_CONFIRMER}</Text>}
-        {groupesMenu.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangeeVedette}>{groupesMenu.map(g => <Pressable key={'puce-' + g.titre} accessibilityRole="button" accessibilityLabel={`Aller à la section ${g.titre}`} onPress={() => { const y = positionsSections.current[g.titre]; if (y !== undefined) defilementCatalogue.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }} style={s.puceZone}><Text style={s.puceTexte}>{g.titre}</Text></Pressable>)}</ScrollView>}
-        {groupesMenu.map(g => <View key={'section-' + g.titre} onLayout={e => { positionsSections.current[g.titre] = e.nativeEvent.layout.y; }} style={{ gap: 12 }}>
+        {groupesMenu.map(g => <View key={'section-' + g.titre} onLayout={e => { positionsSections.current[g.titre] = e.nativeEvent.layout.y; }} style={{ gap: 0 }}>
           <Text accessibilityRole="header" style={s.titreSection}>{g.titre}</Text>
           {ordonnerPlats(g.plats).map(p => <CartePlat key={p.id} plat={p} desactive={!panier.pret} commandable={commandabilite(menu.restaurant).commandable} motif={motifNonCommandable(menu.restaurant, maintenant)} maintenant={maintenant} ajouter={() => demanderAjout(p)} ouvrirDetail={() => setPlatDetail(p)} />)}
         </View>)}
@@ -363,12 +365,12 @@ export function CatalogueReel() {
       {(selection ? menu?.luLe : lectureLe) && <Text style={s.secondaire}>Mis à jour le {dateLisible((selection ? menu!.luLe : lectureLe)!)}. La disponibilité peut évoluer.</Text>}
       <Action titre={selection ? 'Actualiser le menu' : 'Actualiser les restaurants'} disabled={charge} agir={() => { void charger(selection); }} icone="actualiser" iconeSeule secondaire />
     </ScrollView>
-    {barrePanierVisible && <Animated.View style={[s.barrePanier, { transform: [{ scale: echelleBarrePanier }] }]} accessibilityRole="summary">
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text accessibilityLabel={`${nombreArticles} article${nombreArticles > 1 ? 's' : ''} dans votre panier`} style={s.barrePanierTitre}>{nombreArticles} article{nombreArticles > 1 ? 's' : ''}</Text>
-        <Text style={s.barrePanierSousTitre}>{sousTotal === null ? 'Total à vérifier' : `Sous-total indicatif · ${new Intl.NumberFormat('fr-FR').format(sousTotal)} GNF`}</Text>
-      </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Voir le panier" onPress={voirPanier} style={s.barrePanierAction}><Text style={s.barrePanierActionTexte}>Voir le panier</Text></Pressable>
+    {barrePanierVisible && <Animated.View style={[s.barrePanierZone, { transform: [{ scale: echelleBarrePanier }] }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Voir le panier : ${nombreArticles} article${nombreArticles > 1 ? 's' : ''}, ${sousTotal === null ? 'total à vérifier' : `sous-total indicatif ${new Intl.NumberFormat('fr-FR').format(sousTotal)} GNF`}`} onPress={voirPanier} style={s.barrePanier}>
+        <View style={s.barrePanierCompte}><Text style={s.barrePanierCompteTexte}>{nombreArticles}</Text></View>
+        <Text style={s.barrePanierTitre}>Voir le panier</Text>
+        <Text style={s.barrePanierSousTitre}>{sousTotal === null ? 'À vérifier' : `${new Intl.NumberFormat('fr-FR').format(sousTotal)} GNF`}</Text>
+      </Pressable>
     </Animated.View>}
     <PanierReelVue enModal={false} information={messageRecommande} ouvert={onglet === 'panier'} fermer={() => setPanierOuvert(false)} parcourir={() => { choisirOnglet('restaurants'); if (selection) retour(); }} etat={panier} commander={() => { setPanierOuvert(false); setCommandeOuverte(true); }} />
     <CompteReel orientation={orientation} orientationTraitee={() => { const reprendre = orientation?.reprise === 'commande'; setOrientation(null); if (reprendre) { setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); } }} ouvrirAide={() => setAideOuverte(true)} remonter={remonterCompte} enModal={false} vue={onglet === 'commandes' ? 'commandes' : 'compte'} ouvert={onglet === 'compte' || onglet === 'commandes'} fermer={() => { setCompteOuvert(false); setDemandeCompte(null); }} demande={demandeCompte} recommander={{ references: new Set(memos.map(m => m.reference)), lancer: lancerRecommande }} ouvrirCandidature={() => setCandidatureOuverte(true)} parametres={{ ouvrirVisite: () => setVisiteOuverte(true), oublierCommandes: async () => { const m = await ouvrirCommandesEnvoyees(); await m.oublier(); setMemos([]); await gestion.oublierCommandesAppareil(); } }} />
@@ -393,7 +395,7 @@ const s = StyleSheet.create({
   contenu: { padding: 16, gap: 18, width: '100%', maxWidth: 760, alignSelf: 'center', paddingBottom: 40 },
   bandeauHorsLigne: { marginHorizontal: 16, marginBottom: 8, padding: 12, gap: 10, borderRadius: 14, backgroundColor: c.avertissementFond },
   bandeauHorsLigneTexte: { flex: 1, fontFamily: polices.texte, fontSize: 14, lineHeight: 20, color: c.avertissement },
-  surtitre: { color: c.secondaire, fontFamily: polices.texte, fontSize: 11 }, titre: { color: c.encre, fontFamily: polices.titre, fontSize: 32, lineHeight: 37 },
+  surtitre: { color: c.secondaire, fontFamily: polices.texte, fontSize: 11 }, titre: { color: c.encre, fontFamily: polices.titre, fontSize: 28, lineHeight: 33 },
   texte: { color: c.encre, fontFamily: polices.texte, fontSize: 15, lineHeight: 23 }, secondaire: { color: c.secondaire, fontFamily: polices.texte, fontSize: 12, lineHeight: 19 },
   puceZone: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 48, paddingHorizontal: 14, borderRadius: 24, borderWidth: 1.5, borderColor: c.encre, backgroundColor: c.surface }, puceTexte: { color: c.encre, fontFamily: polices.texte, fontSize: 14 },
   carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 22, padding: 20, gap: 10 }, carteVedette: { width: 248 }, rangeeVedette: { gap: 12, paddingVertical: 2 }, nom: { color: c.encre, fontFamily: polices.titre, fontSize: 22 }, titreSection: { color: c.encre, fontFamily: polices.titre, fontSize: 22 },
@@ -407,5 +409,10 @@ const s = StyleSheet.create({
   teteSection: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: 4 }, compteSection: { color: c.secondaire, fontFamily: polices.texte, fontSize: 13, fontWeight: '600' }, titreFermes: { color: c.secondaire, fontSize: 20 },
   rondEntete: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.bordure, backgroundColor: c.surface },
   action: { backgroundColor: c.action, minHeight: 48, padding: 14, borderRadius: 26, justifyContent: 'center', alignItems: 'center' }, actionTexte: { color: c.surface, fontFamily: polices.texte, fontWeight: '700', fontSize: 14 },
-  barrePanier: { flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 16, marginBottom: 12, padding: 14, borderRadius: 18, backgroundColor: c.encre, shadowColor: c.encre, shadowOpacity: 0.16, shadowRadius: 10, elevation: 4 }, barrePanierTitre: { color: c.surface, fontFamily: polices.texte, fontSize: 15, fontWeight: '700' }, barrePanierSousTitre: { color: c.fond, fontFamily: polices.texte, fontSize: 12 }, barrePanierAction: { minHeight: 48, paddingHorizontal: 16, borderRadius: 24, justifyContent: 'center', backgroundColor: c.mangue }, barrePanierActionTexte: { color: c.encre, fontFamily: polices.texte, fontWeight: '700', fontSize: 13 },
+  barrePanierZone: { marginHorizontal: 16, marginBottom: 12 },
+  barrePanier: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 28, backgroundColor: c.action, shadowColor: c.encre, shadowOpacity: 0.2, shadowRadius: 10, elevation: 5 },
+  barrePanierCompte: { minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: c.actionTeinteTexte }, barrePanierCompteTexte: { color: c.surface, fontFamily: polices.texte, fontSize: 14, fontWeight: '800' },
+  barrePanierTitre: { flex: 1, color: c.surface, fontFamily: polices.texte, fontSize: 16, fontWeight: '800', textAlign: 'center' }, barrePanierSousTitre: { color: c.surface, fontFamily: polices.texte, fontSize: 15, fontWeight: '800' },
+  barreCategories: { flexGrow: 0, backgroundColor: c.fond, borderBottomWidth: 1, borderBottomColor: c.bordure }, barreCategoriesContenu: { gap: 8, paddingHorizontal: 16, paddingVertical: 8 },
+  onglet: { minHeight: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: c.contour, backgroundColor: c.surface, justifyContent: 'center' }, ongletActif: { backgroundColor: c.encre, borderColor: c.encre }, ongletTexte: { color: c.encre, fontFamily: polices.texte, fontSize: 14, fontWeight: '600' }, ongletTexteActif: { color: c.surface, fontWeight: '800' },
 });

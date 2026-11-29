@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ZoomImage } from './ZoomImage';
 import type { PlatCataloguePublic, RestaurantPublic } from '../../../../packages/shared/src/contracts/catalogue';
 import { Bouton } from '../design/Composants';
 import { Icone } from '../design/Icone';
 import { couleurs as c, polices } from '../design/tokens';
-import { Vignette } from './Vignette';
 import { VignettePlat } from './MentionIllustrative';
+import { ZoomImage } from './ZoomImage';
 import { badgesAffichables, enPromo, libelleAllergenesPlat, libelleCoteRestaurant, libelleHoraire, libelleStatut, libelleSupplements, titreEtatRestaurant } from './menu-groupes';
 import { commandabilite, etatPlat, moyensAffichables } from './parcours-client';
 import { PHRASE_MODES_COMMANDE } from './commande-reelle';
@@ -24,68 +23,95 @@ export function BadgeScore({ palier }: { palier?: string }) {
   return <Pastille texte="Excellent" ton="succes" />;
 }
 
-/** En-tête de la fiche : logo ou photo, lieu, état, note, fraîcheur du statut, horaires, consignes et moyens de paiement (seulement ceux que le serveur a transmis). */
+/**
+ * En-tête de la fiche (refonte du 29/11/2026) : cuisine et quartier, puis trois tuiles lisibles d'un coup d'œil (cote, ouverture, paiement), le bandeau quand on ne peut
+ * pas commander, et en petit les horaires et consignes. La grande photo est en tête de page (voir `HeroFiche`), plus dans cette carte.
+ */
 export function EnteteFiche({ restaurant: r, maintenant = new Date() }: { restaurant: RestaurantPublic; maintenant?: Date }) {
-  const [photoEchouee, setPhotoEchouee] = useState<string | null>(null);
-  const [zoomCouverture, setZoomCouverture] = useState(false);
   const etat = titreEtatRestaurant(r); const note = libelleCoteRestaurant(r); const horaire = libelleHoraire(r, maintenant); const statut = libelleStatut(r, maintenant); const dispo = commandabilite(r); const moyens = moyensAffichables(r.moyensPaiement);
-  return <View style={s.carte}>
-    {r.photoUrl && photoEchouee !== r.photoUrl ? <Pressable accessibilityRole="imagebutton" accessibilityLabel={`Photo de ${r.nom}. Touchez pour agrandir.`} onPress={() => setZoomCouverture(true)}><Image source={{ uri: r.photoUrl }} accessible={false} accessibilityIgnoresInvertColors resizeMode="cover" onError={() => setPhotoEchouee(r.photoUrl ?? null)} style={s.photo} /></Pressable> : null}
-    <ZoomImage url={r.photoUrl} nom={r.nom} visible={zoomCouverture} fermer={() => setZoomCouverture(false)} onErreur={() => setPhotoEchouee(r.photoUrl ?? null)} />
-    <View style={{ flexDirection: 'row', gap: 14 }}>
-      <Vignette url={r.logoUrl ?? r.photoUrl} nom={r.nom} taille={84} />
-      <View style={{ flex: 1, gap: 6 }}>
-        {[r.categorie, r.lieu].filter(Boolean).length > 0 && <Text style={s.texte}>{[r.categorie, r.lieu].filter(Boolean).join(' · ')}</Text>}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Pastille texte={etat.texte} ton={etat.ton} />{note && <Text accessibilityLabel={`Note ${note.replace('★', '').trim()}`} style={s.secondaire}>{note}</Text>}</View>
-        {badgesAffichables(r.badges).length > 0 && <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>{badgesAffichables(r.badges).map(b => <Pastille key={b} texte={b} ton="neutre" />)}</View>}
-        {horaire && <Text style={s.texte}>{horaire}</Text>}
-        {statut && <Text style={s.secondaire}>{statut}</Text>}
-      </View>
+  const meta = [r.categorie, r.lieu].filter(Boolean).join(' · ');
+  return <View style={s.entete}>
+    {(meta !== '' || statut) && <Text style={s.meta}>{[meta, statut].filter(Boolean).join(' · ')}</Text>}
+    <View style={s.tuiles}>
+      <View style={s.tuile} accessible accessibilityLabel={note ? `Note ${note.replace('★', '').trim()}` : 'Pas encore de note'}><Text style={s.tuileValeur} numberOfLines={1}>{note ?? 'Nouveau'}</Text><Text style={s.tuileLibelle}>{note ? 'note' : 'pas encore d’avis'}</Text></View>
+      <View style={s.tuile} accessible accessibilityLabel={horaire ?? etat.texte}><Text style={[s.tuileValeur, { color: COULEUR_TON[etat.ton] }]} numberOfLines={1}>{etat.texte}</Text><Text style={s.tuileLibelle} numberOfLines={2}>{horaire ?? ' '}</Text></View>
+      <View style={s.tuile} accessible accessibilityLabel={moyens.length ? `Paiement accepté : ${moyens.join(', ')}` : 'Paiement à convenir avec le restaurant'}><Text style={s.tuileValeur} numberOfLines={1}>Paiement</Text><Text style={s.tuileLibelle} numberOfLines={2}>{moyens.length ? moyens.join(', ') : 'à convenir'}</Text></View>
     </View>
-    {dispo.commandable && <Text style={s.texte}>Commande {PHRASE_MODES_COMMANDE}.</Text>}
+    {badgesAffichables(r.badges).length > 0 && <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>{badgesAffichables(r.badges).map(b => <Pastille key={b} texte={b} ton="neutre" />)}</View>}
     {!dispo.commandable && <View accessibilityRole="alert" style={s.bandeau}><Text style={s.bandeauTitre}>{dispo.titre}</Text><Text style={s.bandeauTexte}>{dispo.message}</Text></View>}
-    {r.horaires && dispo.raison !== 'ferme' ? <Text style={s.texte}>Horaires : {r.horaires}</Text> : null}
+    {dispo.commandable && <Text style={s.secondaire}>Commande {PHRASE_MODES_COMMANDE}.</Text>}
+    {r.horaires && dispo.raison !== 'ferme' ? <Text style={s.secondaire}>Horaires : {r.horaires}</Text> : null}
     {r.consignes ? <Text style={s.secondaire}>{r.consignes}</Text> : null}
-    {moyens.length > 0 ? <Text style={s.secondaire}>Paiement accepté : {moyens.join(', ')}</Text> : null}
   </View>;
 }
 
-/** Carte d'un plat : photo, nom, description, prix payé (rouge et prix normal barré en promo), suppléments, disponibilité et ancienneté de la confirmation. */
+/**
+ * Grande photo en tête de fiche, avec le retour par-dessus (comme les applis de livraison). Sans photo : un aplat de la teinte d'action, jamais un trou.
+ * L'image est décorative (le nom est écrit juste dessous) ; le bouton de retour garde son nom accessible « Retour aux restaurants ».
+ */
+export function HeroFiche({ url, nom, retour }: { url?: string | null; nom: string; retour(): void }) {
+  const [echec, setEchec] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(false);
+  const photo = url && echec !== url ? url : null;
+  return <View style={s.hero}>
+    {photo ? <Pressable accessibilityRole="imagebutton" accessibilityLabel={`Photo de ${nom}. Touchez pour agrandir.`} onPress={() => setZoom(true)}><Image source={{ uri: photo }} accessible={false} accessibilityIgnoresInvertColors resizeMode="cover" onError={() => setEchec(photo)} style={s.heroImage} /></Pressable> : <View style={[s.heroImage, s.heroVide]}><Icone nom="restaurant" taille={44} couleur={c.actionTeinteTexte} /></View>}
+    {/* La photo du restaurant s'agrandit au toucher, avec le même zoom que les plats. */}
+    <ZoomImage url={photo} nom={nom} visible={zoom} fermer={() => setZoom(false)} onErreur={() => setEchec(photo)} />
+    <Pressable accessibilityRole="button" accessibilityLabel="Retour aux restaurants" onPress={retour} hitSlop={8} style={s.heroRetour}><Icone nom="retour" taille={22} couleur={c.encre} /></Pressable>
+  </View>;
+}
+
+/**
+ * Carte d'un plat (refonte du 29/11/2026) : le texte à gauche (nom, description, prix, disponibilité), la photo à droite avec le « + » posé sur son coin, comme dans les
+ * applis de livraison. Le « + » reste HORS de la zone qui ouvre le détail, avec son nom accessible « Ajouter X au panier » ; un plat épuisé ou non commandable est grisé.
+ */
 export function CartePlat({ plat: p, ajouter, desactive, maintenant = new Date(), commandable = true, motif = null, ouvrirDetail }: { plat: PlatCataloguePublic; ajouter(): void; desactive: boolean; maintenant?: Date; commandable?: boolean; motif?: string | null; ouvrirDetail?: () => void }) {
   const promo = enPromo(p); const supp = libelleSupplements(p.options);
   const { detail, ...etatBrut } = etatPlat(p, maintenant);
   // Restaurant fermé ou en pause : le plat reste « au menu », mais on ne peut pas le commander ; « Disponible » à côté d'un « + » grisé se contredisait.
   const etat = !commandable && p.disponibilite === 'disponible' ? { texte: 'Au menu', ton: 'neutre' as typeof etatBrut.ton } : etatBrut;
-  return <View style={s.carte}>
-    <View style={{ flexDirection: 'row', gap: 12 }}>
-    <Pressable accessibilityRole={ouvrirDetail ? 'button' : undefined} accessibilityLabel={ouvrirDetail ? `Voir le détail de ${p.nom}${p.photoUrl ? ', photo agrandissable' : ''}` : undefined} disabled={!ouvrirDetail} onPress={ouvrirDetail} style={{ flex: 1 }}>
-    <View style={{ flexDirection: 'row', gap: 12 }}>
-      <VignettePlat url={p.photoUrl} nom={p.nom} taille={64} illustrative={p.imageIllustrative === true} repereInteractif={!ouvrirDetail} />
-      <View style={{ flex: 1, gap: 4 }}>
+  const bloque = desactive || !commandable || p.disponibilite === 'epuise';
+  return <View style={s.plat}>
+    <View style={{ flexDirection: 'row', gap: 14 }}>
+      <Pressable accessibilityRole={ouvrirDetail ? 'button' : undefined} accessibilityLabel={ouvrirDetail ? `Voir le détail de ${p.nom}${p.photoUrl ? ', photo agrandissable' : ''}` : undefined} disabled={!ouvrirDetail} onPress={ouvrirDetail} style={{ flex: 1, gap: 4 }}>
         <Text style={s.nom}>{p.nom}</Text>
-        {p.description !== '' && <Text style={s.texte} numberOfLines={3}>{p.description}</Text>}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {p.description !== '' && <Text style={s.description} numberOfLines={2}>{p.description}</Text>}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
           <Text style={[s.prix, promo && { color: c.action }]}>{gnf(p.prixGnf)}</Text>
           {promo && <Text accessibilityLabel={`au lieu de ${gnf(p.prixNormalGnf!)}`} style={s.barre}>{gnf(p.prixNormalGnf!)}</Text>}
         </View>
         {supp && <Text style={s.secondaire}>{supp}</Text>}
         <Text style={s.secondaire}>{libelleAllergenesPlat(p.allergenes)}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Pastille texte={etat.texte} ton={etat.ton} />{detail && <Text style={s.secondaire}>{detail}</Text>}</View>
+      </Pressable>
+      <View style={s.photoPlat}>
+        <VignettePlat url={p.photoUrl} nom={p.nom} taille={104} illustrative={p.imageIllustrative === true} repereInteractif={!ouvrirDetail} />
+        {/* Le « + » posé sur le coin de la photo : rond, contrasté, 44 px au moins. */}
+        <View style={s.plus}><Bouton titre={p.disponibilite === 'epuise' ? `${p.nom} épuisé` : !commandable ? `${p.nom} : ${motif ?? 'commande indisponible'}` : `Ajouter ${p.nom} au panier`} icone="plus" iconeSeule variante={bloque ? 'contour' : 'plein'} disabled={bloque} onPress={ajouter} /></View>
       </View>
-    </View>
-    </Pressable>
-      {/* « + » rond à droite de la ligne, comme dans les applis de commande : le nom accessible dit « Ajouter X au panier » ; un plat épuisé est grisé. Il est HORS de la zone cliquable du détail pour ne jamais être confondu avec elle. */}
-      <View style={{ alignSelf: 'center' }}><Bouton titre={p.disponibilite === 'epuise' ? `${p.nom} épuisé` : !commandable ? `${p.nom} : ${motif ?? 'commande indisponible'}` : `Ajouter ${p.nom} au panier`} icone="plus" iconeSeule disabled={desactive || !commandable || p.disponibilite === 'epuise'} onPress={ajouter} /></View>
     </View>
     {!commandable && p.disponibilite !== 'epuise' && motif && <View style={s.motif} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nom="horloge" taille={16} couleur={c.avertissement} /><Text style={s.motifTexte}>{motif}</Text></View>}
   </View>;
 }
 const s = StyleSheet.create({
-  carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 22, padding: 16, gap: 12 },
-  photo: { width: '100%', height: 168, borderRadius: 16, backgroundColor: c.bordure },
-  nom: { color: c.encre, fontFamily: polices.titre, fontSize: 19 }, prix: { color: c.encre, fontFamily: polices.texte, fontSize: 15, fontWeight: '700' },
+  entete: { gap: 12 },
+  meta: { color: c.secondaire, fontFamily: polices.texte, fontSize: 14, lineHeight: 20 },
+  tuiles: { flexDirection: 'row', gap: 8 },
+  tuile: { flex: 1, minHeight: 64, padding: 10, gap: 2, borderRadius: 14, borderWidth: 1, borderColor: c.bordure, backgroundColor: c.surface },
+  tuileValeur: { color: c.encre, fontFamily: polices.texte, fontSize: 15, fontWeight: '800' },
+  tuileLibelle: { color: c.secondaire, fontFamily: polices.texte, fontSize: 12, lineHeight: 16 },
+  hero: { height: 200, marginHorizontal: -16, marginTop: -16 },
+  heroImage: { width: '100%', height: 200, backgroundColor: c.bordure },
+  heroVide: { backgroundColor: c.actionTeinte, alignItems: 'center', justifyContent: 'center' },
+  heroRetour: { position: 'absolute', left: 14, top: 14, width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface },
+  plat: { paddingVertical: 14, gap: 10, borderBottomWidth: 1, borderBottomColor: c.bordure },
+  photoPlat: { width: 104, height: 104 },
+  plus: { position: 'absolute', right: -6, bottom: -6 },
+  nom: { color: c.encre, fontFamily: polices.texte, fontSize: 16, fontWeight: '800', lineHeight: 21 },
+  description: { color: c.secondaire, fontFamily: polices.texte, fontSize: 14, lineHeight: 20 },
+  prix: { color: c.encre, fontFamily: polices.texte, fontSize: 15, fontWeight: '800' },
   barre: { color: c.secondaire, fontFamily: polices.texte, fontSize: 13, textDecorationLine: 'line-through' },
-  texte: { color: c.encre, fontFamily: polices.texte, fontSize: 15, lineHeight: 22 }, secondaire: { color: c.secondaire, fontFamily: polices.texte, fontSize: 12, lineHeight: 19 },
+  texte: { color: c.encre, fontFamily: polices.texte, fontSize: 15, lineHeight: 22 }, secondaire: { color: c.secondaire, fontFamily: polices.texte, fontSize: 12, lineHeight: 18 },
   bandeau: { backgroundColor: c.avertissementFond, borderRadius: 14, padding: 12, gap: 4 }, bandeauTitre: { color: c.avertissement, fontFamily: polices.texte, fontSize: 15, fontWeight: '700' }, bandeauTexte: { color: c.avertissement, fontFamily: polices.texte, fontSize: 14, lineHeight: 20 },
   motif: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-end' }, motifTexte: { color: c.avertissement, fontFamily: polices.texte, fontSize: 13, fontWeight: '700' },
   pastille: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3 , alignSelf: 'flex-start' }, pastilleTexte: { fontFamily: polices.texte, fontSize: 12, fontWeight: '700' },
