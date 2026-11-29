@@ -54,13 +54,13 @@ export const VERSION_APPLICATION: VersionApplication = {
   // l'ancienne appli ne peut pas installer cette appli (autre identifiant) et ne lit pas ce bloc. APK hébergée sur R2 (62 Mio > 25 Mio autorisés dans le Worker du site).
   // Plan : docs/plans/2026-11-11-nouvelle-identite-android.md.
   mobile: {
-    code: 128,
-    nom: "3.1.25",
-    notes: "L’application s’ouvre de façon fiable, le logo apparaît dès le lancement, et la visite guidée est plus claire, avec un accès direct à l’espace des restaurateurs et des livreurs.",
+    code: 129,
+    nom: "3.1.26",
+    notes: "Le texte de l’application est plus net et plus lisible : nouvelles polices, titres plus clairs, montants du panier mieux mis en valeur.",
     obligatoire: false,
-    apkSha256: "65f5ae74611df04daacf7a60a2f4cd62778fb549cae61aebb276fedd10c5e89f",
-    apkTaille: 40159410,
+    apkSha256: "b0332c622cf584b3320ea4769b97f7fb99e1d8b39e89de7d254ab452efd2ab24",
+    apkTaille: 39979410,
     apkChemin: "/speedfood-mobile.apk",
-    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.25.apk",
+    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.26.apk",
   },
 };
