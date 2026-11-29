@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { RestaurantIndexPublic } from '../../../../packages/shared/src/contracts/catalogue.ts';
-import { chercherOffres, libelleDistance, messageFiltreVide, offresBudget, phraseBudget, preparerCatalogueOffres, type FiltreOffres, type FiltresOffres, type Offre, type Point, type RepereLivraison, type TriOffres } from '../../../../packages/shared/src/menu/offres-recherche.ts';
+import { chercherOffres, titreOffres, libelleDistance, messageFiltreVide, offresBudget, phraseBudget, preparerCatalogueOffres, type FiltreOffres, type FiltresOffres, type Offre, type Point, type RepereLivraison, type TriOffres } from '../../../../packages/shared/src/menu/offres-recherche.ts';
 import { Bouton } from '../design/Composants';
 import { couleurs as c, polices } from '../design/tokens';
 import { VignettePlat } from './MentionIllustrative';
@@ -72,10 +72,11 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, ecartes, repe
   const basculer = (cle: FiltreOffres, valeur: FiltresOffres[FiltreOffres]) => changer({ ...etat, toutVoir: false, filtres: { ...f, [cle]: f[cle] === valeur ? undefined : valeur } });
   const sansFiltre = (cle: FiltreOffres) => changer({ ...etat, filtres: { ...f, [cle]: undefined } });
   const nombre = resultat.etat === 'ok' ? offres.length : 0;
+  const avecListe = (resultat.etat === 'ok' || resultat.etat === 'filtre_vide') && offres.length > 0;
   let niveauPrecedent: string | null = null;
 
   return <View style={{ gap: 12 }}>
-    <View style={s.teteResultats}><Text accessibilityRole="header" style={s.titre}>{nombre > 0 ? `${nombre} offre${nombre > 1 ? 's' : ''} pour « ${saisie.trim()} »` : `Offres pour « ${saisie.trim()} »`}</Text></View>
+    <View style={s.teteResultats}><Text accessibilityRole="header" style={s.titre}>{nombre > 0 ? titreOffres(offres, saisie) : `Offres pour « ${saisie.trim()} »`}</Text></View>
     {/* Tri : un seul choix à la fois. */}
     <View accessibilityRole="radiogroup" accessibilityLabel="Trier les offres" style={s.ligne}>
       {(['pertinence', 'prix', 'distance'] as TriOffres[]).map(t => <Pressable key={t} accessibilityRole="radio" accessibilityState={{ checked: etat.tri === t }} onPress={() => { if (t === 'distance' && !position) situer(); changer({ ...etat, tri: t }); }} style={[s.puce, etat.tri === t && s.puceChoisie]}><Text style={[s.puceTexte, etat.tri === t && s.puceTexteChoisi]}>{t === 'pertinence' ? 'Pertinence' : t === 'prix' ? 'Prix' : 'Distance'}</Text></Pressable>)}
@@ -92,7 +93,7 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, ecartes, repe
       <Text style={s.secondaire}>{resultat.totalSansFiltres} offre{resultat.totalSansFiltres > 1 ? 's' : ''} sans ce filtre.</Text>
       <Bouton titre="Voir toutes les offres" secondaire onPress={() => sansFiltre(resultat.filtresBloquants[0] ?? 'ouvertMaintenant')} />
     </View>}
-    {resultat.etat === 'ok' && visibles.map(o => {
+    {avecListe && visibles.map(o => {
       const titre = o.niveau === 'similaire' && niveauPrecedent !== 'similaire' ? 'Suggestions plus larges' : null;
       niveauPrecedent = o.niveau;
       return <View key={o.article.id} style={{ gap: 8 }}>
@@ -100,7 +101,7 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, ecartes, repe
         <CarteOffre offre={o} alerte={alertes.get(o.article.id)} distance={libelleDistance(o.distanceKm, position ? { type: 'position' } : null)} ouvrir={() => ouvrir(o.restaurant.id, o.article.id)} />
       </View>;
     })}
-    {resultat.etat === 'ok' && !etat.toutVoir && offres.length > PREMIERES && <Bouton titre={`Voir ${offres.length - PREMIERES} offres de plus`} secondaire icone="plus" onPress={() => changer({ ...etat, toutVoir: true })} />}
+    {avecListe && !etat.toutVoir && offres.length > PREMIERES && <Bouton titre={`Voir ${offres.length - PREMIERES} offres de plus`} secondaire icone="plus" onPress={() => changer({ ...etat, toutVoir: true })} />}
   </View>;
 }
 

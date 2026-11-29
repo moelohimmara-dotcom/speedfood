@@ -389,7 +389,7 @@ export function AideAuChoix({ quartiers, communes, cuisines, connecte, quartierR
               return (
                 <div key={g} className="aide-choix-groupe">
                   <h2 className="aide-choix-groupe-titre">{LIBELLES_GROUPE_CHOIX[g]}</h2>
-                  <p className="aide-choix-aide">Du moins cher au plus huppé.</p>
+                  <p className="aide-choix-aide">{liste.length} plat{liste.length > 1 ? "s" : ""}, du moins cher au plus cher.</p>
                   <ul className="aide-choix-liste">
                     {liste.map((p) => (
                       <CartePropositionAide key={p.id} p={p} />

@@ -56,6 +56,8 @@ export interface PlatPublic {
   photoUrl?: string | null;
   /** Illustration modifiable (console admin), affichée quand il n'y a pas de photo. Déjà validée. */
   illustration?: Illustration | null;
+  /** Description du plat : sert aux mots clés de la recherche par article (« mozzarella », « piment »). */
+  description?: string | null;
 }
 
 export interface RestaurantClassable {

@@ -1,0 +1,34 @@
+/* Recherche par article (29/11/2026) : le plat et son prix d'abord ; mobile 360 px sans débordement. */
+.recherche-offres { max-width: 760px; margin: 0 auto; padding: var(--space-4) var(--space-4) 120px; display: grid; gap: var(--space-4); }
+.recherche-offres-form { display: grid; gap: var(--space-3); }
+.recherche-offres-titre { font-family: var(--police-titre, inherit); font-size: 1.6rem; font-weight: 800; color: var(--encre); }
+.recherche-offres-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
+.recherche-offres-raccourcis, .recherche-offres-tris, .recherche-offres-filtres, .recherche-offres-budgets { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.recherche-offres-repere { display: inline-flex; gap: var(--space-2); align-items: center; font-size: .95rem; color: var(--encre); }
+.recherche-offres-repere select { min-height: 40px; max-width: 60vw; border-radius: 999px; border: 1.5px solid var(--bordure); background: var(--surface); padding: 0 12px; }
+.recherche-offres-budget > summary { list-style: none; cursor: pointer; }
+.recherche-offres-budget > summary::-webkit-details-marker { display: none; }
+.recherche-offres-budget[open] .recherche-offres-budgets { margin-top: var(--space-2); }
+.recherche-offres-resultats { display: grid; gap: var(--space-3); }
+.recherche-offres-h1 { font-size: 1.35rem; font-weight: 800; color: var(--encre); margin: 0; }
+.recherche-offres-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.recherche-offres-sous h2 { font-size: 1.05rem; margin: var(--space-2) 0 0; color: var(--encre); }
+.offre-carte { display: flex; gap: var(--space-3); align-items: flex-start; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--bordure); color: var(--encre); text-decoration: none; }
+.offre-carte:hover, .offre-carte:focus-visible { border-color: var(--rouge); }
+.offre-carte:focus-visible { outline: 3px solid var(--mangue); outline-offset: 2px; }
+.offre-texte { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.offre-plat { font-weight: 800; font-size: 1.05rem; line-height: 1.3; overflow-wrap: anywhere; }
+.offre-prix { font-weight: 800; }
+.offre-resto { font-size: .95rem; overflow-wrap: anywhere; }
+.offre-etat { font-size: .85rem; font-weight: 700; }
+.offre-etat-ouvert { color: var(--succes); }
+.offre-etat-ferme { color: var(--avertissement-texte); }
+.offre-detail { font-size: .82rem; color: var(--secondaire); line-height: 1.45; }
+.offre-photo { width: 88px; height: 88px; object-fit: cover; border-radius: 14px; flex-shrink: 0; background: var(--bordure); }
+.recherche-offres-vide { padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--bordure); display: grid; gap: var(--space-2); justify-items: start; }
+.recherche-offres-vide-titre { font-weight: 800; margin: 0; }
+.recherche-offres-aide { color: var(--secondaire); font-size: .9rem; margin: 0; }
+.accueil-recherche-article { display: grid; gap: var(--space-3); margin: var(--space-3) 0 var(--space-4); }
+.accueil-recherche-article-titre { font-weight: 800; font-size: 1.2rem; color: var(--encre); }
+/* Plat ouvert depuis une offre : mis en évidence sur la fiche du restaurant. */
+.vignette:target { outline: 3px solid var(--mangue); outline-offset: 4px; border-radius: 16px; scroll-margin-top: 96px; }

@@ -146,7 +146,7 @@ const lireCatalogueMemorise = cache(async (categorie: string, quartier: string):
       (de, a) =>
         supabase
           .from("menu_items")
-          .select("id, restaurant_id, nom, prix, prix_promo, disponible, disponibilite_confirmee_le, photo_url, illustration")
+          .select("id, restaurant_id, nom, description, prix, prix_promo, disponible, disponibilite_confirmee_le, photo_url, illustration")
           .is("archive_le", null)
           .order("restaurant_id")
           .order("id")
@@ -218,6 +218,7 @@ const lireCatalogueMemorise = cache(async (categorie: string, quartier: string):
       confirmeLe: p.disponibilite_confirmee_le,
       photoUrl: p.photo_url,
       illustration: validerIllustration(p.illustration),
+      description: p.description,
     });
     platsParRestaurant.set(p.restaurant_id, liste);
   }

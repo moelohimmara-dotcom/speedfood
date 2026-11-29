@@ -167,8 +167,13 @@ export default async function CataloguePage({
 
           <RecherchesRecentes courante={q} />
 
-          <Link href="/aide-au-choix" className="btn btn-secondary aide-choix-cta">
-            Aide-moi à choisir selon mon budget
+          {q ? (
+            <Link href={`/recherche?q=${encodeURIComponent(q)}${quartier ? `&quartier=${encodeURIComponent(quartier)}` : ""}`} className="btn btn-primary aide-choix-cta">
+              Voir toutes les offres pour « {q} », dans tous les quartiers
+            </Link>
+          ) : null}
+          <Link href={`/recherche?budget=30000${quartier ? `&quartier=${encodeURIComponent(quartier)}` : ""}`} className="btn btn-secondary aide-choix-cta">
+            Trouver un plat dans mon budget
           </Link>
 
           <div className="chip-row decouverte-puces">

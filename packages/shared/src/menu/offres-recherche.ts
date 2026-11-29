@@ -11,6 +11,8 @@
  * Fonction pure, sans réseau : l'appli l'appelle sur l'index d'articles, le web sur le catalogue lu côté serveur.
  */
 import { etatDepuisTexte, heureLisible, momentConakry } from "../horaires/horaires.ts";
+import { ecarterPourCouverture } from "./couverture-restaurant.ts";
+import { typeDePlat } from "./types-plats.ts";
 import { indexerArticle, preparerRequete, rechercherArticles, resoudreRequete, type IndexArticles, type NiveauArticle } from "./recherche-articles.ts";
 
 export type DisponibiliteOffre = "disponible" | "a_confirmer" | "epuise";
@@ -79,7 +81,7 @@ export interface Offre {
 }
 
 export interface ResultatOffres {
-  /** `introuvable` : aucun article ne répond ; `filtre_vide` : des offres existent mais les filtres les écartent toutes. */
+  /** `introuvable` : aucun article ne répond ; `filtre_vide` : les filtres écartent toutes les offres qui répondent vraiment (il peut rester des suggestions larges dans `offres`). */
   etat: "requete_vide" | "introuvable" | "filtre_vide" | "ok";
   offres: Offre[];
   /** Nombre d'offres trouvées AVANT les filtres (pour « Voir toutes les offres »). */
@@ -197,7 +199,12 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
   if (f.aEmporter) tests.push(["aEmporter", (o) => o.restaurant.accepteCommandes]);
   if (typeof f.budgetMax === "number" && f.budgetMax > 0) tests.push(["budgetMax", (o) => o.article.prixGnf <= (f.budgetMax as number)]);
   const gardees = toutes.filter((o) => tests.every(([, t]) => t(o)));
-  const filtresBloquants = tests.filter(([, t]) => !toutes.some((o) => t(o))).map(([n]) => n);
+  // Un filtre « bloque » quand il écarte toutes les offres qui répondent vraiment (exactes ou proches), même s'il reste des suggestions larges :
+  // la personne doit savoir que l'article existe ailleurs (« Aucune livraison confirmée à Kipé pour cet article » + « Voir toutes les offres »).
+  const principales = toutes.filter((o) => o.niveau !== "similaire");
+  const reference = principales.length > 0 ? principales : toutes;
+  const filtresBloquants = tests.filter(([, t]) => !reference.some((o) => t(o))).map(([n]) => n);
+  const principalesGardees = gardees.some((o) => o.niveau !== "similaire");
 
   const tri = options.tri ?? "pertinence";
   const departage = (a: Offre, b: Offre) =>
@@ -212,7 +219,8 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
     if (tri === "distance") return (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY) || RANG_NIVEAU[a.niveau] - RANG_NIVEAU[b.niveau] || b.score - a.score;
     return RANG_NIVEAU[a.niveau] - RANG_NIVEAU[b.niveau] || tranche(b.score) - tranche(a.score) || departage(a, b) || b.score - a.score || a.article.prixGnf - b.article.prixGnf;
   });
-  return { etat: gardees.length === 0 ? "filtre_vide" : "ok", offres: gardees, totalSansFiltres: toutes.length, filtresBloquants };
+  const vide = gardees.length === 0 || (principales.length > 0 && !principalesGardees);
+  return { etat: vide ? "filtre_vide" : "ok", offres: gardees, totalSansFiltres: reference.length, filtresBloquants: vide && filtresBloquants.length === 0 ? tests.map(([n]) => n) : filtresBloquants };
 }
 
 /**
@@ -237,7 +245,18 @@ export function offresBudget(catalogue: CatalogueOffres, budgetMax: number, opti
       libelles: { plat: libellePlat(article, maintenant), commandes: libelleCommandes(restaurant, maintenant), reception: libelleReception(livraison.statut, repere, livraison.fraisGnf) },
       totalAvecLivraison: livraison.statut === "livre" && livraison.fraisGnf !== null ? article.prixGnf + livraison.fraisGnf : null });
   }
-  return offres.sort((a, b) => rang(a) - rang(b) || Number(b.commandable) - Number(a.commandable) || RANG_DISPO[a.article.disponibilite] - RANG_DISPO[b.article.disponibilite] || b.article.prixGnf - a.article.prixGnf || (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
+  // Un budget sert d'abord à trouver un REPAS : boissons, alcools et desserts passent après les plats (même règle que la photo de couverture).
+  const repas = (o: Offre) => (estRepas(o.article.nom) ? 0 : 1);
+  return offres.sort((a, b) => rang(a) - rang(b) || repas(a) - repas(b) || Number(b.commandable) - Number(a.commandable) || RANG_DISPO[a.article.disponibilite] - RANG_DISPO[b.article.disponibilite] || b.article.prixGnf - a.article.prixGnf || (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
+}
+
+/** Types de plat qui ne font pas un repas : boissons, alcools, desserts, en-cas et accompagnements (reconnus par `typeDePlat`). */
+const TYPE_NON_REPAS = /^(jus|smoothie|milkshake|the|cafe|eau|soda|biere|vin|glace|gateau|sundae|cookie|donut|muffin|frites|potatoes|onion-rings|beignets-sucres|salade-fruits|yaourt|lait|chocolat|tarte|mousse|panna|tiramisu|creme|cheesecake|eclair|flan|crepes-confiture|limonade|infusion|mocktail|cocktail|margarita|mojito|pina|daiquiri|caipirinha|cognac|whisky|gin|rhum|vodka|tequila|spritz|cosmopolitan|liqueur|lassi|bubble|matcha|masala-chai|horchata|ayran|jallab|punch|boisson|compote|mangue-fraiche|baklava|halva|lokum|kulfi|jalebi|gulab|churros|gaufre|pancakes|chips|arachides|biscotti|pain|croissant|brioche|baguette|cornet-frites|papadum|olives|pickles|riz-vapeur|naan|raita|tzatziki|guacamole|pico)/;
+/** Vrai quand l'article peut constituer un repas (« J'ai 30 000 GNF et je cherche un repas »). */
+export function estRepas(nom: string): boolean {
+  if (ecarterPourCouverture({ nom, section: null })) return false;
+  const type = typeDePlat(nom);
+  return !(type && TYPE_NON_REPAS.test(type));
 }
 
 /** « Plat seul » ou « 35 000 GNF avec la livraison à Kipé », et si la livraison fait dépasser le budget. */
@@ -245,6 +264,15 @@ export function phraseBudget(o: Offre & { totalAvecLivraison: number | null }, b
   if (o.totalAvecLivraison === null || !repere) return "Budget : plat seul (frais de livraison à confirmer)";
   const total = `${o.totalAvecLivraison.toLocaleString("fr-FR")} GNF avec la livraison à ${repere.nom}`;
   return o.totalAvecLivraison <= budgetMax ? total : `${total} (au-delà du budget)`;
+}
+
+/** Titre des résultats : les offres qui répondent vraiment (exactes ou proches), les suggestions larges comptées à part. */
+export function titreOffres(offres: readonly Offre[], saisie: string): string {
+  const principales = offres.filter((o) => o.niveau !== "similaire").length;
+  const larges = offres.length - principales;
+  const q = `« ${saisie.trim()} »`;
+  if (principales === 0) return larges > 0 ? `Pas d’offre exacte pour ${q} · ${larges} suggestion${larges > 1 ? "s" : ""}` : `Offres pour ${q}`;
+  return `${principales} offre${principales > 1 ? "s" : ""} pour ${q}${larges > 0 ? ` · ${larges} suggestion${larges > 1 ? "s" : ""} plus large${larges > 1 ? "s" : ""}` : ""}`;
 }
 
 /** Message de l'état vide quand des filtres ont tout écarté (le bouton « Voir toutes les offres » retire seulement ce filtre). */

@@ -92,3 +92,16 @@ test('Dans mon budget : plats à 30 000 GNF ou moins, livrés à Kipé d’abord
   assert.match(phraseBudget(r[0], 25000, KIPE), /au-delà du budget/);
   assert.equal(phraseBudget({ ...r[0], totalAvecLivraison: null }, 30000, KIPE), 'Budget : plat seul (frais de livraison à confirmer)');
 });
+
+test('filtre qui écarte toutes les correspondances exactes (il ne reste que des suggestions) : état « filtre vide », pas « pas d’offre exacte »', () => {
+  const r = chercherOffres('poulet braisé entier', cat, { repere: KIPE, filtres: { livreDansMonQuartier: true }, maintenant: MAINTENANT });
+  assert.equal(r.etat, 'filtre_vide');
+  assert.deepEqual(r.filtresBloquants, ['livreDansMonQuartier']);
+  assert.ok(r.offres.every(o => o.niveau === 'similaire'), 'les suggestions restent affichables sous le message');
+});
+
+test('budget « repas » : boissons, desserts et accompagnements passent après les plats', async () => {
+  const { estRepas } = await import('../../../packages/shared/src/menu/offres-recherche.ts');
+  for (const n of ['Milkshake chocolat', 'Sundae chocolat', 'Potatoes', 'Bière brune 33 cl', 'Cocktail de fruits frais', 'Jus de bissap']) assert.equal(estRepas(n), false, n);
+  for (const n of ['Riz gras au poulet', 'Poulet DG', 'Burger classique', 'Attiéké poisson', 'Brochettes de boeuf']) assert.equal(estRepas(n), true, n);
+});

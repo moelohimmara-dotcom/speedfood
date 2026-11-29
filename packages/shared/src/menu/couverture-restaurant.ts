@@ -1,4 +1,4 @@
-import { normaliserNom } from "./types-plats";
+import { normaliserNom } from "./types-plats.ts";
 
 /**
  * Photo de couverture d'une carte de restaurant : on montre UN plat du restaurant, jamais une boisson, un alcool, un dessert, une entrée ou un accompagnement

@@ -10,6 +10,7 @@ import { Alert } from "@/components/ui";
 import { AvisPublics } from "@/components/notation/AvisPublics";
 import { LienRetour } from "@/components/LienRetour";
 import { VignettePlat } from "@/components/VignettePlat";
+import { DefilerVersPlat } from "@/components/DefilerVersPlat";
 import { ResumePanierFiche } from "@/components/ResumePanierFiche";
 import { BanniereRestaurant } from "@/components/BanniereRestaurant";
 import { MenuFiltre, type GroupeDuMenu } from "@/components/MenuFiltre";
@@ -282,6 +283,7 @@ export default async function FicheRestaurantPage({
 
   return (
     <main className="fiche">
+      <DefilerVersPlat />
       {apercu ? (
         <BandeauApercuFiche role={role} restaurantId={restaurant.id} mode={modeTest ? "test" : visiteurSimule ? "visiteur" : "apercu"} publie={restaurant.publie} suspendu={restaurant.suspendu_le !== null} />
       ) : null}
