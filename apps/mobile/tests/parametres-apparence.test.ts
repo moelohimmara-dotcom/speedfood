@@ -89,3 +89,14 @@ test('confort : « Réduire les animations » s’ajoute au réglage d’Android
   assert.match(m, /return android \|\| appli;/);
   assert.match(lire('src/connexion/ParametresReel.tsx'), /valeur=\{appli \|\| android\} disabled=\{android\}/);
 });
+
+test('essai émulateur 3.1.28 : retour à la connexion libellé, retour d’enregistrement sous le bouton, pas de perte silencieuse', () => {
+  const acces = lire('src/connexion/AccesReel.tsx');
+  assert.match(acces, /<Bouton titre="J’ai confirmé, me connecter" icone="retour" onPress=\{\(\) => retour\(envoyee\)\} \/>/);
+  const p = lire('src/connexion/PreferencesReel.tsx');
+  assert.match(p, /onRequestClose=\{demanderFermeture\}/, 'retour Android : demande avant de perdre des changements');
+  assert.match(p, /if \(!modifie \|\| attente\) \{ fermer\(\); return; \}/);
+  assert.match(p, /'Quitter sans enregistrer \?'/);
+  assert.match(p, /const enregistrer = \(\) => \{ setRetourEnBas\(true\);/);
+  assert.ok(p.indexOf('{retourEnBas && retourEcriture}') > p.indexOf('<Bouton titre="Enregistrer"'), 'le retour d’une écriture est affiché sous le bouton');
+});

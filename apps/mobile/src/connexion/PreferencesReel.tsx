@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { gestion } from './gestion';
 import { ErreurConnexion } from './client';
@@ -19,6 +19,11 @@ export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: b
   const [attente, setAttente] = useState(false); const [erreur, setErreur] = useState<string | null>(null); const [message, setMessage] = useState('');
   const [confirmerEffacement, setConfirmerEffacement] = useState(false); const [mot, setMot] = useState('');
   const enCours = useRef(false); const actif = useRef(true);
+  // Essai émulateur 3.1.28 : le retour d'une écriture s'affiche SOUS « Enregistrer » (là où l'on vient de toucher) ; celui de l'ouverture reste en haut.
+  const [retourEnBas, setRetourEnBas] = useState(false);
+  // Dernier état lu ou confirmé par Speedfood : sert à prévenir avant de fermer avec des changements non enregistrés.
+  const [reference, setReference] = useState(() => JSON.stringify(FORMULAIRE_VIDE));
+  const modifie = JSON.stringify(form) !== reference;
   useEffect(() => { actif.current = true; return () => { actif.current = false; }; }, []);
 
   function traiter(e: unknown) {
@@ -26,7 +31,15 @@ export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: b
     if (e instanceof ErreurPreferences && e.genre === 'session') { sessionTerminee(); return; }
     setErreur(e instanceof ErreurPreferences || e instanceof ErreurConnexion ? e.message : 'Impossible de terminer cette opération. Réessayez.');
   }
-  async function relire() { const p = await gestion.preferencesClient(); if (actif.current) setForm(formulaireDepuis(p)); }
+  async function relire() { const p = await gestion.preferencesClient(); if (actif.current) { const f = formulaireDepuis(p); setForm(f); setReference(JSON.stringify(f)); } }
+  /** Retour Android, croix : avec des changements non enregistrés, on demande au lieu de les perdre (essai émulateur 3.1.28). */
+  function demanderFermeture() {
+    if (!modifie || attente) { fermer(); return; }
+    Alert.alert('Quitter sans enregistrer ?', 'Vos derniers changements ne sont pas enregistrés.', [
+      { text: 'Continuer à modifier', style: 'cancel' },
+      { text: 'Quitter sans enregistrer', style: 'destructive', onPress: fermer },
+    ], { cancelable: true });
+  }
   async function seul(tache: () => Promise<void>) {
     if (enCours.current) return;
     enCours.current = true; setAttente(true); setErreur(null); setMessage('');
@@ -34,28 +47,28 @@ export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: b
   }
   useEffect(() => {
     if (!ouvert) return;
-    setErreur(null); setMessage(''); setConfirmerEffacement(false); setMot('');
+    setErreur(null); setMessage(''); setConfirmerEffacement(false); setMot(''); setRetourEnBas(false);
     void seul(relire);
   }, [ouvert]);
 
-  const enregistrer = () => seul(async () => {
+  const enregistrer = () => { setRetourEnBas(true); return seul(async () => {
     const r = corpsDepuisFormulaire(form);
     if (!r.ok) { setErreur(r.erreur); return; }
     try { await gestion.enregistrerPreferences(r.corps); if (actif.current) setMessage('Préférences enregistrées.'); }
     catch (e) { if (e instanceof ErreurPreferences && e.genre !== 'session') { try { await relire(); } catch { /* l'erreur d'origine suffit */ } } throw e; }
     await relire();
-  });
-  const effacer = () => seul(async () => { setConfirmerEffacement(false); try { await gestion.effacerPreferences(); setMessage('Toutes vos préférences, allergies comprises, ont été effacées.'); } finally { try { await relire(); } catch { /* relecture facultative */ } } });
+  }); };
+  const effacer = () => { setRetourEnBas(true); return seul(async () => { setConfirmerEffacement(false); try { await gestion.effacerPreferences(); setMessage('Toutes vos préférences, allergies comprises, ont été effacées.'); } finally { try { await relire(); } catch { /* relecture facultative */ } } }); };
   function ajouterMot() { const t = mot.trim(); if (t === '' || t.length > 40 || form.evitements.length >= 20 || form.evitements.some(x => x.toLowerCase() === t.toLowerCase())) return; setForm({ ...form, evitements: [...form.evitements, t] }); setMot(''); }
 
   const Puce = ({ libelle, choisi, onPress }: { libelle: string; choisi: boolean; onPress(): void }) => <Pressable accessibilityRole="button" accessibilityState={{ selected: choisi }} onPress={onPress} style={[s.puce, choisi && s.puceChoisie]}><Text style={[s.puceTexte, choisi && { fontWeight: '700' }]}>{libelle}</Text></Pressable>;
-  return <Modal visible={ouvert} animationType="slide" onRequestClose={fermer}><SafeAreaView style={{ flex: 1, backgroundColor: c.fond }}><ScrollView contentContainerStyle={s.contenu} keyboardShouldPersistTaps="handled">
-    <Bouton titre="Fermer" icone="retour" iconeSeule secondaire onPress={fermer} />
+  const retourEcriture = <>{erreur && <Text accessibilityRole="alert" style={s.erreur}>{erreur}</Text>}{message !== '' && <Text accessibilityLiveRegion="polite" style={s.succes}>{message}</Text>}</>;
+  return <Modal visible={ouvert} animationType="slide" onRequestClose={demanderFermeture}><SafeAreaView style={{ flex: 1, backgroundColor: c.fond }}><ScrollView contentContainerStyle={s.contenu} keyboardShouldPersistTaps="handled">
+    <Bouton titre="Fermer" icone="retour" iconeSeule secondaire onPress={demanderFermeture} />
     <Text accessibilityRole="header" style={s.titre}>Mes préférences et allergies</Text>
     <Text style={s.secondaire}>Elles servent à classer les restaurants qui proposent le plat que vous cherchez. Le classement se fait sur votre téléphone.</Text>
     {attente && <View accessibilityLiveRegion="polite" style={s.ligne}><ActivityIndicator color={c.action} /><Text style={s.secondaire}>Un instant…</Text></View>}
-    {erreur && <Text accessibilityRole="alert" style={s.erreur}>{erreur}</Text>}
-    {message !== '' && <Text accessibilityLiveRegion="polite" style={s.succes}>{message}</Text>}
+    {!retourEnBas && retourEcriture}
 
     <Text accessibilityRole="header" style={s.nom}>Allergies</Text>
     <Text style={s.secondaire}>{MESSAGE_AVERTISSEMENT_ALLERGIES}</Text>
@@ -90,6 +103,8 @@ export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: b
       ? <><Text accessibilityRole="alert" style={s.texte}>Tout effacer ? Vos allergies et toutes vos préférences seront supprimées de votre compte.</Text>
         <Bouton titre="Tout effacer" variante="danger" icone="corbeille" disabled={attente} onPress={() => { void effacer(); }} /><Bouton titre="Retour" secondaire disabled={attente} onPress={() => setConfirmerEffacement(false)} /></>
       : <Bouton titre="Tout effacer" variante="danger" icone="corbeille" disabled={attente} onPress={() => setConfirmerEffacement(true)} />}
+    {retourEnBas && attente && <View accessibilityLiveRegion="polite" style={s.ligne}><ActivityIndicator color={c.action} /><Text style={s.secondaire}>Enregistrement…</Text></View>}
+    {retourEnBas && retourEcriture}
   </ScrollView></SafeAreaView></Modal>;
 }
 const useSTheme = feuille(c => ({
