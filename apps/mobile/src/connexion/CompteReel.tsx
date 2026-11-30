@@ -356,7 +356,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
           setRestaurateurOuvert(true);
         }}/>}
         {equipe&&<LigneNavigation titre="Espace équipe" sousTitre="Administration Speedfood" icone="equipe" disabled={attente} onPress={()=>setEquipeOuverte(true)}/>}
-        {!restaurateur&&ouvrirCandidature&&<LigneNavigation titre="J’ai un restaurant" sousTitre="Demander à être référencé sur Speedfood" icone="restaurateur" disabled={attente} onPress={ouvrirCandidature}/>}
+        {!restaurateur&&ouvrirCandidature&&<LigneNavigation titre="J’ai un restaurant" sousTitre="Référencer mon restaurant sur Speedfood" icone="restaurateur" disabled={attente} onPress={ouvrirCandidature}/>}
       </GroupeLignes>
       {(restaurateur||livreur||equipe)&&<ReglageVerrou/>}
       </>}
