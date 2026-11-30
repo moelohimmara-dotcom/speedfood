@@ -9,7 +9,7 @@ import { BoutonAssistance } from "@/components/BoutonAssistance";
 export async function generateMetadata(): Promise<Metadata> {
   const origine = await origineDuSite();
   return {
-    title: "Restaurateurs : être référencé sur Speedfood",
+    title: "Restaurateurs : référencer mon restaurant sur Speedfood",
     description:
       "Demandez à être référencé : l'équipe Speedfood vous rappelle, crée votre fiche avec vous et tient votre catalogue.",
     alternates: { canonical: `${origine}/restaurateurs` },
@@ -41,7 +41,7 @@ const ETAPES = [
 
 /**
  * Page « Restaurateurs » (ancienne page « Devenir partenaire », devenue le 20 octobre 2026 la page des investisseurs et soutiens : voir
- * /devenir-partenaire). Le restaurateur n'a qu'une porte, « Demander à être référencé ». Aucun chiffre ni délai inventé : la durée de validation et les conditions du pilote sont formulées comme des
+ * /devenir-partenaire). Le restaurateur n'a qu'une porte, « Référencer mon restaurant » (libellé unique depuis le 30/11/2026). Aucun chiffre ni délai inventé : la durée de validation et les conditions du pilote sont formulées comme des
  * réserves, jusqu'à décision de l'équipe.
  */
 export default async function RestaurateursPage() {
@@ -61,7 +61,7 @@ export default async function RestaurateursPage() {
           </p>
           <div className="pub-accueil-actions">
             <Link href="/inscription" className="pub-btn">
-              Demander à être référencé
+              Référencer mon restaurant
               <span className="pub-btn-point" aria-hidden="true">
                 <svg
                   viewBox="0 0 24 24"

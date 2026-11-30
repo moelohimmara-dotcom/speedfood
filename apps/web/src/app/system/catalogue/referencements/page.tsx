@@ -62,7 +62,7 @@ export default async function ReferencementsPage() {
 
         <Panneau titre="Demandes de référencement">
           {demandes.length === 0 ? (
-            <EtatVide titre="Aucune demande pour l'instant" texte="Quand un établissement remplit la page « Demander à être référencé », sa demande apparaît ici." />
+            <EtatVide titre="Aucune demande pour l'instant" texte="Quand un établissement remplit la page « Référencer mon restaurant », sa demande apparaît ici." />
           ) : (
             <div className="ad-table-cadre">
               <table className="ad-table">

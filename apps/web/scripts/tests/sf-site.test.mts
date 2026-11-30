@@ -59,5 +59,11 @@ const publics = ["src/app/a-propos/page.tsx", "src/app/comment-ca-marche/page.ts
 verifier("Guinée : plus de Conakry comme périmètre dans les textes publics", publics.filter((p) => /Conakry/.test(lire(p))), []);
 verifier("SF-09 : plus de « Le quartier d'abord » ni d'étape « Choisissez votre zone »", [lire("src/app/a-propos/page.tsx").includes("Le quartier d'abord"), lire("src/lib/cms/emplacements.ts").includes('defaut: "Choisissez votre zone"'), lire("src/app/comment-ca-marche/page.tsx").includes('titre: "Choisissez votre zone"')], [false, false, false]);
 
+// SF-11 : un seul libellé, choisi par Malika le 30/11/2026 : « Référencer mon restaurant ».
+const anciensLibelles = ["src/app/acces/page.tsx", "src/app/inscription/page.tsx", "src/app/inscription/layout.tsx", "src/app/restaurant/nouveau/page.tsx", "src/app/restaurateurs/page.tsx", "src/components/PiedSite.tsx", "src/app/a-propos/page.tsx", "src/app/connexion/page.tsx", "src/app/entrer/page.tsx", "src/app/SelecteurRole.tsx"]
+  .filter((p) => /Demander à être référencé|Être référencé|Faire référencer|Inscrivez-le|Créer mon compte restaurateur/.test(lire(p)));
+verifier("SF-11 : plus d'ancien libellé de référencement", anciensLibelles, []);
+verifier("SF-11 : le libellé unique est en place", ["src/app/acces/page.tsx", "src/app/inscription/page.tsx", "src/components/PiedSite.tsx"].every((p) => lire(p).includes("Référencer mon restaurant")), true);
+
 if (ko > 0) { console.log(`\n${ko} échec(s)`); process.exit(1); }
 console.log("\nContrôles du lot SF (site) : tous passent.");

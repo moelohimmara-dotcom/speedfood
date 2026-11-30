@@ -61,7 +61,7 @@ export function SelecteurRole() {
             reste en attente de validation avant d&apos;apparaître au catalogue public.
           </p>
           <Link href="/inscription" className="btn btn-primary btn-block">
-            Créer mon compte restaurateur
+            Référencer mon restaurant
           </Link>
         </div>
       )}
