@@ -187,14 +187,18 @@ function PageApparence({ fermer, informer }: { fermer(): void; informer(m: strin
 /** Aperçu : un bouton, une carte, du texte et un état d'erreur, dessinés avec la palette du brouillon. */
 function Apercu() {
   const s = useSTheme(); const c = useCouleurs();
-  return <View accessibilityLabel="Aperçu de l’apparence" style={[s.apercu, { backgroundColor: c.fond, borderColor: c.bordure }]}>
+  // Essai TalkBack 3.1.28 : le bouton d'exemple se lisait comme un vrai « Ajouter au panier » et l'erreur d'exemple s'annonçait comme une alerte.
+  // L'aperçu est un seul élément décrit en une phrase ; son contenu est masqué pour TalkBack et ne réagit pas au toucher.
+  return <View accessible accessibilityLabel="Aperçu de l’apparence choisie : une carte de plat, un bouton et un message d’erreur dans ces couleurs" style={[s.apercu, { backgroundColor: c.fond, borderColor: c.bordure }]}>
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden pointerEvents="none" style={{ gap: 12 }}>
     <View style={[s.carte, { backgroundColor: c.surface, borderColor: c.bordure }]}>
       <Text style={[s.titreApercu, { color: c.encre }]}>Poulet braisé</Text>
       <Text style={[s.texte, { color: c.secondaire }]}>Kipé · 25 min</Text>
       <Text style={[s.texte, { color: c.encre, fontWeight: '700' }]}>40 000 GNF</Text>
     </View>
     <Bouton titre="Ajouter au panier" icone="plus" onPress={() => undefined} />
-    <Text accessibilityRole="alert" style={[s.erreur, { color: c.danger, backgroundColor: c.dangerFond }]}>Erreur : ce plat n’est plus disponible.</Text>
+    <Text style={[s.erreur, { color: c.danger, backgroundColor: c.dangerFond }]}>Erreur : ce plat n’est plus disponible.</Text>
+    </View>
   </View>;
 }
 function PageConfort() {

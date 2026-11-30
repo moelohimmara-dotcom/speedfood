@@ -114,14 +114,19 @@ export function Rubrique({ children }: PropsWithChildren) { const s = useSTheme(
 /** Réglage simple et réversible : effet immédiat. L'état est annoncé (« activé ») ; la portée dit où il est gardé. */
 export function LigneInterrupteur({ titre, aide, portee, valeur, changer, premiere = false, disabled = false }: { titre: string; aide?: string; portee?: string; valeur: boolean; changer(v: boolean): void; premiere?: boolean; disabled?: boolean }) {
   const s = useSTheme(); const c = useCouleurs();
-  return <View style={[s.ligneReglage, !premiere && { borderTopWidth: 1, borderTopColor: c.bordure }]}>
-    <View style={{ flex: 1, gap: 2 }}>
+  // Essai TalkBack 3.1.28 : seul le petit interrupteur réagissait (cible sous 48 dp) et la ligne se lisait en morceaux. Toute la ligne est
+  // maintenant l'interrupteur : un seul élément pour TalkBack (titre, état, puis explication et portée), et un toucher n'importe où sur la ligne.
+  const indication = [aide, portee].filter(Boolean).join('. ');
+  return <Pressable accessibilityRole="switch" accessibilityLabel={titre} accessibilityHint={indication || undefined} accessibilityState={{ checked: valeur, disabled }}
+    disabled={disabled} onPress={() => changer(!valeur)} android_ripple={{ color: c.actionTeinte }}
+    style={({ pressed }) => [s.ligneReglage, !premiere && { borderTopWidth: 1, borderTopColor: c.bordure }, pressed && { backgroundColor: c.surfaceAlt }]}>
+    <View style={{ flex: 1, gap: 2 }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <Texte style={{ fontWeight: '700', fontSize: 16, lineHeight: 22 }}>{titre}</Texte>
       {aide ? <Texte style={{ color: c.secondaire, fontSize: 14, lineHeight: 20 }}>{aide}</Texte> : null}
       {portee ? <Texte style={s.portee}>{portee}</Texte> : null}
     </View>
-    <Switch accessibilityLabel={titre} accessibilityHint={portee} value={valeur} disabled={disabled} onValueChange={changer} trackColor={{ true: c.action, false: c.contour }} thumbColor={c.surface} />
-  </View>;
+    <Switch importantForAccessibility="no-hide-descendants" accessibilityElementsHidden value={valeur} disabled={disabled} onValueChange={changer} trackColor={{ true: c.action, false: c.contour }} thumbColor={c.surface} />
+  </Pressable>;
 }
 /** Choix unique (boutons radio) : le choix actif est coché ET marqué d'une coche, jamais par la seule couleur. */
 export function ChoixUnique<T extends string>({ libelle, options, valeur, choisir }: { libelle: string; options: ReadonlyArray<{ id: T; titre: string; aide?: string }>; valeur: T; choisir(v: T): void }) {
