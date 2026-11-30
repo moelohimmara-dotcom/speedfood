@@ -38,7 +38,7 @@ export default async function SansEtablissementPage() {
       <Card>
         <p>Si vous n&apos;avez pas encore fait la demande, faites-la maintenant : nous vous rappelons sous 48 heures.</p>
         <p>
-          <Link href="/inscription" className="btn btn-primary btn-block">Référencer mon restaurant</Link>
+          <Link href="/inscription" className="btn btn-primary btn-block">Référencer mon établissement</Link>
         </p>
         <p>
           <Link href="/compte" className="lien-texte">Aller à mon compte</Link>

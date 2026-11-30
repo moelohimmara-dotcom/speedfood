@@ -6,6 +6,8 @@ import { lireStatutReferencement, lireTypeEtablissement, type StatutReferencemen
 export interface DemandeReferencementListee {
   id: string;
   type: TypeEtablissement;
+  /** Activité précisée pour « Autre ». */
+  typePrecision: string | null;
   organisation: string;
   commune: string;
   quartier: string;
@@ -51,7 +53,7 @@ export async function listerDemandesReferencement(): Promise<DemandeReferencemen
   const { data, error } = await admin
     .from("referencement_demandes")
     .select(
-      "id, type_etablissement, organisation, commune, quartier, indications, latitude, longitude, categories, specialites, responsable_prenom, responsable_nom, contact_email, contact_telephone, statut, restaurant_id, cree_le, origine, horaires, moyens_paiement, services, menu_brouillon, logo_chemin, photo_chemin, motif_refus, utilisateur_id"
+      "id, type_etablissement, type_precision, organisation, commune, quartier, indications, latitude, longitude, categories, specialites, responsable_prenom, responsable_nom, contact_email, contact_telephone, statut, restaurant_id, cree_le, origine, horaires, moyens_paiement, services, menu_brouillon, logo_chemin, photo_chemin, motif_refus, utilisateur_id"
     )
     .order("cree_le", { ascending: false })
     .limit(200);
@@ -75,6 +77,7 @@ export async function listerDemandesReferencement(): Promise<DemandeReferencemen
     liste.push({
       id: l.id,
       type,
+      typePrecision: typeof l.type_precision === "string" ? l.type_precision : null,
       organisation: l.organisation,
       commune: l.commune,
       quartier: l.quartier,

@@ -63,7 +63,7 @@ export default async function EntrerPage({
           <br />
           Pas envie de compte ? <Link href="/restaurants" className="lien-texte">Parcourir les restaurants</Link>
           <br />
-          Vous tenez un restaurant ? <Link href="/inscription" className="lien-texte">Référencer mon restaurant</Link>
+          Vous tenez un restaurant ? <Link href="/inscription" className="lien-texte">Référencer mon établissement</Link>
         </p>
       }
     >

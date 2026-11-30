@@ -82,7 +82,7 @@ export default async function ConnexionPage({
       pied={
         estResto ? (
           <p>
-            Pas encore de restaurant sur Speedfood ? <Link href="/inscription" className="lien-texte">Référencer mon restaurant</Link>
+            Pas encore de restaurant sur Speedfood ? <Link href="/inscription" className="lien-texte">Référencer mon établissement</Link>
             <br />
             Vous êtes plutôt client ? <Link href="/connexion?role=client" className="lien-texte">Connexion client</Link>
             {" · "}

@@ -3062,6 +3062,7 @@ export type Database = {
           statut: string
           traitee_le: string | null
           type_etablissement: string
+          type_precision: string | null
           utilisateur_id: string | null
         }
         Insert: {
@@ -3093,6 +3094,7 @@ export type Database = {
           statut?: string
           traitee_le?: string | null
           type_etablissement: string
+          type_precision?: string | null
           utilisateur_id?: string | null
         }
         Update: {
@@ -3124,6 +3126,7 @@ export type Database = {
           statut?: string
           traitee_le?: string | null
           type_etablissement?: string
+          type_precision?: string | null
           utilisateur_id?: string | null
         }
         Relationships: [

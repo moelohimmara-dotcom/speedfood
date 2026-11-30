@@ -452,8 +452,33 @@ html[data-eco] .partenariat-merci-trait {
   color: var(--secondaire);
   font-size: 0.85rem;
 }
+/* Dix types d'établissement (30/11/2026) : deux colonnes dès 320 px, cartes de même hauteur par rangée, texte qui passe à la ligne. */
 .referencement-types {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr));
+  align-items: stretch;
+}
+.referencement-types legend,
+.referencement-types-aide {
+  grid-column: 1 / -1;
+}
+.referencement-type {
+  align-items: flex-start;
+  min-height: 88px;
+}
+.referencement-type .partenariat-forme-texte {
+  gap: 2px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.referencement-type .partenariat-forme-texte strong {
+  line-height: 1.25;
+}
+.referencement-type .partenariat-forme-texte small {
+  line-height: 1.35;
+}
+.referencement-precision {
+  display: grid;
+  gap: var(--space-1);
 }
 
 /* ===== Administration : référencements et catalogue tenu par l'équipe ===== */

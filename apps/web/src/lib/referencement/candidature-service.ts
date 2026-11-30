@@ -96,6 +96,7 @@ export async function deposerCandidature(utilisateurId: string, corps: unknown):
     .from("referencement_demandes")
     .insert({
       type_etablissement: d.type,
+      type_precision: d.typePrecision,
       organisation: d.organisation,
       commune: d.commune,
       quartier: d.quartier,
