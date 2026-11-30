@@ -44,5 +44,15 @@ const pos = (t: string) => ref.indexOf(t);
 verifier("SF-11 : Responsable avant le lieu", pos("<legend>Responsable</legend>") < pos("<legend>Où se trouve-t-il ?</legend>"), true);
 verifier("SF-11 : position GPS en dernier, dans son propre groupe facultatif", pos('name="latitude"') > pos("<legend>Position (facultatif)</legend>") && pos("<legend>Position (facultatif)</legend>") > pos("<legend>Ce que vous servez</legend>"), true);
 
+// SF-09 : règle de Malika (30/11/2026) : compte obligatoire pour envoyer une commande, parcourir est libre, exception de la commande à table.
+const acces = lire("src/app/acces/page.tsx");
+verifier("SF-09 : /acces ne dit plus « pas besoin de compte pour commander »", /Pas besoin de compte pour commander/.test(acces), false);
+verifier("SF-09 : /acces ne dit plus « chacun avec son propre compte »", /chacun avec son propre compte/.test(acces), false);
+verifier("SF-09 : /acces dit que le compte sert à envoyer la commande", acces.includes("Le compte sert à envoyer la commande."), true);
+const conditions = lire("src/app/conditions/page.tsx");
+verifier("SF-09 : conditions, compte requis sauf à table", conditions.includes("Il faut un compte client pour envoyer une commande") && !conditions.includes("vous pouvez commander sans compte. Avec"), true);
+verifier("SF-09 : conditions datées du changement", conditions.includes("Version provisoire du 30 novembre 2026"), true);
+verifier("SF-09 : l'aide dit toujours la règle", lire("src/app/aide/page.tsx").includes("Il faut un compte pour envoyer une commande"), true);
+
 if (ko > 0) { console.log(`\n${ko} échec(s)`); process.exit(1); }
 console.log("\nContrôles du lot SF (site) : tous passent.");
