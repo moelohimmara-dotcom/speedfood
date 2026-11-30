@@ -44,15 +44,20 @@ export function FormulaireReferencement() {
       <Input label="Nom de l'établissement" name="organisation" type="text" required minLength={2} maxLength={120} autoComplete="organization" />
 
       <fieldset className="referencement-groupe">
+        <legend>Responsable</legend>
+        <div className="referencement-gps">
+          <Input label="Prénom" name="prenom" type="text" required maxLength={60} autoComplete="given-name" />
+          <Input label="Nom" name="nom" type="text" required maxLength={60} autoComplete="family-name" />
+        </div>
+        <Input label="Adresse e-mail" name="email" type="email" required maxLength={120} autoComplete="email" />
+        <Input label="Téléphone (WhatsApp possible)" name="telephone" type="tel" required maxLength={20} autoComplete="tel" placeholder="622 00 00 00" />
+      </fieldset>
+
+      <fieldset className="referencement-groupe">
         <legend>Où se trouve-t-il ?</legend>
         <Input label="Commune" name="commune" type="text" required minLength={2} maxLength={80} placeholder="Kaloum, Dixinn, Ratoma, Matam…" />
         <Input label="Quartier" name="quartier" type="text" required minLength={2} maxLength={80} />
         <Input label="Indications (facultatif)" name="indications" type="text" maxLength={300} placeholder="Face à la pharmacie, derrière le marché…" />
-        <div className="referencement-gps">
-          <Input label="Latitude (facultatif)" name="latitude" type="text" inputMode="decimal" placeholder="9.5370" />
-          <Input label="Longitude (facultatif)" name="longitude" type="text" inputMode="decimal" placeholder="-13.6785" />
-        </div>
-        <p className="referencement-aide">Les coordonnées GPS nous aident à vous trouver ; si vous ne les connaissez pas, nous les relèverons lors de la visite.</p>
       </fieldset>
 
       <fieldset className="referencement-groupe">
@@ -61,14 +66,14 @@ export function FormulaireReferencement() {
         <Input label="Spécialités (facultatif)" name="specialites" type="text" maxLength={200} placeholder="Poulet braisé, poisson grillé…" />
       </fieldset>
 
+      {/* SF-11 (registre du 30/11/2026) : la position GPS, facultative, vient après les coordonnées et le lieu, jamais avant. */}
       <fieldset className="referencement-groupe">
-        <legend>Responsable</legend>
+        <legend>Position (facultatif)</legend>
         <div className="referencement-gps">
-          <Input label="Prénom" name="prenom" type="text" required maxLength={60} autoComplete="given-name" />
-          <Input label="Nom" name="nom" type="text" required maxLength={60} autoComplete="family-name" />
+          <Input label="Latitude (facultatif)" name="latitude" type="text" inputMode="decimal" placeholder="9.5370" />
+          <Input label="Longitude (facultatif)" name="longitude" type="text" inputMode="decimal" placeholder="-13.6785" />
         </div>
-        <Input label="Adresse e-mail" name="email" type="email" required maxLength={120} autoComplete="email" />
-        <Input label="Téléphone (WhatsApp possible)" name="telephone" type="tel" required maxLength={20} autoComplete="tel" placeholder="622 00 00 00" />
+        <p className="referencement-aide">Les coordonnées GPS nous aident à vous trouver ; si vous ne les connaissez pas, nous les relèverons lors de la visite.</p>
       </fieldset>
 
       {/* Champ piège : invisible pour une personne, rempli par les robots. */}

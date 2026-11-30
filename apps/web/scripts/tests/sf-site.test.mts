@@ -1,0 +1,48 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { classerResultats } from "../../src/lib/decouverte/classement";
+
+/** Registre SF du 30/11/2026 : SF-05 (lieu dans l'annuaire), SF-06 (budget), SF-10 (motif partenaire), SF-11 (ordre du formulaire). */
+let ko = 0;
+function verifier(nom: string, obtenu: unknown, attendu: unknown) {
+  if (JSON.stringify(obtenu) !== JSON.stringify(attendu)) { ko++; console.log(`ECHEC ${nom}\n   obtenu : ${JSON.stringify(obtenu)}\n   attendu: ${JSON.stringify(attendu)}`); }
+  else console.log(`OK    ${nom}`);
+}
+const racine = process.env.SPEEDFOOD_RACINE ?? fileURLToPath(new URL("../../", import.meta.url));
+const lire = (p: string) => readFileSync(join(racine, p), "utf8");
+
+// SF-05 : « Kipé » trouve les restaurants de Kipé, même sans plat ni nom correspondant ; un plat correspondant passe devant.
+const T = new Date("2026-11-30T12:00:00Z");
+const resto = (id: string, nom: string, quartier: string, communeNom: string) => ({ id, nom, ouvert: true, accepteCommandes: true, photoUrl: "p", logoUrl: "l", horaires: "11h-22h", quartier, communeNom });
+const plat = (id: string, nom: string) => ({ id, nom, prix: 10000, prixPromo: null, disponible: true, confirmeLe: new Date(T.getTime() - 3600_000).toISOString() });
+const restaurants = [resto("K", "Atlas Cuisine", "Kipé", "Ratoma"), resto("B", "Chez Bonfi", "Bonfi", "Matam"), resto("S", "La Sauce", "Kaporo", "Ratoma")];
+const plats = new Map([["K", [plat("k1", "Couscous")]], ["B", [plat("b1", "Riz gras")]], ["S", [plat("s1", "Sauce feuille")]]]);
+const aucun = { ouvert: false, commandes: false, dispo: false };
+const ids = (terme: string) => classerResultats({ terme, restaurants, platsParRestaurant: plats, fraicheurHeures: 6, maintenant: T, filtres: aucun }).map((r) => r.restaurant.id);
+verifier("SF-05 : « Kipé » trouve le restaurant de Kipé", ids("Kipé"), ["K"]);
+verifier("SF-05 : sans accent aussi", ids("kipe"), ["K"]);
+verifier("SF-05 : la commune « Ratoma » trouve ses deux restaurants", ids("Ratoma").sort(), ["K", "S"]);
+verifier("SF-05 : un lieu absent ne trouve rien", ids("Kankan"), []);
+verifier("SF-05 : sans lieu renseigné, rien ne casse", classerResultats({ terme: "kipe", restaurants: [{ id: "X", nom: "X", ouvert: true, accepteCommandes: true, photoUrl: null, logoUrl: null, horaires: "" }], platsParRestaurant: new Map(), fraicheurHeures: 6, maintenant: T, filtres: aucun }).length, 0);
+
+// SF-06 : le montant actif garde le filtre ; « Retirer le budget » le retire ; quartier par la liste à saisie.
+const recherche = lire("src/app/recherche/page.tsx");
+verifier("SF-06 : un montant mène toujours à ce montant", /BUDGETS\.map\(\(m\) => <Link key=\{m\} href=\{lien\(etat, \{ budget: String\(m\), tout: undefined \}\)\}/.test(recherche), true);
+verifier("SF-06 : montant actif annoncé (aria-current)", recherche.includes('aria-current={budget === m ? "true" : undefined}'), true);
+verifier("SF-06 : « Retirer le budget » quand un budget est choisi", /\{budget \? <Link href=\{lien\(etat, \{ budget: undefined, tout: undefined \}\)\}[^>]*>Retirer le budget<\/Link> : null\}/.test(recherche), true);
+verifier("SF-06 : plus de liste déroulante native pour le quartier", /<select name="quartier"/.test(recherche), false);
+verifier("SF-06 : liste à saisie du design système", lire("src/app/recherche/ChoixQuartierRecherche.tsx").includes("<ListeChoix"), true);
+
+// SF-10 : le motif suit l'adresse après une navigation sans rechargement.
+const partenaire = lire("src/app/devenir-partenaire/FormulairePartenariat.tsx");
+verifier("SF-10 : le choix suit ?forme= (clic, lien direct, retour)", /if \(formeInitiale !== formeSuivie\) \{\s*setFormeSuivie\(formeInitiale\);\s*if \(formeInitiale\) setForme\(formeInitiale\);/.test(partenaire), true);
+
+// SF-11 : coordonnées du responsable avant le lieu, position GPS facultative en dernier.
+const ref = lire("src/app/inscription/FormulaireReferencement.tsx");
+const pos = (t: string) => ref.indexOf(t);
+verifier("SF-11 : Responsable avant le lieu", pos("<legend>Responsable</legend>") < pos("<legend>Où se trouve-t-il ?</legend>"), true);
+verifier("SF-11 : position GPS en dernier, dans son propre groupe facultatif", pos('name="latitude"') > pos("<legend>Position (facultatif)</legend>") && pos("<legend>Position (facultatif)</legend>") > pos("<legend>Ce que vous servez</legend>"), true);
+
+if (ko > 0) { console.log(`\n${ko} échec(s)`); process.exit(1); }
+console.log("\nContrôles du lot SF (site) : tous passent.");

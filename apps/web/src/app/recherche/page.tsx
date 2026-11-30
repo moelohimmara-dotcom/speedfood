@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { ChoixQuartierRecherche } from "./ChoixQuartierRecherche";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { lireCatalogueOffres, repereDuQuartier } from "@/lib/decouverte/offres";
@@ -100,18 +101,14 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
           <button type="submit" className="btn btn-primary">Chercher</button>
         </div>
         <div className="recherche-offres-raccourcis">
-          <label className="recherche-offres-repere">
-            <span>Livrer à</span>
-            <select name="quartier" defaultValue={etat.quartier ?? ""} aria-label="Quartier de livraison (repère, ne masque aucune offre)">
-              <option value="">Aucun quartier</option>
-              {quartiers.map((x) => <option key={x.id} value={x.id}>{x.communeNom ? `${x.nom} (${x.communeNom})` : x.nom}</option>)}
-            </select>
-          </label>
+          <ChoixQuartierRecherche initial={etat.quartier ?? ""} options={quartiers.map((x) => ({ valeur: x.id, libelle: x.communeNom ? `${x.nom} (${x.communeNom})` : x.nom }))} />
           <Link href={lien(etat, { tri: "distance" })} className={`chip${tri === "distance" ? " actif" : ""}`}>Près de moi</Link>
           <details className="recherche-offres-budget" open={!q && !budget}>
             <summary className={`chip${budget ? " actif" : ""}`}>{budget ? `${gnf(budget)} max` : "Dans mon budget"}</summary>
             <div className="recherche-offres-budgets">
-              {BUDGETS.map((m) => <Link key={m} href={lien(etat, { budget: budget === m ? undefined : String(m), tout: undefined })} className={`chip${budget === m ? " actif" : ""}`}>{gnf(m)}</Link>)}
+              {/* SF-06 (registre du 30/11/2026) : toucher le montant actif le garde (il ne retire plus le filtre) ; « Retirer le budget » le retire. */}
+              {BUDGETS.map((m) => <Link key={m} href={lien(etat, { budget: String(m), tout: undefined })} aria-current={budget === m ? "true" : undefined} className={`chip${budget === m ? " actif" : ""}`}>{gnf(m)}</Link>)}
+              {budget ? <Link href={lien(etat, { budget: undefined, tout: undefined })} className="chip chip-retirer">Retirer le budget</Link> : null}
             </div>
           </details>
         </div>

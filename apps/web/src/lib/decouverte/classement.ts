@@ -68,6 +68,9 @@ export interface RestaurantClassable {
   photoUrl: string | null;
   logoUrl: string | null;
   horaires: string;
+  /** Lieu du restaurant : une recherche « Kipé » ou « Ratoma » le trouve aussi (SF-05, registre du 30/11/2026). */
+  quartier?: string;
+  communeNom?: string;
 }
 
 export interface PlatCorrespondant {
@@ -175,7 +178,11 @@ export function classerResultats<R extends RestaurantClassable>(args: {
     const correspondants = terme ? (memes.length > 0 ? memes : platsAvecEtat.filter((p) => p.qualite > 0)) : [];
     const seulementSimilaires = correspondants.length > 0 && memes.length === 0;
     const qualiteNom = terme ? qualiteCorrespondance(terme, normaliser(restaurant.nom)) : 0;
-    if (terme && correspondants.length === 0 && qualiteNom === 0) {
+    // SF-05 : le quartier et la commune comptent aussi (un peu moins que le nom), sinon « Kipé » ne trouvait aucun des restaurants de Kipé.
+    const qualiteLieu = terme
+      ? 0.9 * Math.max(qualiteCorrespondance(terme, normaliser(restaurant.quartier ?? "")), qualiteCorrespondance(terme, normaliser(restaurant.communeNom ?? "")))
+      : 0;
+    if (terme && correspondants.length === 0 && qualiteNom === 0 && qualiteLieu === 0) {
       continue;
     }
 
@@ -200,7 +207,7 @@ export function classerResultats<R extends RestaurantClassable>(args: {
       }
     }
 
-    const meilleureQualite = Math.max(qualiteNom, ...correspondants.map((p) => p.qualite), 0);
+    const meilleureQualite = Math.max(qualiteNom, qualiteLieu, ...correspondants.map((p) => p.qualite), 0);
     const meilleureFraicheur = Math.max(
       0,
       ...references.map((p) => scoreFraicheur(p.etat, fraicheurHeures, maintenant))
