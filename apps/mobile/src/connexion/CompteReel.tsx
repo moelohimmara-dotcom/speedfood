@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { creerLectureDifferee } from './lecture-differee';
 import { ActivityIndicator, BackHandler, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
+import * as WebBrowser from 'expo-web-browser';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ErreurConnexion, URL_AUTH_SOCIALE, type ResumeCompte } from './client';
 import { SITE_WEB, adresseAppel, adresseWhatsApp, lireAide } from './aide';
@@ -12,7 +13,7 @@ import { phraseProchaineEtape } from './suivi-acteur';
 import { Pastille } from '../catalogue/FicheRestaurant';
 import { PHRASE_MODES_COMMANDE } from '../catalogue/commande-reelle';
 import { CommandesAppareilReel } from './CommandesAppareilReel';
-import { MESSAGE_CONNEXION_SOCIALE_PERDUE, MESSAGE_CONNEXION_SOCIALE_REFUSEE, estRetourSocial, lireCodeRetourSocial, preparerVerificateur, retourEnErreur, urlConnexionSociale, versBase64Url, type FournisseurSocial } from './reseaux-sociaux';
+import { MESSAGE_CONNEXION_SOCIALE_PERDUE, MESSAGE_CONNEXION_SOCIALE_REFUSEE, RETOUR_APPLICATION_SOCIAL, estAbandonOnglet, estRetourSocial, messageAbandonSocial, lireCodeRetourSocial, preparerVerificateur, retourEnErreur, urlConnexionSociale, versBase64Url, type FournisseurSocial } from './reseaux-sociaux';
 import { gestion } from './gestion';
 import type {CommandeCompte,PropositionClient,ResumeSuivi} from './commandes';
 import { confirmationSuppressionValide, ErreurSuppressionCompte, MOT_CONFIRMATION } from './suppression-compte';
@@ -156,17 +157,25 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
       const verificateur=preparerVerificateur(await Crypto.getRandomBytesAsync(32));
       if(verificateur===null)throw new ErreurConnexion('Connexion sociale indisponible sur cet appareil.');
       const digest=await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256,verificateur,{encoding:Crypto.CryptoEncoding.BASE64});
-      socialEnAttente.current={fournisseur,verificateur};
-      await Linking.openURL(urlConnexionSociale(URL_AUTH_SOCIALE,SITE_WEB,fournisseur,versBase64Url(digest)));
+      const parcours={fournisseur,verificateur};
+      socialEnAttente.current=parcours;setMessage('');
+      // Onglet de connexion DANS l'appli (et non le navigateur complet) : la croix ou le retour Android ramènent toujours à Speedfood.
+      // Le code du retour est traité par l'écoute des liens ci-dessous (un seul chemin) ; ici, on ne s'occupe que de l'abandon.
+      const resultat=await WebBrowser.openAuthSessionAsync(urlConnexionSociale(URL_AUTH_SOCIALE,SITE_WEB,fournisseur,versBase64Url(digest)),RETOUR_APPLICATION_SOCIAL,{createTask:false,showTitle:true});
+      if(!estAbandonOnglet(resultat))return;
+      // Le retour du fournisseur peut arriver juste après la fermeture : on laisse le temps au lien d'être traité avant de parler d'abandon.
+      setTimeout(()=>{if(socialEnAttente.current!==parcours||gestion.connectee)return;reprendreFormulaireEmail();setMessage(messageAbandonSocial(fournisseur));},900);
     }catch(e){socialEnAttente.current=null;setErreur(e instanceof ErreurConnexion?e.message:'Impossible d’ouvrir la connexion sociale. Réessayez.');}
   }
+  /** Après un abandon ou un refus du fournisseur : le formulaire e-mail s'ouvre (l'inscription reste l'inscription, « mot de passe oublié » revient à la connexion). */
+  function reprendreFormulaireEmail(){setErreur(null);setFormulaireVisiteur(true);setAcces(a=>a==='oubli'?'connexion':a);}
   useEffect(()=>{
     if(!ouvert)return;let actifRetour=true;
     const traiter=(url:string|null)=>{
       if(!actifRetour||!url||!estRetourSocial(url,SITE_WEB))return;
       // Retour sans connexion en attente (appli fermée pendant le passage par le navigateur) ou refusé par le fournisseur : on le dit, au lieu de ne rien faire.
       if(socialEnAttente.current===null){setErreur(MESSAGE_CONNEXION_SOCIALE_PERDUE);return;}
-      if(retourEnErreur(url,SITE_WEB)){socialEnAttente.current=null;setErreur(MESSAGE_CONNEXION_SOCIALE_REFUSEE);return;}
+      if(retourEnErreur(url,SITE_WEB)){socialEnAttente.current=null;reprendreFormulaireEmail();setErreur(MESSAGE_CONNEXION_SOCIALE_REFUSEE);return;}
       const code=lireCodeRetourSocial(url,SITE_WEB);if(code===null)return;
       const attente=socialEnAttente.current;socialEnAttente.current=null;
       void executer(async()=>{await gestion.connecterAvecCode(code,attente.verificateur);setProfil(await gestion.espace());});
