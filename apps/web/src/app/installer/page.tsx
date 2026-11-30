@@ -76,7 +76,7 @@ export default function InstallerPage() {
         <h1 className="pub-titre pub-h1-page">
           L&apos;application <span className="pub-surligne">Speedfood</span>
         </h1>
-        <p className="pub-accueil-lead">Les restaurants de Conakry dans votre poche : commandez, suivez votre livraison, retrouvez vos commandes.</p>
+        <p className="pub-accueil-lead">Les restaurants de Guinée dans votre poche : commandez, suivez votre livraison, retrouvez vos commandes.</p>
       </div>
 
       {MOBILE ? (

@@ -61,7 +61,7 @@ export async function PiedSite() {
           ))}
         </nav>
       </div>
-      <p className="site-pied-mentions">Service en phase pilote dans certaines zones de Conakry.</p>
+      <p className="site-pied-mentions">Service en phase pilote : chaque restaurant indique s&apos;il prend des commandes et où il livre.</p>
     </footer>
   );
 }
