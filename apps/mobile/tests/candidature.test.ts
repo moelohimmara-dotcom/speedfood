@@ -8,6 +8,7 @@ import {
 
 const brouillon = (surcharge: Partial<BrouillonCandidature> = {}): BrouillonCandidature => ({
   ...brouillonVide(),
+  type: 'restaurant',
   nom: 'Chez Fatou', quartierId: '11111111-1111-4111-8111-111111111111', indications: '', telephone: '622 12 34 56',
   prenom: 'Fatou', nomResponsable: 'Diallo', categories: 'Grillades', horaires: 'Tous les jours, 9h à 22h',
   moyensPaiement: ['orange_money'], services: ['livraison', 'retrait'], plats: [], ...surcharge,
@@ -15,7 +16,7 @@ const brouillon = (surcharge: Partial<BrouillonCandidature> = {}): BrouillonCand
 
 test('candidature : etapes validees comme le serveur (etape 0 et 1, les autres libres)', () => {
   assert.equal(erreurEtapeCandidature(0, brouillon()), null);
-  assert.match(erreurEtapeCandidature(0, brouillon({ nom: 'A' })) ?? '', /nom de votre restaurant/);
+  assert.match(erreurEtapeCandidature(0, brouillon({ nom: 'A' })) ?? '', /nom de votre établissement/);
   assert.match(erreurEtapeCandidature(0, brouillon({ quartierId: '' })) ?? '', /quartier/);
   assert.match(erreurEtapeCandidature(0, brouillon({ prenom: '' })) ?? '', /prénom et votre nom/);
   assert.match(erreurEtapeCandidature(0, brouillon({ telephone: '123' })) ?? '', /Numéro guinéen invalide/);
@@ -49,7 +50,8 @@ test('candidature : ajout de plat controle (nom, prix, plafond de 80)', () => {
 
 test('candidature : corps envoye sans e-mail ni commune (le serveur les retrouve), telephone normalise', () => {
   const corps = corpsCandidature(brouillon({ plats: [{ nom: 'Riz', prix: 15000 }] })) as Record<string, unknown>;
-  assert.deepEqual(Object.keys(corps).sort(), ['categories', 'horaires', 'indications', 'moyensPaiement', 'nom', 'plats', 'quartierId', 'responsable', 'services', 'telephone']);
+  assert.deepEqual(Object.keys(corps).sort(), ['categories', 'horaires', 'indications', 'moyensPaiement', 'nom', 'plats', 'quartierId', 'responsable', 'services', 'telephone', 'type', 'typePrecision']);
+  assert.equal(corps.type, 'restaurant'); assert.equal(corps.typePrecision, null);
   assert.equal(corps.telephone, '+224622123456');
   assert.deepEqual(corps.responsable, { prenom: 'Fatou', nom: 'Diallo' });
   assert.deepEqual(corps.plats, [{ nom: 'Riz', prix: 15000 }]);
@@ -85,4 +87,19 @@ test('candidature : lecture de la photo de menu relue puis ajoutee seulement si 
   const decochee = ajouterLignesCochees(brouillon(), [{ nom: 'X', prix: '1', coche: false }]);
   assert.equal(decochee.erreur, null);
   assert.equal(decochee.brouillon?.plats.length, 0);
+});
+
+test('candidature : type d’établissement alimentaire (30/11/2026), « Autre » précisé, ancien brouillon toléré', async () => {
+  const { TYPES_ETABLISSEMENT, libelleReferencer } = await import('../src/connexion/candidature.ts');
+  assert.deepEqual([...TYPES_ETABLISSEMENT], ['restaurant', 'maquis', 'epicerie', 'cremerie', 'dibiterie', 'brasserie', 'boulangerie', 'cafe', 'traiteur', 'autre'], 'même liste que le site et la base');
+  assert.equal(libelleReferencer(null), 'Référencer mon établissement');
+  assert.equal(libelleReferencer('cremerie'), 'Référencer ma crèmerie');
+  assert.equal(libelleReferencer('epicerie'), 'Référencer mon épicerie');
+  assert.match(erreurEtapeCandidature(0, brouillon({ type: null })) ?? '', /type de votre établissement/);
+  assert.match(erreurEtapeCandidature(0, brouillon({ type: 'autre', typePrecision: ' ' })) ?? '', /Précisez votre activité/);
+  assert.equal(erreurEtapeCandidature(0, brouillon({ type: 'autre', typePrecision: 'Poissonnerie' })), null);
+  const ancien = { ...brouillon() } as Record<string, unknown>; delete ancien.type; delete ancien.typePrecision;
+  assert.match(erreurEtapeCandidature(0, ancien as never) ?? '', /type de votre établissement/, 'un brouillon d’avant ne plante pas');
+  const corps = corpsCandidature(brouillon({ type: 'autre', typePrecision: '  Poissonnerie ' })) as Record<string, unknown>;
+  assert.deepEqual([corps.type, corps.typePrecision], ['autre', 'Poissonnerie']);
 });

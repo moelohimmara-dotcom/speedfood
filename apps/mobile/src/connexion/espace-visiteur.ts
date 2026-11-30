@@ -22,7 +22,7 @@ export const CHOIX_ESPACES: readonly ChoixEspace[] = [
   ] },
   { espace: 'restaurateur', titre: 'Restaurateur', texte: 'Je gère un restaurant', actions: [
     { genre: 'connexion', titre: 'Me connecter à mon compte restaurateur', principale: true },
-    { genre: 'referencement', titre: 'Faire référencer mon restaurant', principale: false },
+    { genre: 'referencement', titre: 'Référencer mon établissement', principale: false },
   ] },
   { espace: 'livreur', titre: 'Livreur', texte: 'Je veux effectuer des livraisons', actions: [
     { genre: 'connexion', titre: 'Me connecter à mon compte livreur', principale: true },
