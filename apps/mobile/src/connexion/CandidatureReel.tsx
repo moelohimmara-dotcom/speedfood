@@ -6,7 +6,7 @@ import { ErreurConnexion } from './client';
 import { gestion } from './gestion';
 import {
   ErreurCandidature, MOYENS_PAIEMENT_CANDIDATURE, SERVICES_CANDIDATURE, ajouterLignesCochees, ajouterPlatCandidature,
-  brouillonVide, erreurEtapeCandidature, lignesProposees, type BrouillonCandidature, type LigneProposee, type VueCandidature,
+  LIBELLES_TYPES, TYPES_ETABLISSEMENT, brouillonVide, erreurEtapeCandidature, libelleReferencer, lignesProposees, type BrouillonCandidature, type LigneProposee, type VueCandidature,
 } from './candidature';
 import { creerLecteurCatalogue } from '../catalogue/client';
 import type { QuartierPublic } from '../../../../packages/shared/src/contracts/catalogue.ts';
@@ -92,9 +92,9 @@ export function CandidatureReel({ ouvert, fermer, ouvrirCompte }: { ouvert: bool
   const k = useClavierFormulaire();
   return <Modal visible={ouvert} onRequestClose={fermer} animationType="slide"><SafeAreaView style={{ flex: 1, backgroundColor: c.fond }}><ScrollView ref={k.defilement} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={[s.contenu, k.margeBasse(22)]}>
     <Bouton titre="Retour" icone="retour" iconeSeule secondaire onPress={fermer} />
-    <Text accessibilityRole="header" style={s.titre}>J’ai un restaurant</Text>
+    <Text accessibilityRole="header" style={s.titre}>J’ai un établissement</Text>
     {!gestion.connectee ? <>
-      <Text style={s.texte}>Connectez-vous avec votre compte Speedfood pour déposer la demande de votre restaurant. L’équipe Speedfood la lit et vous répond sous 48 h.</Text>
+      <Text style={s.texte}>Connectez-vous avec votre compte Speedfood pour déposer la demande de votre établissement. L’équipe Speedfood la lit et vous répond sous 48 h.</Text>
       <Bouton titre="Me connecter ou créer un compte" onPress={() => { fermer(); ouvrirCompte(); }} />
     </> : <>
       {attente && <><ActivityIndicator color={c.action} /><Text accessibilityLiveRegion="polite" style={s.texte}>Un instant…</Text></>}
@@ -112,13 +112,17 @@ export function CandidatureReel({ ouvert, fermer, ouvrirCompte }: { ouvert: bool
         <Bouton titre="Actualiser ma demande" variante="texte" icone="actualiser" iconeSeule disabled={attente} onPress={() => { void executer(relire); }} />
         {vue.etat !== 'creee' && <>
           <Bouton titre={vue.aLogo ? 'Changer le logo' : 'Envoyer le logo'} secondaire disabled={attente} onPress={() => { void envoyerImage('logo', 'galerie'); }} />
-          <Bouton titre={vue.aPhoto ? 'Changer la photo' : 'Envoyer une photo du restaurant'} secondaire disabled={attente} onPress={() => { void envoyerImage('photo', 'galerie'); }} />
+          <Bouton titre={vue.aPhoto ? 'Changer la photo' : 'Envoyer une photo de l’établissement'} secondaire disabled={attente} onPress={() => { void envoyerImage('photo', 'galerie'); }} />
         </>}
         {vue.etat === 'refusee' && <Bouton titre="Déposer une nouvelle demande" disabled={attente} onPress={() => { setVue(null); setB(brouillonVide()); setEtape(0); }} />}
       </> : vue === null ? <>
         <Text style={s.secondaire}>Étape {etape + 1} sur 4. Votre brouillon reste sur ce téléphone tant que la demande n’est pas envoyée.</Text>
         {etape === 0 && <>
-          <Champ liaison={k.champ("Nom du restaurant")} label="Nom du restaurant" valeur={b.nom} changer={v => setB(x => ({ ...x, nom: v }))} editable={!attente} />
+          {/* Décision du 30/11/2026 : la personne dit ce qu'elle tient ; le bouton d'envoi le reprend (« Référencer ma crèmerie »). */}
+          <Text accessibilityRole="header" style={s.texte}>Quel établissement tenez-vous ?</Text>
+          <View accessibilityRole="radiogroup" style={s.rangee}>{TYPES_ETABLISSEMENT.map(t => <Pressable key={t} accessibilityRole="radio" accessibilityState={{ checked: b.type === t }} disabled={attente} onPress={() => setB(x => ({ ...x, type: t }))} style={[s.puce, b.type === t && s.puceActive]}><Text style={s.texte}>{LIBELLES_TYPES[t]}</Text></Pressable>)}</View>
+          {b.type === 'autre' && <Champ liaison={k.champ("Votre activité")} label="Votre activité" valeur={b.typePrecision ?? ''} changer={v => setB(x => ({ ...x, typePrecision: v }))} editable={!attente} />}
+          <Champ liaison={k.champ("Nom de l’établissement")} label="Nom de l’établissement" valeur={b.nom} changer={v => setB(x => ({ ...x, nom: v }))} editable={!attente} />
           <Text style={s.texte}>Quartier</Text>
           {quartiers.length === 0 && <Text style={s.secondaire}>Chargement des quartiers…</Text>}
           <View style={s.rangee}>{quartiers.map(q => <Pressable key={q.id} accessibilityRole="button" accessibilityState={{ selected: b.quartierId === q.id }} disabled={attente} onPress={() => setB(x => ({ ...x, quartierId: q.id }))} style={[s.puce, b.quartierId === q.id && s.puceActive]}><Text style={s.texte}>{q.libelle}</Text></Pressable>)}</View>
@@ -174,7 +178,7 @@ export function CandidatureReel({ ouvert, fermer, ouvrirCompte }: { ouvert: bool
             <Text style={s.texte}>{b.plats.length} plat(s) déclaré(s)</Text>
           </View>
           <Text style={s.secondaire}>L’équipe Speedfood lit chaque demande et répond sous 48 h. Une seule demande ouverte par compte.</Text>
-          <Bouton titre="Envoyer ma demande" disabled={attente} onPress={() => {
+          <Bouton titre={libelleReferencer(b.type)} disabled={attente} onPress={() => {
             void executer(async () => {
               const v = await gestion.deposerCandidature(b);
               if (actif.current) { setVue(v); setMessage('Demande envoyée. Vous pouvez ajouter votre logo et une photo.'); }

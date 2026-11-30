@@ -24,8 +24,8 @@ test('clavier : tous les composants Champ de la demande de référencement reço
   const t = lire('../src/connexion/CandidatureReel.tsx');
   const total = t.split('<Champ ').length - 1;
   const lies = t.split('<Champ liaison={k.champ(').length - 1;
-  assert.equal(total, 9, 'neuf champs');
-  assert.equal(lies, 9, 'tous liés au clavier');
+  assert.equal(total, 10, 'dix champs (dont « Votre activité » pour un autre commerce, 30/11/2026)');
+  assert.equal(lies, 10, 'tous liés au clavier');
 });
 
 test('clavier : le hook partage le mécanisme de clavier.ts (marge basse seulement sous Android)', () => {
