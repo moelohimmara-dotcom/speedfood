@@ -77,7 +77,7 @@ export default async function ComptesSystemePage({
   return (
     <div>
       <PageHeader
-        titre="Accès"
+        groupe="Accès" titre="Comptes utilisateurs"
         description={
           <>
             Annuaire des comptes Speedfood, de leurs restaurants et de leurs rôles système. Pour attribuer un rôle, utilisez{" "}

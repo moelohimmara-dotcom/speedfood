@@ -40,7 +40,7 @@ export default async function ContenusSystemePage({
   return (
     <div>
       <PageHeader
-        titre="Contenu"
+        groupe="Contenu" titre="Pages"
         description="Pages du site. Chaque page se compose dans l'éditeur visuel : titres, images, colonnes, boutons. Une page publiée apparaît dans le pied de page du site."
       />
       <SousNav entrees={sousSectionsAccessibles("Contenu", contexte.role)} />

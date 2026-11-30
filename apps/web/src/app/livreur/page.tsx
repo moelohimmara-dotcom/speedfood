@@ -5,7 +5,7 @@ import { Alert, Card } from "@/components/ui";
 import { ConsoleLivreur } from "./ConsoleLivreur";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Console livreur · Speedfood", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Console livreur", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /**

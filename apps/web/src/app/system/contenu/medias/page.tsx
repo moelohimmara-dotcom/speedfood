@@ -24,7 +24,7 @@ export default async function MediasSystemePage() {
 
   return (
     <div>
-      <PageHeader titre="Contenu" description="Images utilisées par les bannières." />
+      <PageHeader groupe="Contenu" titre="Médias" description="Images utilisées par les bannières." />
       <SousNav entrees={sousSectionsAccessibles("Contenu", contexte.role)} />
       <p className="u-c-secondaire-mb-s4">
         Images actuellement utilisées par une bannière. Pour ajouter ou remplacer une image,

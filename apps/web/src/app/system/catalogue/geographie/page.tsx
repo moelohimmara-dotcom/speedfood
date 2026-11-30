@@ -36,7 +36,7 @@ export default async function GeographieSystemePage({ searchParams }: { searchPa
   return (
     <div>
       <PageHeader
-        titre="Catalogue"
+        groupe="Catalogue" titre="Géographie"
         description="Régions, préfectures, communes et quartiers proposés aux restaurants et aux clients, avec leur point central, leurs noms alternatifs et leur statut de lancement. Désactiver retire un élément des choix, sans rien supprimer."
       />
       <SousNav entrees={sousSectionsAccessibles("Catalogue", contexte.role)} />

@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { creerClientServeur } from "@/lib/db/server";
+import { ErreurSessionIndisponible, sessionIndisponible } from "./session-indisponible";
 import { lireEtatQuestions } from "./questions-serveur";
 
 /**
@@ -17,8 +18,13 @@ export async function obtenirContexteRestaurant(cheminActuel: string) {
   const supabase = await creerClientServeur();
   const {
     data: { user },
+    error: erreurSession,
   } = await supabase.auth.getUser();
 
+  // ADM-02 : service injoignable ≠ déconnecté. La page d'erreur de la console s'affiche, pas la page de connexion.
+  if (!user && sessionIndisponible(erreurSession)) {
+    throw new ErreurSessionIndisponible();
+  }
   if (!user) {
     redirect(`/connexion?suite=${encodeURIComponent(cheminActuel)}`);
   }

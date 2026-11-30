@@ -51,7 +51,7 @@ export default async function ReferencementsPage() {
 
   return (
     <div>
-      <PageHeader titre="Catalogue" description="Demandes de référencement : on rappelle, on visite, on signe, puis on crée la fiche. Les coordonnées sont des données personnelles." />
+      <PageHeader groupe="Catalogue" titre="Référencements" description="Demandes de référencement : on rappelle, on visite, on signe, puis on crée la fiche. Les coordonnées sont des données personnelles." />
       <SousNav entrees={sousSectionsAccessibles("Catalogue", contexte.role)} />
       <div className="ad-pile">
         <section className="ad-cartes" aria-label="Chiffres clés des référencements">

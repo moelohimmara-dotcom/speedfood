@@ -50,7 +50,7 @@ export default async function PaliersSystemePage() {
   return (
     <div>
       <PageHeader
-        titre="Accès"
+        groupe="Accès" titre="Habilitations"
         description="Régler finement ce que chaque personne peut faire, espace par espace. Seul un super administrateur modifie ces réglages."
       />
       <SousNav entrees={sousSectionsAccessibles("Accès", contexte.role)} />

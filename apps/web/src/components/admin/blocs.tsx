@@ -9,11 +9,14 @@ import { IconeAdmin } from "./icones";
 
 export function PageHeader({
   titre,
+  groupe,
   description,
   actions,
   retour,
 }: {
   titre: string;
+  /** Section qui regroupe la page (« Catalogue », « Accès »…) : affichée au-dessus du titre, pour que le titre reste propre à la page (ADM-03). */
+  groupe?: string;
   description?: React.ReactNode;
   actions?: React.ReactNode;
   retour?: { href: string; libelle: string };
@@ -30,6 +33,7 @@ export function PageHeader({
       ) : null}
       <div className="ad-entete-page-ligne">
         <div>
+          {groupe ? <p className="ad-entete-groupe">{groupe}</p> : null}
           <h1>{titre}</h1>
           {description ? <p className="ad-entete-page-desc">{description}</p> : null}
         </div>
