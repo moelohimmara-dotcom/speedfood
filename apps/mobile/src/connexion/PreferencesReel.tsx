@@ -61,7 +61,8 @@ export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: b
   const effacer = () => { setRetourEnBas(true); return seul(async () => { setConfirmerEffacement(false); try { await gestion.effacerPreferences(); setMessage('Toutes vos préférences, allergies comprises, ont été effacées.'); } finally { try { await relire(); } catch { /* relecture facultative */ } } }); };
   function ajouterMot() { const t = mot.trim(); if (t === '' || t.length > 40 || form.evitements.length >= 20 || form.evitements.some(x => x.toLowerCase() === t.toLowerCase())) return; setForm({ ...form, evitements: [...form.evitements, t] }); setMot(''); }
 
-  const Puce = ({ libelle, choisi, onPress }: { libelle: string; choisi: boolean; onPress(): void }) => <Pressable accessibilityRole="button" accessibilityState={{ selected: choisi }} onPress={onPress} style={[s.puce, choisi && s.puceChoisie]}><Text style={[s.puceTexte, choisi && { fontWeight: '700' }]}>{libelle}</Text></Pressable>;
+  // Essai TalkBack 3.1.28 : « Végan, sélectionné, bouton » → case à cocher (choix multiples), bouton radio (piment), « Retirer … » (mots évités).
+  const Puce = ({ libelle, choisi, onPress, genre = 'case' }: { libelle: string; choisi: boolean; onPress(): void; genre?: 'case' | 'radio' | 'retirer' }) => <Pressable accessibilityRole={genre === 'case' ? 'checkbox' : genre === 'radio' ? 'radio' : 'button'} accessibilityLabel={genre === 'retirer' ? 'Retirer « ' + libelle.replace(/\s+×$/, '') + ' »' : libelle} accessibilityState={genre === 'retirer' ? undefined : { checked: choisi }} onPress={onPress} style={[s.puce, choisi && s.puceChoisie]}><Text style={[s.puceTexte, choisi && { fontWeight: '700' }]}>{libelle}</Text></Pressable>;
   const retourEcriture = <>{erreur && <Text accessibilityRole="alert" style={s.erreur}>{erreur}</Text>}{message !== '' && <Text accessibilityLiveRegion="polite" style={s.succes}>{message}</Text>}</>;
   return <Modal visible={ouvert} animationType="slide" onRequestClose={demanderFermeture}><SafeAreaView style={{ flex: 1, backgroundColor: c.fond }}><ScrollView contentContainerStyle={s.contenu} keyboardShouldPersistTaps="handled">
     <Bouton titre="Fermer" icone="retour" iconeSeule secondaire onPress={demanderFermeture} />
@@ -85,13 +86,13 @@ export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: b
     <View style={s.puces}>{CUISINES_PROPOSEES.map(x => <Puce key={x} libelle={x} choisi={form.cuisines.includes(x)} onPress={() => setForm({ ...form, cuisines: form.cuisines.includes(x) ? form.cuisines.filter(y => y !== x) : form.cuisines.length >= 12 ? form.cuisines : [...form.cuisines, x] })} />)}</View>
 
     <Text accessibilityRole="header" style={s.nom}>Piment</Text>
-    <View style={s.puces}>{(['aucun', 'doux', 'fort'] as NiveauPiment[]).map(p => <Puce key={p} libelle={LIBELLES_PIMENT[p]} choisi={form.piment === p} onPress={() => setForm({ ...form, piment: form.piment === p ? null : p })} />)}</View>
+    <View style={s.puces}>{(['aucun', 'doux', 'fort'] as NiveauPiment[]).map(p => <Puce key={p} libelle={LIBELLES_PIMENT[p]} choisi={form.piment === p} genre="radio" onPress={() => setForm({ ...form, piment: form.piment === p ? null : p })} />)}</View>
 
     <Text accessibilityRole="header" style={s.nom}>Budget maximum par plat (GNF)</Text>
     <TextInput accessibilityLabel="Budget maximum par plat en GNF" keyboardType="number-pad" placeholder="Par exemple 60 000" placeholderTextColor={c.secondaire} value={form.budget} onChangeText={t => setForm({ ...form, budget: t })} style={s.champ} />
 
     <Text accessibilityRole="header" style={s.nom}>Ce que j’évite</Text>
-    <View style={s.puces}>{form.evitements.map(x => <Puce key={x} libelle={x + '  ×'} choisi onPress={() => setForm({ ...form, evitements: form.evitements.filter(y => y !== x) })} />)}</View>
+    <View style={s.puces}>{form.evitements.map(x => <Puce key={x} libelle={x + '  ×'} choisi genre="retirer" onPress={() => setForm({ ...form, evitements: form.evitements.filter(y => y !== x) })} />)}</View>
     <View style={s.ligne}><TextInput accessibilityLabel="Ajouter un ingrédient à éviter" placeholder="Par exemple oignon" placeholderTextColor={c.secondaire} value={mot} onChangeText={setMot} onSubmitEditing={ajouterMot} maxLength={40} style={[s.champ, { flex: 1 }]} /><Bouton titre="Ajouter" secondaire icone="plus" onPress={ajouterMot} /></View>
 
     <Text accessibilityRole="header" style={s.nom}>Notes spéciales</Text>

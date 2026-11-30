@@ -120,3 +120,20 @@ test('essai émulateur 3.1.28 (multi-rôle) : fonction d’équipe en français,
   assert.match(compte, /agir=\{\(\)=>\{espaceChoisiConnexion\.current=espaceVisiteur;const demande=gestion\.connecter/);
   assert.match(compte, /const sansRole=messageEspaceSansRole\(espaceChoisiConnexion\.current,\{restaurateur:estResto,livreur:r\.livreur\}\);espaceChoisiConnexion\.current=null;/);
 });
+
+test('essai TalkBack 3.1.28 : aperçu décrit une fois, interrupteur = toute la ligne, puces en cases à cocher', () => {
+  const ecran = lire('src/connexion/ParametresReel.tsx');
+  assert.match(ecran, /<View accessible accessibilityLabel="Aperçu de l’apparence choisie/);
+  assert.match(ecran, /<View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden pointerEvents="none"/, 'bouton d’exemple ni lu ni touchable');
+  assert.doesNotMatch(ecran.slice(ecran.indexOf('function Apercu()')), /accessibilityRole="alert"/, 'l’erreur d’exemple ne s’annonce pas comme une alerte');
+  const comp = lire('src/design/Composants.tsx');
+  const ligne = comp.slice(comp.indexOf('export function LigneInterrupteur'), comp.indexOf('export function ChoixUnique'));
+  assert.match(ligne, /<Pressable accessibilityRole="switch" accessibilityLabel=\{titre\}[^>]*accessibilityState=\{\{ checked: valeur, disabled \}\}/);
+  assert.match(ligne, /onPress=\{\(\) => changer\(!valeur\)\}/);
+  assert.match(ligne, /<Switch importantForAccessibility="no-hide-descendants"/, 'l’interrupteur n’est pas un second élément pour TalkBack');
+  const pref = lire('src/connexion/PreferencesReel.tsx');
+  assert.match(pref, /accessibilityRole=\{genre === 'case' \? 'checkbox' : genre === 'radio' \? 'radio' : 'button'\}/);
+  assert.match(pref, /genre="radio" onPress=\{\(\) => setForm\(\{ \.\.\.form, piment:/);
+  assert.match(pref, /choisi genre="retirer"/);
+  assert.ok(pref.includes("'Retirer « ' + libelle.replace(/\\s+×$/, '')"), 'mot évité annoncé « Retirer … » sans le ×');
+});
