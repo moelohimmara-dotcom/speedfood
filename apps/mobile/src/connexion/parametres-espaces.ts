@@ -17,6 +17,14 @@ export type ActionParametre =
   | 'espace-equipe';
 export interface LigneParametre { cle: ActionParametre; titre: string; sousTitre: string; portee: Portee; interrupteur?: boolean }
 export interface RolesParametres { connectee: boolean; restaurant: string | null; livreur: boolean; equipe: string | null }
+/** Fonction d'équipe en français (essai émulateur 3.1.28 : « super_admin » s'affichait tel quel). Inconnue : mise en forme lisible, jamais vide. */
+const ROLES_EQUIPE: Record<string, string> = { super_admin: 'Administration générale', admin: 'Administration', support: 'Support', operations: 'Opérations', contenu: 'Contenus', finance: 'Finances', finances: 'Finances' };
+export function libelleRoleEquipe(role: string): string {
+  const r = role.trim();
+  if (ROLES_EQUIPE[r]) return ROLES_EQUIPE[r];
+  const lisible = r.replace(/_/g, ' ');
+  return lisible ? lisible.charAt(0).toUpperCase() + lisible.slice(1) : 'Membre';
+}
 export interface EspaceDisponible { id: EspaceParametres; titre: string; perimetre: string }
 
 export const TITRES_ESPACES: Record<EspaceParametres, string> = {
@@ -31,7 +39,7 @@ export function espacesDisponibles(r: RolesParametres): EspaceDisponible[] {
   const l: EspaceDisponible[] = [{ id: 'client', titre: TITRES_ESPACES.client, perimetre: 'Votre compte' }];
   if (r.restaurant !== null) l.push({ id: 'restaurant', titre: TITRES_ESPACES.restaurant, perimetre: r.restaurant ? `Restaurant ${r.restaurant}` : 'Votre restaurant' });
   if (r.livreur) l.push({ id: 'livreur', titre: TITRES_ESPACES.livreur, perimetre: 'Votre activité de livreur' });
-  if (r.equipe !== null) l.push({ id: 'equipe', titre: TITRES_ESPACES.equipe, perimetre: r.equipe ? `Équipe Speedfood · ${r.equipe}` : 'Équipe Speedfood' });
+  if (r.equipe !== null) l.push({ id: 'equipe', titre: TITRES_ESPACES.equipe, perimetre: r.equipe ? `Fonction : ${libelleRoleEquipe(r.equipe)}` : 'Votre fonction dans l’équipe' });
   return l;
 }
 /** Espace actif : celui gardé sur l'appareil s'il est encore permis par le serveur, sinon le premier. Un espace retiré par le serveur n'est jamais repris. */

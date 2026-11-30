@@ -113,9 +113,11 @@ export function ParametresReel({ connectee, ouvrirVisite, oublierCommandes, sess
           <LigneNavigation titre="Autorisations du téléphone" sousTitre="Notifications et position" icone="cadenas" onPress={() => setPage('autorisations')} />
         </GroupeLignes>
         {connectee && actif ? <>
-          <Rubrique>{`Paramètres ${actif === 'equipe' ? 'équipe' : actif === 'restaurant' ? 'restaurant' : actif}`}</Rubrique>
+          {/* Essai émulateur 3.1.28 : le titre au-dessus du choix disait « Paramètres restaurant » alors qu'il liste tous les espaces. */}
+          {espaces.length > 1 && <Rubrique>Mes espaces</Rubrique>}
           {espaces.length > 1 && <ChoixUnique libelle="Espace actif" valeur={actif} choisir={choisirEspace} options={espaces.map(e => ({ id: e.id, titre: nomCourtEspace(e.id), aide: e.perimetre }))} />}
           <Text accessibilityLiveRegion="polite" style={s.secondaire}>{`Espace actif : ${nomCourtEspace(actif)} · ${espaces.find(e => e.id === actif)?.perimetre ?? ''}`}</Text>
+          <Rubrique>{`Paramètres ${actif === 'equipe' ? 'équipe' : actif === 'restaurant' ? 'restaurant' : actif}`}</Rubrique>
           <GroupeLignes>
             <LigneNavigation premiere titre="Général" sousTitre={rubriques(actif).general.map(l => l.titre).join(', ')} icone="liste" onPress={() => setPage('general')} />
             <LigneNavigation titre="Avancé" sousTitre={rubriques(actif).avance.map(l => l.titre).join(', ')} icone="engrenage" onPress={() => setPage('avance')} />

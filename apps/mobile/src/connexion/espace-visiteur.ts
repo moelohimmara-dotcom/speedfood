@@ -52,3 +52,13 @@ export function libelleMenuEspace(e: EspaceVisiteur | null): string {
   const c = choixEspace(e);
   return c ? `${LIBELLE_MENU_ESPACE} : ${c.titre} sélectionné` : `${LIBELLE_MENU_ESPACE} : aucun espace sélectionné`;
 }
+
+/**
+ * Essai émulateur 3.1.28 : connexion choisie « Restaurateur » (ou « Livreur ») avec un compte qui n'a pas ce rôle : l'appli ouvrait l'espace
+ * client sans rien dire. On le dit, et on indique la suite. `null` : le compte a bien l'espace choisi (ou aucun espace n'avait été choisi).
+ */
+export function messageEspaceSansRole(choisi: EspaceVisiteur | null, roles: { restaurateur: boolean; livreur: boolean }): string | null {
+  if (choisi === 'restaurateur' && !roles.restaurateur) return 'Ce compte n’a pas encore de restaurant sur Speedfood. Vous êtes connecté à votre espace client. Pour ajouter votre restaurant, touchez « J’ai un restaurant » ci-dessous ; si votre restaurant est déjà référencé, demandez à son propriétaire de vous y rattacher.';
+  if (choisi === 'livreur' && !roles.livreur) return 'Ce compte n’est pas encore inscrit comme livreur. Vous êtes connecté à votre espace client. Pour devenir livreur, contactez l’équipe Speedfood depuis « Aide et contact ».';
+  return null;
+}
