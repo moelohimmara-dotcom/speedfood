@@ -62,7 +62,7 @@ test('paramètres : visiteur = application seulement ; espaces selon les rôles 
   const multi = espacesDisponibles({ connectee: true, restaurant: 'Chez Fanta', livreur: true, equipe: 'support' });
   assert.deepEqual(multi.map(e => e.id), ['client', 'restaurant', 'livreur', 'equipe']);
   assert.equal(multi[1].perimetre, 'Restaurant Chez Fanta');
-  assert.equal(multi[3].perimetre, 'Équipe Speedfood · support');
+  assert.equal(multi[3].perimetre, 'Fonction : Support', 'jamais le nom de l’équipe en double ni l’identifiant brut');
   assert.equal(espaceActif('livreur', multi), 'livreur');
   assert.equal(espaceActif('equipe', espacesDisponibles({ connectee: true, restaurant: null, livreur: false, equipe: null })), 'client', 'un espace retiré par le serveur n’est jamais repris');
 });
@@ -99,4 +99,24 @@ test('essai émulateur 3.1.28 : retour à la connexion libellé, retour d’enre
   assert.match(p, /'Quitter sans enregistrer \?'/);
   assert.match(p, /const enregistrer = \(\) => \{ setRetourEnBas\(true\);/);
   assert.ok(p.indexOf('{retourEnBas && retourEcriture}') > p.indexOf('<Bouton titre="Enregistrer"'), 'le retour d’une écriture est affiché sous le bouton');
+});
+
+test('essai émulateur 3.1.28 (multi-rôle) : fonction d’équipe en français, « Mes espaces » au-dessus du choix, espace choisi absent du compte annoncé', async () => {
+  const { libelleRoleEquipe } = await import('../src/connexion/parametres-espaces.ts');
+  assert.equal(libelleRoleEquipe('super_admin'), 'Administration générale');
+  assert.equal(libelleRoleEquipe('operations'), 'Opérations');
+  assert.equal(libelleRoleEquipe('nouveau_role'), 'Nouveau role', 'inconnu : lisible, jamais l’identifiant brut');
+  assert.equal(libelleRoleEquipe(''), 'Membre');
+  const ecran = lire('src/connexion/ParametresReel.tsx');
+  assert.ok(ecran.indexOf('<Rubrique>Mes espaces</Rubrique>') < ecran.indexOf('<ChoixUnique libelle="Espace actif"'));
+  assert.ok(ecran.indexOf('<ChoixUnique libelle="Espace actif"') < ecran.indexOf("<Rubrique>{`Paramètres ${actif"), 'le titre de l’espace vient après le choix');
+  const { messageEspaceSansRole } = await import('../src/connexion/espace-visiteur.ts');
+  assert.match(messageEspaceSansRole('restaurateur', { restaurateur: false, livreur: false }) ?? '', /^Ce compte n’a pas encore de restaurant/);
+  assert.match(messageEspaceSansRole('livreur', { restaurateur: true, livreur: false }) ?? '', /^Ce compte n’est pas encore inscrit comme livreur/);
+  assert.equal(messageEspaceSansRole('restaurateur', { restaurateur: true, livreur: false }), null);
+  assert.equal(messageEspaceSansRole('client', { restaurateur: false, livreur: false }), null);
+  assert.equal(messageEspaceSansRole(null, { restaurateur: false, livreur: false }), null, 'session rouverte à froid : rien à dire');
+  const compte = lire('src/connexion/CompteReel.tsx');
+  assert.match(compte, /agir=\{\(\)=>\{espaceChoisiConnexion\.current=espaceVisiteur;const demande=gestion\.connecter/);
+  assert.match(compte, /const sansRole=messageEspaceSansRole\(espaceChoisiConnexion\.current,\{restaurateur:estResto,livreur:r\.livreur\}\);espaceChoisiConnexion\.current=null;/);
 });

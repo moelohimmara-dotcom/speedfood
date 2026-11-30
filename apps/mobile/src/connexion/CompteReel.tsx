@@ -20,7 +20,7 @@ import { confirmationSuppressionValide, ErreurSuppressionCompte, MOT_CONFIRMATIO
 import { InscriptionReelle, OubliReel } from './AccesReel';
 import { MESSAGE_PAS_RESTAURATEUR, accesDepuisAction, orienterApresConnexion, type OrientationAccueil } from '../accueil/parcours-accueil';
 import { SelecteurEspace } from './SelecteurEspace';
-import { TEXTE_DEVENIR_LIVREUR, TEXTE_GOOGLE_RAPIDE, TEXTE_INSCRIPTION_SOCIALE, TEXTE_REFERENCEMENT, choixEspace, titreConnexion, type EspaceVisiteur } from './espace-visiteur';
+import { TEXTE_DEVENIR_LIVREUR, TEXTE_GOOGLE_RAPIDE, TEXTE_INSCRIPTION_SOCIALE, TEXTE_REFERENCEMENT, choixEspace, messageEspaceSansRole, titreConnexion, type EspaceVisiteur } from './espace-visiteur';
 import { EspaceClientReel } from './EspaceClientReel';
 import { ParametresReel } from './ParametresReel';
 import { PorteVerrou, ReglageVerrou } from './VerrouProReel';
@@ -70,6 +70,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
   // Choix fait à l'accueil : ouvre la création de compte ou la connexion, puis, une fois les rôles lus par le serveur, l'espace du profil (jamais un droit donné par l'accueil).
   const orientationAppliquee=useRef<OrientationAccueil|null>(null);
   // Visiteur dans « Mon compte » : d'abord l'espace (client, restaurateur, livreur), puis l'action ; le formulaire n'apparaît qu'après ce choix.
+  const espaceChoisiConnexion=useRef<EspaceVisiteur|null>(null);
   const [espaceVisiteur,setEspaceVisiteur]=useState<EspaceVisiteur|null>(null);const [formulaireVisiteur,setFormulaireVisiteur]=useState(false);const [devenirLivreur,setDevenirLivreur]=useState(false);
   // Nouvelle entrée dans « Compte » en visiteur (29/11/2026) : le sélecteur d'espace revient en haut, SANS choix fait d'avance, même si l'on avait quitté
   // la page au niveau des paramètres ou après « Dernière étape » (qui choisit « client » pour la commande). Une orientation reçue juste après l'emporte.
@@ -225,6 +226,9 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
       setEquipe(r.equipe!==null);setNomsRoles({restaurant:r.restaurateur?.restaurant??null,equipe:r.equipe});
       const estResto=r.restaurateur!==null;
       setRestaurateur(estResto);
+      // Espace choisi avant la connexion mais absent du compte : on le dit au lieu d'ouvrir l'espace client en silence.
+      const sansRole=messageEspaceSansRole(espaceChoisiConnexion.current,{restaurateur:estResto,livreur:r.livreur});espaceChoisiConnexion.current=null;
+      if(sansRole)setMessage(sansRole);
       // Choix C (complément UI) : dès que le rôle restaurateur est reconnu (connexion, session rouverte à froid), même déclencheur qu'à la session (drapeau unique + promesse partagée → pas de 2ᵉ boîte).
       if(estResto)void notifications.apresContexteRestaurateur(true).then(e=>{if(actif&&e)setMessage(MESSAGES_ETAT_RESTO[e]);});
     },()=>{if(actif){setRestaurateur(false);setLivreur(false);setEquipe(false);}});
@@ -327,7 +331,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
       <Text style={s.texte}>{vue==='commandes'?'Connectez-vous pour retrouver toutes vos commandes, les annuler ou régler.':'Connectez-vous avec votre compte Speedfood.'}</Text>
       <Text style={s.texte}>Adresse e-mail</Text><TextInput accessibilityLabel="Adresse e-mail" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!attente} style={s.champ}/>
       <Text style={s.texte}>Mot de passe</Text><ChampMotDePasse etiquette="Mot de passe" valeur={motDePasse} changer={setMotDePasse} autoComplete="current-password" editable={!attente} style={s.champ}/>
-      <Action titre="Me connecter" disabled={attente||!email.trim()||!motDePasse} agir={()=>{const demande=gestion.connecter(email.trim(),motDePasse);setMotDePasse('');setRefusIdentifiants(false);void executer(async()=>{try{await demande;}catch(e){setRefusIdentifiants(true);throw e;}setEmail('');setProfil(await gestion.espace());});}}/>
+      <Action titre="Me connecter" disabled={attente||!email.trim()||!motDePasse} agir={()=>{espaceChoisiConnexion.current=espaceVisiteur;const demande=gestion.connecter(email.trim(),motDePasse);setMotDePasse('');setRefusIdentifiants(false);void executer(async()=>{try{await demande;}catch(e){setRefusIdentifiants(true);throw e;}setEmail('');setProfil(await gestion.espace());});}}/>
       {erreur&&<Text accessibilityRole="alert" style={s.erreurFormulaire}>{erreur}</Text>}
       <Action titre="Mot de passe oublié ?" variante="texte" disabled={attente} agir={()=>{setErreur(null);setAcces('oubli');}}/>
       <Action titre="Créer un compte" variante="contour" disabled={attente} agir={()=>{setErreur(null);setAcces('inscription');}}/>

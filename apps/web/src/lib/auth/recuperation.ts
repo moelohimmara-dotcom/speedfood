@@ -1,11 +1,13 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ErreurMetier } from "@/lib/contracts/erreurs";
 import { creerClientServeur } from "@/lib/db/server";
 import { origineDuSite } from "@/lib/partage/origine";
 import { limiterRecuperationMotDePasse } from "@/lib/securite/limitation-debit";
 import type { EtatFormulaire } from "./actions";
+import { NOM_COOKIE_RECUPERATION, optionsCookieRecuperation, recuperationAutorisee } from "./marque-recuperation";
 
 export interface EtatRecuperation extends EtatFormulaire {
   envoye?: boolean;
@@ -67,7 +69,9 @@ export async function nouveauMotDePasseAction(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) {
+  // Jamais le mot de passe d'un autre compte resté connecté : seulement celui du lien de réinitialisation réussi (incident du 30/11/2026).
+  const magasin = await cookies();
+  if (!user || !recuperationAutorisee(magasin.get(NOM_COOKIE_RECUPERATION)?.value, user.id)) {
     return { erreur: "Ce lien a expiré. Demandez-en un nouveau depuis la page de connexion." };
   }
 
@@ -82,5 +86,6 @@ export async function nouveauMotDePasseAction(
     return { erreur: "Impossible de changer le mot de passe pour le moment. Réessayez dans un instant." };
   }
 
+  magasin.delete({ name: NOM_COOKIE_RECUPERATION, path: optionsCookieRecuperation().path });
   redirect("/restaurant");
 }
