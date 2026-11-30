@@ -18,7 +18,7 @@ export default async function CouverturePage() {
 
   return (
     <div>
-      <PageHeader titre="Catalogue" description="Couverture par zone : restaurants référencés, restaurants ouverts et personnes en attente." />
+      <PageHeader groupe="Catalogue" titre="Couverture" description="Couverture par zone : restaurants référencés, restaurants ouverts et personnes en attente." />
       <SousNav entrees={sousSectionsAccessibles("Catalogue", contexte.role)} />
       <div className="ad-pile">
 

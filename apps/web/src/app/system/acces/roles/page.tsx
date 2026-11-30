@@ -24,7 +24,7 @@ export default async function RolesSystemePage() {
 
   return (
     <div>
-      <PageHeader titre="Accès" description="Qui peut faire quoi dans l'administration. Seul un super administrateur modifie les rôles." />
+      <PageHeader groupe="Accès" titre="Rôles système" description="Qui peut faire quoi dans l'administration. Seul un super administrateur modifie les rôles." />
       <SousNav entrees={sousSectionsAccessibles("Accès", contexte.role)} />
 
       <Panneau titre="Attribuer un rôle">

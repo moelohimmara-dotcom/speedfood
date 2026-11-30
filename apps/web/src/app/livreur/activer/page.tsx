@@ -6,7 +6,7 @@ import { Alert, Card } from "@/components/ui";
 import { FormulaireActivation } from "./FormulaireActivation";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Devenir livreur · Speedfood", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Devenir livreur", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /** Activation d'un compte livreur par le lien reçu (usage unique). Il faut être connecté : le lien est lié au compte qui l'ouvre. */

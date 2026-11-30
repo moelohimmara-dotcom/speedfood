@@ -24,7 +24,7 @@ export default async function PartenariatsPage() {
 
   return (
     <div>
-      <PageHeader titre="Catalogue" description="Demandes de partenariat reçues par le site. Les coordonnées sont des données personnelles : seuls les rôles autorisés les voient." />
+      <PageHeader groupe="Catalogue" titre="Partenariats" description="Demandes de partenariat reçues par le site. Les coordonnées sont des données personnelles : seuls les rôles autorisés les voient." />
       <SousNav entrees={sousSectionsAccessibles("Catalogue", contexte.role)} />
       <div className="ad-pile">
         <section className="ad-cartes" aria-label="Chiffres clés des partenariats">

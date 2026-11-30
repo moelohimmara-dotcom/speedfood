@@ -43,7 +43,7 @@ export default async function RestaurantsComptesSystemePage({
 
   return (
     <div>
-      <PageHeader titre="Catalogue" description="Validez, suspendez ou demandez une correction aux restaurants avant leur publication." />
+      <PageHeader groupe="Catalogue" titre="Restaurants" description="Validez, suspendez ou demandez une correction aux restaurants avant leur publication." />
       <SousNav entrees={sousSectionsAccessibles("Catalogue", contexte.role)} />
       {roleAPermission(contexte.role, "restaurant.moderer") ? <GenererIllustrations /> : null}
 

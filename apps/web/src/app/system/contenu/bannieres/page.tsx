@@ -37,7 +37,7 @@ export default async function BannieresSystemePage({
 
   return (
     <div>
-      <PageHeader titre="Contenu" description="Bannières diffusées sur les écrans publics." />
+      <PageHeader groupe="Contenu" titre="Bannières" description="Bannières diffusées sur les écrans publics." />
       <SousNav entrees={sousSectionsAccessibles("Contenu", contexte.role)} />
 
       <div className="ad-filtres u-mb-s4" role="group" aria-label="Filtrer par statut">

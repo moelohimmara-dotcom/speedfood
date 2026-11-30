@@ -19,7 +19,7 @@ export default async function MisesEnAvantSystemePage() {
   return (
     <div>
       <PageHeader
-        titre="Catalogue"
+        groupe="Catalogue" titre="Mises en avant"
         description="Décision opérationnelle (permission distincte des contenus éditoriaux) : quels restaurants publiés apparaissent en avant au catalogue."
       />
       <SousNav entrees={sousSectionsAccessibles("Catalogue", contexte.role)} />
