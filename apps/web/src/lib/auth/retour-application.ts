@@ -23,6 +23,17 @@ export function lienSchema(code: string): string {
   return `${SCHEMA_APPLICATION}://auth/application?code=${encodeURIComponent(code)}`;
 }
 
+/**
+ * Connexion abandonnée ou refusée chez le fournisseur : la page rend aussi la main à l'application, qui rouvre son formulaire e-mail
+ * (l'appli lit `error` et propose l'e-mail et le mot de passe). Aucun code, rien de sensible dans ce lien.
+ */
+export function lienIntentionRefus(): string {
+  return `intent://auth/application?error=access_denied#Intent;scheme=${SCHEMA_APPLICATION};package=${PAQUET_APPLICATION};end`;
+}
+export function lienSchemaRefus(): string {
+  return `${SCHEMA_APPLICATION}://auth/application?error=access_denied`;
+}
+
 export type RetourConnexion = { etat: "code"; code: string } | { etat: "refus" } | { etat: "vide" };
 
 /** Ce que la page doit faire : ouvrir l'application (code), dire que le fournisseur a refusé (error), ou expliquer qu'il n'y a rien à reprendre. */

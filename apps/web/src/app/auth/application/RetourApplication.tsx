@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { lienIntention, lienSchema, lireRetour } from "@/lib/auth/retour-application";
+import { lienIntention, lienIntentionRefus, lienSchema, lienSchemaRefus, lireRetour } from "@/lib/auth/retour-application";
 
 /**
  * Retour de la connexion Google ou Facebook faite depuis l'application. Avec un code, la page ouvre l'application toute seule (et propose un bouton si le navigateur
@@ -12,7 +12,8 @@ import { lienIntention, lienSchema, lireRetour } from "@/lib/auth/retour-applica
 export function RetourApplication() {
   const params = useSearchParams();
   const retour = useMemo(() => lireRetour(params), [params]);
-  const lien = retour.etat === "code" ? lienIntention(retour.code) : null;
+  // Code : l'appli termine la connexion. Refus ou abandon chez le fournisseur : l'appli reprend la main sur son formulaire e-mail.
+  const lien = retour.etat === "code" ? lienIntention(retour.code) : retour.etat === "refus" ? lienIntentionRefus() : null;
   useEffect(() => {
     if (lien) window.location.replace(lien);
   }, [lien]);
@@ -37,7 +38,15 @@ export function RetourApplication() {
     return (
       <>
         <h1>Connexion annulée</h1>
-        <p>Le fournisseur de connexion n&apos;a pas confirmé votre identité. Ouvrez Speedfood et choisissez de nouveau « Continuer avec Google » ou « Continuer avec Facebook », ou connectez-vous avec votre e-mail.</p>
+        <p>Le fournisseur de connexion n&apos;a pas confirmé votre identité. Retournez dans Speedfood pour continuer avec votre adresse e-mail et un mot de passe, ou réessayer.</p>
+        <p>
+          <a className="bouton" href={lien ?? "#"}>
+            Retour à Speedfood
+          </a>
+        </p>
+        <p>
+          Si rien ne s&apos;ouvre, <a href={lienSchemaRefus()}>essayez ce lien</a>.
+        </p>
       </>
     );
   }
