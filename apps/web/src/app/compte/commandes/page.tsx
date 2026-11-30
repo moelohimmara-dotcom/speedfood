@@ -37,7 +37,7 @@ export default async function MesCommandesPage() {
         <Card>
           <p>Vous n&apos;avez pas encore de commande liée à ce compte.</p>
           <p className="aide-champ">
-            Les commandes passées en étant connecté apparaissent ici. Une commande passée sans compte peut être rattachée au vôtre depuis sa page de suivi.
+            Les commandes passées en étant connecté apparaissent ici. Une commande passée à table sans compte peut être rattachée au vôtre depuis sa page de suivi.
           </p>
           <Link href="/restaurants" className="btn btn-primary">
             Voir les restaurants

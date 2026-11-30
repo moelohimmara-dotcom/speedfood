@@ -38,7 +38,7 @@ export default async function AccesPage({ searchParams }: { searchParams: Promis
     <main className="page-compte">
       <h1 className="page-compte-titre acces-piste-titre">Qui êtes-vous ?</h1>
       <p className="page-compte-sous acces-piste-sous">
-        Deux espaces séparés, chacun avec son propre compte. Choisissez le vôtre.
+        Choisissez votre espace. Un même compte Speedfood peut ensuite servir à plusieurs espaces.
       </p>
 
       <div className="acces-piste-grille">
@@ -51,7 +51,7 @@ export default async function AccesPage({ searchParams }: { searchParams: Promis
             <Link href={avecSuite("/connexion?role=client", suite)} className="btn btn-secondary btn-block">J&apos;ai déjà un compte</Link>
           </div>
           <p className="acces-piste-note">
-            Pas besoin de compte pour commander : <Link href="/restaurants" className="lien-texte">parcourir les restaurants</Link>.
+            Parcourir les restaurants et leurs menus se fait sans compte : <Link href="/restaurants" className="lien-texte">parcourir les restaurants</Link>. Le compte sert à envoyer la commande.
           </p>
         </section>
 
