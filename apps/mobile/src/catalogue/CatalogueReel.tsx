@@ -10,7 +10,7 @@ import * as SecureStore from 'expo-secure-store';
 import { CLE_ZONE_ACCUEIL, FILTRES, categoriesDisponibles, filtrerRestaurants, lieuLivraison, nombreParZone, photosCuisines, repartirAccueil, restaurantsDansZone, zoneEffective, zonesDisponibles, type IdFiltre } from './accueil';
 import { ChoixZone } from './ChoixZone';
 import { ouvrirCommandesEnvoyees } from '../stockage/commandes-envoyees';
-import { couleurs as c, dureeMouvement, durees, polices } from '../design/tokens';
+import { dureeMouvement, durees, polices } from '../design/tokens';
 import { useMouvementReduit } from '../design/mouvement';
 import { dateLisible } from '../design/format';
 import { Bouton, Squelette } from '../design/Composants';
@@ -52,11 +52,12 @@ import { CarteCommandeEnCours } from './CarteCommandeEnCours';
 import { brancherOuvertureReservations, brancherOuvertureRestaurateur, brancherOuvertureSuivi, notifications } from '../notifications';
 import { creerOuvertureDifferee } from '../notifications/ouverture';
 import { MESSAGES_ETAT } from '../notifications/autorisation';
+import { feuille, useCouleurs } from '../design/theme';
 const lecteur = creerLecteurCatalogue();
 /** Restaurants lus d'office, page après page, au chargement de l'accueil (au-delà : bouton « Charger plus de restaurants »). */
 const PLAFOND_LECTURE_AUTO = 200;
 const Action = ({ titre, agir, disabled = false, secondaire = false, icone, libelleCourt, iconeSeule = false }: { titre: string; agir(): void; disabled?: boolean; secondaire?: boolean; icone?: NomIcone; libelleCourt?: string; iconeSeule?: boolean }) => <Bouton titre={titre} onPress={agir} disabled={disabled} secondaire={secondaire} icone={icone} libelleCourt={libelleCourt} iconeSeule={iconeSeule} />;
-export function CatalogueReel() {
+export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs();
   const panier = usePanierReel();
   const mouvementReduit = useMouvementReduit();
   const echelleBarrePanier = useRef(new Animated.Value(1)).current;
@@ -457,7 +458,7 @@ export function CatalogueReel() {
     <ChangerRestaurant visible={recommandeEnAttente !== null} titreAction="Vider et recommander" nomPanier={panier.menu?.restaurant.nom ?? null} vider={() => { if (recommandeEnAttente) void recommander(recommandeEnAttente); }} garder={() => setRecommandeEnAttente(null)} />
   </View>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   entete: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 20, backgroundColor: c.surface, borderBottomWidth: 1, borderBottomColor: c.bordure },
   marque: { fontFamily: polices.titre, fontSize: 26, color: c.encre, flex: 1 }, badge: { color: c.encre, backgroundColor: c.mangue, padding: 8, borderRadius: 10, fontSize: 11, fontFamily: polices.texte },
   // Bas de liste : la place de la barre « Voir le panier » (environ 90 px) est réservée, le dernier résultat reste touchable.
@@ -476,15 +477,15 @@ const s = StyleSheet.create({
   titreRecherche: { color: c.encre, fontFamily: polices.titre, fontWeight: '700', fontSize: 26, lineHeight: 32 },
   raccourcis: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   rangeeCuisines: { gap: 12, paddingVertical: 2 }, cuisine: { width: 72, alignItems: 'center', gap: 6 }, cuisineRond: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: c.actionTeinte, borderWidth: 2, borderColor: 'transparent', overflow: 'hidden' }, cuisinePhoto: { width: 56, height: 56, borderRadius: 28 }, cuisineRondChoisi: { backgroundColor: c.mangue, borderColor: c.encre }, cuisineInitiale: { color: c.actionTeinteTexte, fontFamily: polices.titre, fontSize: 22 }, cuisineNom: { color: c.encre, fontFamily: polices.texte, fontSize: 12, textAlign: 'center', lineHeight: 15 },
-  puce: { minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: c.contour, backgroundColor: c.surface, justifyContent: 'center' }, puceChoisie: { backgroundColor: c.encre, borderColor: c.encre }, puceTexteChoisi: { color: c.surface, fontWeight: '600' },
+  puce: { minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, borderColor: c.contour, backgroundColor: c.surface, justifyContent: 'center' }, puceChoisie: { backgroundColor: c.encre, borderColor: c.encre }, puceTexteChoisi: { color: c.surAction, fontWeight: '600' },
   bandeauPaiement: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: c.mangue }, bandeauPaiementTitre: { color: c.encre, fontFamily: polices.titre, fontSize: 18 }, bandeauPaiementTexte: { color: c.encre, fontFamily: polices.texte, fontSize: 13, lineHeight: 18 },
   teteSection: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: 4 }, compteSection: { color: c.secondaire, fontFamily: polices.texte, fontSize: 13, fontWeight: '600' }, titreFermes: { color: c.secondaire, fontSize: 20 },
   rondEntete: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.bordure, backgroundColor: c.surface },
-  action: { backgroundColor: c.action, minHeight: 48, padding: 14, borderRadius: 26, justifyContent: 'center', alignItems: 'center' }, actionTexte: { color: c.surface, fontFamily: polices.texte, fontWeight: '700', fontSize: 14 },
+  action: { backgroundColor: c.action, minHeight: 48, padding: 14, borderRadius: 26, justifyContent: 'center', alignItems: 'center' }, actionTexte: { color: c.surAction, fontFamily: polices.texte, fontWeight: '700', fontSize: 14 },
   barrePanierZone: { marginHorizontal: 16, marginBottom: 12 },
   barrePanier: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 28, backgroundColor: c.action, shadowColor: c.encre, shadowOpacity: 0.2, shadowRadius: 10, elevation: 5 },
-  barrePanierCompte: { minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: c.actionTeinteTexte }, barrePanierCompteTexte: { color: c.surface, fontFamily: polices.texte, fontSize: 14, fontWeight: '700' },
-  barrePanierTitre: { flex: 1, color: c.surface, fontFamily: polices.texte, fontSize: 16, fontWeight: '700', textAlign: 'center' }, barrePanierSousTitre: { color: c.surface, fontFamily: polices.texte, fontSize: 15, fontWeight: '700' },
+  barrePanierCompte: { minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: c.actionTeinteTexte }, barrePanierCompteTexte: { color: c.surAction, fontFamily: polices.texte, fontSize: 14, fontWeight: '700' },
+  barrePanierTitre: { flex: 1, color: c.surAction, fontFamily: polices.texte, fontSize: 16, fontWeight: '700', textAlign: 'center' }, barrePanierSousTitre: { color: c.surAction, fontFamily: polices.texte, fontSize: 15, fontWeight: '700' },
   barreCategories: { flexGrow: 0, backgroundColor: c.fond, borderBottomWidth: 1, borderBottomColor: c.bordure }, barreCategoriesContenu: { gap: 8, paddingHorizontal: 16, paddingVertical: 8 },
-  onglet: { minHeight: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: c.contour, backgroundColor: c.surface, justifyContent: 'center' }, ongletActif: { backgroundColor: c.encre, borderColor: c.encre }, ongletTexte: { color: c.encre, fontFamily: polices.texte, fontSize: 14, fontWeight: '600' }, ongletTexteActif: { color: c.surface, fontWeight: '700' },
-});
+  onglet: { minHeight: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: c.contour, backgroundColor: c.surface, justifyContent: 'center' }, ongletActif: { backgroundColor: c.encre, borderColor: c.encre }, ongletTexte: { color: c.encre, fontFamily: polices.texte, fontSize: 14, fontWeight: '600' }, ongletTexteActif: { color: c.surAction, fontWeight: '700' },
+}));

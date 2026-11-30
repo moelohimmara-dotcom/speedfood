@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/speedfood.png",
     "scheme": "speedfood-demo",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "platforms": [
       "android",
       "ios",

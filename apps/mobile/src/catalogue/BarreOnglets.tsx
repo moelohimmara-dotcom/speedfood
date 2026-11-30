@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icone } from '../design/Icone';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
 import { ONGLETS, libelleBadge, libelleOnglet, type IdOnglet } from './onglets';
+import { feuille, useCouleurs } from '../design/theme';
 /** Barre d'onglets fixe du client (parité Kotlin, G18) : icône et mot court, onglet actif marqué, pastille du nombre d'articles sur « Panier ». Zones tactiles de 56 px au moins. */
-export function BarreOnglets({ actif, articles, commandeEnCours = false, choisir }: { actif: IdOnglet; articles: number; commandeEnCours?: boolean; choisir(id: IdOnglet): void }) {
+export function BarreOnglets({ actif, articles, commandeEnCours = false, choisir }: { actif: IdOnglet; articles: number; commandeEnCours?: boolean; choisir(id: IdOnglet): void }) { const s = useSTheme(); const c = useCouleurs();
   const insets = useSafeAreaInsets();
   return <View accessibilityRole="tablist" style={[s.barre, { paddingBottom: Math.max(insets.bottom, 6) }]}>
     {ONGLETS.map(o => {
@@ -21,7 +22,7 @@ export function BarreOnglets({ actif, articles, commandeEnCours = false, choisir
     })}
   </View>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   barre: { flexDirection: 'row', backgroundColor: c.surface, borderTopWidth: 1, borderTopColor: c.bordure, paddingTop: 6, paddingHorizontal: 4 },
   onglet: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 2 },
   icone: { width: 56, height: 30, alignItems: 'center', justifyContent: 'center' },
@@ -30,7 +31,7 @@ const s = StyleSheet.create({
   pastilleActive: { backgroundColor: c.mangue },
   badge: { position: 'absolute', top: -4, right: 6, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.action, alignItems: 'center', justifyContent: 'center' },
   point: { position: 'absolute', top: 0, right: 12, width: 10, height: 10, borderRadius: 5, backgroundColor: c.action, borderWidth: 1.5, borderColor: c.surface },
-  badgeTexte: { color: c.surface, fontFamily: polices.texte, fontSize: 11, fontWeight: '700' },
+  badgeTexte: { color: c.surAction, fontFamily: polices.texte, fontSize: 11, fontWeight: '700' },
   libelle: { fontFamily: polices.texte, fontSize: 12, color: c.secondaire },
   libelleActif: { color: c.encre, fontWeight: '700' },
-});
+}));

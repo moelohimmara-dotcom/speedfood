@@ -1,10 +1,11 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bouton } from '../design/Composants';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
 import { TOUTES_ZONES, type ZoneLivraison } from './accueil';
+import { feuille } from '../design/theme';
 /** « Où voulez-vous commander ? » (parité Kotlin) : « Toutes les zones » puis les zones où il y a des restaurants, avec leur nombre. Aucune position n'est demandée. */
-export function ChoixZone({ visible, zones, nombres, total, courante, choisir, fermer }: { visible: boolean; zones: ZoneLivraison[]; nombres: Record<string, number>; total: number; courante: ZoneLivraison | null; choisir(id: string): void; fermer(): void }) {
+export function ChoixZone({ visible, zones, nombres, total, courante, choisir, fermer }: { visible: boolean; zones: ZoneLivraison[]; nombres: Record<string, number>; total: number; courante: ZoneLivraison | null; choisir(id: string): void; fermer(): void }) { const s = useSTheme();
   const Ligne = ({ id, nom, nombre, choisie }: { id: string; nom: string; nombre: number; choisie: boolean }) =>
     <Pressable accessibilityRole="radio" accessibilityState={{ selected: choisie }} accessibilityLabel={`${nom}, ${nombre} restaurant${nombre > 1 ? 's' : ''}`} onPress={() => choisir(id)} style={s.ligne}>
       <View style={[s.radio, choisie && s.radioChoisi]}>{choisie && <View style={s.radioPoint} />}</View>
@@ -20,7 +21,7 @@ export function ChoixZone({ visible, zones, nombres, total, courante, choisir, f
     <Bouton titre="Fermer" secondaire onPress={fermer} />
   </SafeAreaView></View></Modal>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   fond: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
   feuille: { backgroundColor: c.fond, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22, gap: 14, maxHeight: '85%' },
   titre: { fontFamily: polices.titre, fontSize: 24, color: c.encre },
@@ -30,4 +31,4 @@ const s = StyleSheet.create({
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: c.encre, alignItems: 'center', justifyContent: 'center' },
   radioChoisi: { borderColor: c.action },
   radioPoint: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.action },
-});
+}));

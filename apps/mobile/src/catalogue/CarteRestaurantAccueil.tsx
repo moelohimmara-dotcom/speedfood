@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { RestaurantPublic } from '../../../../packages/shared/src/contracts/catalogue';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
 import { Icone } from '../design/Icone';
 import { CouvertureRestaurant } from './CouvertureRestaurant';
 import { Vignette } from './Vignette';
 import { libelleCoteRestaurant, libelleHoraire, titreEtatRestaurant } from './menu-groupes';
+import { feuille, useCouleurs } from '../design/theme';
 
 /**
  * Carte de restaurant de l'accueil (refonte du parcours client, 29/11/2026), inspirée des grandes cartes photo des applis de livraison :
@@ -12,7 +13,7 @@ import { libelleCoteRestaurant, libelleHoraire, titreEtatRestaurant } from './me
  * - « compacte » pour un restaurant fermé : une ligne avec une vignette et l'heure d'ouverture, pour qu'il ne passe jamais avant un restaurant ouvert.
  * Ni délai ni frais : ils dépendent du quartier de livraison et ne sont connus qu'à la commande (jamais d'estimation inventée).
  */
-export function CarteRestaurantAccueil({ restaurant: r, ouvrir, maintenant, variante = 'grande' }: { restaurant: RestaurantPublic; ouvrir(): void; maintenant: Date; variante?: 'grande' | 'compacte' }) {
+export function CarteRestaurantAccueil({ restaurant: r, ouvrir, maintenant, variante = 'grande' }: { restaurant: RestaurantPublic; ouvrir(): void; maintenant: Date; variante?: 'grande' | 'compacte' }) { const s = useSTheme(); const c = useCouleurs();
   const etat = titreEtatRestaurant(r);
   const cote = libelleCoteRestaurant(r);
   const horaire = libelleHoraire(r, maintenant);
@@ -46,7 +47,7 @@ export function CarteRestaurantAccueil({ restaurant: r, ouvrir, maintenant, vari
   </Pressable>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   grande: { gap: 10 },
   sansPhoto: { height: 168, borderRadius: 14, backgroundColor: c.actionTeinte, alignItems: 'center', justifyContent: 'center' },
   badgeHoraire: { position: 'absolute', left: 10, top: 10, maxWidth: '70%', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: c.surface },
@@ -62,4 +63,4 @@ const s = StyleSheet.create({
   nomCompact: { color: c.encre, fontFamily: polices.texte, fontSize: 15, fontWeight: '700' },
   horaireFerme: { color: c.avertissement, fontFamily: polices.texte, fontSize: 13, fontWeight: '700' },
   voir: { color: c.secondaire, fontFamily: polices.texte, fontSize: 13, fontWeight: '600' },
-});
+}));

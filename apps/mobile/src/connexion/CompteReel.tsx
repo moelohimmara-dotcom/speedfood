@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { creerLectureDifferee } from './lecture-differee';
 import { ActivityIndicator, BackHandler, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
+import * as WebBrowser from 'expo-web-browser';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ErreurConnexion, URL_AUTH_SOCIALE, type ResumeCompte } from './client';
 import { SITE_WEB, adresseAppel, adresseWhatsApp, lireAide } from './aide';
@@ -12,14 +13,14 @@ import { phraseProchaineEtape } from './suivi-acteur';
 import { Pastille } from '../catalogue/FicheRestaurant';
 import { PHRASE_MODES_COMMANDE } from '../catalogue/commande-reelle';
 import { CommandesAppareilReel } from './CommandesAppareilReel';
-import { MESSAGE_CONNEXION_SOCIALE_PERDUE, MESSAGE_CONNEXION_SOCIALE_REFUSEE, estRetourSocial, lireCodeRetourSocial, preparerVerificateur, retourEnErreur, urlConnexionSociale, versBase64Url, type FournisseurSocial } from './reseaux-sociaux';
+import { MESSAGE_CONNEXION_SOCIALE_PERDUE, MESSAGE_CONNEXION_SOCIALE_REFUSEE, RETOUR_APPLICATION_SOCIAL, estAbandonOnglet, estRetourSocial, messageAbandonSocial, lireCodeRetourSocial, preparerVerificateur, retourEnErreur, urlConnexionSociale, versBase64Url, type FournisseurSocial } from './reseaux-sociaux';
 import { gestion } from './gestion';
 import type {CommandeCompte,PropositionClient,ResumeSuivi} from './commandes';
 import { confirmationSuppressionValide, ErreurSuppressionCompte, MOT_CONFIRMATION } from './suppression-compte';
 import { InscriptionReelle, OubliReel } from './AccesReel';
 import { MESSAGE_PAS_RESTAURATEUR, accesDepuisAction, orienterApresConnexion, type OrientationAccueil } from '../accueil/parcours-accueil';
 import { SelecteurEspace } from './SelecteurEspace';
-import { TEXTE_DEVENIR_LIVREUR, TEXTE_GOOGLE_RAPIDE, TEXTE_INSCRIPTION_SOCIALE, TEXTE_REFERENCEMENT, choixEspace, titreConnexion, type EspaceVisiteur } from './espace-visiteur';
+import { TEXTE_DEVENIR_LIVREUR, TEXTE_GOOGLE_RAPIDE, TEXTE_INSCRIPTION_SOCIALE, TEXTE_REFERENCEMENT, choixEspace, messageEspaceSansRole, titreConnexion, type EspaceVisiteur } from './espace-visiteur';
 import { EspaceClientReel } from './EspaceClientReel';
 import { ParametresReel } from './ParametresReel';
 import { PorteVerrou, ReglageVerrou } from './VerrouProReel';
@@ -29,7 +30,7 @@ import { LivreurReel } from './LivreurReel';
 import { EquipeReel } from './EquipeReel';
 import { MesReservationsReel } from './MesReservationsReel';
 import { ErreurReglement, verdictDeclaration, type ModeReglement, type VerdictDeclaration } from './reglement';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
 import { ChampMotDePasse } from './ChampMotDePasse';
 import { Bouton, GroupeLignes, LigneNavigation, type VarianteBouton } from '../design/Composants';
 import { LogoFacebook, LogoGoogle } from '../design/LogosSociaux';
@@ -39,13 +40,14 @@ import { notifications } from '../notifications';
 import { MESSAGES_ETAT_RESTO } from '../notifications/autorisation';
 import { creerDemandeEspace } from './ouverture-espace';
 import { libelleModeClient } from '../domaine/libelle-mode';
+import { feuille, useCouleurs } from '../design/theme';
 let restauration: Promise<void> | null = null;
 /** Restauration de la session, faite UNE fois pour toute l'appli (« Mon compte » et le parcours d'accueil partagent la même promesse). */
 export function restaurerSession(): Promise<void> { restauration ??= gestion.restaurer(); return restauration; }
 const Action = ({ titre, agir, disabled = false, icone, iconeSeule = false, secondaire = false, variante, logo }: { titre: string; agir(): void; disabled?: boolean; icone?: NomIcone; iconeSeule?: boolean; secondaire?: boolean; variante?: VarianteBouton; logo?: ReactNode }) => <Bouton titre={titre} onPress={agir} disabled={disabled} icone={icone} iconeSeule={iconeSeule} secondaire={secondaire} variante={variante} logo={logo} />;
 /** `demande` : à l'ouverture, relire les commandes et, si `reference` est donnée, ouvrir le suivi de CETTE commande (le jeton reste dans la session, jamais dans l'écran). `espaceRestaurateur` : ouvrir l'espace après connexion (appui notification `commande_nouvelle`). */
 /** `enModal` faux : l'écran s'affiche DANS la page, sous la barre d'onglets ; `vue` : onglet « Compte » (profil, espaces, réglages) ou « Commandes » (liste et suivi). Vrai : fenêtre plein écran comme avant. */
-export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='compte', recommander=null, parametres=null, ouvrirCandidature=null, orientation=null, orientationTraitee, ouvrirAide=null, remonter=0, revenirCommande=null, ouvrirCommandes=null }: { revenirCommande?:(()=>void)|null; ouvrirCommandes?:(()=>void)|null; ouvrirAide?:(()=>void)|null; remonter?:number; orientation?:OrientationAccueil|null; orientationTraitee?:()=>void; ouvrirCandidature?:(()=>void)|null; parametres?:{ouvrirVisite():void;oublierCommandes():Promise<void>}|null; recommander?:{references:ReadonlySet<string>;lancer(reference:string):void}|null; ouvert:boolean; fermer():void; demande?:{reference:string|null;espaceRestaurateur?:boolean}|null; enModal?:boolean; vue?:'compte'|'commandes' }) {
+export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='compte', recommander=null, parametres=null, ouvrirCandidature=null, orientation=null, orientationTraitee, ouvrirAide=null, remonter=0, revenirCommande=null, ouvrirCommandes=null }: { revenirCommande?:(()=>void)|null; ouvrirCommandes?:(()=>void)|null; ouvrirAide?:(()=>void)|null; remonter?:number; orientation?:OrientationAccueil|null; orientationTraitee?:()=>void; ouvrirCandidature?:(()=>void)|null; parametres?:{ouvrirVisite():void;oublierCommandes():Promise<void>}|null; recommander?:{references:ReadonlySet<string>;lancer(reference:string):void}|null; ouvert:boolean; fermer():void; demande?:{reference:string|null;espaceRestaurateur?:boolean}|null; enModal?:boolean; vue?:'compte'|'commandes' }) { const s = useSTheme(); const c = useCouleurs();
   const [email,setEmail]=useState(''); const [motDePasse,setMotDePasse]=useState('');
   const [connectee,setConnectee]=useState(false); const [profil,setProfil]=useState<ResumeCompte|null>(null);
   const [attente,setAttente]=useState(true); const [erreur,setErreur]=useState<string|null>(null); const [message,setMessage]=useState('');
@@ -68,6 +70,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
   // Choix fait à l'accueil : ouvre la création de compte ou la connexion, puis, une fois les rôles lus par le serveur, l'espace du profil (jamais un droit donné par l'accueil).
   const orientationAppliquee=useRef<OrientationAccueil|null>(null);
   // Visiteur dans « Mon compte » : d'abord l'espace (client, restaurateur, livreur), puis l'action ; le formulaire n'apparaît qu'après ce choix.
+  const espaceChoisiConnexion=useRef<EspaceVisiteur|null>(null);
   const [espaceVisiteur,setEspaceVisiteur]=useState<EspaceVisiteur|null>(null);const [formulaireVisiteur,setFormulaireVisiteur]=useState(false);const [devenirLivreur,setDevenirLivreur]=useState(false);
   // Nouvelle entrée dans « Compte » en visiteur (29/11/2026) : le sélecteur d'espace revient en haut, SANS choix fait d'avance, même si l'on avait quitté
   // la page au niveau des paramètres ou après « Dernière étape » (qui choisit « client » pour la commande). Une orientation reçue juste après l'emporte.
@@ -81,7 +84,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
   // Entrée « Espace restaurateur » : un simple confort d'affichage (lu sur /api/v1/moi). Chaque route de l'espace revérifie le droit côté serveur.
   const [restaurateur,setRestaurateur]=useState<boolean|null>(null);const [restaurateurOuvert,setRestaurateurOuvert]=useState(false);const [restaurateurOccupe,setRestaurateurOccupe]=useState(false);
   const [livreur,setLivreur]=useState(false);const [livreurOuvert,setLivreurOuvert]=useState(false);
-  const [equipe,setEquipe]=useState(false);const [equipeOuverte,setEquipeOuverte]=useState(false);
+  const [equipe,setEquipe]=useState(false);const [nomsRoles,setNomsRoles]=useState<{restaurant:string|null;equipe:string|null}>({restaurant:null,equipe:null});const [equipeOuverte,setEquipeOuverte]=useState(false);
   function effacerLectures(){setCommandes(null);setSuivi(null);setConfirmerAnnulation(false);setConfirmerProposition(null);setSuppressionOuverte(false);setMotSuppression('');}
   async function lireCommandes(){effacerLectures();const n=revision.current;const r=await gestion.commandes();if(n===revision.current)setCommandes(r);return r;}
   async function lireSuivi(id:string){defilerVersSuivi.current=true;setSuivi(null);setConfirmerAnnulation(false);setConfirmerProposition(null);const n=revision.current;const r=await gestion.suivi(id);if(n===revision.current)setSuivi({id,valeur:r,luLe:new Date().toLocaleTimeString('fr-FR'),lecture:++lectures.current});}
@@ -155,17 +158,25 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
       const verificateur=preparerVerificateur(await Crypto.getRandomBytesAsync(32));
       if(verificateur===null)throw new ErreurConnexion('Connexion sociale indisponible sur cet appareil.');
       const digest=await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256,verificateur,{encoding:Crypto.CryptoEncoding.BASE64});
-      socialEnAttente.current={fournisseur,verificateur};
-      await Linking.openURL(urlConnexionSociale(URL_AUTH_SOCIALE,SITE_WEB,fournisseur,versBase64Url(digest)));
+      const parcours={fournisseur,verificateur};
+      socialEnAttente.current=parcours;setMessage('');
+      // Onglet de connexion DANS l'appli (et non le navigateur complet) : la croix ou le retour Android ramènent toujours à Speedfood.
+      // Le code du retour est traité par l'écoute des liens ci-dessous (un seul chemin) ; ici, on ne s'occupe que de l'abandon.
+      const resultat=await WebBrowser.openAuthSessionAsync(urlConnexionSociale(URL_AUTH_SOCIALE,SITE_WEB,fournisseur,versBase64Url(digest)),RETOUR_APPLICATION_SOCIAL,{createTask:false,showTitle:true});
+      if(!estAbandonOnglet(resultat))return;
+      // Le retour du fournisseur peut arriver juste après la fermeture : on laisse le temps au lien d'être traité avant de parler d'abandon.
+      setTimeout(()=>{if(socialEnAttente.current!==parcours||gestion.connectee)return;reprendreFormulaireEmail();setMessage(messageAbandonSocial(fournisseur));},900);
     }catch(e){socialEnAttente.current=null;setErreur(e instanceof ErreurConnexion?e.message:'Impossible d’ouvrir la connexion sociale. Réessayez.');}
   }
+  /** Après un abandon ou un refus du fournisseur : le formulaire e-mail s'ouvre (l'inscription reste l'inscription, « mot de passe oublié » revient à la connexion). */
+  function reprendreFormulaireEmail(){setErreur(null);setFormulaireVisiteur(true);setAcces(a=>a==='oubli'?'connexion':a);}
   useEffect(()=>{
     if(!ouvert)return;let actifRetour=true;
     const traiter=(url:string|null)=>{
       if(!actifRetour||!url||!estRetourSocial(url,SITE_WEB))return;
       // Retour sans connexion en attente (appli fermée pendant le passage par le navigateur) ou refusé par le fournisseur : on le dit, au lieu de ne rien faire.
       if(socialEnAttente.current===null){setErreur(MESSAGE_CONNEXION_SOCIALE_PERDUE);return;}
-      if(retourEnErreur(url,SITE_WEB)){socialEnAttente.current=null;setErreur(MESSAGE_CONNEXION_SOCIALE_REFUSEE);return;}
+      if(retourEnErreur(url,SITE_WEB)){socialEnAttente.current=null;reprendreFormulaireEmail();setErreur(MESSAGE_CONNEXION_SOCIALE_REFUSEE);return;}
       const code=lireCodeRetourSocial(url,SITE_WEB);if(code===null)return;
       const attente=socialEnAttente.current;socialEnAttente.current=null;
       void executer(async()=>{await gestion.connecterAvecCode(code,attente.verificateur);setProfil(await gestion.espace());});
@@ -212,9 +223,12 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
     void gestion.moi().then(r=>{
       if(!actif)return;
       setLivreur(r.livreur);
-      setEquipe(r.equipe!==null);
+      setEquipe(r.equipe!==null);setNomsRoles({restaurant:r.restaurateur?.restaurant??null,equipe:r.equipe});
       const estResto=r.restaurateur!==null;
       setRestaurateur(estResto);
+      // Espace choisi avant la connexion mais absent du compte : on le dit au lieu d'ouvrir l'espace client en silence.
+      const sansRole=messageEspaceSansRole(espaceChoisiConnexion.current,{restaurateur:estResto,livreur:r.livreur});espaceChoisiConnexion.current=null;
+      if(sansRole)setMessage(sansRole);
       // Choix C (complément UI) : dès que le rôle restaurateur est reconnu (connexion, session rouverte à froid), même déclencheur qu'à la session (drapeau unique + promesse partagée → pas de 2ᵉ boîte).
       if(estResto)void notifications.apresContexteRestaurateur(true).then(e=>{if(actif&&e)setMessage(MESSAGES_ETAT_RESTO[e]);});
     },()=>{if(actif){setRestaurateur(false);setLivreur(false);setEquipe(false);}});
@@ -317,7 +331,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
       <Text style={s.texte}>{vue==='commandes'?'Connectez-vous pour retrouver toutes vos commandes, les annuler ou régler.':'Connectez-vous avec votre compte Speedfood.'}</Text>
       <Text style={s.texte}>Adresse e-mail</Text><TextInput accessibilityLabel="Adresse e-mail" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!attente} style={s.champ}/>
       <Text style={s.texte}>Mot de passe</Text><ChampMotDePasse etiquette="Mot de passe" valeur={motDePasse} changer={setMotDePasse} autoComplete="current-password" editable={!attente} style={s.champ}/>
-      <Action titre="Me connecter" disabled={attente||!email.trim()||!motDePasse} agir={()=>{const demande=gestion.connecter(email.trim(),motDePasse);setMotDePasse('');setRefusIdentifiants(false);void executer(async()=>{try{await demande;}catch(e){setRefusIdentifiants(true);throw e;}setEmail('');setProfil(await gestion.espace());});}}/>
+      <Action titre="Me connecter" disabled={attente||!email.trim()||!motDePasse} agir={()=>{espaceChoisiConnexion.current=espaceVisiteur;const demande=gestion.connecter(email.trim(),motDePasse);setMotDePasse('');setRefusIdentifiants(false);void executer(async()=>{try{await demande;}catch(e){setRefusIdentifiants(true);throw e;}setEmail('');setProfil(await gestion.espace());});}}/>
       {erreur&&<Text accessibilityRole="alert" style={s.erreurFormulaire}>{erreur}</Text>}
       <Action titre="Mot de passe oublié ?" variante="texte" disabled={attente} agir={()=>{setErreur(null);setAcces('oubli');}}/>
       <Action titre="Créer un compte" variante="contour" disabled={attente} agir={()=>{setErreur(null);setAcces('inscription');}}/>
@@ -342,7 +356,7 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
           setRestaurateurOuvert(true);
         }}/>}
         {equipe&&<LigneNavigation titre="Espace équipe" sousTitre="Administration Speedfood" icone="equipe" disabled={attente} onPress={()=>setEquipeOuverte(true)}/>}
-        {!restaurateur&&ouvrirCandidature&&<LigneNavigation titre="J’ai un restaurant" sousTitre="Demander à être référencé sur Speedfood" icone="restaurateur" disabled={attente} onPress={ouvrirCandidature}/>}
+        {!restaurateur&&ouvrirCandidature&&<LigneNavigation titre="J’ai un établissement" sousTitre="Référencer mon établissement sur Speedfood" icone="restaurateur" disabled={attente} onPress={ouvrirCandidature}/>}
       </GroupeLignes>
       {(restaurateur||livreur||equipe)&&<ReglageVerrou/>}
       </>}
@@ -364,14 +378,14 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
       </>}
     </>}
     {erreur&&!refusIdentifiants&&<Action titre="Effacer la session de cet appareil" variante="danger" disabled={attente} agir={()=>{setProfil(null);void executer(async()=>{const r=await gestion.deconnecter();setMessage(r.distanteConfirmee?'Session locale effacée.':'Session locale effacée ; révocation distante non confirmée.');});}}/>}
-    {vue==='compte'&&!pourCommander&&parametres&&<ParametresReel connectee={connectee} ouvrirVisite={parametres.ouvrirVisite} oublierCommandes={parametres.oublierCommandes} sessionTerminee={()=>{setConnectee(gestion.connectee);setProfil(null);effacerLectures();setErreur('Votre session a pris fin. Reconnectez-vous.');}}/>}
+    {vue==='compte'&&!pourCommander&&parametres&&<ParametresReel connectee={connectee} roles={{connectee,restaurant:restaurateur?(nomsRoles.restaurant??''):null,livreur,equipe:equipe?(nomsRoles.equipe??''):null}} ouvrir={{profil:()=>setEspaceOuvert(true),restaurant:()=>setRestaurateurOuvert(true),livreur:()=>setLivreurOuvert(true),equipe:()=>setEquipeOuverte(true),suppression:()=>{setSuppressionOuverte(true);defilement.current?.scrollToEnd({animated:true});},aide:ouvrirAide}} ouvrirVisite={parametres.ouvrirVisite} oublierCommandes={parametres.oublierCommandes} sessionTerminee={()=>{setConnectee(gestion.connectee);setProfil(null);effacerLectures();setErreur('Votre session a pris fin. Reconnectez-vous.');}}/>}
     <Text style={s.secondaire}>Vous pouvez commander {PHRASE_MODES_COMMANDE} depuis le panier lorsque vous êtes connecté.</Text>
   </ScrollView>;
   if(enModal)return <Modal visible={ouvert} onRequestClose={fermerFormulaire} animationType="slide"><SafeAreaView style={{flex:1,backgroundColor:c.fond}}>{corps}</SafeAreaView></Modal>;
   return ouvert?corps:null;
 }
 /** Proposition révisée du restaurant : nouveaux montants, conditions, échéance, puis accepter ou refuser (avec confirmation, car la réponse est définitive). */
-function PropositionCarte({proposition:p,totalActuel,confirmation,occupe,choisir,repondre}:{proposition:PropositionClient;totalActuel:number;confirmation:'acceptee'|'refusee'|null;occupe:boolean;choisir(v:'acceptee'|'refusee'|null):void;repondre(accepter:boolean):void}){
+function PropositionCarte({proposition:p,totalActuel,confirmation,occupe,choisir,repondre}:{proposition:PropositionClient;totalActuel:number;confirmation:'acceptee'|'refusee'|null;occupe:boolean;choisir(v:'acceptee'|'refusee'|null):void;repondre(accepter:boolean):void}){ const s = useSTheme();
   const echue=p.expireLe!==null&&Date.parse(p.expireLe)<=Date.now();
   return <ScrollView scrollEnabled={false} contentContainerStyle={s.carte}>
     <Text accessibilityRole="header" style={s.nom}>Proposition du restaurant</Text>
@@ -390,9 +404,9 @@ function PropositionCarte({proposition:p,totalActuel,confirmation,occupe,choisir
   </ScrollView>;
 }
 function libelle(v:string){const noms:Record<string,string>={en_attente:'En attente du restaurant',acceptee:'Acceptée',refusee:'Refusée',prete:'Prête',terminee:'Terminée',annulee:'Annulée',expiree:'Expirée'};return noms[v]??'État : '+v.replaceAll('_',' ');}
-const s=StyleSheet.create({ligneTitre:{flexDirection:'row',alignItems:'center',gap:8},rubrique:{fontFamily:polices.texte,fontSize:13,lineHeight:18,fontWeight:'700',color:c.secondaire,letterSpacing:.3,paddingLeft:4},carte:{gap:12,padding:16,borderWidth:1,borderColor:c.bordure,borderRadius:18,backgroundColor:c.surface},contenu:{padding:22,gap:18,width:'100%',maxWidth:620,alignSelf:'center'},titre:{fontFamily:polices.titre,fontWeight:'700',fontSize:28,lineHeight:34,color:c.encre},nom:{fontFamily:polices.titre,fontSize:23,color:c.encre},nomPetit:{fontFamily:polices.titre,fontSize:18,color:c.encre},texte:{fontFamily:polices.texte,fontSize:15,lineHeight:23,color:c.encre},secondaire:{fontFamily:polices.texte,fontSize:12,lineHeight:19,color:c.secondaire},champ:{backgroundColor:c.surface,borderWidth:1,borderColor:c.champBordure,borderRadius:16,padding:16,minHeight:54,fontFamily:polices.texte,fontSize:16,color:c.encre},bouton:{backgroundColor:c.action,minHeight:48,padding:14,borderRadius:26,alignItems:'center',justifyContent:'center'},boutonTexte:{color:c.surface,fontFamily:polices.texte,fontWeight:'700'},
+const useSTheme = feuille(c => ({ligneTitre:{flexDirection:'row',alignItems:'center',gap:8},rubrique:{fontFamily:polices.texte,fontSize:13,lineHeight:18,fontWeight:'700',color:c.secondaire,letterSpacing:.3,paddingLeft:4},carte:{gap:12,padding:16,borderWidth:1,borderColor:c.bordure,borderRadius:18,backgroundColor:c.surface},contenu:{padding:22,gap:18,width:'100%',maxWidth:620,alignSelf:'center'},titre:{fontFamily:polices.titre,fontWeight:'700',fontSize:28,lineHeight:34,color:c.encre},nom:{fontFamily:polices.titre,fontSize:23,color:c.encre},nomPetit:{fontFamily:polices.titre,fontSize:18,color:c.encre},texte:{fontFamily:polices.texte,fontSize:15,lineHeight:23,color:c.encre},secondaire:{fontFamily:polices.texte,fontSize:12,lineHeight:19,color:c.secondaire},champ:{backgroundColor:c.surface,borderWidth:1,borderColor:c.champBordure,borderRadius:16,padding:16,minHeight:54,fontFamily:polices.texte,fontSize:16,color:c.encre},bouton:{backgroundColor:c.action,minHeight:48,padding:14,borderRadius:26,alignItems:'center',justifyContent:'center'},boutonTexte:{color:c.surAction,fontFamily:polices.texte,fontWeight:'700'},
   profilTete:{flexDirection:'row',alignItems:'center',gap:14},avatar:{width:56,height:56,borderRadius:28,backgroundColor:c.mangue,alignItems:'center',justifyContent:'center'},avatarTexte:{fontFamily:polices.titre,fontSize:24,color:c.encre},
   tuiles:{flexDirection:'row',gap:10},tuile:{flex:1,minHeight:84,alignItems:'center',justifyContent:'center',gap:6,padding:10,borderRadius:16,borderWidth:1,borderColor:c.bordure,backgroundColor:c.surface},tuileTexte:{fontFamily:polices.texte,fontSize:14,fontWeight:'700',color:c.encre,textAlign:'center'},
   separateur:{fontFamily:polices.texte,fontSize:13,color:c.secondaire,textAlign:'center'},
   erreurFormulaire:{fontFamily:polices.texte,fontSize:15,fontWeight:'700',color:c.danger,textAlign:'center'},
-});
+}));

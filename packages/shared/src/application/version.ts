@@ -54,13 +54,13 @@ export const VERSION_APPLICATION: VersionApplication = {
   // l'ancienne appli ne peut pas installer cette appli (autre identifiant) et ne lit pas ce bloc. APK hébergée sur R2 (62 Mio > 25 Mio autorisés dans le Worker du site).
   // Plan : docs/plans/2026-11-11-nouvelle-identite-android.md.
   mobile: {
-    code: 130,
-    nom: "3.1.27",
-    notes: "Les montants du panier sont plus lisibles : les chiffres sont alignés et ne bougent plus quand la quantité change.",
+    code: 131,
+    nom: "3.1.28",
+    notes: "Nouvel espace Paramètres pour régler l'application et chacun de vos espaces. Connexion Google plus simple à annuler, et référencement ouvert à tous les commerces alimentaires.",
     obligatoire: false,
-    apkSha256: "6bea11a690be88a1b8ed904eb45a9eeffbf646ef013454117ee531d63b0809c5",
-    apkTaille: 40008082,
+    apkSha256: "19e77704d05d351cebedfd04f73d4c6bb82c6a35fc8db069e76badb97f0db6a0",
+    apkTaille: 40143505,
     apkChemin: "/speedfood-mobile.apk",
-    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.27.apk",
+    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.28.apk",
   },
 };
