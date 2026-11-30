@@ -24,7 +24,7 @@ export default async function NumerosPage() {
   return (
     <div>
       <PageHeader
-        titre="Accès"
+        groupe="Accès" titre="Numéros à arbitrer"
         description="Un numéro, un titulaire : deux personnes n'utilisent pas le même numéro, sauf si le titulaire le cède. Appelez avant de décider."
       />
       <SousNav entrees={sousSectionsAccessibles("Accès", contexte.role)} />

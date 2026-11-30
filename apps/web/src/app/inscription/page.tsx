@@ -10,7 +10,7 @@ import { BoutonAssistance } from "@/components/BoutonAssistance";
 export const dynamic = "force-dynamic";
 
 /**
- * « Demander à être référencé » (ADR-020, 21 octobre 2026) : un établissement ne crée plus lui-même sa page. Il laisse ses coordonnées ; l'équipe Speedfood
+ * « Référencer mon établissement », puis « Référencer ma crèmerie », « mon épicerie »… selon le type choisi (30/11/2026) (ADR-020, 21 octobre 2026) : un établissement ne crée plus lui-même sa page. Il laisse ses coordonnées ; l'équipe Speedfood
  * rappelle sous 48 heures, présente les conditions, signe l'accord, puis crée la fiche et tient le catalogue avec lui. Les restaurateurs déjà inscrits
  * continuent de se connecter par `/connexion?role=restaurateur`.
  */
@@ -18,7 +18,7 @@ export default async function ReferencementPage() {
   const { whatsapp } = await lireReglagesAssistance();
   return (
     <PageCompte
-      titre="Demander à être référencé"
+      titre="Référencer mon établissement"
       sousTitre="Laissez vos coordonnées : l'équipe Speedfood vous rappelle sous 48 heures."
       libellePanneau="Les trois étapes du référencement"
       panneau={{

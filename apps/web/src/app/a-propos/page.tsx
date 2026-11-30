@@ -19,7 +19,7 @@ const PRINCIPES = [
  */
 const VALEURS = [
   { titre: "La vérité avant la vitesse", texte: "Une information juste vaut mieux qu'une promesse rapide : un plat est « à confirmer » tant que le restaurant ne l'a pas confirmé." },
-  { titre: "Le quartier d'abord", texte: "Nous partons des rues, des marchés et des petites tables de Conakry. Un restaurant de quartier mérite la même visibilité qu'une grande enseigne." },
+  { titre: "Le plat d'abord", texte: "Vous cherchez un plat dans toute la Guinée, puis vous choisissez la livraison ou le retrait. Un restaurant de quartier y a la même visibilité qu'une grande enseigne." },
   { titre: "Chacun garde la main", texte: "Le restaurateur décide de ses prix, de ses horaires et de sa livraison. Le client approuve tout changement de total avant la préparation." },
   { titre: "Léger et accessible", texte: "Un site qui se charge vite sur un téléphone modeste et une connexion limitée, en français clair, sans jargon." },
   { titre: "Respect des données", texte: "Peu de données, gardées peu de temps, jamais vendues. Nous préférons demander moins." },
@@ -27,7 +27,7 @@ const VALEURS = [
 
 const PUBLICS: { cle: PublicSpeedfood; titre: string; texte: string; lien: string; href: string }[] = [
   { cle: "client", titre: "Clients", texte: "Trouver un plat vraiment disponible près de chez soi et envoyer sa commande.", lien: "Parcourir les restaurants", href: "/restaurants" },
-  { cle: "restaurateur", titre: "Restaurateurs", texte: "Une fiche créée avec eux par l'équipe, leurs prix, leurs horaires, des commandes confirmées.", lien: "Être référencé", href: "/restaurateurs" },
+  { cle: "restaurateur", titre: "Restaurateurs", texte: "Une fiche créée avec eux par l'équipe, leurs prix, leurs horaires, des commandes confirmées.", lien: "Référencer mon établissement", href: "/restaurateurs" },
   { cle: "partenaire", titre: "Partenaires", texte: "Investir, soutenir la communauté, apporter des moyens ou contribuer.", lien: "Devenir partenaire", href: "/devenir-partenaire" },
 ];
 
@@ -42,17 +42,17 @@ export default function AProposPage() {
       <div className="pub-entete-rubrique">
         <p className="pub-kicker">À propos</p>
         <h1 className="pub-titre pub-h1-page">
-          Les restaurants de Conakry, <span className="pub-surligne">à portée de téléphone</span>
+          Les restaurants de Guinée, <span className="pub-surligne">à portée de téléphone</span>
         </h1>
         <p className="pub-accueil-lead">
-          Speedfood aide les habitants de Conakry à trouver un plat, vérifier qu&apos;il est vraiment disponible, et envoyer leur commande au restaurant de leur quartier.
+          Speedfood aide chacun, partout en Guinée, à trouver un plat, vérifier qu&apos;il est vraiment disponible, et envoyer sa commande au restaurant qui le propose.
         </p>
       </div>
       <VecteurAPropos />
       </div>
 
       <div className="pub-note-pilote" role="note">
-        Speedfood est en phase pilote à Conakry : Kaloum, Dixinn, Ratoma et Matam d&apos;abord. Vos retours façonnent le produit.
+        Speedfood est en phase pilote : des restaurants sont référencés dans plusieurs régions de Guinée, et chacun indique s&apos;il prend des commandes et où il livre. Vos retours façonnent le produit.
       </div>
 
       <div className="apropos-marque">
@@ -60,7 +60,7 @@ export default function AProposPage() {
           <p className="pub-kicker">Notre mission</p>
           <h2 id="apropos-mission" className="pub-titre pub-h3-page">Rendre les restaurants de quartier faciles à trouver et à commander</h2>
           <p>
-            Aider les habitants de Conakry à découvrir un plat réellement disponible auprès d&apos;un restaurant près de chez eux, et donner aux restaurateurs un
+            Aider chacun, partout en Guinée, à découvrir un plat réellement disponible auprès d&apos;un restaurant près de chez eux, et donner aux restaurateurs un
             outil simple, qui leur appartient, pour recevoir des commandes.
           </p>
         </section>

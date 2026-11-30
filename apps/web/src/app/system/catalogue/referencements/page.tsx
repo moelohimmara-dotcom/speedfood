@@ -4,7 +4,7 @@ import { sousSectionsAccessibles } from "@/lib/system-admin/permissions";
 import { listerDemandesReferencement } from "@/lib/system-admin/referencements-lecture";
 import { changerStatutReferencementAction, rattacherCompteCandidatAction, supprimerReferencementAction } from "@/lib/system-admin/referencements";
 import { LIBELLE_MOYEN } from "@/lib/paiement/en-ligne/remboursement-manuel";
-import { LIBELLES_STATUTS_REFERENCEMENT, LIBELLES_TYPES, STATUTS_REFERENCEMENT } from "@/lib/site/referencement";
+import { LIBELLES_STATUTS_REFERENCEMENT, STATUTS_REFERENCEMENT, libelleTypeDemande } from "@/lib/site/referencement";
 import { grouperParCommune, lireQuartiersActifs } from "@/lib/geographie/quartiers";
 import { creerClientAdmin } from "@/lib/db/admin";
 import { CarteChiffre, EtatVide, PageHeader, Panneau, Pastille } from "@/components/admin/blocs";
@@ -51,7 +51,7 @@ export default async function ReferencementsPage() {
 
   return (
     <div>
-      <PageHeader titre="Catalogue" description="Demandes de référencement : on rappelle, on visite, on signe, puis on crée la fiche. Les coordonnées sont des données personnelles." />
+      <PageHeader groupe="Catalogue" titre="Référencements" description="Demandes de référencement : on rappelle, on visite, on signe, puis on crée la fiche. Les coordonnées sont des données personnelles." />
       <SousNav entrees={sousSectionsAccessibles("Catalogue", contexte.role)} />
       <div className="ad-pile">
         <section className="ad-cartes" aria-label="Chiffres clés des référencements">
@@ -62,7 +62,7 @@ export default async function ReferencementsPage() {
 
         <Panneau titre="Demandes de référencement">
           {demandes.length === 0 ? (
-            <EtatVide titre="Aucune demande pour l'instant" texte="Quand un établissement remplit la page « Demander à être référencé », sa demande apparaît ici." />
+            <EtatVide titre="Aucune demande pour l'instant" texte="Quand un établissement remplit la page « Référencer mon établissement », sa demande apparaît ici." />
           ) : (
             <div className="ad-table-cadre">
               <table className="ad-table">
@@ -82,7 +82,7 @@ export default async function ReferencementsPage() {
                     return (
                       <tr key={d.id}>
                         <td className="ad-cellule-principale" data-label="Établissement">
-                          {d.organisation} <Pastille ton="neutre">{LIBELLES_TYPES[d.type]}</Pastille>
+                          {d.organisation} <Pastille ton="neutre">{libelleTypeDemande(d.type, d.typePrecision)}</Pastille>
                           <span className="ad-aide-champ"> · {jour(d.creeLe)}</span>
                           {d.categories || d.specialites ? (
                             <span className="ad-aide-champ referencement-admin-ligne">{[d.categories, d.specialites].filter(Boolean).join(" · ")}</span>

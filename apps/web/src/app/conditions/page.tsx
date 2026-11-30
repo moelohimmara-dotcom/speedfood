@@ -49,7 +49,7 @@ export default async function ConditionsPage() {
       </div>
 
       <div className="pub-note-pilote" role="note">
-        Version provisoire du 20 octobre 2026, pendant la phase pilote à Conakry. Elle sera relue par un juriste avant sa version définitive ; les points encore à
+        Version provisoire du 30 novembre 2026, pendant la phase pilote. Elle sera relue par un juriste avant sa version définitive ; les points encore à
         préciser sont signalés dans le texte.
       </div>
 
@@ -69,7 +69,7 @@ export default async function ConditionsPage() {
           <section id="objet" aria-labelledby="c-objet" className="pub-carte pub-carte-pad">
             <h2 id="c-objet" className="pub-titre pub-h3-page">1. Objet et acteurs</h2>
             <p>
-              Speedfood est un portail qui aide les habitants de Conakry à découvrir les menus des restaurants de leur quartier et à leur transmettre une demande de
+              Speedfood est un portail qui aide chacun, en Guinée, à découvrir les menus des restaurants et à leur transmettre une demande de
               commande. Trois publics l&apos;utilisent : les <strong>clients</strong> (qui commandent), les <strong>restaurateurs</strong> (qui reçoivent et préparent) et
               les <strong>partenaires</strong> (qui investissent, soutiennent ou contribuent).
             </p>
@@ -94,7 +94,7 @@ export default async function ConditionsPage() {
               <li>Le restaurant peut proposer un autre total ou d&apos;autres conditions de livraison : rien ne part en préparation sans votre accord explicite.</li>
               <li>Les plats affichent l&apos;heure de leur dernière confirmation. Sans confirmation récente, ils sont indiqués « à confirmer ».</li>
               <li>Le règlement se fait directement avec le restaurant, selon les moyens qu&apos;il propose. Speedfood n&apos;encaisse aucun paiement.</li>
-              <li>Un compte client est facultatif : vous pouvez commander sans compte. Avec un compte, vous retrouvez vos commandes, adresses et favoris, et vous pouvez le supprimer vous-même à tout moment.</li>
+              <li>Il faut un compte client pour envoyer une commande ; parcourir les restaurants et leurs menus reste libre. Seule exception : à table, si le restaurant l&apos;autorise, vous pouvez commander sans compte après avoir scanné son code. Avec un compte, vous retrouvez vos commandes, adresses et favoris, et vous pouvez le supprimer vous-même à tout moment.</li>
               <li>Les avis doivent décrire une commande réelle, sans propos injurieux.</li>
             </ul>
           </section>

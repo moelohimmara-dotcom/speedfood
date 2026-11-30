@@ -19,6 +19,13 @@ const AIDE_FORMES: Record<FormePartenariat, string> = {
 export function FormulairePartenariat({ formeInitiale }: { formeInitiale: FormePartenariat | null }) {
   const [etat, action, enCours] = useActionState(envoyerDemandePartenariatAction, etatInitial);
   const [forme, setForme] = useState<FormePartenariat>(formeInitiale ?? "investir");
+  // SF-10 (registre du 30/11/2026) : « Je choisis cette voie » change `?forme=` sans recharger la page ; le choix suit l'adresse
+  // (clic, lien direct, retour du navigateur). Ajustement pendant le rendu, sans effet : le reste de la saisie est gardé.
+  const [formeSuivie, setFormeSuivie] = useState(formeInitiale);
+  if (formeInitiale !== formeSuivie) {
+    setFormeSuivie(formeInitiale);
+    if (formeInitiale) setForme(formeInitiale);
+  }
 
   if (etat.envoye) {
     return (

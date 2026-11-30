@@ -28,7 +28,7 @@ export default async function ListeAttentePage() {
 
   return (
     <div>
-      <PageHeader titre="Catalogue" description="Personnes qui attendent un restaurant dans leur zone. Les contacts sont des données personnelles : chaque export est tracé." />
+      <PageHeader groupe="Catalogue" titre="Liste d'attente" description="Personnes qui attendent un restaurant dans leur zone. Les contacts sont des données personnelles : chaque export est tracé." />
       <SousNav entrees={sousSectionsAccessibles("Catalogue", contexte.role)} />
       <div className="ad-pile">
 

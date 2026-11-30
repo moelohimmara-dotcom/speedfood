@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { creerClientServeur } from "@/lib/db/server";
 import { ErreurMetier } from "@/lib/contracts/erreurs";
 import { lireEtatQuestions } from "@/lib/auth/questions-serveur";
+import { ErreurSessionIndisponible, sessionIndisponible } from "@/lib/auth/session-indisponible";
 import { estRoleSysteme, roleAPermission, type Permission, type RoleSysteme } from "./permissions";
 
 /**
@@ -39,8 +40,13 @@ export async function chargerContexteSysteme(): Promise<ContexteSysteme | null> 
   const supabase = await creerClientServeur();
   const {
     data: { user },
+    error: erreurSession,
   } = await supabase.auth.getUser();
 
+  // ADM-02 : service injoignable ≠ pas de rôle. La page d'erreur de la console s'affiche (« réessayez »), pas une 404.
+  if (!user && sessionIndisponible(erreurSession)) {
+    throw new ErreurSessionIndisponible();
+  }
   if (!user) {
     return null;
   }

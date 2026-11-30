@@ -1,4 +1,5 @@
 import { optionsCookieSession } from "@/lib/db/cookies";
+import { PAGE_INDISPONIBLE_HTML, sessionIndisponible } from "@/lib/auth/session-indisponible";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -60,7 +61,10 @@ export async function proxy(request: NextRequest) {
     });
   }
 
-  const user = supabase ? (await supabase.auth.getUser()).data.user : null;
+  const lecture = supabase ? await supabase.auth.getUser() : null;
+  const user = lecture?.data.user ?? null;
+  // ADM-02 : le service d'authentification n'a pas répondu (et non « pas de session ») : on ne fait pas croire à une déconnexion.
+  const verificationImpossible = !user && sessionIndisponible(lecture?.error);
 
   // "/restaurant/..." et "/restaurant" exact = console protégée ; "/restaurants/..."
   // = fiches publiques du catalogue, qui doivent rester accessibles sans compte.
@@ -68,6 +72,14 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.pathname === "/restaurant" ||
     request.nextUrl.pathname.startsWith("/restaurant/") ||
     request.nextUrl.pathname === "/livreur";
+
+  const cheminCompte = request.nextUrl.pathname === "/compte" || request.nextUrl.pathname.startsWith("/compte/");
+  if (verificationImpossible && (cheminProtege || cheminCompte || request.nextUrl.pathname === "/system" || request.nextUrl.pathname.startsWith("/system/"))) {
+    return new NextResponse(PAGE_INDISPONIBLE_HTML, {
+      status: 503,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": "30", "Cache-Control": "no-store" },
+    });
+  }
 
   if (!user && cheminProtege) {
     const urlConnexion = request.nextUrl.clone();

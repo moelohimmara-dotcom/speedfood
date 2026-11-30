@@ -14,9 +14,9 @@ export interface Promesse {
 
 export const PROMESSE_PAR_DEFAUT: Promesse = {
   signature: "Mangez près de chez vous, en Guinée",
-  sousTitre: "Trouvez des restaurants et des plats disponibles en Guinée. Choisissez votre zone pour découvrir les options qui s'y trouvent.",
+  sousTitre: "Trouvez des restaurants et des plats disponibles en Guinée. Cherchez un plat, puis choisissez la livraison ou le retrait.",
   partage:
-    "Trouvez les restaurants et les plats disponibles dans votre localité : chaque plat affiche l'heure de confirmation du restaurant. Phase pilote à Conakry, règlement au restaurant.",
+    "Trouvez les restaurants et les plats disponibles dans votre localité : chaque plat affiche l'heure de confirmation du restaurant. En Guinée, règlement au restaurant.",
 };
 
 /** Remplace chaque texte absent ou vide par sa valeur par défaut. */

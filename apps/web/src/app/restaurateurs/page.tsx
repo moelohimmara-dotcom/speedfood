@@ -9,7 +9,7 @@ import { BoutonAssistance } from "@/components/BoutonAssistance";
 export async function generateMetadata(): Promise<Metadata> {
   const origine = await origineDuSite();
   return {
-    title: "Restaurateurs : être référencé sur Speedfood",
+    title: "Restaurateurs : référencer mon établissement sur Speedfood",
     description:
       "Demandez à être référencé : l'équipe Speedfood vous rappelle, crée votre fiche avec vous et tient votre catalogue.",
     alternates: { canonical: `${origine}/restaurateurs` },
@@ -41,7 +41,7 @@ const ETAPES = [
 
 /**
  * Page « Restaurateurs » (ancienne page « Devenir partenaire », devenue le 20 octobre 2026 la page des investisseurs et soutiens : voir
- * /devenir-partenaire). Le restaurateur n'a qu'une porte, « Demander à être référencé ». Aucun chiffre ni délai inventé : la durée de validation et les conditions du pilote sont formulées comme des
+ * /devenir-partenaire). Le restaurateur n'a qu'une porte, « Référencer mon établissement » (libellé unique depuis le 30/11/2026). Aucun chiffre ni délai inventé : la durée de validation et les conditions du pilote sont formulées comme des
  * réserves, jusqu'à décision de l'équipe.
  */
 export default async function RestaurateursPage() {
@@ -55,13 +55,13 @@ export default async function RestaurateursPage() {
             Nous nous occupons de <span className="pub-surligne">votre fiche</span>
           </h1>
           <p className="pub-accueil-lead">
-            Speedfood met votre restaurant en vitrine à Conakry et vous envoie
+            Speedfood met votre restaurant en vitrine partout en Guinée et vous envoie
             les commandes. L&apos;équipe crée votre fiche et tient votre catalogue
             avec vous : vous gardez la main sur vos prix et vos horaires.
           </p>
           <div className="pub-accueil-actions">
             <Link href="/inscription" className="pub-btn">
-              Demander à être référencé
+              Référencer mon établissement
               <span className="pub-btn-point" aria-hidden="true">
                 <svg
                   viewBox="0 0 24 24"
@@ -147,7 +147,7 @@ export default async function RestaurateursPage() {
             Conditions du pilote
           </h2>
           <p>
-            Le projet est en phase pilote à Conakry. Les conditions (coût
+            Le projet est en phase pilote. Les conditions (coût
             éventuel, commission) vous sont présentées lors de la visite, avant
             la création de votre fiche ; la demande de référencement
             n&apos;implique aucun paiement et aucun engagement.

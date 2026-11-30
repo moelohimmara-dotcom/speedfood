@@ -22,7 +22,7 @@ export default async function DoublonsPage() {
   return (
     <div>
       <PageHeader
-        titre="Accès"
+        groupe="Accès" titre="Doublons d'inscription"
         description="Une personne, un compte : les inscriptions dont l'adresse correspond à celle d'un compte existant sont suspendues jusqu'à votre décision."
       />
       <SousNav entrees={sousSectionsAccessibles("Accès", contexte.role)} />

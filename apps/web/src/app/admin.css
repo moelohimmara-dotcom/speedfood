@@ -357,6 +357,15 @@
   font-weight: 700;
   letter-spacing: -0.01em;
 }
+/* ADM-03 : la section (« Catalogue », « Accès »…) au-dessus du titre propre à la page. */
+.ad-entete-groupe {
+  margin: 0 0 2px;
+  color: var(--secondaire);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
 .ad-entete-page-desc {
   max-width: 68ch;
   margin: 6px 0 0;
@@ -655,7 +664,9 @@ a.ad-tuile-lien:hover {
   /* Une grille de colonnes égales (au moins 6,25 rem) : 6 onglets tiennent sur 2 lignes à 375 px au lieu de 3, sans onglet coupé. */
   .ad-onglets {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
+    /* ADM-04 (30/11/2026) : la colonne minimale ne dépasse jamais la largeur disponible ; aucun onglet ne sort du cadre, même à 320 px. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+    max-width: 100%;
     overflow: visible;
   }
   .ad-onglet {
@@ -664,6 +675,8 @@ a.ad-tuile-lien:hover {
     font-size: 0.92rem;
     text-align: center;
     white-space: normal;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }
 

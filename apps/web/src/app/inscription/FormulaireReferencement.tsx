@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { envoyerDemandeReferencementAction, type EtatReferencement } from "@/lib/site/referencement-actions";
-import { LIBELLES_TYPES, TYPES_ETABLISSEMENT } from "@/lib/site/referencement";
+import { AIDES_TYPES, LIBELLES_TYPES, TYPES_ETABLISSEMENT, libelleReferencer, type TypeEtablissement } from "@/lib/site/referencement";
 import { Alert, Button, Input } from "@/components/ui";
 
 const etatInitial: EtatReferencement = {};
 
 export function FormulaireReferencement() {
   const [etat, action, enCours] = useActionState(envoyerDemandeReferencementAction, etatInitial);
+  // Décision du 30/11/2026 : la personne dit ce qu'elle tient (épicerie, crèmerie, dibiterie…) ; le bouton le reprend (« Référencer ma crèmerie »).
+  const [type, setType] = useState<TypeEtablissement | null>(null);
 
   if (etat.envoye) {
     return (
@@ -30,36 +32,34 @@ export function FormulaireReferencement() {
   return (
     <form action={action} className="partenariat-formulaire">
       <fieldset className="partenariat-formes referencement-types">
-        <legend>Vous souhaitez référencer</legend>
-        {TYPES_ETABLISSEMENT.map((t, i) => (
-          <label key={t} className="partenariat-forme">
-            <input type="radio" name="type" value={t} defaultChecked={i === 0} required />
+        <legend>Quel établissement tenez-vous ?</legend>
+        <p className="referencement-aide referencement-types-aide">Tout commerce lié à l&apos;alimentation peut être référencé.</p>
+        {TYPES_ETABLISSEMENT.map((t) => (
+          <label key={t} className={`partenariat-forme referencement-type${type === t ? " est-choisie" : ""}`}>
+            <input type="radio" name="type" value={t} checked={type === t} onChange={() => setType(t)} required />
             <span className="partenariat-forme-texte">
               <strong>{LIBELLES_TYPES[t]}</strong>
+              <small>{AIDES_TYPES[t]}</small>
             </span>
           </label>
         ))}
       </fieldset>
+      {type === "autre" ? (
+        <div className="referencement-precision">
+          <Input
+            label="Votre activité"
+            name="type_precision"
+            type="text"
+            required
+            minLength={2}
+            maxLength={60}
+            placeholder="Vente de fruits, poissonnerie, jus frais…"
+          />
+          <p className="referencement-aide">L&apos;équipe vérifie au rappel qu&apos;il s&apos;agit bien d&apos;alimentation.</p>
+        </div>
+      ) : null}
 
       <Input label="Nom de l'établissement" name="organisation" type="text" required minLength={2} maxLength={120} autoComplete="organization" />
-
-      <fieldset className="referencement-groupe">
-        <legend>Où se trouve-t-il ?</legend>
-        <Input label="Commune" name="commune" type="text" required minLength={2} maxLength={80} placeholder="Kaloum, Dixinn, Ratoma, Matam…" />
-        <Input label="Quartier" name="quartier" type="text" required minLength={2} maxLength={80} />
-        <Input label="Indications (facultatif)" name="indications" type="text" maxLength={300} placeholder="Face à la pharmacie, derrière le marché…" />
-        <div className="referencement-gps">
-          <Input label="Latitude (facultatif)" name="latitude" type="text" inputMode="decimal" placeholder="9.5370" />
-          <Input label="Longitude (facultatif)" name="longitude" type="text" inputMode="decimal" placeholder="-13.6785" />
-        </div>
-        <p className="referencement-aide">Les coordonnées GPS nous aident à vous trouver ; si vous ne les connaissez pas, nous les relèverons lors de la visite.</p>
-      </fieldset>
-
-      <fieldset className="referencement-groupe">
-        <legend>Ce que vous servez</legend>
-        <Input label="Catégories (facultatif)" name="categories" type="text" maxLength={200} placeholder="Grillades, riz, pâtisserie…" />
-        <Input label="Spécialités (facultatif)" name="specialites" type="text" maxLength={200} placeholder="Poulet braisé, poisson grillé…" />
-      </fieldset>
 
       <fieldset className="referencement-groupe">
         <legend>Responsable</legend>
@@ -69,6 +69,29 @@ export function FormulaireReferencement() {
         </div>
         <Input label="Adresse e-mail" name="email" type="email" required maxLength={120} autoComplete="email" />
         <Input label="Téléphone (WhatsApp possible)" name="telephone" type="tel" required maxLength={20} autoComplete="tel" placeholder="622 00 00 00" />
+      </fieldset>
+
+      <fieldset className="referencement-groupe">
+        <legend>Où se trouve-t-il ?</legend>
+        <Input label="Commune" name="commune" type="text" required minLength={2} maxLength={80} placeholder="Kaloum, Dixinn, Ratoma, Matam…" />
+        <Input label="Quartier" name="quartier" type="text" required minLength={2} maxLength={80} />
+        <Input label="Indications (facultatif)" name="indications" type="text" maxLength={300} placeholder="Face à la pharmacie, derrière le marché…" />
+      </fieldset>
+
+      <fieldset className="referencement-groupe">
+        <legend>Ce que vous servez</legend>
+        <Input label="Catégories (facultatif)" name="categories" type="text" maxLength={200} placeholder="Grillades, riz, pâtisserie…" />
+        <Input label="Spécialités (facultatif)" name="specialites" type="text" maxLength={200} placeholder="Poulet braisé, poisson grillé…" />
+      </fieldset>
+
+      {/* SF-11 (registre du 30/11/2026) : la position GPS, facultative, vient après les coordonnées et le lieu, jamais avant. */}
+      <fieldset className="referencement-groupe">
+        <legend>Position (facultatif)</legend>
+        <div className="referencement-gps">
+          <Input label="Latitude (facultatif)" name="latitude" type="text" inputMode="decimal" placeholder="9.5370" />
+          <Input label="Longitude (facultatif)" name="longitude" type="text" inputMode="decimal" placeholder="-13.6785" />
+        </div>
+        <p className="referencement-aide">Les coordonnées GPS nous aident à vous trouver ; si vous ne les connaissez pas, nous les relèverons lors de la visite.</p>
       </fieldset>
 
       {/* Champ piège : invisible pour une personne, rempli par les robots. */}
@@ -87,7 +110,7 @@ export function FormulaireReferencement() {
 
       {etat.erreur ? <Alert ton="danger">{etat.erreur}</Alert> : null}
       <Button type="submit" pleineLargeur disabled={enCours}>
-        {enCours ? "Envoi…" : "Envoyer ma demande"}
+        {enCours ? "Envoi…" : libelleReferencer(type)}
       </Button>
     </form>
   );

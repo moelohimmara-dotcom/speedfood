@@ -38,7 +38,7 @@ export default async function AccesPage({ searchParams }: { searchParams: Promis
     <main className="page-compte">
       <h1 className="page-compte-titre acces-piste-titre">Qui êtes-vous ?</h1>
       <p className="page-compte-sous acces-piste-sous">
-        Deux espaces séparés, chacun avec son propre compte. Choisissez le vôtre.
+        Choisissez votre espace. Un même compte Speedfood peut ensuite servir à plusieurs espaces.
       </p>
 
       <div className="acces-piste-grille">
@@ -51,7 +51,7 @@ export default async function AccesPage({ searchParams }: { searchParams: Promis
             <Link href={avecSuite("/connexion?role=client", suite)} className="btn btn-secondary btn-block">J&apos;ai déjà un compte</Link>
           </div>
           <p className="acces-piste-note">
-            Pas besoin de compte pour commander : <Link href="/restaurants" className="lien-texte">parcourir les restaurants</Link>.
+            Parcourir les restaurants et leurs menus se fait sans compte : <Link href="/restaurants" className="lien-texte">parcourir les restaurants</Link>. Le compte sert à envoyer la commande.
           </p>
         </section>
 
@@ -60,7 +60,7 @@ export default async function AccesPage({ searchParams }: { searchParams: Promis
           <h2 id="acces-piste-resto">Je suis restaurateur</h2>
           <p>Je tiens un restaurant et je veux recevoir des commandes : l&apos;équipe Speedfood crée ma fiche avec moi et tient mon catalogue.</p>
           <div className="acces-piste-actions">
-            <Link href="/inscription" className="btn btn-primary btn-block">Demander à être référencé</Link>
+            <Link href="/inscription" className="btn btn-primary btn-block">Référencer mon établissement</Link>
             <Link href="/connexion?role=restaurateur" className="btn btn-secondary btn-block">Me connecter à ma console</Link>
           </div>
           <p className="acces-piste-note">

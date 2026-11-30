@@ -22,6 +22,7 @@ export async function envoyerDemandeReferencementAction(_etat: EtatReferencement
 
   const verifiee = validerDemandeReferencement({
     type: formData.get("type"),
+    typePrecision: formData.get("type_precision"),
     organisation: formData.get("organisation"),
     commune: formData.get("commune"),
     quartier: formData.get("quartier"),
@@ -49,6 +50,7 @@ export async function envoyerDemandeReferencementAction(_etat: EtatReferencement
   if (await numeroEstPris(d.telephone)) return { erreur: MESSAGE_NUMERO_PRIS };
   const { error } = await creerClientAdmin().from("referencement_demandes").insert({
     type_etablissement: d.type,
+    type_precision: d.typePrecision,
     organisation: d.organisation,
     commune: d.commune,
     quartier: d.quartier,

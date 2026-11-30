@@ -94,7 +94,9 @@ export function validerCandidature(corps: unknown, contexte: { commune: string; 
   const c = objet(corps);
   const responsable = objet(c.responsable);
   const base = validerDemandeReferencement({
-    type: "restaurant",
+    // L'appli peut indiquer le type (30/11/2026) ; une ancienne version qui ne l'envoie pas reste un restaurant.
+    type: c.type === undefined ? "restaurant" : c.type,
+    typePrecision: c.typePrecision,
     organisation: c.nom,
     commune: contexte.commune,
     quartier: contexte.quartier,
