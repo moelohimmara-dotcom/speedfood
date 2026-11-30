@@ -43,8 +43,8 @@ export async function PiedSite() {
         </nav>
         <nav className="site-pied-colonne" aria-label="Restaurateurs">
           <p className="site-pied-titre">Restaurateurs</p>
-          <Link href="/restaurateurs">Être référencé sur Speedfood</Link>
-          <Link href="/inscription">Demander à être référencé</Link>
+          <Link href="/restaurateurs">Pour les restaurateurs</Link>
+          <Link href="/inscription">Référencer mon établissement</Link>
           <Link href="/connexion?role=restaurateur">Espace restaurateur</Link>
         </nav>
         <nav className="site-pied-colonne" aria-label="Informations">

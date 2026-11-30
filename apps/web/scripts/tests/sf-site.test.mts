@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { classerResultats } from "../../src/lib/decouverte/classement";
+import { TYPES_ETABLISSEMENT, libelleReferencer, libelleTypeDemande, lireTypeEtablissement, validerDemandeReferencement } from "../../src/lib/site/referencement";
 
 /** Registre SF du 30/11/2026 : SF-05 (lieu dans l'annuaire), SF-06 (budget), SF-10 (motif partenaire), SF-11 (ordre du formulaire). */
 let ko = 0;
@@ -58,6 +59,33 @@ verifier("SF-09 : l'aide dit toujours la règle", lire("src/app/aide/page.tsx").
 const publics = ["src/app/a-propos/page.tsx", "src/app/comment-ca-marche/page.tsx", "src/app/conditions/page.tsx", "src/app/devenir-partenaire/page.tsx", "src/app/installer/page.tsx", "src/app/quartiers/page.tsx", "src/app/restaurateurs/page.tsx", "src/components/PiedSite.tsx", "src/lib/cms/emplacements.ts", "src/lib/parametres/promesse-defauts.ts"];
 verifier("Guinée : plus de Conakry comme périmètre dans les textes publics", publics.filter((p) => /Conakry/.test(lire(p))), []);
 verifier("SF-09 : plus de « Le quartier d'abord » ni d'étape « Choisissez votre zone »", [lire("src/app/a-propos/page.tsx").includes("Le quartier d'abord"), lire("src/lib/cms/emplacements.ts").includes('defaut: "Choisissez votre zone"'), lire("src/app/comment-ca-marche/page.tsx").includes('titre: "Choisissez votre zone"')], [false, false, false]);
+
+// SF-11 : un seul libellé, choisi par Malika le 30/11/2026 : « Référencer mon établissement ».
+const anciensLibelles = ["src/app/acces/page.tsx", "src/app/inscription/page.tsx", "src/app/inscription/layout.tsx", "src/app/restaurant/nouveau/page.tsx", "src/app/restaurateurs/page.tsx", "src/components/PiedSite.tsx", "src/app/a-propos/page.tsx", "src/app/connexion/page.tsx", "src/app/entrer/page.tsx", "src/app/SelecteurRole.tsx"]
+  .filter((p) => /Demander à être référencé|Être référencé|Faire référencer|Inscrivez-le|Créer mon compte restaurateur/.test(lire(p)));
+verifier("SF-11 : plus d'ancien libellé de référencement", anciensLibelles, []);
+verifier("SF-11 : le libellé unique est en place", ["src/app/acces/page.tsx", "src/app/inscription/page.tsx", "src/components/PiedSite.tsx"].every((p) => lire(p).includes("Référencer mon établissement")), true);
+
+// Types d'établissement alimentaires (décision du 30/11/2026) : le libellé suit le type choisi ; « Autre » exige une précision.
+verifier("types : dix commerces alimentaires", [...TYPES_ETABLISSEMENT], ["restaurant", "maquis", "epicerie", "cremerie", "dibiterie", "brasserie", "boulangerie", "cafe", "traiteur", "autre"]);
+verifier("libellé neutre sans choix", libelleReferencer(null), "Référencer mon établissement");
+verifier("libellés accordés", [libelleReferencer("epicerie"), libelleReferencer("cremerie"), libelleReferencer("dibiterie"), libelleReferencer("brasserie"), libelleReferencer("restaurant"), libelleReferencer("autre")], ["Référencer mon épicerie", "Référencer ma crèmerie", "Référencer ma dibiterie", "Référencer ma brasserie", "Référencer mon restaurant", "Référencer mon établissement"]);
+verifier("type inconnu refusé", lireTypeEtablissement("pharmacie"), null);
+const demandeBase = { organisation: "Chez Awa", commune: "Kaloum", quartier: "Almamya", indications: "", latitude: "", longitude: "", categories: "", specialites: "", prenom: "Awa", nom: "Diallo", email: "awa@exemple.org", telephone: "622 00 00 00" };
+const autreSans = validerDemandeReferencement({ ...demandeBase, type: "autre", typePrecision: "" });
+verifier("« Autre » sans précision : refusé", autreSans.ok ? "accepté" : autreSans.erreur, "Précisez votre activité (par exemple : vente de fruits, poissonnerie).");
+const autreAvec = validerDemandeReferencement({ ...demandeBase, type: "autre", typePrecision: "  Poissonnerie  " });
+verifier("« Autre » avec précision : gardée et nettoyée", autreAvec.ok ? [autreAvec.demande.type, autreAvec.demande.typePrecision] : autreAvec.erreur, ["autre", "Poissonnerie"]);
+const cremerie = validerDemandeReferencement({ ...demandeBase, type: "cremerie", typePrecision: "ignoré" });
+verifier("type précis : la précision est ignorée (contrainte de la base)", cremerie.ok ? [cremerie.demande.type, cremerie.demande.typePrecision] : cremerie.erreur, ["cremerie", null]);
+verifier("console : libellé du type", [libelleTypeDemande("cremerie", null), libelleTypeDemande("autre", "Poissonnerie"), libelleTypeDemande("boulangerie", null)], ["Crèmerie", "Autre : Poissonnerie", "Boulangerie-pâtisserie"]);
+const formulaire = lire("src/app/inscription/FormulaireReferencement.tsx");
+verifier("formulaire : bouton accordé au type choisi", formulaire.includes('{enCours ? "Envoi…" : libelleReferencer(type)}'), true);
+verifier("formulaire : aucun type présélectionné", /defaultChecked/.test(formulaire), false);
+verifier("formulaire : précision demandée seulement pour « Autre »", formulaire.includes('{type === "autre" ? (') && formulaire.includes('name="type_precision"'), true);
+const migration = lire("../../supabase/migrations/20261130120000_types_etablissement_alimentaires.sql");
+verifier("migration : même liste que le code", TYPES_ETABLISSEMENT.every((t) => migration.includes("'" + t + "'")), true);
+verifier("candidature appli : le type envoyé est lu, défaut restaurant", lire("src/lib/referencement/candidature.ts").includes('type: c.type === undefined ? "restaurant" : c.type,'), true);
 
 if (ko > 0) { console.log(`\n${ko} échec(s)`); process.exit(1); }
 console.log("\nContrôles du lot SF (site) : tous passent.");

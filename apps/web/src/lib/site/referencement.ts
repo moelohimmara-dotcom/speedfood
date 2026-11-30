@@ -7,10 +7,65 @@ import { validerContactAlerte } from "./zone-alerte";
  * visite, signe l'accord, puis crée l'établissement et tient son catalogue. Validation partagée entre le formulaire et l'action serveur.
  */
 
-export const TYPES_ETABLISSEMENT = ["restaurant", "epicerie"] as const;
+/**
+ * Établissements acceptés (décision de Malika, 30/11/2026) : tout commerce lié à l'alimentation. Chaque type a son libellé (« Une crèmerie »)
+ * et sa forme possessive (« ma crèmerie ») : le formulaire dit « Référencer ma crèmerie » dès que le type est choisi. « Autre » exige une
+ * précision ; l'équipe vérifie au rappel que l'activité est bien alimentaire. L'ordre est celui de l'affichage.
+ */
+export const TYPES_ETABLISSEMENT = ["restaurant", "maquis", "epicerie", "cremerie", "dibiterie", "brasserie", "boulangerie", "cafe", "traiteur", "autre"] as const;
 export type TypeEtablissement = (typeof TYPES_ETABLISSEMENT)[number];
 
-export const LIBELLES_TYPES: Record<TypeEtablissement, string> = { restaurant: "Un restaurant", epicerie: "Une épicerie" };
+export const LIBELLES_TYPES: Record<TypeEtablissement, string> = {
+  restaurant: "Un restaurant",
+  maquis: "Un maquis ou une gargote",
+  epicerie: "Une épicerie",
+  cremerie: "Une crèmerie",
+  dibiterie: "Une dibiterie",
+  brasserie: "Une brasserie",
+  boulangerie: "Une boulangerie-pâtisserie",
+  cafe: "Un café",
+  traiteur: "Un traiteur",
+  autre: "Un autre commerce alimentaire",
+};
+
+/** Ce que l'établissement vend, en une ligne (aide au choix). */
+export const AIDES_TYPES: Record<TypeEtablissement, string> = {
+  restaurant: "Plats servis sur place, à emporter ou livrés.",
+  maquis: "Cuisine populaire, plats du jour.",
+  epicerie: "Produits alimentaires, boissons, provisions.",
+  cremerie: "Lait, yaourts, fromages, glaces.",
+  dibiterie: "Viande grillée, brochettes, dibi.",
+  brasserie: "Boissons et restauration simple.",
+  boulangerie: "Pain, viennoiseries, gâteaux.",
+  cafe: "Café, thé, boissons, petite restauration.",
+  traiteur: "Repas préparés pour les commandes et les événements.",
+  autre: "Précisez votre activité : l'équipe vérifie qu'elle est alimentaire.",
+};
+
+/** « Référencer » + cette forme : « mon restaurant », « ma crèmerie », « mon épicerie ». */
+export const POSSESSIFS_TYPES: Record<TypeEtablissement, string> = {
+  restaurant: "mon restaurant",
+  maquis: "mon maquis",
+  epicerie: "mon épicerie",
+  cremerie: "ma crèmerie",
+  dibiterie: "ma dibiterie",
+  brasserie: "ma brasserie",
+  boulangerie: "ma boulangerie-pâtisserie",
+  cafe: "mon café",
+  traiteur: "mon service traiteur",
+  autre: "mon établissement",
+};
+
+/** Libellé d'action du formulaire selon le type choisi ; sans choix, la forme neutre. */
+export function libelleReferencer(type: TypeEtablissement | null): string {
+  return "Référencer " + (type ? POSSESSIFS_TYPES[type] : "mon établissement");
+}
+
+/** Libellé lu par l'équipe (console) : le type, et la précision pour « Autre ». */
+export function libelleTypeDemande(type: TypeEtablissement | null, precision: string | null): string {
+  if (!type) return "Type inconnu";
+  return type === "autre" && precision ? "Autre : " + precision : LIBELLES_TYPES[type].replace(/^(Un|Une) /, "").replace(/^./, (c) => c.toUpperCase());
+}
 
 export const STATUTS_REFERENCEMENT = ["nouvelle", "rappelee", "visite_prevue", "accord", "refusee", "creee"] as const;
 export type StatutReferencement = (typeof STATUTS_REFERENCEMENT)[number];
@@ -26,6 +81,8 @@ export const LIBELLES_STATUTS_REFERENCEMENT: Record<StatutReferencement, string>
 
 export interface DemandeReferencement {
   type: TypeEtablissement;
+  /** Activité précisée quand le type est « Autre » (sinon null). */
+  typePrecision: string | null;
   organisation: string;
   commune: string;
   quartier: string;
@@ -71,6 +128,7 @@ function lireCoordonnee(brut: unknown): number | null | "invalide" {
 
 export function validerDemandeReferencement(brut: {
   type: unknown;
+  typePrecision?: unknown;
   organisation: unknown;
   commune: unknown;
   quartier: unknown;
@@ -85,7 +143,9 @@ export function validerDemandeReferencement(brut: {
   telephone: unknown;
 }): ResultatReferencement {
   const type = lireTypeEtablissement(brut.type);
-  if (!type) return { ok: false, erreur: "Indiquez s'il s'agit d'un restaurant ou d'une épicerie." };
+  if (!type) return { ok: false, erreur: "Indiquez le type de votre établissement." };
+  const typePrecision = type === "autre" ? nettoyer(brut.typePrecision, 60) : "";
+  if (type === "autre" && typePrecision.length < 2) return { ok: false, erreur: "Précisez votre activité (par exemple : vente de fruits, poissonnerie)." };
   const organisation = nettoyer(brut.organisation, 120);
   if (organisation.length < 2) return { ok: false, erreur: "Indiquez le nom de votre établissement." };
   const commune = nettoyer(brut.commune, 80);
@@ -120,6 +180,7 @@ export function validerDemandeReferencement(brut: {
     ok: true,
     demande: {
       type,
+      typePrecision: typePrecision || null,
       organisation,
       commune,
       quartier,
