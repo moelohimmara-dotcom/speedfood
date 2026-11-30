@@ -1,4 +1,4 @@
-import { lienIntention, lienSchema, lireCodeRetour, lireRetour, PAQUET_APPLICATION, SCHEMA_APPLICATION } from "../../src/lib/auth/retour-application";
+import { lienIntention, lienIntentionRefus, lienSchema, lienSchemaRefus, lireCodeRetour, lireRetour, PAQUET_APPLICATION, SCHEMA_APPLICATION } from "../../src/lib/auth/retour-application";
 
 /**
  * Retour des connexions Google et Facebook faites depuis l'application (27/11/2026). Constat : le navigateur restait sur la page « Retournez dans l'application »
@@ -29,6 +29,8 @@ verifier("retour refusé par le fournisseur", lireRetour(params("error=access_de
 verifier("erreur prioritaire même avec un code", lireRetour(params("error=access_denied&code=ABC123")), { etat: "refus" });
 verifier("page ouverte sans rien : vide", lireRetour(params("")), { etat: "vide" });
 verifier("code invalide : vide", lireRetour(params("code=a%20b")), { etat: "vide" });
+
+verifier("refus : retour à l'appli sans code, avec error", [lienIntentionRefus(), lienSchemaRefus()], ["intent://auth/application?error=access_denied#Intent;scheme=speedfood;package=com.speedfood.mobile;end", "speedfood://auth/application?error=access_denied"]);
 
 if (ko > 0) {
   console.log(`\n${ko} échec(s)`);

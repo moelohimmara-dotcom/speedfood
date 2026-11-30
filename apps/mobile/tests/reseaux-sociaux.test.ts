@@ -59,3 +59,19 @@ test('retour social : reconnu (code ou erreur), refus du fournisseur détecté, 
   assert.equal(retourEnErreur(SITE + '/restaurants?error=1', SITE), false);
   assert.match(MESSAGE_CONNEXION_SOCIALE_REFUSEE, /pas été confirmée/); assert.match(MESSAGE_CONNEXION_SOCIALE_PERDUE, /Touchez de nouveau/);
 });
+
+test('abandon Google ou Facebook : onglet intégré, retour au formulaire e-mail, retour tardif encore accepté', async () => {
+  const { estAbandonOnglet, messageAbandonSocial, RETOUR_APPLICATION_SOCIAL } = await import('../src/connexion/reseaux-sociaux.ts');
+  assert.equal(estAbandonOnglet({ type: 'cancel' }), true);
+  assert.equal(estAbandonOnglet({ type: 'dismiss' }), true);
+  assert.equal(estAbandonOnglet({ type: 'success' }), false, 'un retour réussi est traité par l’écoute des liens');
+  assert.equal(estAbandonOnglet(null), false);
+  assert.match(messageAbandonSocial('google'), /^Connexion avec Google interrompue\. Continuez avec votre adresse e-mail/);
+  assert.equal(RETOUR_APPLICATION_SOCIAL, 'speedfood://auth/application');
+  const { readFileSync } = await import('node:fs');
+  const compte = readFileSync(new URL('../src/connexion/CompteReel.tsx', import.meta.url), 'utf8');
+  assert.match(compte, /WebBrowser\.openAuthSessionAsync\(urlConnexionSociale\(/, 'onglet intégré : la croix et le retour Android ramènent à l’appli');
+  assert.doesNotMatch(compte, /Linking\.openURL\(urlConnexionSociale/, 'plus jamais le navigateur complet pour la connexion sociale');
+  assert.match(compte, /if\(socialEnAttente\.current!==parcours\|\|gestion\.connectee\)return;reprendreFormulaireEmail\(\);setMessage\(messageAbandonSocial/);
+  assert.match(compte, /retourEnErreur\(url,SITE_WEB\)\)\{socialEnAttente\.current=null;reprendreFormulaireEmail\(\);/);
+});

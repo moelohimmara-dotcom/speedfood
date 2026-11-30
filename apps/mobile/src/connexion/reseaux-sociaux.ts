@@ -59,6 +59,21 @@ export function retourEnErreur(url: string, siteWeb: string): boolean {
   return q !== -1 && !!new URLSearchParams(url.slice(q + 1).split('#')[0]).get('error');
 }
 export const MESSAGE_CONNEXION_SOCIALE_REFUSEE = 'La connexion n’a pas été confirmée. Réessayez, ou connectez-vous avec votre e-mail.';
+/** Adresse de retour surveillée par l'onglet de connexion : la page relais du site rend la main par ce lien d'application. */
+export const RETOUR_APPLICATION_SOCIAL = 'speedfood://auth/application';
+const NOMS_FOURNISSEURS: Record<FournisseurSocial, string> = { google: 'Google', facebook: 'Facebook' };
+/**
+ * La personne a fermé l'onglet de connexion (croix, retour Android, ou retour à l'appli par le sélecteur d'applications) sans terminer :
+ * l'appli reprend la main sur le formulaire e-mail, sans ton d'erreur. Un retour tardif du fournisseur reste accepté.
+ */
+export function messageAbandonSocial(fournisseur: FournisseurSocial): string {
+  const nom = NOMS_FOURNISSEURS[fournisseur];
+  return `Connexion avec ${nom} interrompue. Continuez avec votre adresse e-mail et un mot de passe, ou touchez de nouveau « Continuer avec ${nom} ».`;
+}
+/** Résultat de l'onglet de connexion : seul un abandon (fermé sans retour) déclenche le retour au formulaire. */
+export function estAbandonOnglet(resultat: { type: string } | null | undefined): boolean {
+  return !!resultat && (resultat.type === 'cancel' || resultat.type === 'dismiss');
+}
 export const MESSAGE_CONNEXION_SOCIALE_PERDUE = 'Le retour de la connexion est arrivé trop tard (l’application a été fermée entre-temps). Touchez de nouveau le bouton de connexion.';
 /** Code à usage unique lu sur le retour attendu (page relais du site ou lien de l'application), jamais sur une erreur ni un autre hôte. */
 export function lireCodeRetourSocial(url: string, siteWeb: string): string | null {
