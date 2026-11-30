@@ -49,7 +49,7 @@ export default async function ConditionsPage() {
       </div>
 
       <div className="pub-note-pilote" role="note">
-        Version provisoire du 30 novembre 2026, pendant la phase pilote à Conakry. Elle sera relue par un juriste avant sa version définitive ; les points encore à
+        Version provisoire du 30 novembre 2026, pendant la phase pilote. Elle sera relue par un juriste avant sa version définitive ; les points encore à
         préciser sont signalés dans le texte.
       </div>
 
@@ -69,7 +69,7 @@ export default async function ConditionsPage() {
           <section id="objet" aria-labelledby="c-objet" className="pub-carte pub-carte-pad">
             <h2 id="c-objet" className="pub-titre pub-h3-page">1. Objet et acteurs</h2>
             <p>
-              Speedfood est un portail qui aide les habitants de Conakry à découvrir les menus des restaurants de leur quartier et à leur transmettre une demande de
+              Speedfood est un portail qui aide chacun, en Guinée, à découvrir les menus des restaurants et à leur transmettre une demande de
               commande. Trois publics l&apos;utilisent : les <strong>clients</strong> (qui commandent), les <strong>restaurateurs</strong> (qui reçoivent et préparent) et
               les <strong>partenaires</strong> (qui investissent, soutiennent ou contribuent).
             </p>

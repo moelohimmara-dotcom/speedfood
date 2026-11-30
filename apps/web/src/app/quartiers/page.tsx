@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Localités : restaurants par région, préfecture, commune et quartier",
     description:
-      "Explorez toute la Guinée : régions, préfectures, communes et quartiers où des restaurants Speedfood sont référencés. Phase pilote à Conakry.",
+      "Explorez toute la Guinée : régions, préfectures, communes et quartiers où des restaurants Speedfood sont référencés.",
     alternates: { canonical: `${origine}/quartiers` },
   };
 }
@@ -36,8 +36,8 @@ export default async function QuartiersPage() {
             Choisissez votre <span className="pub-surligne">localité</span>
           </h1>
           <p className="pub-accueil-lead">
-            Toutes les régions, préfectures et communes de Guinée sont consultables. Phase pilote : les restaurants sont aujourd&apos;hui
-            à Conakry, d&apos;autres localités s&apos;ajoutent avec les restaurants qui s&apos;inscrivent.
+            Toutes les régions, préfectures et communes de Guinée sont consultables. Phase pilote : de nouvelles localités
+            s&apos;ajoutent avec les restaurants qui s&apos;inscrivent.
           </p>
         </div>
         <VecteurQuartiers />

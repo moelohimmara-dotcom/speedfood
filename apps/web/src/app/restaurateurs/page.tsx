@@ -55,7 +55,7 @@ export default async function RestaurateursPage() {
             Nous nous occupons de <span className="pub-surligne">votre fiche</span>
           </h1>
           <p className="pub-accueil-lead">
-            Speedfood met votre restaurant en vitrine à Conakry et vous envoie
+            Speedfood met votre restaurant en vitrine partout en Guinée et vous envoie
             les commandes. L&apos;équipe crée votre fiche et tient votre catalogue
             avec vous : vous gardez la main sur vos prix et vos horaires.
           </p>
@@ -147,7 +147,7 @@ export default async function RestaurateursPage() {
             Conditions du pilote
           </h2>
           <p>
-            Le projet est en phase pilote à Conakry. Les conditions (coût
+            Le projet est en phase pilote. Les conditions (coût
             éventuel, commission) vous sont présentées lors de la visite, avant
             la création de votre fiche ; la demande de référencement
             n&apos;implique aucun paiement et aucun engagement.

@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Comment ça marche",
     description:
-      "Choisir sa zone, consulter les menus, envoyer sa commande et la suivre : les quatre étapes de Speedfood, en phase pilote à Conakry.",
+      "Chercher un plat, consulter les menus, envoyer sa commande et la suivre : les quatre étapes de Speedfood, en Guinée.",
     alternates: { canonical: `${origine}/comment-ca-marche` },
   };
 }
@@ -39,10 +39,10 @@ function grand(motif: string): ModeleIllustration {
 /** Chaque phrase décrit ce que l'application fait réellement (aide, propositions de prix, suivi, règlement hors Speedfood). */
 const ETAPES = [
   {
-    titre: "Choisissez votre zone",
-    texte: "Une commune ou un quartier, pour voir les restaurants qui s'y trouvent.",
+    titre: "Cherchez un plat",
+    texte: "Un plat, une boisson ou un produit, dans toute la Guinée.",
     detail:
-      "Indiquez votre localité depuis la page d'accueil ou parcourez « Explorer les localités ». Speedfood vous montre les restaurants référencés dans cette zone. Le service est en phase pilote dans certaines zones de Conakry : d'autres localités seront ajoutées progressivement.",
+      "Tapez ce qui vous fait envie : Speedfood vous montre les offres de tous les restaurants qui le proposent, près de vous ou plus loin. Vous pouvez aussi parcourir « Explorer les localités ». Vous choisissez ensuite la livraison ou le retrait : chaque restaurant indique s'il prend des commandes et les zones où il livre.",
     motif: "etape-choisir",
   },
   {

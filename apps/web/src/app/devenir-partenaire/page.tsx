@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Devenir partenaire",
     description:
-      "Investir, soutenir la communauté, apporter des moyens ou contribuer : rejoignez Speedfood et aidez les restaurants de Conakry à se faire connaître.",
+      "Investir, soutenir la communauté, apporter des moyens ou contribuer : rejoignez Speedfood et aidez les restaurants de Guinée à se faire connaître.",
     alternates: { canonical: `${origine}/devenir-partenaire` },
   };
 }
@@ -60,7 +60,7 @@ export default async function DevenirPartenairePage({ searchParams }: { searchPa
         <div className="pub-entete-rubrique">
           <p className="pub-kicker">Devenir partenaire</p>
           <h1 className="pub-titre pub-h1-page">
-            Faisons grandir la table de Conakry, <span className="pub-surligne">ensemble</span>
+            Faisons grandir la table guinéenne, <span className="pub-surligne">ensemble</span>
           </h1>
           <p className="pub-accueil-lead">
             Speedfood met les restaurants de quartier à portée de téléphone. Pour aller plus loin, nous cherchons des partenaires qui veulent investir,
