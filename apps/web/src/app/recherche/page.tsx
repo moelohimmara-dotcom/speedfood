@@ -1,4 +1,7 @@
 import { Fragment } from "react";
+import { after } from "next/server";
+import { FamillesPlats } from "@/components/recherche/FamillesPlats";
+import { noterRechercheSansOffre } from "@/lib/decouverte/journal-recherche";
 import { ChoixQuartierRecherche } from "./ChoixQuartierRecherche";
 import { MemoireResultats } from "@/components/recherche/MemoireResultats";
 import Link from "next/link";
@@ -11,6 +14,10 @@ import {
   messageFiltreVide,
   offresBudget,
   phraseBudget,
+  teteCoteACote,
+  messagePlatAbsent,
+  distinctionsOffres,
+  sansOffreDuPlat,
   type FiltreOffres,
   type Offre,
   type TriOffres,
@@ -60,15 +67,29 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
   const budgetOffres = modeBudget ? offresBudget(catalogue, budget, { repere, origine, maintenant, filtres: { ouvertMaintenant: filtres.ouvertMaintenant, livreDansMonQuartier: filtres.livreDansMonQuartier } }) : [];
   const tout = params.tout === "1";
   const offres = resultat && (resultat.etat === "ok" || resultat.etat === "filtre_vide") ? resultat.offres : [];
-  const visibles = tout ? offres : offres.slice(0, PREMIERES);
+  // Lot 1 (01/12/2026) : le plat demandé partout d'abord ; s'il n'existe que loin, il est mis côte à côte avec la meilleure offre près de vous.
+  const duo = resultat && resultat.etat === "ok" ? teteCoteACote(offres, Boolean(repere || origine)) : null;
+  const idsDuo = new Set(duo ? [duo.demande.article.id, duo.presDeVous.article.id] : []);
+  const liste = offres.filter((o) => !idsDuo.has(o.article.id));
+  const visibles = tout ? liste : liste.slice(0, PREMIERES);
+  const absent = resultat && resultat.etat === "ok" ? messagePlatAbsent(offres, q) : null;
+  const distinctions = distinctionsOffres(offres);
+  const platsFamilles = [...catalogue.articles.values()].map((a) => ({ nom: a.nom, photo: a.photo ?? null, disponible: a.disponibilite !== "epuise" }));
+  const voisinsPresents = offres.some((o) => o.voisin);
+  // Journal ANONYME des recherches sans offre du plat (terme et quartier, comptés par jour) : après la réponse, sans la ralentir.
+  if (q && resultat && (resultat.etat === "introuvable" || (resultat.etat === "ok" && sansOffreDuPlat(offres)))) {
+    after(() => noterRechercheSansOffre(q, quartier?.id ?? null));
+  }
 
   const carte = (o: Offre, complement?: string) => {
     const ouvert = o.restaurant.ouvert && o.restaurant.accepteCommandes;
     const distance = libelleDistance(o.distanceKm, origineLibelle);
+    const etiquettes = [...(o.voisin ? ["Plat voisin"] : []), ...(distinctions.get(o.article.id) ?? [])];
     return (
       <li key={o.article.id}>
         <Link href={`/restaurants/${o.restaurant.id}#plat-${o.article.id}`} className="offre-carte">
           <span className="offre-texte">
+            {etiquettes.length > 0 ? <span className="offre-etiquettes">{etiquettes.map((e) => <span key={e} className={`offre-etiquette${e === "Plat voisin" ? " offre-etiquette-voisin" : ""}`}>{e}</span>)}</span> : null}
             <span className="offre-plat">{o.article.nom}</span>
             <span className="offre-prix">{gnf(o.article.prixGnf)}</span>
             <span className="offre-resto">{o.restaurant.nom}{o.restaurant.lieu ? ` · ${o.restaurant.lieu}` : ""}</span>
@@ -138,7 +159,24 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
             </>
           ) : null}
           {resultat.etat === "introuvable" ? (
-            <div className="recherche-offres-vide"><p className="recherche-offres-vide-titre">Aucun plat trouvé pour « {q} »</p><p>Essayez un autre mot, ou une partie du nom.</p></div>
+            <div className="recherche-offres-vide">
+              <p className="recherche-offres-vide-titre">Aucun plat trouvé pour « {q} »</p>
+              <p>Essayez un autre mot, ou une partie du nom. Ou laissez-vous tenter :</p>
+              <FamillesPlats plats={platsFamilles} />
+            </div>
+          ) : null}
+          {absent ? <p className="recherche-offres-absent" role="status">{absent}</p> : null}
+          {duo ? (
+            <div className="offres-duo">
+              <section aria-labelledby="duo-demande">
+                <h2 id="duo-demande" className="offres-duo-titre">Ce que vous cherchez</h2>
+                <ol className="recherche-offres-liste">{carte(duo.demande)}</ol>
+              </section>
+              <section aria-labelledby="duo-proche">
+                <h2 id="duo-proche" className="offres-duo-titre">{duo.presDeVous.voisin ? "Plat voisin, près de vous" : "Près de vous"}</h2>
+                <ol className="recherche-offres-liste">{carte(duo.presDeVous)}</ol>
+              </section>
+            </div>
           ) : null}
           {resultat.etat === "filtre_vide" ? (
             <div className="recherche-offres-vide" role="status">
@@ -147,14 +185,14 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
               <Link href={lien(etat, { [filtreVersParam[resultat.filtresBloquants[0] ?? "ouvertMaintenant"]]: undefined })} className="btn btn-secondary">Voir toutes les offres</Link>
             </div>
           ) : null}
-          {offres.length > 0 ? (
+          {liste.length > 0 ? (
             <ol className="recherche-offres-liste">
               {visibles.map((o, i) => (
-                <Fragment key={o.article.id}>{o.niveau === "similaire" && (i === 0 || visibles[i - 1].niveau !== "similaire") ? <li className="recherche-offres-sous"><h2>Suggestions plus larges</h2></li> : null}{carte(o)}</Fragment>
+                <Fragment key={o.article.id}>{o.niveau === "similaire" && (i === 0 || visibles[i - 1].niveau !== "similaire") ? <li className="recherche-offres-sous"><h2>{voisinsPresents ? "Plats proches de votre recherche" : "Suggestions plus larges"}</h2></li> : null}{carte(o)}</Fragment>
               ))}
             </ol>
           ) : null}
-          {offres.length > 0 && !tout && offres.length > PREMIERES ? <Link href={lien(etat, { tout: "1" })} className="btn btn-secondary">Voir {offres.length - PREMIERES} offres de plus</Link> : null}
+          {liste.length > 0 && !tout && liste.length > PREMIERES ? <Link href={lien(etat, { tout: "1" })} className="btn btn-secondary">Voir {liste.length - PREMIERES} offres de plus</Link> : null}
         </section>
       ) : null}
 
@@ -167,7 +205,12 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
         </section>
       ) : null}
 
-      {!q && !modeBudget ? <p className="recherche-offres-aide">Tapez un plat, une boisson ou un produit : la recherche couvre tous les restaurants, dans tous les quartiers et toutes les villes.</p> : null}
+      {!q && !modeBudget ? (
+        <>
+          <p className="recherche-offres-aide">Tapez un plat, une boisson ou un produit : la recherche couvre tous les restaurants, dans tous les quartiers et toutes les villes.</p>
+          <FamillesPlats plats={platsFamilles} titre="Envie de…" />
+        </>
+      ) : null}
     </main>
   );
 }

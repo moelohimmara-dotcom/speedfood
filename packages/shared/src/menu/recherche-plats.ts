@@ -9,6 +9,7 @@
  *    le plat est « similaire ».
  * Tout est comparé sans accents ni casse (textes déjà normalisés par `normaliser` de classement.ts).
  */
+import { baseDuMot, clePhonetique } from "./equivalences-plats.ts";
 
 export type NiveauPlat = "meme" | "proche" | "similaire";
 
@@ -109,8 +110,15 @@ export function forceMot(motRecherche: string, motPlat: string): number {
   if (q.length >= 3 && p.startsWith(q)) return 0.9;
   const gq = GROUPE_DU_MOT.get(q);
   if (gq !== undefined && gq === GROUPE_DU_MOT.get(p)) return 0.85;
+  // Deux bases de plat différentes (« foutou » et « foufou ») ne se confondent jamais par faute de frappe : le foufou est un plat VOISIN,
+  // proposé et étiqueté comme tel par les équivalences (equivalences-plats.ts), pas le même plat.
+  const baseQ = baseDuMot(q);
+  const baseP = baseDuMot(p);
+  if (baseQ !== undefined && baseP !== undefined && baseQ !== baseP) return 0;
   const tolere = fautesTolerees(q.length);
   if (tolere > 0 && Math.abs(q.length - p.length) <= tolere && distanceEdition(q, p) <= tolere) return 0.7;
+  // Même son, autre graphie, au-delà d'une faute légère (« fufu » et « foufou », « acheke » et « atieke »).
+  if (q.length >= 4 && clePhonetique(q) === clePhonetique(p)) return 0.85;
   return 0;
 }
 
