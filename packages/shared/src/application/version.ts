@@ -54,13 +54,13 @@ export const VERSION_APPLICATION: VersionApplication = {
   // l'ancienne appli ne peut pas installer cette appli (autre identifiant) et ne lit pas ce bloc. APK hébergée sur R2 (62 Mio > 25 Mio autorisés dans le Worker du site).
   // Plan : docs/plans/2026-11-11-nouvelle-identite-android.md.
   mobile: {
-    code: 132,
-    nom: "3.1.29",
-    notes: "Recherche plus intelligente : si votre plat manque, Speedfood vous propose des plats proches (foufou, tô, placali pour un foutou) et montre côte à côte le plat demandé et l'offre la plus proche. Nouvelle rubrique « Pour vous » selon vos commandes, réglable dans vos préférences.",
+    code: 133,
+    nom: "3.1.30",
+    notes: "Suggestions qui s'améliorent : l'ordre des familles « Envie de… » et des découvertes de « Pour vous » s'ajuste selon ce que les clients choisissent vraiment, à partir de compteurs anonymes. Rien n'est envoyé si vous coupez les suggestions personnalisées dans vos préférences.",
     obligatoire: false,
-    apkSha256: "36d6dd8905425aa102dc01f1b04c9f6b2e864a8b56f0868a3089b6e3584686dc",
-    apkTaille: 40172177,
+    apkSha256: "6c4f30e5f2401c1353422bf493291a10cff94461274a55be0e2edeeb837ef6b3",
+    apkTaille: 40188561,
     apkChemin: "/speedfood-mobile.apk",
-    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.29.apk",
+    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.30.apk",
   },
 };
