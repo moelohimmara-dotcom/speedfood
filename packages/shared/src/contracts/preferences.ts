@@ -1,3 +1,4 @@
+import type { CommandeProfil } from "../menu/profil-gouts.ts";
 import { IDS_ALLERGENES, REGIMES, estAllergene, type Allergene, type HabitudesClient, type NiveauPiment, type ProfilClient, type Regime } from "../menu/classement-personnalise.ts";
 
 /**
@@ -32,6 +33,10 @@ export interface PreferencesAEcrire {
 export interface HabitudesClientPublic extends HabitudesClient {
   /** Nombre de commandes lues pour établir ces habitudes (0 : aucun historique). */
   commandes: number;
+  /** Lot 2 de la recherche (01/12/2026) : commandes récentes DATÉES, pour calculer sur le téléphone le même profil de goûts que le site. Absent d'une ancienne API. */
+  commandesRecentes?: CommandeProfil[];
+  /** Interrupteur « Suggestions personnalisées » du compte ; `false` : habitudes vides, aucune suggestion personnelle. Absent : activé. */
+  suggestionsPersonnalisees?: boolean;
 }
 
 export const CLES_PREFERENCES = ["allergies", "regimes", "cuisinesPreferees", "piment", "budgetMaxGnf", "notes", "evitements", "consentementSante"] as const;

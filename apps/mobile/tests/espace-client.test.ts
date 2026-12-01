@@ -11,7 +11,7 @@ const espace={ok:true,profil:{pseudo:'Piment Malin 42',avatar:'burger',modePrefe
  favoris:[{restaurantId:id,nom:'Chez Awa',ouvert:true}],avis:[{id:'x',note:5}],secret:'ne-pas-garder'};
 test('espace complet : profil, adresses et favoris lus ; champs inconnus ignorés',()=>{
  const e=lireEspaceComplet(espace);
- assert.deepEqual(e.profil,{pseudo:'Piment Malin 42',avatar:'burger',modePrefere:'livraison',notificationsCommande:true});
+ assert.deepEqual(e.profil,{pseudo:'Piment Malin 42',avatar:'burger',modePrefere:'livraison',notificationsCommande:true,suggestionsPersonnalisees:true});
  assert.equal(e.adresses.length,2);assert.equal(e.adresses[0].parDefaut,true);
  assert.deepEqual(e.favoris,[{restaurantId:id,nom:'Chez Awa',ouvert:true}]);
  assert.equal(JSON.stringify(e).includes('ne-pas-garder'),false);

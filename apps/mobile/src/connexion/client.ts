@@ -460,6 +460,7 @@ export function creerAuth(fetcher: typeof fetch = fetch, delaiCommandeMs = 20000
       if (champs.avatar !== undefined) corps.avatar = champs.avatar;
       if (champs.modePrefere !== undefined) corps.modePrefere = champs.modePrefere;
       if (champs.notificationsCommande !== undefined) corps.notificationsCommande = champs.notificationsCommande;
+      if (champs.suggestionsPersonnalisees !== undefined) corps.suggestionsPersonnalisees = champs.suggestionsPersonnalisees;
       return ecritureEspace(accessToken, 'profil', corps);
     },
     /** Carnet d'adresses (B10) : ajouter, supprimer ou définir la principale. Règles vérifiées avant le réseau. */

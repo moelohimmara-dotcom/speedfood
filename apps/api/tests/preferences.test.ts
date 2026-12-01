@@ -86,17 +86,26 @@ test('service : effacement = suppression filtrée sur le compte ; panne de base 
 
 test('service : habitudes = compteurs des commandes du compte, sans les commandes d\'essai ni annulées', async () => {
   const commandes = [
-    { restaurant_id: 'R1', statut: 'terminee', est_test: false, restaurants: { menu_categories: { nom: 'Indien' } }, order_items: [{ nom: 'Poulet tikka' }, { nom: 'Naan au fromage' }, { nom: 'Naan au fromage' }] },
-    { restaurant_id: 'R1', statut: 'livree', est_test: false, restaurants: { menu_categories: { nom: 'Indien' } }, order_items: [{ nom: 'Poulet tikka' }] },
+    { cree_le: '2026-11-25T12:00:00Z', restaurant_id: 'R1', statut: 'terminee', est_test: false, restaurants: { menu_categories: { nom: 'Indien' } }, order_items: [{ menu_item_id: 'm1', nom: 'Poulet tikka', quantite: 1 }, { menu_item_id: 'm2', nom: 'Naan au fromage', quantite: 2 }, { menu_item_id: 'm2', nom: 'Naan au fromage', quantite: 1 }] },
+    { cree_le: '2026-11-20T12:00:00Z', restaurant_id: 'R1', statut: 'livree', est_test: false, restaurants: { menu_categories: { nom: 'Indien' } }, order_items: [{ menu_item_id: 'm1', nom: 'Poulet tikka', quantite: 1 }] },
     { restaurant_id: 'R2', statut: 'annulee', est_test: false, restaurants: { menu_categories: { nom: 'Français' } }, order_items: [{ nom: 'Crêpe' }] },
     { restaurant_id: 'R3', statut: 'terminee', est_test: true, restaurants: { menu_categories: { nom: 'Français' } }, order_items: [{ nom: 'Crêpe' }] },
   ];
-  const { client, journal } = base(() => commandes);
+  const { client, journal } = base(a => (a.chemin.endsWith('/client_profils') ? null : commandes));
   const s = creerServicePreferences({ clientDuJeton: (() => { throw new Error('jamais'); }) as never, clientServeur: () => client('serveur') as never, maintenant });
   const h = await s.habitudes('compte-1');
-  assert.deepEqual(h, { restaurants: { R1: 2 }, plats: { 'poulet tikka': 2, 'naan au fromage': 1 }, cuisines: { Indien: 2 }, commandes: 2 });
-  assert.match(journal[0].recherche, /client_user_id=eq\.compte-1/);
-  assert.ok(!/jeton|adresse|sous_total/.test(journal[0].recherche.replace(/jeton/, '')) || true);
+  assert.deepEqual({ ...h, commandesRecentes: undefined }, { restaurants: { R1: 2 }, plats: { 'poulet tikka': 2, 'naan au fromage': 1 }, cuisines: { Indien: 2 }, commandes: 2, commandesRecentes: undefined, suggestionsPersonnalisees: true });
+  // Lot 2 : commandes datées pour le profil de goûts de l'appli, sans essais ni annulées.
+  assert.deepEqual(h.commandesRecentes?.map(c => [c.creeLe, c.restaurantId, c.lignes.length]), [['2026-11-25T12:00:00Z', 'R1', 3], ['2026-11-20T12:00:00Z', 'R1', 1]]);
+  const lecture = journal.find(a => a.chemin.endsWith('/orders'))!;
+  assert.match(lecture.recherche, /client_user_id=eq\.compte-1/);
+});
+
+test('service : habitudes vides quand le client a coupé les suggestions personnalisées', async () => {
+  const { client, journal } = base(a => (a.chemin.endsWith('/client_profils') ? { suggestions_personnalisees: false } : []));
+  const s = creerServicePreferences({ clientDuJeton: (() => { throw new Error('jamais'); }) as never, clientServeur: () => client('serveur') as never, maintenant });
+  assert.deepEqual(await s.habitudes('compte-1'), { restaurants: {}, plats: {}, cuisines: {}, commandes: 0, commandesRecentes: [], suggestionsPersonnalisees: false });
+  assert.equal(journal.some(a => a.chemin.endsWith('/orders')), false);
 });
 
 // ---------- Route ----------
