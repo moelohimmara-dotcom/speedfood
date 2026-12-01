@@ -14,6 +14,49 @@ export interface StatBras {
   touches: number;
 }
 
+/** Rubriques mesurées (site et appli) : toute autre valeur est refusée par les routes et par la base. */
+export const RUBRIQUES_MESUREES = ["familles", "pour_vous_preferes", "pour_vous_decouvertes", "recherche", "souvent_ensemble"] as const;
+export type RubriqueMesuree = (typeof RUBRIQUES_MESUREES)[number];
+/** Rubriques dont l'ordre est exploré (bandit) : leurs statistiques sont servies à l'appli. */
+export const RUBRIQUES_EXPLOREES = ["familles", "pour_vous_decouvertes"] as const satisfies readonly RubriqueMesuree[];
+export interface LigneMesure { rubrique: RubriqueMesuree; bras: string; evenement: "affiche" | "touche" }
+/** Lignes au plus par envoi (même borne que la fonction de la base). */
+export const MAX_LIGNES_MESURE = 40;
+
+/** Valide un lot de compteurs anonymes : 1 à 40 lignes, rubriques connues, bras courts en minuscules. Sinon `null` (tout le lot est refusé). */
+export function validerLot(brut: unknown): LigneMesure[] | null {
+  if (!Array.isArray(brut) || brut.length === 0 || brut.length > MAX_LIGNES_MESURE) return null;
+  const lignes: LigneMesure[] = [];
+  for (const x of brut) {
+    if (typeof x !== "object" || x === null) return null;
+    const o = x as Record<string, unknown>;
+    if (!(RUBRIQUES_MESUREES as readonly unknown[]).includes(o.rubrique)) return null;
+    if (typeof o.bras !== "string" || !/^[a-z0-9_-]{1,40}$/.test(o.bras)) return null;
+    if (o.evenement !== "affiche" && o.evenement !== "touche") return null;
+    lignes.push({ rubrique: o.rubrique as RubriqueMesuree, bras: o.bras, evenement: o.evenement });
+  }
+  return lignes;
+}
+
+/** Statistiques servies à l'appli : `{ rubriques: { familles: { "riz-sauce": { affiches, touches } } } }`. Toute valeur invalide est ignorée (ordre d'origine). */
+export function lireStatsServies(brut: unknown): Map<string, Map<string, StatBras>> {
+  const res = new Map<string, Map<string, StatBras>>();
+  const rubriques = typeof brut === "object" && brut !== null ? (brut as { rubriques?: unknown }).rubriques : null;
+  if (typeof rubriques !== "object" || rubriques === null) return res;
+  for (const r of RUBRIQUES_EXPLOREES) {
+    const brasBruts = (rubriques as Record<string, unknown>)[r];
+    if (typeof brasBruts !== "object" || brasBruts === null) continue;
+    const m = new Map<string, StatBras>();
+    for (const [bras, s] of Object.entries(brasBruts as Record<string, unknown>).slice(0, 200)) {
+      const o = s as { affiches?: unknown; touches?: unknown } | null;
+      if (!/^[a-z0-9_-]{1,40}$/.test(bras) || !o || typeof o.affiches !== "number" || typeof o.touches !== "number" || !Number.isFinite(o.affiches) || !Number.isFinite(o.touches)) continue;
+      m.set(bras, { affiches: Math.max(0, o.affiches), touches: Math.max(0, o.touches) });
+    }
+    res.set(r, m);
+  }
+  return res;
+}
+
 /** Affichages totaux (tous bras d'une rubrique, 30 derniers jours) en dessous desquels l'ordre d'origine est gardé. */
 export const SEUIL_ACTIVATION = 300;
 /** Commandes communes minimales pour montrer « souvent commandés ensemble ». */

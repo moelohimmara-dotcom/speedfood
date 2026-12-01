@@ -28,6 +28,7 @@ import { CarteRestaurantAccueil } from './CarteRestaurantAccueil';
 import { RECHERCHE_LONGUEUR_MAX, saisieRechercheSure } from '../../../../packages/shared/src/commande/regles-commande.ts';
 import { BUDGETS_GNF, ETAT_OFFRES_INITIAL, ResultatsBudget, ResultatsOffres, catalogueDepuisIndex, repereDepuisZone, type EtatOffres } from './ResultatsOffres';
 import { FamillesAccueil, PourVousAccueil } from './PourVousAccueil';
+import { useViderMesuresEnArrierePlan } from './useMesure';
 import { useRechercheArticles } from './useRechercheArticles';
 import { usePersonnalisation } from './usePersonnalisation';
 import { personnaliser } from './recherche-perso';
@@ -102,6 +103,8 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
   const [menu, setMenu] = useState<PageMenu | null>(null);
   // Heure de Conakry relue chaque minute et au retour au premier plan (en-tête, horaires, motif « Commandable dès… »).
   const maintenant = useMaintenant();
+  // Lot 3 : les compteurs anonymes en attente partent quand l'appli passe en arrière-plan.
+  useViderMesuresEnArrierePlan();
   const [lectureLe, setLectureLe] = useState<string | null>(null);
   const [ageHorsLigne, setAgeHorsLigne] = useState<number | null>(null);
   const [charge, setCharge] = useState(false);
