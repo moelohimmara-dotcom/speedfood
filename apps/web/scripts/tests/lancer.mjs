@@ -33,6 +33,7 @@ copier("scripts/tests/recherche-articles.test.mts");
 copier("src/lib/menu/types-plats.ts");
 copier("src/lib/auth/redirection.ts");
 copier("scripts/tests/decouverte.test.mts");
+copier("src/components/recherche/retour-resultats.ts");
 copier("scripts/tests/sf-site.test.mts");
 copier("src/lib/auth/session-indisponible.ts");
 copier("scripts/tests/consoles-adm.test.mts");

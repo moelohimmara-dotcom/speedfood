@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { ChoixQuartierRecherche } from "./ChoixQuartierRecherche";
+import { MemoireResultats } from "@/components/recherche/MemoireResultats";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { lireCatalogueOffres, repereDuQuartier } from "@/lib/decouverte/offres";
@@ -93,6 +94,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
 
   return (
     <main className="recherche-offres">
+      <MemoireResultats />
       <form action="/recherche" method="GET" role="search" className="recherche-offres-form">
         <label htmlFor="recherche-q" className="recherche-offres-titre">Qu&apos;est-ce que vous cherchez ?</label>
         <div className="recherche-offres-ligne">

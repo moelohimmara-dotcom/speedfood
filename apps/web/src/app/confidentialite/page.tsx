@@ -37,13 +37,59 @@ export default async function ConfidentialitePage() {
         simplement, ce qui se passe avec vos informations.
       </p>
 
-      <h2>Ce que nous demandons</h2>
+      {/* SF-12 (registre du 30/11/2026) : sommaire, pour aller droit à la partie cherchée. */}
+      <nav aria-label="Sommaire" className="confidentialite-sommaire">
+        <p className="confidentialite-sommaire-titre">Sommaire</p>
+        <ol>
+          <li>
+            <a href="#conf-1">Ce que nous demandons</a>
+          </li>
+          <li>
+            <a href="#conf-2">Votre position (facultatif)</a>
+          </li>
+          <li>
+            <a href="#conf-3">Votre position pour une livraison (facultatif)</a>
+          </li>
+          <li>
+            <a href="#conf-4">Si vous êtes livreur : votre position</a>
+          </li>
+          <li>
+            <a href="#conf-5">Liste d&apos;attente d&apos;une zone (facultatif)</a>
+          </li>
+          <li>
+            <a href="#conf-6">Pourquoi</a>
+          </li>
+          <li>
+            <a href="#conf-7">Qui peut les voir</a>
+          </li>
+          <li>
+            <a href="#conf-8">Si vous créez un compte (facultatif)</a>
+          </li>
+          <li>
+            <a href="#conf-9">Paiement</a>
+          </li>
+          <li>
+            <a href="#conf-10">Combien de temps</a>
+          </li>
+          <li>
+            <a href="#conf-11">Vos droits</a>
+          </li>
+          <li>
+            <a href="#conf-12">Où elles sont stockées</a>
+          </li>
+          <li>
+            <a href="#conf-13">Responsable</a>
+          </li>
+        </ol>
+      </nav>
+
+      <h2 id="conf-1">Ce que nous demandons</h2>
       <p>
         Pour envoyer une demande, nous vous demandons votre nom et votre numéro de téléphone, et votre adresse seulement si
         vous demandez une livraison. Rien d&apos;autre. Vous n&apos;avez pas besoin de créer de compte.
       </p>
 
-      <h2>Votre position (facultatif)</h2>
+      <h2 id="conf-2">Votre position (facultatif)</h2>
       <p>
         Le bouton « Utiliser ma position » de l&apos;accueil ne s&apos;active que si vous cliquez dessus et acceptez que votre appareil
         la partage. Elle sert uniquement à retrouver votre commune ou votre quartier : elle est arrondie (environ 100 mètres),
@@ -51,7 +97,7 @@ export default async function ConfidentialitePage() {
         l&apos;enregistre pas. Vous pouvez toujours choisir votre zone à la main.
       </p>
 
-      <h2>Votre position pour une livraison (facultatif)</h2>
+      <h2 id="conf-3">Votre position pour une livraison (facultatif)</h2>
       <p>
         Quand vous commandez en livraison, vous pouvez partager votre position avec « Utiliser ma position » pour indiquer où vous livrer. Elle n&apos;est
         envoyée qu&apos;après votre clic et l&apos;accord de votre appareil, pour cette commande seulement. Elle est alors arrondie (environ 10 mètres) et
@@ -59,7 +105,7 @@ export default async function ConfidentialitePage() {
         livreur la voient pour vous trouver. Vous pouvez toujours choisir votre quartier à la place.
       </p>
 
-      <h2>Si vous êtes livreur : votre position</h2>
+      <h2 id="conf-4">Si vous êtes livreur : votre position</h2>
       <p>
         Si vous êtes livreur, Speedfood collecte votre position précise (GPS) seulement quand vous êtes en ligne. Cette
         position sert à vous proposer les courses proches de vous et à permettre au client de suivre sa livraison en cours.
@@ -72,7 +118,7 @@ export default async function ConfidentialitePage() {
         traiter un litige.
       </p>
 
-      <h2>Liste d&apos;attente d&apos;une zone (facultatif)</h2>
+      <h2 id="conf-5">Liste d&apos;attente d&apos;une zone (facultatif)</h2>
       <p>
         Si aucun restaurant n&apos;est encore référencé dans votre zone, vous pouvez laisser votre e-mail ou votre numéro pour être
         prévenu(e) une seule fois à l&apos;ouverture d&apos;un restaurant. Vous cochez une case de consentement avant l&apos;envoi. Votre
@@ -80,20 +126,20 @@ export default async function ConfidentialitePage() {
         zone l&apos;est), jamais partagé ni vendu. Pour le retirer, écrivez à {CONTACT}.
       </p>
 
-      <h2>Pourquoi</h2>
+      <h2 id="conf-6">Pourquoi</h2>
       <p>
         Uniquement pour que le restaurant puisse traiter votre commande et vous joindre. Nous ne vous envoyons pas de
         publicité et nous ne vendons pas vos informations.
       </p>
 
-      <h2>Qui peut les voir</h2>
+      <h2 id="conf-7">Qui peut les voir</h2>
       <p>
         Le restaurant que vous avez choisi, pour votre commande. L&apos;équipe Speedfood ne voit votre téléphone et votre adresse
         que si une aide est nécessaire, avec un motif obligatoire qui est enregistré. Votre lien de suivi est secret : ne le
         partagez pas.
       </p>
 
-      <h2>Si vous créez un compte (facultatif)</h2>
+      <h2 id="conf-8">Si vous créez un compte (facultatif)</h2>
       <p>
         Vous pouvez créer un compte avec Facebook ou avec Google. Facebook ou Google nous transmet votre nom et votre adresse e-mail, jamais vos amis,
         vos contacts, vos publications, vos pages ni vos messages. Speedfood garde l&apos;identifiant de votre compte, votre pseudo et l&apos;avatar que vous avez
@@ -109,16 +155,16 @@ export default async function ConfidentialitePage() {
         effacées si vous supprimez votre compte. Votre adresse n&apos;est transmise à un restaurant que pour une livraison.
       </p>
 
-      <h2>Paiement</h2>
+      <h2 id="conf-9">Paiement</h2>
       <p>Speedfood ne reçoit aucun paiement. Vous réglez directement avec le restaurant.</p>
 
-      <h2>Combien de temps</h2>
+      <h2 id="conf-10">Combien de temps</h2>
       <p>
         Votre nom, votre téléphone et votre adresse sont effacés de nos systèmes <strong>{duree} jours</strong> après la fin de
         votre commande. Les montants et les plats restent, sans vous identifier.
       </p>
 
-      <h2>Vos droits</h2>
+      <h2 id="conf-11">Vos droits</h2>
       <p>
         Vous pouvez demander à voir, corriger ou effacer vos informations, à tout moment, en écrivant à{" "}
         {/* Lien en pleine phrase : la marge verticale n'agrandit pas la ligne, mais porte la
@@ -129,7 +175,7 @@ export default async function ConfidentialitePage() {
         . Nous répondons sous 30 jours. Pour aller plus vite, indiquez la référence de votre commande (de la forme SF-XXXXX).
       </p>
 
-      <h2>Où elles sont stockées</h2>
+      <h2 id="conf-12">Où elles sont stockées</h2>
       <p>
         Dans un service d&apos;hébergement situé en Irlande (Supabase) et servies par Cloudflare. Ces prestataires peuvent voir des
         informations techniques de connexion (comme l&apos;adresse IP) selon leurs propres règles ; Speedfood ne les conserve pas.
@@ -137,7 +183,7 @@ export default async function ConfidentialitePage() {
         (Turnstile).
       </p>
 
-      <h2>Responsable</h2>
+      <h2 id="conf-13">Responsable</h2>
       <p>
         {RESPONSABLE}. Dernière mise à jour : {DERNIERE_MISE_A_JOUR}.
       </p>

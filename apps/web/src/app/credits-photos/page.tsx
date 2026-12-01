@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { origineDuSite } from "@/lib/partage/origine";
 import { BIBLIOTHEQUE_PHOTOS } from "@/lib/menu/bibliotheque-photos";
+import { FiltreListe } from "@/components/site/FiltreListe";
 import { construireCredits } from "@/lib/menu/credits-photos";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -36,7 +37,9 @@ export default function CreditsPhotosPage() {
         </p>
       </div>
 
-      <div className="conditions-corps">
+      {/* SF-12 (registre du 30/11/2026) : chercher un plat, un auteur ou une source parmi les crédits. */}
+      <FiltreListe conteneurId="credits-liste" libelle="Chercher dans les crédits" exemple="Un plat, un auteur, une banque d'images…" />
+      <div className="conditions-corps" id="credits-liste">
         <section id="creative-commons" aria-labelledby="c-cc" className="pub-carte pub-carte-pad">
           <h2 id="c-cc" className="pub-titre pub-h3-page">Photos sous licence Creative Commons ({credits.obligatoires.length})</h2>
           <p>

@@ -37,8 +37,8 @@ const PRO = "Accueil : bande restaurateurs";
 
 export const EMPLACEMENTS = [
   // --- Haut de page ---
-  { cle: "accueil.hero.titre", groupe: HAUT, libelle: "Titre de la page (h1)", defaut: "Les restaurants de votre localité, sur Speedfood.", max: 120 },
-  { cle: "accueil.hero.recherche_libelle", groupe: HAUT, libelle: "Recherche de localité : intitulé du champ", defaut: "Où souhaitez-vous commander ?", max: 60 },
+  { cle: "accueil.hero.titre", groupe: HAUT, libelle: "Titre de la page (h1)", defaut: "Trouvez le plat qui vous fait envie, partout en Guinée.", max: 120 },
+  { cle: "accueil.hero.recherche_libelle", groupe: HAUT, libelle: "Recherche de localité : intitulé du champ", defaut: "Ou parcourez les restaurants d'une localité", max: 60 },
   {
     cle: "accueil.hero.recherche_placeholder",
     groupe: HAUT,

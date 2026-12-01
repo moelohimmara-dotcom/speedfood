@@ -27,6 +27,7 @@ import { obtenirParametresApplication } from "@/lib/parametres/lire";
 import { fonctionnaliteActive } from "@/lib/fonctionnalites/lire";
 import { lireDisponibiliteReservation } from "@/lib/reservation/api-serveur";
 import { BlocReservation } from "./BlocReservation";
+import { RetourResultats } from "@/components/recherche/RetourResultats";
 import {
   ancienneteLisible,
   estCommandable,
@@ -292,7 +293,9 @@ export default async function FicheRestaurantPage({
         // Échappe `<` pour qu'un nom de restaurant ne puisse pas fermer la balise script.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(donneesStructurees).replace(/</g, "\\u003c") }}
       />
-      <LienRetour href="/restaurants">Retour aux restaurants</LienRetour>
+      <RetourResultats restaurantId={restaurant.id}>
+        <LienRetour href="/restaurants">Retour aux restaurants</LienRetour>
+      </RetourResultats>
       <MemoireTable restaurantId={restaurant.id} accepteSurPlace={restaurant.accepte_sur_place && (await fonctionnaliteActive("commande_a_table"))} />
 
       <BanniereRestaurant
