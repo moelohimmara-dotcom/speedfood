@@ -31,6 +31,8 @@ interface RestaurantCardProps {
   logoIllustration?: ModeleIllustration | null;
   /** Réputation (note publique à partir de 5 avis, pastilles). Absente : rien n'est affiché. */
   reputation?: { moyenne: number | null; total: number; pastilles: Pastille[] };
+  /** Livraison vers la zone choisie (« Livre à Ratoma · 10 000 GNF »), seulement ce que le restaurant a déclaré ; `null` : rien n'est affirmé. */
+  livraison?: string | null;
 }
 
 /**
@@ -60,6 +62,7 @@ export function RestaurantCard({
   couvertureIllustration,
   logoIllustration,
   reputation,
+  livraison = null,
 }: RestaurantCardProps) {
   const famille = familleDepuisCategorie(categorie);
   const couverture = couvertureIllustration ?? illustrationCouverture(famille);
@@ -99,6 +102,7 @@ export function RestaurantCard({
             <span className="pastille-categorie" style={{ background: couleurCategorie }} aria-hidden="true" />
             {categorie} · {quartier}
           </p>
+          {livraison ? <p className="pub-carte-livraison">{livraison}</p> : null}
           {reputation ? <NoteResume moyenne={reputation.moyenne} total={reputation.total} pastilles={reputation.pastilles} /> : null}
           <Badge ton={libelleEtat.ton} className={libelleEtat.ton === "succes" ? "boucle" : ""} suppressHydrationWarning>
             {libelleEtat.texte}

@@ -1,6 +1,37 @@
 import { creerClientPublic } from "@/lib/db/public";
-import type { CibleLivraison, LigneZoneDesservie } from "@/lib/site/livraison";
-import type { ZoneChoisie, ZoneCommune } from "@/lib/site/zones";
+import { fonctionnaliteActive } from "@/lib/fonctionnalites/lire";
+import { libelleLivraison, statutLivraison, type CibleLivraison, type LigneZoneDesservie } from "@/lib/site/livraison";
+import { lireHierarchieZones, resoudreZone, type ZoneChoisie, type ZoneCommune } from "@/lib/site/zones";
+
+/**
+ * SF-09 (01/12/2026) : « Livre à … » sur les cartes du catalogue `/restaurants`, avec la même règle et la même phrase que l'accueil.
+ * Zone désignée par le catalogue : `?quartier=` (identifiant du quartier) ou `?commune=` (nom d'adresse). Une préfecture, une région,
+ * une zone inconnue ou l'interrupteur « zones_livraison » coupé : rien n'est affirmé (table vide).
+ */
+export async function libellesLivraisonCatalogue(choix: { quartierId?: string; communeSlug?: string }, restaurantIds: string[]): Promise<Map<string, string>> {
+  const libelles = new Map<string, string>();
+  if (restaurantIds.length === 0 || (!choix.quartierId && !choix.communeSlug)) return libelles;
+  const [active, hierarchie] = await Promise.all([fonctionnaliteActive("zones_livraison"), lireHierarchieZones()]);
+  if (!active) return libelles;
+  const zones = hierarchie.flatMap((r) => r.prefectures.flatMap((p) => p.communes));
+  let zone: ZoneChoisie | null = null;
+  if (choix.quartierId) {
+    const commune = zones.find((c) => c.quartiers.some((q) => q.id === choix.quartierId));
+    const q = commune?.quartiers.find((x) => x.id === choix.quartierId);
+    if (commune && q) zone = { niveau: "quartier", id: q.id, nom: q.nom, slug: q.slug, communeNom: commune.nom, villeNom: commune.villeNom, prefectureNom: commune.prefectureNom, regionNom: commune.regionNom };
+  } else if (choix.communeSlug) {
+    zone = resoudreZone({ commune: choix.communeSlug }, hierarchie);
+  }
+  const cible = zone ? cibleDeZone(zone, zones) : null;
+  if (!zone || !cible) return libelles;
+  const lignes = await lireLivraisonDesRestaurants(restaurantIds);
+  const quartierVersCommune = communesDesQuartiers(zones);
+  for (const id of restaurantIds) {
+    const texte = libelleLivraison(statutLivraison(lignes.get(id) ?? [], cible, quartierVersCommune), zone.nom);
+    if (texte) libelles.set(id, texte);
+  }
+  return libelles;
+}
 
 /**
  * Lecture publique des zones desservies (la RLS ne renvoie que celles des restaurants publiés). Une erreur de lecture donne une
