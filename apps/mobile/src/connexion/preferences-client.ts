@@ -1,4 +1,5 @@
 import { ORIGINE_CATALOGUE } from '../catalogue/client.ts';
+import type { CommandeProfil } from '../../../../packages/shared/src/menu/profil-gouts.ts';
 import type { HabitudesClientPublic, PreferencesAEcrire, PreferencesClientPublic } from '../../../../packages/shared/src/contracts/preferences.ts';
 import { ALLERGENES, REGIMES, estAllergene, type Allergene, type NiveauPiment, type Regime } from '../../../../packages/shared/src/menu/classement-personnalise.ts';
 
@@ -44,7 +45,21 @@ function compteur(v: unknown): Record<string, number> {
 export function validerHabitudes(v: unknown): HabitudesClientPublic {
   const o = objet(v);
   if (typeof o.commandes !== 'number' || !Number.isSafeInteger(o.commandes) || o.commandes < 0) throw new Error('illisible');
-  return { restaurants: compteur(o.restaurants), plats: compteur(o.plats), cuisines: compteur(o.cuisines), commandes: o.commandes };
+  // Lot 2 (01/12/2026) : commandes datées pour le profil de goûts (facultatives, bornées) et interrupteur du compte. Une ligne illisible est ignorée, jamais fatale.
+  const recentes: CommandeProfil[] = [];
+  if (Array.isArray(o.commandesRecentes)) for (const x of o.commandesRecentes.slice(0, 50)) {
+    if (typeof x !== 'object' || x === null) continue;
+    const c = x as Record<string, unknown>;
+    if (typeof c.creeLe !== 'string' || Number.isNaN(Date.parse(c.creeLe)) || typeof c.restaurantId !== 'string' || !Array.isArray(c.lignes)) continue;
+    const lignes = c.lignes.slice(0, 30).flatMap(l => {
+      if (typeof l !== 'object' || l === null) return [];
+      const m = l as Record<string, unknown>;
+      if (typeof m.nom !== 'string' || typeof m.quantite !== 'number') return [];
+      return [{ menuItemId: typeof m.menuItemId === 'string' ? m.menuItemId : null, nom: m.nom.slice(0, 200), quantite: m.quantite }];
+    });
+    recentes.push({ creeLe: c.creeLe, restaurantId: c.restaurantId.slice(0, 80), lignes });
+  }
+  return { restaurants: compteur(o.restaurants), plats: compteur(o.plats), cuisines: compteur(o.cuisines), commandes: o.commandes, commandesRecentes: recentes, suggestionsPersonnalisees: o.suggestionsPersonnalisees !== false };
 }
 
 async function appeler(acces: string, methode: 'GET' | 'PUT' | 'DELETE', chemin: string, corps: object | undefined, fetcher: typeof fetch): Promise<unknown> {

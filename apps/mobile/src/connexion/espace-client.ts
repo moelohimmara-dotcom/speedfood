@@ -14,7 +14,7 @@ export const ADRESSES_MAX = 5;
 export const FAVORIS_MAX = 100;
 export const emojiAvatarClient = (cle: string | null | undefined): string => AVATARS_CLIENT.find(a => a.cle === cle)?.emoji ?? '🍽️';
 
-export interface ProfilClient { pseudo: string; avatar: string; modePrefere: string | null; notificationsCommande: boolean }
+export interface ProfilClient { pseudo: string; avatar: string; modePrefere: string | null; notificationsCommande: boolean; /** Lot 2 : suggestions personnalisées (absent d'une ancienne API : activées). */ suggestionsPersonnalisees: boolean }
 export interface AdresseClient { id: string; libelle: string; adresse: string; parDefaut: boolean }
 export interface FavoriClient { restaurantId: string; nom: string; ouvert: boolean }
 /** Avis laissé sur un restaurant (parité Kotlin, tranche 10.5). `commentaire` est déjà vidé par le serveur quand la modération l'a masqué. */
@@ -50,7 +50,7 @@ export function lireEspaceComplet(v: Record<string, unknown>): EspaceComplet {
     const p = objet(v.profil);
     if (!estAvatar(p.avatar)) return invalide();
     if (p.modePrefere !== null && p.modePrefere !== undefined && !estMode(p.modePrefere)) return invalide();
-    profil = { pseudo: texte(p.pseudo, 60), avatar: p.avatar, modePrefere: (p.modePrefere ?? null) as string | null, notificationsCommande: booleen(p.notificationsCommande) };
+    profil = { pseudo: texte(p.pseudo, 60), avatar: p.avatar, modePrefere: (p.modePrefere ?? null) as string | null, notificationsCommande: booleen(p.notificationsCommande), suggestionsPersonnalisees: p.suggestionsPersonnalisees !== false };
   }
   if (!Array.isArray(v.adresses) || v.adresses.length > ADRESSES_MAX || !Array.isArray(v.favoris) || v.favoris.length > FAVORIS_MAX) return invalide();
   const adresses = v.adresses.map(x => { const o = objet(x); if (!estUuid(o.id)) return invalide(); return { id: o.id, libelle: texte(o.libelle, 60), adresse: texte(o.adresse, 400), parDefaut: booleen(o.parDefaut) }; });
@@ -87,13 +87,14 @@ export function validerAdresse(libelleBrut: string, adresseBrute: string): { ok:
 }
 
 /** Champs de profil à modifier : seuls ceux fournis changent (comme le serveur). */
-export interface ChampsProfil { pseudo?: string; avatar?: string; modePrefere?: string | null; notificationsCommande?: boolean }
+export interface ChampsProfil { pseudo?: string; avatar?: string; modePrefere?: string | null; notificationsCommande?: boolean; suggestionsPersonnalisees?: boolean }
 export function verifierProfil(c: ChampsProfil): string | null {
-  if (c.pseudo === undefined && c.avatar === undefined && c.modePrefere === undefined && c.notificationsCommande === undefined) return 'Aucune modification à enregistrer.';
+  if (c.pseudo === undefined && c.avatar === undefined && c.modePrefere === undefined && c.notificationsCommande === undefined && c.suggestionsPersonnalisees === undefined) return 'Aucune modification à enregistrer.';
   if (c.pseudo !== undefined) { const v = validerPseudo(c.pseudo); if (!v.ok) return v.erreur; }
   if (c.avatar !== undefined && !estAvatar(c.avatar)) return 'Choisissez un avatar dans la liste.';
   if (c.modePrefere !== undefined && c.modePrefere !== null && !estMode(c.modePrefere)) return 'Mode de commande inconnu.';
   if (c.notificationsCommande !== undefined && typeof c.notificationsCommande !== 'boolean') return 'Réglage invalide.';
+  if (c.suggestionsPersonnalisees !== undefined && typeof c.suggestionsPersonnalisees !== 'boolean') return 'Réglage invalide.';
   return null;
 }
 

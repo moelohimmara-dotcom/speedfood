@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { RestaurantIndexPublic } from '../../../../packages/shared/src/contracts/catalogue.ts';
-import { chercherOffres, titreOffres, libelleDistance, messageFiltreVide, offresBudget, phraseBudget, preparerCatalogueOffres, type FiltreOffres, type FiltresOffres, type Offre, type Point, type RepereLivraison, type TriOffres } from '../../../../packages/shared/src/menu/offres-recherche.ts';
+import { chercherOffres, titreOffres, libelleDistance, messageFiltreVide, offresBudget, phraseBudget, preparerCatalogueOffres, teteCoteACote, messagePlatAbsent, distinctionsOffres, type FiltreOffres, type FiltresOffres, type Offre, type Point, type RepereLivraison, type TriOffres } from '../../../../packages/shared/src/menu/offres-recherche.ts';
+import type { ProfilGouts } from '../../../../packages/shared/src/menu/profil-gouts.ts';
 import { Bouton } from '../design/Composants';
 import { BUDGETS_PROPOSES_GNF, SEUIL_LIVRAISON_INCLUSE_GNF } from '../../../../packages/shared/src/commande/regles-commande.ts';
 import { polices } from '../design/tokens';
@@ -42,8 +43,10 @@ export function catalogueDepuisIndex(index: IndexRecherche) {
  * dans TOUT le catalogue. Tri (pertinence, prix, distance) et filtres (ouvert, livre dans mon quartier, à emporter, budget) ; un filtre qui vide la liste
  * se retire seul par « Voir toutes les offres ». Les alertes d'allergies de la personnalisation restent sur chaque plat ; les plats écartés pour allergie ne sont pas proposés.
  */
-export function ResultatsOffres({ etatIndex, index, saisie, perso, ecartes, repere, position, etat, changer, ouvrir, situer }: {
+export function ResultatsOffres({ etatIndex, index, saisie, perso, gouts = null, ecartes, repere, position, etat, changer, ouvrir, situer }: {
   etatIndex: EtatRecherche; index: IndexRecherche | null; saisie: string;
+  /** Lot 2 : profil de goûts du compte (ordre à pertinence égale, « Déjà commandé ») ; `null` sans personnalisation. */
+  gouts?: ProfilGouts | null;
   /** Résultat personnalisé (alertes par plat) ; `null` sans personnalisation. */
   perso: ResultatRecherche | null;
   /** Plats écartés par la personnalisation (allergie déclarée) : jamais proposés. */
@@ -54,7 +57,7 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, ecartes, repe
   situer(): void;
 }) { const s = useSTheme(); const c = useCouleurs();
   const catalogue = useMemo(() => (index ? catalogueDepuisIndex(index) : null), [index]);
-  const resultat = useMemo(() => (catalogue ? chercherOffres(saisie, catalogue, { tri: etat.tri, filtres: etat.filtres, repere, origine: position }) : null), [catalogue, saisie, etat.tri, etat.filtres, repere, position]);
+  const resultat = useMemo(() => (catalogue ? chercherOffres(saisie, catalogue, { tri: etat.tri, filtres: etat.filtres, repere, origine: position, profil: gouts }) : null), [catalogue, saisie, etat.tri, etat.filtres, repere, position, gouts]);
   // Personnalisation : alertes par plat, et plats écartés (allergie déclarée) retirés des offres.
   const alertes = useMemo(() => {
     const m = new Map<string, { alertes: string[]; grave: boolean }>();
@@ -69,17 +72,26 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, ecartes, repe
   if (resultat.etat === 'requete_vide') return null;
   if (resultat.etat === 'introuvable') return <View style={s.vide}><Text accessibilityLiveRegion="polite" style={s.videTitre}>Aucun plat trouvé pour « {saisie.trim()} »</Text><Text style={s.secondaire}>Essayez un autre mot, ou une partie du nom.</Text></View>;
 
-  const offres = ecartes.size > 0 ? resultat.offres.filter(o => !ecartes.has(o.article.id)) : resultat.offres;
+  const toutes = ecartes.size > 0 ? resultat.offres.filter(o => !ecartes.has(o.article.id)) : resultat.offres;
+  // Lot 1 (01/12/2026) : plat demandé partout d'abord ; s'il n'est que loin, côte à côte avec la meilleure offre près de vous.
+  const duo = resultat.etat === 'ok' ? teteCoteACote(toutes, Boolean(repere || position)) : null;
+  const idsDuo = new Set(duo ? [duo.demande.article.id, duo.presDeVous.article.id] : []);
+  const offres = toutes.filter(o => !idsDuo.has(o.article.id));
+  const absent = resultat.etat === 'ok' ? messagePlatAbsent(toutes, saisie) : null;
+  const distinctions = distinctionsOffres(toutes);
+  const voisinsPresents = toutes.some(o => o.voisin);
   const visibles = etat.toutVoir ? offres : offres.slice(0, PREMIERES);
+  const carte = (o: Offre) => <CarteOffre offre={o} alerte={alertes.get(o.article.id)} etiquettes={[...(o.voisin ? ['Plat voisin'] : []), ...(o.dejaCommande ? ['Déjà commandé'] : []), ...(distinctions.get(o.article.id) ?? [])]} distance={libelleDistance(o.distanceKm, position ? { type: 'position' } : null)} ouvrir={() => ouvrir(o.restaurant.id, o.article.id)} />;
   const f = etat.filtres;
   const basculer = (cle: FiltreOffres, valeur: FiltresOffres[FiltreOffres]) => changer({ ...etat, toutVoir: false, filtres: { ...f, [cle]: f[cle] === valeur ? undefined : valeur } });
   const sansFiltre = (cle: FiltreOffres) => changer({ ...etat, filtres: { ...f, [cle]: undefined } });
-  const nombre = resultat.etat === 'ok' ? offres.length : 0;
+  const nombre = resultat.etat === 'ok' ? toutes.length : 0;
   const avecListe = (resultat.etat === 'ok' || resultat.etat === 'filtre_vide') && offres.length > 0;
   let niveauPrecedent: string | null = null;
 
   return <View style={{ gap: 12 }}>
-    <View style={s.teteResultats}><Text accessibilityRole="header" style={s.titre}>{nombre > 0 ? titreOffres(offres, saisie) : `Offres pour « ${saisie.trim()} »`}</Text></View>
+    <View style={s.teteResultats}><Text accessibilityRole="header" style={s.titre}>{nombre > 0 ? titreOffres(toutes, saisie) : `Offres pour « ${saisie.trim()} »`}</Text></View>
+    {absent && <Text accessibilityLiveRegion="polite" style={s.absent}>{absent}</Text>}
     {/* Tri : un seul choix à la fois. */}
     <View accessibilityRole="radiogroup" accessibilityLabel="Trier les offres" style={s.ligne}>
       {(['pertinence', 'prix', 'distance'] as TriOffres[]).map(t => <Pressable key={t} accessibilityRole="radio" accessibilityState={{ checked: etat.tri === t }} onPress={() => { if (t === 'distance' && !position) situer(); changer({ ...etat, tri: t }); }} style={[s.puce, etat.tri === t && s.puceChoisie]}><Text style={[s.puceTexte, etat.tri === t && s.puceTexteChoisi]}>{t === 'pertinence' ? 'Pertinence' : t === 'prix' ? 'Prix' : 'Distance'}</Text></Pressable>)}
@@ -96,12 +108,18 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, ecartes, repe
       <Text style={s.secondaire}>{resultat.totalSansFiltres} offre{resultat.totalSansFiltres > 1 ? 's' : ''} sans ce filtre.</Text>
       <Bouton titre="Voir toutes les offres" secondaire onPress={() => sansFiltre(resultat.filtresBloquants[0] ?? 'ouvertMaintenant')} />
     </View>}
+    {duo && <View style={{ gap: 8 }}>
+      <Text accessibilityRole="header" style={s.sousTitre}>Ce que vous cherchez</Text>
+      {carte(duo.demande)}
+      <Text accessibilityRole="header" style={s.sousTitre}>{duo.presDeVous.voisin ? 'Plat voisin, près de vous' : 'Près de vous'}</Text>
+      {carte(duo.presDeVous)}
+    </View>}
     {avecListe && visibles.map(o => {
-      const titre = o.niveau === 'similaire' && niveauPrecedent !== 'similaire' ? 'Suggestions plus larges' : null;
+      const titre = o.niveau === 'similaire' && niveauPrecedent !== 'similaire' ? (voisinsPresents ? 'Plats proches de votre recherche' : 'Suggestions plus larges') : null;
       niveauPrecedent = o.niveau;
       return <View key={o.article.id} style={{ gap: 8 }}>
         {titre && <Text accessibilityRole="header" style={s.sousTitre}>{titre}</Text>}
-        <CarteOffre offre={o} alerte={alertes.get(o.article.id)} distance={libelleDistance(o.distanceKm, position ? { type: 'position' } : null)} ouvrir={() => ouvrir(o.restaurant.id, o.article.id)} />
+        {carte(o)}
       </View>;
     })}
     {avecListe && !etat.toutVoir && offres.length > PREMIERES && <Bouton titre={`Voir ${offres.length - PREMIERES} offres de plus`} secondaire icone="plus" onPress={() => changer({ ...etat, toutVoir: true })} />}
@@ -129,11 +147,12 @@ function Filtre({ libelle, actif, agir }: { libelle: string; actif: boolean; agi
   return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: actif }} onPress={agir} style={[s.puce, actif && s.puceChoisie]}><Text style={[s.puceTexte, actif && s.puceTexteChoisi]}>{libelle}</Text></Pressable>;
 }
 
-function CarteOffre({ offre: o, alerte, distance, ouvrir }: { offre: Offre; alerte?: { alertes: string[]; grave: boolean }; distance: string | null; ouvrir(): void }) { const s = useSTheme(); const c = useCouleurs();
+function CarteOffre({ offre: o, alerte, etiquettes = [], distance, ouvrir }: { offre: Offre; alerte?: { alertes: string[]; grave: boolean }; etiquettes?: readonly string[]; distance: string | null; ouvrir(): void }) { const s = useSTheme(); const c = useCouleurs();
   const ouvert = o.restaurant.ouvert && o.restaurant.accepteCommandes;
-  const etiquette = `${o.article.nom}, ${gnf(o.article.prixGnf)}, chez ${o.restaurant.nom}${o.restaurant.lieu ? ', ' + o.restaurant.lieu : ''}. ${o.libelles.plat}. ${o.libelles.commandes}. ${o.libelles.reception}.${distance ? ' ' + distance + '.' : ''} Ouvrir ce plat.`;
+  const etiquette = `${etiquettes.length > 0 ? etiquettes.join(', ') + '. ' : ''}${o.article.nom}, ${gnf(o.article.prixGnf)}, chez ${o.restaurant.nom}${o.restaurant.lieu ? ', ' + o.restaurant.lieu : ''}. ${o.libelles.plat}. ${o.libelles.commandes}. ${o.libelles.reception}.${distance ? ' ' + distance + '.' : ''} Ouvrir ce plat.`;
   return <Pressable accessibilityRole="button" accessibilityLabel={etiquette} onPress={ouvrir} style={({ pressed }) => [s.carte, pressed && { opacity: 0.85 }]}>
     <View style={{ flex: 1, gap: 3 }}>
+      {etiquettes.length > 0 && <View style={s.etiquettes}>{etiquettes.map(e => <Text key={e} style={[s.etiquette, e === 'Plat voisin' && s.etiquetteVoisin]}>{e}</Text>)}</View>}
       <Text style={s.nomPlat} numberOfLines={2}>{o.article.nom}</Text>
       <Text style={s.prix}>{gnf(o.article.prixGnf)}</Text>
       <Text style={s.resto} numberOfLines={1}>{o.restaurant.nom}{o.restaurant.lieu ? ` · ${o.restaurant.lieu}` : ''}</Text>
@@ -165,4 +184,8 @@ const useSTheme = feuille(c => ({
   puceTexteChoisi: { color: c.surAction, fontWeight: '700' },
   vide: { gap: 8, padding: 14, borderRadius: 16, backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure },
   videTitre: { color: c.encre, fontFamily: polices.texte, fontSize: 15, fontWeight: '700' },
+  absent: { color: c.encre, fontFamily: polices.texte, fontSize: 14, fontWeight: '600', lineHeight: 20, padding: 12, borderRadius: 14, backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure },
+  etiquettes: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  etiquette: { color: c.encre, fontFamily: polices.texte, fontSize: 11.5, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: c.actionTeinte, overflow: 'hidden' },
+  etiquetteVoisin: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.contour },
 }));

@@ -5,6 +5,7 @@ import { MESSAGE_POSITION_INDISPONIBLE, MESSAGE_POSITION_REFUSEE, situerClient }
 import { versProfil } from '../../../../packages/shared/src/contracts/preferences';
 import { HABITUDES_VIDES, type Position } from '../../../../packages/shared/src/menu/classement-personnalise';
 import { CONTEXTE_NEUTRE, type ContextePerso } from './recherche-perso';
+import { construireProfil } from '../../../../packages/shared/src/menu/profil-gouts.ts';
 
 export interface EtatPersonnalisation {
   contexte: ContextePerso;
@@ -37,7 +38,10 @@ export function usePersonnalisation(demande: boolean): EtatPersonnalisation {
       if (!actif) return;
       const prefs = p.status === 'fulfilled' ? p.value : null;
       setADesPreferences(prefs !== null);
-      setContexte({ profil: versProfil(prefs), habitudes: h.status === 'fulfilled' ? h.value : HABITUDES_VIDES, position: position.current });
+      const habitudes = h.status === 'fulfilled' ? h.value : null;
+      // Lot 2 : profil de goûts calculé sur le téléphone, comme sur le site ; rien si le client a coupé les suggestions personnalisées.
+      const gouts = habitudes && habitudes.suggestionsPersonnalisees !== false ? construireProfil(habitudes.commandesRecentes ?? [], new Date()) : null;
+      setContexte({ profil: versProfil(prefs), habitudes: habitudes ?? HABITUDES_VIDES, position: position.current, gouts: gouts && gouts.commandes > 0 ? gouts : null });
     }).finally(() => { if (actif) setChargement(false); });
     return () => { actif = false; };
   }, [demande]);

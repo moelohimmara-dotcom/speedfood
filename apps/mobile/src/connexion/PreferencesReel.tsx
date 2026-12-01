@@ -5,7 +5,7 @@ import { gestion } from './gestion';
 import { ErreurConnexion } from './client';
 import { CUISINES_PROPOSEES, ErreurPreferences, FORMULAIRE_VIDE, LIBELLES_PIMENT, LIBELLES_REGIMES, LISTE_ALLERGENES, MESSAGE_AVERTISSEMENT_ALLERGIES, TEXTE_CONSENTEMENT_SANTE, basculer, corpsDepuisFormulaire, formulaireDepuis, type FormulairePreferences } from './preferences-client';
 import { REGIMES, type NiveauPiment } from '../../../../packages/shared/src/menu/classement-personnalise';
-import { Bouton } from '../design/Composants';
+import { Bouton, GroupeLignes, LigneInterrupteur } from '../design/Composants';
 import { polices } from '../design/tokens';
 import { feuille, useCouleurs } from '../design/theme';
 
@@ -21,6 +21,8 @@ export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: b
   const enCours = useRef(false); const actif = useRef(true);
   // Essai émulateur 3.1.28 : le retour d'une écriture s'affiche SOUS « Enregistrer » (là où l'on vient de toucher) ; celui de l'ouverture reste en haut.
   const [retourEnBas, setRetourEnBas] = useState(false);
+  // Lot 2 (01/12/2026) : « Suggestions personnalisées » du compte (activé par défaut), effet immédiat. `null` : pas encore lu ; « sans profil » : à compléter d'abord.
+  const [suggestions, setSuggestions] = useState<boolean | null>(null); const [sansProfil, setSansProfil] = useState(false); const [messageSuggestions, setMessageSuggestions] = useState('');
   // Dernier état lu ou confirmé par Speedfood : sert à prévenir avant de fermer avec des changements non enregistrés.
   const [reference, setReference] = useState(() => JSON.stringify(FORMULAIRE_VIDE));
   const modifie = JSON.stringify(form) !== reference;
@@ -47,8 +49,9 @@ export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: b
   }
   useEffect(() => {
     if (!ouvert) return;
-    setErreur(null); setMessage(''); setConfirmerEffacement(false); setMot(''); setRetourEnBas(false);
+    setErreur(null); setMessage(''); setConfirmerEffacement(false); setMot(''); setRetourEnBas(false); setMessageSuggestions('');
     void seul(relire);
+    void gestion.espaceComplet().then(e => { if (!actif.current) return; setSansProfil(e.profil === null); setSuggestions(e.profil ? e.profil.suggestionsPersonnalisees : true); }).catch(() => { if (actif.current) setSuggestions(null); });
   }, [ouvert]);
 
   const enregistrer = () => { setRetourEnBas(true); return seul(async () => {
@@ -70,6 +73,11 @@ export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: b
     <Text style={s.secondaire}>Elles servent à classer les restaurants qui proposent le plat que vous cherchez. Le classement se fait sur votre téléphone.</Text>
     {attente && <View accessibilityLiveRegion="polite" style={s.ligne}><ActivityIndicator color={c.action} /><Text style={s.secondaire}>Un instant…</Text></View>}
     {!retourEnBas && retourEcriture}
+
+    <Text accessibilityRole="header" style={s.nom}>Suggestions</Text>
+    <GroupeLignes><LigneInterrupteur premiere titre="Suggestions personnalisées" portee="Pour votre compte" aide={sansProfil ? 'Complétez d’abord votre profil (Coordonnées et adresses) pour changer ce réglage.' : '« Pour vous » et l’ordre des résultats tiennent compte de vos commandes passées.'} valeur={suggestions ?? true} disabled={suggestions === null || sansProfil}
+      changer={v => { const avant = suggestions; setSuggestions(v); setMessageSuggestions(''); void gestion.enregistrerProfil({ suggestionsPersonnalisees: v }).then(() => { if (actif.current) setMessageSuggestions(v ? 'Suggestions personnalisées activées.' : 'Suggestions personnalisées coupées.'); }).catch(e => { if (!actif.current) return; setSuggestions(avant); setMessageSuggestions(e instanceof Error ? e.message : 'Réglage non enregistré. Réessayez.'); }); }} /></GroupeLignes>
+    {messageSuggestions !== '' && <Text accessibilityLiveRegion="polite" style={s.secondaire}>{messageSuggestions}</Text>}
 
     <Text accessibilityRole="header" style={s.nom}>Allergies</Text>
     <Text style={s.secondaire}>{MESSAGE_AVERTISSEMENT_ALLERGIES}</Text>

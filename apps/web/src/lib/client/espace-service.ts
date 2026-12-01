@@ -18,6 +18,8 @@ export interface ProfilClientApi {
   avatar: string;
   modePrefere: string | null;
   notificationsCommande: boolean;
+  /** Lot 2 de la recherche : suggestions personnalisées (activées par défaut). */
+  suggestionsPersonnalisees: boolean;
 }
 
 export interface AdresseClientApi {
@@ -43,15 +45,15 @@ export interface EspaceClientApi {
 export async function lireEspaceClient(utilisateurId: string): Promise<EspaceClientApi> {
   const base = db();
   const [profil, adresses, favoris, avis] = await Promise.all([
-    base.from("client_profils").select("pseudo, avatar, mode_prefere, notifications_commande").eq("utilisateur_id", utilisateurId).maybeSingle(),
+    base.from("client_profils").select("pseudo, avatar, mode_prefere, notifications_commande, suggestions_personnalisees").eq("utilisateur_id", utilisateurId).maybeSingle(),
     base.from("client_adresses").select("id, libelle, adresse, par_defaut").eq("utilisateur_id", utilisateurId).order("cree_le", { ascending: true }).limit(5),
     base.from("client_favoris").select("restaurant_id, restaurants(nom, ouvert)").eq("utilisateur_id", utilisateurId).order("cree_le", { ascending: false }).limit(100),
     listerMesAvis(utilisateurId),
   ]);
-  const p = profil.data as { pseudo: string; avatar: string; mode_prefere: string | null; notifications_commande: boolean | null } | null;
+  const p = profil.data as { pseudo: string; avatar: string; mode_prefere: string | null; notifications_commande: boolean | null; suggestions_personnalisees?: boolean | null } | null;
   type LigneFavori = { restaurant_id: string; restaurants: { nom: string; ouvert: boolean } | { nom: string; ouvert: boolean }[] | null };
   return {
-    profil: p ? { pseudo: p.pseudo, avatar: p.avatar, modePrefere: p.mode_prefere, notificationsCommande: p.notifications_commande !== false } : null,
+    profil: p ? { pseudo: p.pseudo, avatar: p.avatar, modePrefere: p.mode_prefere, notificationsCommande: p.notifications_commande !== false, suggestionsPersonnalisees: p.suggestions_personnalisees !== false } : null,
     adresses: ((adresses.data ?? []) as Array<{ id: string; libelle: string; adresse: string; par_defaut: boolean }>).map((a) => ({ id: a.id, libelle: a.libelle, adresse: a.adresse, parDefaut: a.par_defaut })),
     favoris: ((favoris.data ?? []) as unknown as LigneFavori[]).map((f) => {
       const r = Array.isArray(f.restaurants) ? f.restaurants[0] : f.restaurants;
@@ -86,6 +88,10 @@ export async function enregistrerProfilClient(utilisateurId: string, c: Record<s
   if (c.notificationsCommande !== undefined) {
     if (typeof c.notificationsCommande !== "boolean") return echec("Réglage invalide.");
     champs.notifications_commande = c.notificationsCommande;
+  }
+  if (c.suggestionsPersonnalisees !== undefined) {
+    if (typeof c.suggestionsPersonnalisees !== "boolean") return echec("Réglage invalide.");
+    champs.suggestions_personnalisees = c.suggestionsPersonnalisees;
   }
   if (!existant) {
     if (typeof champs.pseudo !== "string" || typeof champs.avatar !== "string") return echec("Complétez d'abord votre profil : un pseudo et un avatar sont nécessaires.");
