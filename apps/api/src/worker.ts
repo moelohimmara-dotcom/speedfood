@@ -4,7 +4,7 @@ import { lireReglagesAssistance } from "@/lib/parametres/assistance";
 import { connexionClientActive } from "@/lib/client/reglage";
 import { lireRolesCompte } from "@/lib/api/moi-service";
 import { creerClientAdmin } from "@/lib/db/admin";
-import { limiterAnnulationClient, limiterClientApplication, limiterDisponibiliteReservation, limiterLectureSuivi, limiterReponseProposition } from "@/lib/securite/limitation-debit";
+import { limiterAnnulationClient, limiterClientApplication, limiterDisponibiliteReservation, limiterLectureSuivi, limiterMesure, limiterReponseProposition } from "@/lib/securite/limitation-debit";
 import { estJetonValide } from "@/lib/commande/jetons";
 import { chargerSuiviParJeton } from "@/lib/commande/requetes";
 import { annulerParClient } from "@/lib/commande/annulation-client";
@@ -16,6 +16,7 @@ import { listerMesCommandes } from "@/lib/client/mes-commandes";
 import { actionAdresseClient, basculerFavoriClient, enregistrerProfilClient, lireEspaceClient, supprimerCompteClient } from "@/lib/client/espace-service";
 import { estimerPourClient } from "@/lib/livraison/estimation-service";
 import { chargerLivraisonClientParJeton } from "@/lib/livraison/vues";
+import { lireStatsRubrique, noterMesures } from "@/lib/decouverte/apprentissage";
 import { creerApp } from "./app.ts";
 import { configJetonSupabase, creerVerificateurLocal, creerVerificateurStrict } from "./identite/jeton.ts";
 import { fournirJetonInterne } from "./commandes/jeton-interne.ts";
@@ -51,6 +52,7 @@ const app = creerApp({
   },
   limiterClientApplication,
   limiterDisponibiliteReservation,
+  mesures: { limiter: limiterMesure, noter: noterMesures, stats: (rubrique) => lireStatsRubrique(rubrique) },
   lireRoles: lireRolesCompte,
   client: {
     lireEspace: lireEspaceClient,

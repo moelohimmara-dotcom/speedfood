@@ -35,6 +35,7 @@ export function depsEssai(surcharge: Partial<Deps> = {}): Deps {
     verificateurs: { strict: refus, local: refus },
     limiterClientApplication: async () => {},
     limiterDisponibiliteReservation: async () => {},
+    mesures: { limiter: async () => {}, noter: ECHEC, stats: ECHEC },
     lireRoles: ECHEC,
     client: { lireEspace: ECHEC, basculerFavori: ECHEC, enregistrerProfil: ECHEC, actionAdresse: ECHEC, supprimerCompte: ECHEC },
     estimerPourClient: ECHEC,

@@ -10,6 +10,8 @@ import { VignettePlat } from './MentionIllustrative';
 import type { IndexRecherche, ResultatRecherche } from './recherche-appli';
 import type { EtatRecherche } from './useRechercheArticles';
 import { feuille, useCouleurs } from '../design/theme';
+import { noterToucher } from './mesure-appli';
+import { MesureAffichage } from './useMesure';
 
 const gnf = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' GNF';
 /** Offres affichées avant « Voir plus d'offres » : la liste reste lisible, la recherche reste complète. */
@@ -81,15 +83,19 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, gouts = null,
   const distinctions = distinctionsOffres(toutes);
   const voisinsPresents = toutes.some(o => o.voisin);
   const visibles = etat.toutVoir ? offres : offres.slice(0, PREMIERES);
-  const carte = (o: Offre) => <CarteOffre offre={o} alerte={alertes.get(o.article.id)} etiquettes={[...(o.voisin ? ['Plat voisin'] : []), ...(o.dejaCommande ? ['Déjà commandé'] : []), ...(distinctions.get(o.article.id) ?? [])]} distance={libelleDistance(o.distanceKm, position ? { type: 'position' } : null)} ouvrir={() => ouvrir(o.restaurant.id, o.article.id)} />;
+  // Lot 3 : mesure anonyme, mêmes bras que le site (duo « demande » / « pres » / « pres-voisin », plats voisins « voisin »).
+  const carte = (o: Offre, bras?: string) => { const b = bras ?? (o.voisin ? 'voisin' : undefined); return <CarteOffre offre={o} alerte={alertes.get(o.article.id)} etiquettes={[...(o.voisin ? ['Plat voisin'] : []), ...(o.dejaCommande ? ['Déjà commandé'] : []), ...(distinctions.get(o.article.id) ?? [])]} distance={libelleDistance(o.distanceKm, position ? { type: 'position' } : null)} ouvrir={() => { noterToucher('recherche', b); ouvrir(o.restaurant.id, o.article.id); }} />; };
   const f = etat.filtres;
   const basculer = (cle: FiltreOffres, valeur: FiltresOffres[FiltreOffres]) => changer({ ...etat, toutVoir: false, filtres: { ...f, [cle]: f[cle] === valeur ? undefined : valeur } });
   const sansFiltre = (cle: FiltreOffres) => changer({ ...etat, filtres: { ...f, [cle]: undefined } });
   const nombre = resultat.etat === 'ok' ? toutes.length : 0;
   const avecListe = (resultat.etat === 'ok' || resultat.etat === 'filtre_vide') && offres.length > 0;
+  const brasPres = duo ? (duo.presDeVous.voisin ? 'pres-voisin' : 'pres') : null;
+  const brasMesures = [...(duo && brasPres ? ['demande', brasPres] : []), ...(avecListe ? visibles.filter(o => o.voisin).map(() => 'voisin') : [])];
   let niveauPrecedent: string | null = null;
 
   return <View style={{ gap: 12 }}>
+    <MesureAffichage rubrique="recherche" bras={brasMesures} />
     <View style={s.teteResultats}><Text accessibilityRole="header" style={s.titre}>{nombre > 0 ? titreOffres(toutes, saisie) : `Offres pour « ${saisie.trim()} »`}</Text></View>
     {absent && <Text accessibilityLiveRegion="polite" style={s.absent}>{absent}</Text>}
     {/* Tri : un seul choix à la fois. */}
@@ -110,9 +116,9 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, gouts = null,
     </View>}
     {duo && <View style={{ gap: 8 }}>
       <Text accessibilityRole="header" style={s.sousTitre}>Ce que vous cherchez</Text>
-      {carte(duo.demande)}
+      {carte(duo.demande, 'demande')}
       <Text accessibilityRole="header" style={s.sousTitre}>{duo.presDeVous.voisin ? 'Plat voisin, près de vous' : 'Près de vous'}</Text>
-      {carte(duo.presDeVous)}
+      {carte(duo.presDeVous, brasPres ?? undefined)}
     </View>}
     {avecListe && visibles.map(o => {
       const titre = o.niveau === 'similaire' && niveauPrecedent !== 'similaire' ? (voisinsPresents ? 'Plats proches de votre recherche' : 'Suggestions plus larges') : null;

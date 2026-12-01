@@ -13,6 +13,7 @@ import { routeEstimation } from "./routes/estimation.ts";
 import { routeFournisseurs } from "./routes/fournisseurs.ts";
 import { routeRestaurant } from "./routes/restaurant.ts";
 import { routeReservationReglage, routeReservations, routeReservationsRestaurant } from "./routes/reservation.ts";
+import { routeMesures } from "./routes/mesures.ts";
 import { routeMoi } from "./routes/moi.ts";
 import { routeLivreur } from "./routes/livreur.ts";
 import { routeSuivi } from "./routes/suivi.ts";
@@ -65,6 +66,8 @@ export function creerApp(deps: Deps) {
   // Fond de carte de l'appli (tuiles relayées, clé du fournisseur côté serveur) : images publiques, bornées à la Guinée, sans CORS.
   app.route("/api/v1/tuiles", routeTuiles(deps));
   app.route("/api/v1/aide", routeAide(deps));
+  // Lot 3 de la recherche : compteurs anonymes de l'appli. Natif seulement, AUCUN CORS.
+  app.route("/api/v1/mesures", routeMesures(deps));
   app.route("/api/v1/catalogue", routeCatalogue(deps));
   app.route("/api/v1/connexion/fournisseurs", routeFournisseurs(deps));
   app.route("/api/v1/moi", routeMoi(deps));

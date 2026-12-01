@@ -67,6 +67,12 @@ export interface Deps {
   limiterClientApplication(utilisateurId: string): Promise<void>;
   /** Lot M5 : plafond PAR ADRESSE de la lecture publique « ce restaurant accepte-t-il les réservations ? » (aucune identité). Lève `ErreurMetier` TROP_DE_REQUETES. */
   limiterDisponibiliteReservation(): Promise<void>;
+  /** Lot 3 de la recherche : compteurs ANONYMES (affiché, touché) de l'appli ; plafond par adresse, écriture et lecture par la clé de service. */
+  mesures: {
+    limiter(): Promise<void>;
+    noter(lignes: readonly import('@speedfood/shared/menu/apprentissage').LigneMesure[]): Promise<void>;
+    stats(rubrique: import('@speedfood/shared/menu/apprentissage').RubriqueMesuree): Promise<Map<string, import('@speedfood/shared/menu/apprentissage').StatBras>>;
+  };
   lireRoles(utilisateurId: string): Promise<RolesCompte>;
   client: {
     lireEspace(utilisateurId: string): Promise<object>;

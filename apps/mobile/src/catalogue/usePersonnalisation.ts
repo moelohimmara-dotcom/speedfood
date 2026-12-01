@@ -6,6 +6,7 @@ import { versProfil } from '../../../../packages/shared/src/contracts/preference
 import { HABITUDES_VIDES, type Position } from '../../../../packages/shared/src/menu/classement-personnalise';
 import { CONTEXTE_NEUTRE, type ContextePerso } from './recherche-perso';
 import { construireProfil } from '../../../../packages/shared/src/menu/profil-gouts.ts';
+import { fileMesures } from './mesure-appli';
 
 export interface EtatPersonnalisation {
   contexte: ContextePerso;
@@ -41,6 +42,8 @@ export function usePersonnalisation(demande: boolean): EtatPersonnalisation {
       const habitudes = h.status === 'fulfilled' ? h.value : null;
       // Lot 2 : profil de goûts calculé sur le téléphone, comme sur le site ; rien si le client a coupé les suggestions personnalisées.
       const gouts = habitudes && habitudes.suggestionsPersonnalisees !== false ? construireProfil(habitudes.commandesRecentes ?? [], new Date()) : null;
+      // Lot 3 : suggestions coupées = aucune mesure envoyée depuis ce téléphone (même anonyme).
+      if (habitudes) fileMesures.autoriser(habitudes.suggestionsPersonnalisees !== false);
       setContexte({ profil: versProfil(prefs), habitudes: habitudes ?? HABITUDES_VIDES, position: position.current, gouts: gouts && gouts.commandes > 0 ? gouts : null });
     }).finally(() => { if (actif) setChargement(false); });
     return () => { actif = false; };
