@@ -198,7 +198,7 @@ export async function enregistrerPreferencesAction(_prec: EtatEspaceClient, form
   if (mode === undefined) return { erreur: "Mode de commande inconnu." };
   const { data, error } = await (supabase as unknown as SupabaseClient)
     .from("client_profils")
-    .update({ mode_prefere: mode, notifications_commande: formulaire.get("notifications") === "on" })
+    .update({ mode_prefere: mode, notifications_commande: formulaire.get("notifications") === "on", suggestions_personnalisees: formulaire.get("suggestions") === "on" })
     .eq("utilisateur_id", user.id)
     .select("utilisateur_id");
   if (error || !data || data.length === 0) return { erreur: "Impossible d'enregistrer vos préférences. Complétez d'abord votre profil." };

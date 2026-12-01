@@ -12,7 +12,7 @@ const lire = (chemin: string) => readFileSync(join(racine, chemin), "utf8");
 const offres = lire("src/lib/decouverte/offres.ts");
 verifier("le catalogue de la recherche n'est jamais filtré par quartier", offres.includes("await lireCatalogue({})"), true);
 const page = lire("src/app/recherche/page.tsx");
-verifier("le quartier sert de repère (livraison, distance), pas de filtre implicite", /chercherOffres\(q, catalogue, \{ tri, filtres, repere, origine, maintenant \}\)/.test(page), true);
+verifier("le quartier sert de repère (livraison, distance), pas de filtre implicite", /chercherOffres\(q, catalogue, \{ tri, filtres, repere, origine, maintenant(, profil)? \}\)/.test(page), true);
 verifier("« Voir toutes les offres » retire seulement le filtre bloquant", page.includes("[filtreVersParam[resultat.filtresBloquants[0]"), true);
 verifier("une offre ouvre le plat dans le menu", page.includes("href={`/restaurants/${o.restaurant.id}#plat-${o.article.id}`}"), true);
 verifier("la distance dit son origine réelle (centre du quartier), jamais « de vous » sur le site", page.includes('{ type: "quartier", nom: quartier.nom }') && !page.includes('type: "position"'), true);

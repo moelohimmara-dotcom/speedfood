@@ -19,7 +19,7 @@ export default async function MesPreferencesPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/entrer?suite=/compte/preferences");
 
-  const { data: profil } = await (supabase as unknown as SupabaseClient).from("client_profils").select("mode_prefere, notifications_commande").eq("utilisateur_id", user.id).maybeSingle();
+  const { data: profil } = await (supabase as unknown as SupabaseClient).from("client_profils").select("mode_prefere, notifications_commande, suggestions_personnalisees").eq("utilisateur_id", user.id).maybeSingle();
   if (!profil) redirect("/bienvenue");
 
   return (
@@ -29,7 +29,7 @@ export default async function MesPreferencesPage() {
       </p>
       <h1>Mes préférences</h1>
       <Card>
-        <FormulairePreferences modePrefere={lireModePrefere(profil.mode_prefere) ?? null} notifications={profil.notifications_commande !== false} />
+        <FormulairePreferences modePrefere={lireModePrefere(profil.mode_prefere) ?? null} notifications={profil.notifications_commande !== false} suggestions={profil.suggestions_personnalisees !== false} />
       </Card>
       <Card>
         <AlertesAppareil clePublique={lireClesVapid()?.clePublique ?? null} />

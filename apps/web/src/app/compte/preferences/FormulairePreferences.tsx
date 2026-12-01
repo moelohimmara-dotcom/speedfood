@@ -7,7 +7,7 @@ import { Alert, Button } from "@/components/ui";
 
 const etatInitial: EtatEspaceClient = {};
 
-export function FormulairePreferences({ modePrefere, notifications }: { modePrefere: ModePrefere | null; notifications: boolean }) {
+export function FormulairePreferences({ modePrefere, notifications, suggestions }: { modePrefere: ModePrefere | null; notifications: boolean; suggestions: boolean }) {
   const [etat, action, enCours] = useActionState(enregistrerPreferencesAction, etatInitial);
   return (
     <form action={action} className="espace-formulaire">
@@ -29,6 +29,13 @@ export function FormulairePreferences({ modePrefere, notifications }: { modePref
           <input type="checkbox" name="notifications" defaultChecked={notifications} /> Me prévenir quand ma commande avance
         </label>
         <p className="aide-champ">Acceptée, prête, livrée… sur cet appareil, une fois que vous l&apos;avez autorisé depuis le suivi de commande.</p>
+      </div>
+
+      <div className="field">
+        <label className="compte-choix">
+          <input type="checkbox" name="suggestions" defaultChecked={suggestions} /> Suggestions personnalisées
+        </label>
+        <p className="aide-champ">« Pour vous » à l&apos;accueil et l&apos;ordre des résultats de recherche tiennent compte de vos commandes passées. Décochez pour des suggestions identiques pour tous.</p>
       </div>
 
       {etat.erreur ? <Alert ton="danger">{etat.erreur}</Alert> : null}

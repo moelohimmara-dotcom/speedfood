@@ -50,3 +50,23 @@
 .familles-plats-lien:focus-visible { outline: 3px solid var(--mangue); outline-offset: 2px; border-radius: 12px; }
 .familles-plats-photo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--bordure); }
 .familles-plats-sans-photo { display: block; background: var(--mangue); }
+
+/* Lot 2 de la recherche (01/12/2026) : « Pour vous » à l'accueil. */
+.pour-vous { display: grid; gap: var(--space-4); }
+.pour-vous-entete { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.pour-vous-reglages { font-size: .9rem; }
+.pour-vous-bloc { display: grid; gap: var(--space-2); }
+.pour-vous-sous { margin: 0; font-size: 1rem; font-weight: 700; }
+.pour-vous-refaire { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.pour-vous-refaire li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--bordure); }
+.pour-vous-rangee { list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; }
+.pour-vous-rangee li { flex: 0 0 auto; scroll-snap-align: start; }
+.pour-vous-carte { display: grid; gap: 3px; width: 152px; padding: 6px 6px 10px; border-radius: 16px; background: var(--surface); border: 1px solid var(--bordure); color: var(--encre); text-decoration: none; }
+.pour-vous-carte:hover, .pour-vous-carte:focus-visible { border-color: var(--rouge); }
+.pour-vous-carte:focus-visible { outline: 3px solid var(--mangue); outline-offset: 2px; }
+.pour-vous-photo { width: 100%; height: 96px; object-fit: cover; border-radius: 12px; background: var(--bordure); }
+.pour-vous-sans-photo { display: block; background: var(--surface-alt); }
+.pour-vous-plat { font-weight: 700; font-size: .92rem; line-height: 1.25; overflow-wrap: anywhere; }
+.pour-vous-resto { font-size: .8rem; color: var(--secondaire); overflow-wrap: anywhere; }
+.pour-vous-prix { font-weight: 700; font-size: .88rem; }
+.pour-vous-raison { font-size: .76rem; color: var(--secondaire); font-style: italic; }

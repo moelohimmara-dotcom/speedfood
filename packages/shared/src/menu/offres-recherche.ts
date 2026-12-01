@@ -14,6 +14,7 @@ import { etatDepuisTexte, heureLisible, momentConakry } from "../horaires/horair
 import { ecarterPourCouverture } from "./couverture-restaurant.ts";
 import { typeDePlat } from "./types-plats.ts";
 import { SEUIL_LIVRAISON_INCLUSE_GNF, verifierBudget } from "../commande/regles-commande.ts";
+import { foisCommande, scorePersonnel, type ProfilGouts } from "./profil-gouts.ts";
 import { indexerArticle, preparerRequete, rechercherArticles, resoudreRequete, type IndexArticles, type NiveauArticle } from "./recherche-articles.ts";
 
 export type DisponibiliteOffre = "disponible" | "a_confirmer" | "epuise";
@@ -73,6 +74,10 @@ export interface Offre {
   score: number;
   /** Plat VOISIN du plat demandé (équivalences culinaires : foufou pour « foutou ») ; toujours présenté comme un autre plat. */
   voisin?: boolean;
+  /** Score personnel du client connecté (0 à 1), absent sans profil. */
+  perso?: number;
+  /** Nombre de fois où le client a commandé ce plat (tous restaurants) ; absent sans profil. */
+  dejaCommande?: number;
   commandable: boolean;
   /** Par rapport au repère ; sans repère : `a_confirmer` si des zones existent mais qu'on ne sait pas où livrer. */
   livraison: LivraisonOffre;
@@ -170,6 +175,8 @@ export interface OptionsOffres {
   origine?: Point | null;
   maintenant?: Date;
   limite?: number;
+  /** Profil de goûts du client connecté (lot 2) : départage les offres de pertinence comparable, jamais au-dessus du plat demandé. */
+  profil?: ProfilGouts | null;
 }
 
 export function chercherOffres(saisie: string, catalogue: CatalogueOffres, options: OptionsOffres = {}): ResultatOffres {
@@ -188,6 +195,7 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
     const distance = origine && typeof restaurant.latitude === "number" && typeof restaurant.longitude === "number" ? distanceKm(origine, { latitude: restaurant.latitude, longitude: restaurant.longitude }) : null;
     toutes.push({
       article, restaurant, niveau: t.niveau, score: t.score, ...(t.voisin ? { voisin: true } : {}),
+      ...(options.profil && options.profil.commandes > 0 ? { perso: scorePersonnel(options.profil, article), dejaCommande: foisCommande(options.profil, article.nom) } : {}),
       commandable: restaurant.ouvert && restaurant.accepteCommandes && article.disponibilite !== "epuise",
       livraison: livraison.statut, fraisLivraisonGnf: livraison.fraisGnf, distanceKm: distance,
       libelles: { plat: libellePlat(article, maintenant), commandes: libelleCommandes(restaurant, maintenant), reception: libelleReception(livraison.statut, repere, livraison.fraisGnf) },
@@ -215,6 +223,8 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
   const departage = (a: Offre, b: Offre) =>
     RANG_DISPO[a.article.disponibilite] - RANG_DISPO[b.article.disponibilite] ||
     Number(b.commandable) - Number(a.commandable) ||
+    // Lot 2 : à pertinence et disponibilité comparables, ce que le client aime (par quarts, pour ne pas écraser la proximité).
+    Math.round((b.perso ?? 0) * 4) - Math.round((a.perso ?? 0) * 4) ||
     rangLivraison(a) - rangLivraison(b) ||
     (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY);
   gardees.sort((a, b) => {

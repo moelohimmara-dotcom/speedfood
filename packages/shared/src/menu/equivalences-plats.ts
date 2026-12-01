@@ -246,17 +246,30 @@ export function libelleBase(id: string): string {
  * Familles proposées en images à l'accueil et quand rien n'est trouvé : chacune lance une recherche réelle (`q`), dont les plats
  * voisins complètent les résultats. `motif` reconnaît un plat de la famille (nom normalisé) pour choisir sa photo.
  */
-export const FAMILLES_PLATS: readonly { cle: string; libelle: string; q: string; motif: RegExp }[] = [
-  { cle: "riz-sauce", libelle: "Riz sauce", q: "riz sauce", motif: /\briz (sauce|gras|au gras)\b/ },
-  { cle: "pates-pilees", libelle: "Foutou, tô, foufou", q: "foutou", motif: /\b(foutou|foufou|fufu|to|placali|kabato)\b/ },
-  { cle: "attieke", libelle: "Attiéké", q: "attiéké", motif: /\battieke\b/ },
-  { cle: "fonio", libelle: "Fonio", q: "fonio", motif: /\bfonio\b/ },
-  { cle: "braise", libelle: "Poulet et poisson braisés", q: "braisé", motif: /\b(poulet|poisson|capitaine) braise\b/ },
-  { cle: "brochettes", libelle: "Brochettes", q: "brochettes", motif: /\bbrochettes?\b/ },
-  { cle: "burger", libelle: "Burgers", q: "burger", motif: /\bburger\b/ },
-  { cle: "pizza", libelle: "Pizzas", q: "pizza", motif: /\bpizza\b/ },
-  { cle: "bouillie", libelle: "Bouillie et petit-déjeuner", q: "bouillie", motif: /\bbouillie\b/ },
+export type Moment = "matin" | "midi" | "soir";
+export const FAMILLES_PLATS: readonly { cle: string; libelle: string; q: string; motif: RegExp; moments: readonly Moment[] }[] = [
+  { cle: "riz-sauce", libelle: "Riz sauce", q: "riz sauce", motif: /\briz (sauce|gras|au gras)\b/, moments: ["midi"] },
+  { cle: "pates-pilees", libelle: "Foutou, tô, foufou", q: "foutou", motif: /\b(foutou|foufou|fufu|to|placali|kabato)\b/, moments: ["midi", "soir"] },
+  { cle: "attieke", libelle: "Attiéké", q: "attiéké", motif: /\battieke\b/, moments: ["midi", "soir"] },
+  { cle: "fonio", libelle: "Fonio", q: "fonio", motif: /\bfonio\b/, moments: ["matin", "midi"] },
+  { cle: "braise", libelle: "Poulet et poisson braisés", q: "braisé", motif: /\b(poulet|poisson|capitaine) braise\b/, moments: ["soir"] },
+  { cle: "brochettes", libelle: "Brochettes", q: "brochettes", motif: /\bbrochettes?\b/, moments: ["soir"] },
+  { cle: "burger", libelle: "Burgers", q: "burger", motif: /\bburger\b/, moments: ["soir"] },
+  { cle: "pizza", libelle: "Pizzas", q: "pizza", motif: /\bpizza\b/, moments: ["soir"] },
+  { cle: "bouillie", libelle: "Bouillie et petit-déjeuner", q: "bouillie", motif: /\bbouillie\b/, moments: ["matin"] },
 ];
+
+/** Moment de la journée à Conakry (UTC+0) : matin 5 h-10 h, midi 11 h-16 h, soir sinon. */
+export function momentDeLaJournee(maintenant: Date): Moment {
+  const h = maintenant.getUTCHours();
+  return h >= 5 && h < 11 ? "matin" : h >= 11 && h < 17 ? "midi" : "soir";
+}
+
+/** Familles dans l'ordre du moment (celles du moment d'abord, ordre d'origine conservé à l'intérieur). Pour tous, sans profil. */
+export function famillesDuMoment<T extends { moments: readonly Moment[] }>(familles: readonly T[], maintenant: Date): T[] {
+  const m = momentDeLaJournee(maintenant);
+  return [...familles].sort((a, b) => Number(!a.moments.includes(m)) - Number(!b.moments.includes(m)));
+}
 
 /** Normalisation exposée pour les motifs de `FAMILLES_PLATS`. */
 export const normaliserPourFamille = normaliser;

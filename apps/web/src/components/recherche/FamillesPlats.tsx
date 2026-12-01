@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FAMILLES_PLATS, normaliserPourFamille } from "@/lib/menu/equivalences-plats";
+import { FAMILLES_PLATS, famillesDuMoment, normaliserPourFamille } from "@/lib/menu/equivalences-plats";
 
 /** Plat minimal pour choisir la photo d'une famille : un vrai plat du catalogue, disponible, avec sa photo. */
 export interface PlatPourFamille {
@@ -22,7 +22,8 @@ export function famillesAvecPhotos(plats: Iterable<PlatPourFamille>): { cle: str
       if (deja === undefined || (deja === null && p.photo && p.disponible)) photos.set(f.cle, p.disponible && p.photo ? p.photo : null);
     }
   }
-  return FAMILLES_PLATS.filter((f) => photos.has(f.cle)).map((f) => ({ cle: f.cle, libelle: f.libelle, q: f.q, photo: photos.get(f.cle) ?? null }));
+  // Lot 2 : les familles du moment d'abord (bouillie le matin, riz sauce à midi, braisés le soir), pour tous.
+  return famillesDuMoment(FAMILLES_PLATS, new Date()).filter((f) => photos.has(f.cle)).map((f) => ({ cle: f.cle, libelle: f.libelle, q: f.q, photo: photos.get(f.cle) ?? null }));
 }
 
 /**

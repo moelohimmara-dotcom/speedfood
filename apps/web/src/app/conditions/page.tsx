@@ -49,7 +49,7 @@ export default async function ConditionsPage() {
       </div>
 
       <div className="pub-note-pilote" role="note">
-        Version provisoire du 30 novembre 2026, pendant la phase pilote. Elle sera relue par un juriste avant sa version définitive ; les points encore à
+        Version provisoire du 1er décembre 2026, pendant la phase pilote. Elle sera relue par un juriste avant sa version définitive ; les points encore à
         préciser sont signalés dans le texte.
       </div>
 
@@ -139,6 +139,7 @@ export default async function ConditionsPage() {
             <h2 id="c-donnees" className="pub-titre pub-h3-page">7. Données personnelles</h2>
             <p>
               Nous collectons le minimum nécessaire : votre numéro n&apos;est visible que du restaurant choisi et est effacé quelque temps après la commande ; rien n&apos;est vendu.
+              Avec un compte, vos commandes passées servent à vous faire des suggestions personnalisées ; vous pouvez les couper dans « Mes préférences ».
               Le détail (ce qui est collecté, combien de temps, vos droits) est dans la <Link href="/confidentialite" className="lien-texte">politique de confidentialité</Link>.
             </p>
           </section>
