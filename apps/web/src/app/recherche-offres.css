@@ -33,3 +33,20 @@
 .accueil-recherche-article-titre { font-family: var(--font-titre, var(--font-bricolage)); font-weight: 700; font-size: 1.625rem; line-height: 1.2; color: var(--encre); }
 /* Plat ouvert depuis une offre : mis en évidence sur la fiche du restaurant. */
 .vignette:target { outline: 3px solid var(--mangue); outline-offset: 4px; border-radius: 16px; scroll-margin-top: 96px; }
+
+/* Lot 1 de la recherche (01/12/2026) : plat demandé partout, plats voisins, côte à côte en tête, familles en images. */
+.recherche-offres-absent { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--surface-alt); border: 1px solid var(--bordure); font-weight: 600; }
+.offres-duo { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.offres-duo > section { display: grid; gap: var(--space-2); align-content: start; }
+.offres-duo-titre { margin: 0; font-size: .95rem; font-weight: 700; }
+.offre-etiquettes { display: flex; flex-wrap: wrap; gap: 6px; }
+.offre-etiquette { font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--mangue); color: var(--encre); }
+.offre-etiquette-voisin { background: var(--surface-alt); border: 1px solid var(--bordure); }
+.familles-plats { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.familles-plats-titre { margin: 0; font-weight: 700; }
+.familles-plats ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+.familles-plats li { flex: 0 0 auto; scroll-snap-align: start; }
+.familles-plats-lien { display: grid; justify-items: center; gap: 4px; width: 84px; min-height: 44px; text-align: center; font-size: .78rem; font-weight: 600; line-height: 1.2; color: var(--encre); text-decoration: none; }
+.familles-plats-lien:focus-visible { outline: 3px solid var(--mangue); outline-offset: 2px; border-radius: 12px; }
+.familles-plats-photo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--bordure); }
+.familles-plats-sans-photo { display: block; background: var(--mangue); }

@@ -12,6 +12,7 @@
  */
 import { analyserRequete, forceMot, type RequeteRecherche } from "./recherche-plats.ts";
 import { normaliserNom, typeDePlat } from "./types-plats.ts";
+import { aDesFacettes, baseDuMot, facettesDe, proximite, SEUIL_EQUIVALENCE, type Facettes } from "./equivalences-plats.ts";
 
 export type NiveauArticle = "exact" | "proche" | "similaire";
 
@@ -31,6 +32,8 @@ export interface ArticleIndexe extends ArticleEntree {
   compact: string;
   /** Type de plat reconnu, calculé À LA DEMANDE (`undefined` = pas encore calculé) : l'indexation reste légère, même sur un téléphone. */
   type?: string | null;
+  /** Facettes culinaires (base, sauce, protéine), calculées À LA DEMANDE comme le type. */
+  facettes?: Facettes;
 }
 
 export interface RequeteArticles {
@@ -41,6 +44,8 @@ export interface RequeteArticles {
   base: RequeteRecherche;
   /** Résolue sur le vocabulaire de l'index (voir `resoudreRequete`) : pour chaque mot tapé, la force de chaque mot connu. Absente : calcul direct. */
   tables?: Map<string, number>[];
+  /** Facettes culinaires de la saisie (« foutou sauce graine » : base foutou, sauce graine) ; vides si aucune n'est reconnue. */
+  facettes: Facettes;
 }
 
 /** Index de recherche : les articles préparés et la liste des mots distincts qu'ils contiennent (nom et description). */
@@ -53,6 +58,8 @@ export interface NoteArticle {
   niveau: NiveauArticle;
   /** Entre 0 et 1 : sert seulement à départager deux articles du même niveau. */
   score: number;
+  /** Plat VOISIN trouvé par les équivalences culinaires (foufou pour « foutou ») : à présenter comme un autre plat, jamais comme le plat demandé. */
+  voisin?: boolean;
 }
 
 export interface ResultatArticle extends NoteArticle {
@@ -74,7 +81,7 @@ export function preparerRequete(saisie: string): RequeteArticles | null {
   if (!n) return null;
   const base = analyserRequete(n);
   if (base.mots.length === 0) return null;
-  return { mots: base.mots, compacte: n.replace(/ /g, ""), type: typeDePlat(saisie), base };
+  return { mots: base.mots, compacte: n.replace(/ /g, ""), type: typeDePlat(saisie), base, facettes: facettesDe(saisie) };
 }
 
 function trigrammes(mot: string): Set<string> {
@@ -115,10 +122,16 @@ export function distanceSousChaine(q: string, p: string): number {
 
 /** Force (0 à 1) d'un mot tapé dans un mot de l'article : réutilise les règles de `recherche-plats` puis ajoute le milieu de mot et les lettres lâches. */
 function forceLache(q: string, p: string): number {
+  // Deux bases de plat différentes ne se rapprochent jamais par les lettres : c'est le rôle des équivalences (plat voisin, étiqueté).
+  const bq = baseDuMot(q);
+  const bp = bq === undefined ? undefined : baseDuMot(p);
+  if (bq !== undefined && bp !== undefined && bq !== bp) return 0;
   const base = forceMot(q, p);
   // Une faute par OMISSION de lettres (« piza » dans « pizza ») est plus probable qu'une substitution (« piña »).
   if (base > 0) return base < 0.85 && lettresDansLOrdre(q, p) ? Math.max(base, 0.78) : base;
   if (q.length >= 3 && p.includes(q)) return 0.8;
+  // Un nom de plat connu, bien écrit (« foutou »), n'accepte pas les ressemblances lâches : sinon « foutou » trouvait « cuit au four ».
+  if (bq !== undefined) return 0;
   if (lettresDansLOrdre(q, p)) return 0.55;
   if (q.length >= 4 && p.length >= 4 && ressemblanceLettres(q, p) >= 0.5 && Math.abs(q.length - p.length) <= 3) return 0.5;
   // Mot composé ou collé : le mot tapé, avec une faute, se retrouve dans une partie du mot (« burgr » dans « cheeseburger »).
@@ -129,8 +142,10 @@ function forceLache(q: string, p: string): number {
 /** Évalue un article pour la saisie. `null` : aucun rapport. */
 export function noterArticle(r: RequeteArticles, a: ArticleIndexe): NoteArticle | null {
   const tous = r.mots;
+  // Un mot de 2 lettres (« tô ») doit être un mot entier : sinon « to » se trouverait dans « tomate ».
+  const court = (m: string) => m.length <= 2;
   // 1. Tous les mots dans le nom, sans souci d'ordre ni de mot entier ; saisie collée comprise.
-  const dansNom = tous.every((m) => a.nomN.includes(m) || a.compact.includes(m));
+  const dansNom = tous.every((m) => (court(m) ? a.motsNom.includes(m) : a.nomN.includes(m) || a.compact.includes(m)));
   if (dansNom) {
     const phrase = r.mots.join(" ");
     const bonus = a.nomN === phrase ? 0.1 : a.nomN.startsWith(phrase) ? 0.07 : a.nomN.includes(phrase) || a.compact.includes(r.compacte) ? 0.04 : 0;
@@ -140,7 +155,7 @@ export function noterArticle(r: RequeteArticles, a: ArticleIndexe): NoteArticle 
   }
   // 2. Tous les mots dans le nom ou la description (mots clés).
   const corps = `${a.nomN} ${a.descN}`;
-  if (tous.every((m) => corps.includes(m))) return { niveau: "exact", score: 0.8 };
+  if (tous.every((m) => (court(m) ? a.motsNom.includes(m) || a.motsDesc.includes(m) : corps.includes(m)))) return { niveau: "exact", score: 0.8 };
   // 3 et 4. Chaque mot trouve un mot de l'article (nom en premier, description en second) : début, langue, faute, lettres lâches.
   const forces = tous.map((q, i) => {
     const f = (p: string) => (r.tables ? (r.tables[i].get(p) ?? 0) : forceLache(q, p));
@@ -158,8 +173,23 @@ export function noterArticle(r: RequeteArticles, a: ArticleIndexe): NoteArticle 
   const part = trouves / tous.length;
   if (r.type !== null && a.type === undefined) a.type = typeDePlat(a.nom);
   const memeType = r.type !== null && r.type === a.type;
-  if (trouves > 0 && (part >= 0.5 || forces[0] > 0)) return { niveau: "similaire", score: 0.2 + 0.15 * part + (forces[0] > 0 ? 0.1 : 0) + (memeType ? 0.05 : 0) };
-  if (memeType) return { niveau: "similaire", score: 0.2 };
+  // Quand la recherche désigne un plat (« foutou banane »), un mot secondaire seul (« banane ») ne suffit pas : la banane caramélisée n'est pas
+  // une suggestion pour du foutou. Les plats voisins (étape 6) prennent le relais.
+  const motPrincipalExige = aDesFacettes(r.facettes) && forces[0] === 0;
+  const partielle = motPrincipalExige ? (memeType ? 0.2 : 0) : trouves > 0 && (part >= 0.5 || forces[0] > 0) ? 0.2 + 0.15 * part + (forces[0] > 0 ? 0.1 : 0) + (memeType ? 0.05 : 0) : memeType ? 0.2 : 0;
+  // 6. Plat VOISIN (équivalences culinaires) : foufou, tô ou placali pour « foutou ». Son score reste sous celui d'un plat qui porte le mot
+  // principal de la recherche (« Foutou sauce graine » pour « foutou banane » : 0,375 au moins), pour ne jamais passer devant.
+  let voisinage = 0;
+  if (aDesFacettes(r.facettes)) {
+    if (a.facettes === undefined) a.facettes = facettesDe(a.nom);
+    const p = proximite(r.facettes, a.facettes);
+    // Toutes les facettes demandées sont présentes à l'identique : c'est le même plat sous un autre nom (« acheke » = attiéké,
+    // « mafé » = sauce arachide, « foutou banane » = un foutou), pas un voisin.
+    if (p >= 0.999) return { niveau: "proche", score: 0.45 };
+    if (p >= SEUIL_EQUIVALENCE) voisinage = 0.15 + 0.2 * p;
+  }
+  if (voisinage > partielle) return { niveau: "similaire", score: voisinage, voisin: true };
+  if (partielle > 0) return { niveau: "similaire", score: partielle };
   return null;
 }
 

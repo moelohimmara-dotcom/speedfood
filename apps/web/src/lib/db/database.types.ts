@@ -4334,6 +4334,7 @@ export type Database = {
         }
         Returns: string
       }
+      fn_noter_recherche_sans_offre: { Args: { p_terme: string; p_quartier?: string | null }; Returns: undefined }
       fn_questions_etat: { Args: never; Returns: Json }
       fn_reference_reservation: { Args: never; Returns: string }
       fn_reinitialisation_simuler: { Args: never; Returns: Json }

@@ -11,6 +11,7 @@ import { lienWhatsAppAssistance } from "@/lib/parametres/assistance-format";
 import { pastille } from "./commun";
 import { promesseDeLaRequete } from "./lectures";
 import { RechercheLocalite, type OptionLocalite } from "./RechercheLocalite";
+import { FamillesPlats } from "@/components/recherche/FamillesPlats";
 
 /**
  * Accroche de l'accueil : titre (le h1 de la page), boutons, phrase de preuve et encart « Votre envie du moment ? » (une seule
@@ -100,6 +101,11 @@ export async function AccueilAccroche({ zone = null }: { zone?: ZoneChoisie | nu
             <Link href="/recherche?budget=30000" className="chip">Dans mon budget</Link>
           </div>
         </form>
+        {/* Lot 1 de la recherche (01/12/2026) : familles de plats en images, chacune lance une recherche réelle. */}
+        <FamillesPlats
+          titre="Envie de…"
+          plats={[...catalogue.platsParRestaurant.values()].flat().map((p) => ({ nom: p.nom, photo: p.photoUrl ?? null, disponible: p.disponible }))}
+        />
         <p className="pub-accueil-lead">{promesse.sousTitre}</p>
 
         <RechercheLocalite

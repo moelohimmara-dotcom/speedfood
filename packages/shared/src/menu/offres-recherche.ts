@@ -71,6 +71,8 @@ export interface Offre {
   restaurant: RestaurantOffre;
   niveau: NiveauArticle;
   score: number;
+  /** Plat VOISIN du plat demandé (équivalences culinaires : foufou pour « foutou ») ; toujours présenté comme un autre plat. */
+  voisin?: boolean;
   commandable: boolean;
   /** Par rapport au repère ; sans repère : `a_confirmer` si des zones existent mais qu'on ne sait pas où livrer. */
   livraison: LivraisonOffre;
@@ -185,7 +187,7 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
     const livraison = livraisonVers(restaurant, repere);
     const distance = origine && typeof restaurant.latitude === "number" && typeof restaurant.longitude === "number" ? distanceKm(origine, { latitude: restaurant.latitude, longitude: restaurant.longitude }) : null;
     toutes.push({
-      article, restaurant, niveau: t.niveau, score: t.score,
+      article, restaurant, niveau: t.niveau, score: t.score, ...(t.voisin ? { voisin: true } : {}),
       commandable: restaurant.ouvert && restaurant.accepteCommandes && article.disponibilite !== "epuise",
       livraison: livraison.statut, fraisLivraisonGnf: livraison.fraisGnf, distanceKm: distance,
       libelles: { plat: libellePlat(article, maintenant), commandes: libelleCommandes(restaurant, maintenant), reception: libelleReception(livraison.statut, repere, livraison.fraisGnf) },
@@ -312,4 +314,70 @@ export function libelleDistance(km: number | null, origine: { type: "position" }
   if (km === null || !origine) return null;
   const v = km < 10 ? km.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : Math.round(km).toLocaleString("fr-FR");
   return origine.type === "position" ? `À environ ${v} km de vous` : `À environ ${v} km du centre de ${origine.nom}`;
+}
+
+// ===== Lot 1 de la recherche (01/12/2026) : plat demandé partout, plats voisins, côte à côte en tête =====
+
+/** Une offre est « près de vous » si elle livre au quartier choisi, ou si elle est à cette distance (km) ou moins de son centre. */
+export const RAYON_PROCHE_KM = 3;
+
+export function estPresDeVous(o: Offre): boolean {
+  return o.livraison === "livre" || (o.distanceKm !== null && o.distanceKm <= RAYON_PROCHE_KM);
+}
+
+/** Offres qui répondent vraiment à la demande (le plat lui-même, exact ou sous un autre nom), encore proposées (pas épuisées). */
+function principalesProposees(offres: readonly Offre[]): Offre[] {
+  return offres.filter((o) => o.niveau !== "similaire" && o.article.disponibilite !== "epuise");
+}
+
+/**
+ * Tête de résultats « côte à côte » (choix de la propriétaire, 01/12/2026) : quand le plat demandé n'existe que LOIN du quartier choisi,
+ * on montre en tête, à égalité, la meilleure offre du plat demandé ET l'offre la plus pertinente près de vous (le même plat chez un voisin
+ * s'il existe, sinon un plat voisin). Sans repère, ou quand la meilleure offre est déjà près de vous, rien de plus : la liste suffit.
+ */
+export function teteCoteACote(offres: readonly Offre[], repereConnu: boolean): { demande: Offre; presDeVous: Offre } | null {
+  if (!repereConnu) return null;
+  const principales = principalesProposees(offres);
+  const demande = principales[0];
+  if (!demande || estPresDeVous(demande)) return null;
+  const presDeVous =
+    principales.find(estPresDeVous) ?? offres.find((o) => o.niveau === "similaire" && o.voisin && o.article.disponibilite !== "epuise" && estPresDeVous(o));
+  return presDeVous ? { demande, presDeVous } : null;
+}
+
+/**
+ * Message quand le plat demandé manque : jamais un écran vide, les plats voisins (de tous les quartiers) suivent.
+ * `null` quand des offres répondent vraiment à la demande.
+ */
+export function messagePlatAbsent(offres: readonly Offre[], saisie: string): string | null {
+  const q = `« ${saisie.trim()} »`;
+  const reponses = offres.filter((o) => o.niveau !== "similaire");
+  const voisins = offres.some((o) => o.niveau === "similaire");
+  if (reponses.length === 0) return voisins ? `Pas de ${q} disponible pour le moment. Voici des plats proches, dans tous les quartiers.` : null;
+  if (principalesProposees(offres).length === 0) return `${q} est épuisé partout pour le moment.${voisins ? " Voici des plats proches." : ""}`;
+  return null;
+}
+
+/** Vrai si la recherche n'a trouvé aucune offre encore proposée du plat demandé (sert au journal anonyme des recherches sans offre). */
+export function sansOffreDuPlat(offres: readonly Offre[]): boolean {
+  return principalesProposees(offres).length === 0;
+}
+
+/**
+ * Distinctions entre offres du plat demandé (front de Pareto réduit à deux critères connus : prix et distance) : « Le moins cher »,
+ * « Le plus proche ». Seulement s'il y a au moins deux offres à comparer, et jamais pour un plat voisin.
+ */
+export function distinctionsOffres(offres: readonly Offre[]): Map<string, string[]> {
+  const res = new Map<string, string[]>();
+  const principales = principalesProposees(offres);
+  if (principales.length < 2) return res;
+  const ajouter = (o: Offre, l: string) => res.set(o.article.id, [...(res.get(o.article.id) ?? []), l]);
+  const moinsCher = principales.reduce((a, b) => (b.article.prixGnf < a.article.prixGnf ? b : a));
+  if (principales.some((o) => o.article.prixGnf > moinsCher.article.prixGnf)) ajouter(moinsCher, "Le moins cher");
+  const avecDistance = principales.filter((o) => o.distanceKm !== null);
+  if (avecDistance.length >= 2) {
+    const plusProche = avecDistance.reduce((a, b) => ((b.distanceKm as number) < (a.distanceKm as number) ? b : a));
+    if (avecDistance.some((o) => (o.distanceKm as number) > (plusProche.distanceKm as number))) ajouter(plusProche, "Le plus proche");
+  }
+  return res;
 }
