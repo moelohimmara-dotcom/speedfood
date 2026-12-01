@@ -53,7 +53,7 @@ verifier("SF-09 : /acces ne dit plus « chacun avec son propre compte »", /chac
 verifier("SF-09 : /acces dit que le compte sert à envoyer la commande", acces.includes("Le compte sert à envoyer la commande."), true);
 const conditions = lire("src/app/conditions/page.tsx");
 verifier("SF-09 : conditions, compte requis sauf à table", conditions.includes("Il faut un compte client pour envoyer une commande") && !conditions.includes("vous pouvez commander sans compte. Avec"), true);
-verifier("SF-09 : conditions datées du changement", conditions.includes("Version provisoire du 30 novembre 2026"), true);
+verifier("SF-09 : conditions datées du changement", conditions.includes("Version provisoire du 1er décembre 2026"), true);
 verifier("SF-09 : l'aide dit toujours la règle", lire("src/app/aide/page.tsx").includes("Il faut un compte pour envoyer une commande"), true);
 
 // Décision de Malika (30/11/2026) : « Guinée partout » dans les textes publics ; la phrase sur les commandes reste exacte (chaque restaurant les ouvre).

@@ -12,6 +12,7 @@ import { pastille } from "./commun";
 import { promesseDeLaRequete } from "./lectures";
 import { RechercheLocalite, type OptionLocalite } from "./RechercheLocalite";
 import { FamillesPlats } from "@/components/recherche/FamillesPlats";
+import { PourVous } from "./PourVous";
 
 /**
  * Accroche de l'accueil : titre (le h1 de la page), boutons, phrase de preuve et encart « Votre envie du moment ? » (une seule
@@ -80,6 +81,7 @@ export async function AccueilAccroche({ zone = null }: { zone?: ZoneChoisie | nu
   }));
 
   return (
+    <>
     <section className="pub-conteneur pub-accueil-hero" aria-labelledby="accueil-titre">
       {/* Deux grandes taches de couleur qui dérivent lentement (décor, en pause hors écran et si les animations sont coupées). */}
       <span className="pub-blob pub-blob-mangue boucle" suppressHydrationWarning aria-hidden="true" />
@@ -158,5 +160,8 @@ export async function AccueilAccroche({ zone = null }: { zone?: ZoneChoisie | nu
         <span className="pub-autocollant pub-accueil-sticker boucle" suppressHydrationWarning>{t["accueil.hero.macaron"]}</span>
       </aside>
     </section>
+    {/* Lot 2 de la recherche (01/12/2026) : « Pour vous », sous l'accroche (fonctionne aussi avec l'éditeur de blocs). */}
+    <PourVous />
+    </>
   );
 }

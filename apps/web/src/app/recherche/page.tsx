@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { after } from "next/server";
 import { FamillesPlats } from "@/components/recherche/FamillesPlats";
 import { noterRechercheSansOffre } from "@/lib/decouverte/journal-recherche";
+import { lireProfilGouts } from "@/lib/client/profil-gouts";
 import { ChoixQuartierRecherche } from "./ChoixQuartierRecherche";
 import { MemoireResultats } from "@/components/recherche/MemoireResultats";
 import Link from "next/link";
@@ -55,14 +56,14 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
   const budget = BUDGETS.includes(Number(params.budget)) ? Number(params.budget) : null;
   const etat: Params = { q: q || undefined, quartier: params.quartier, tri: tri === "pertinence" ? undefined : tri, ouvert: params.ouvert === "1" ? "1" : undefined, livre: params.livre === "1" ? "1" : undefined, emporter: params.emporter === "1" ? "1" : undefined, budget: budget ? String(budget) : undefined };
 
-  const { catalogue, quartiers, maintenant, erreur } = await lireCatalogueOffres();
+  const [{ catalogue, quartiers, maintenant, erreur }, { profil }] = await Promise.all([lireCatalogueOffres(), lireProfilGouts()]);
   const quartier = quartiers.find((x) => x.id === params.quartier);
   const repere = repereDuQuartier(quartier);
   // Origine des distances : le centre du quartier choisi, et seulement lui (le site ne demande pas la position). Libellé fidèle : « du centre de Kipé ».
   const origine = quartier?.centre ?? null;
   const origineLibelle = quartier && origine ? ({ type: "quartier", nom: quartier.nom } as const) : null;
   const filtres = { ouvertMaintenant: etat.ouvert === "1", livreDansMonQuartier: etat.livre === "1", aEmporter: etat.emporter === "1", budgetMax: budget };
-  const resultat = q ? chercherOffres(q, catalogue, { tri, filtres, repere, origine, maintenant }) : null;
+  const resultat = q ? chercherOffres(q, catalogue, { tri, filtres, repere, origine, maintenant, profil }) : null;
   const modeBudget = !q && budget !== null;
   const budgetOffres = modeBudget ? offresBudget(catalogue, budget, { repere, origine, maintenant, filtres: { ouvertMaintenant: filtres.ouvertMaintenant, livreDansMonQuartier: filtres.livreDansMonQuartier } }) : [];
   const tout = params.tout === "1";
@@ -84,7 +85,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
   const carte = (o: Offre, complement?: string) => {
     const ouvert = o.restaurant.ouvert && o.restaurant.accepteCommandes;
     const distance = libelleDistance(o.distanceKm, origineLibelle);
-    const etiquettes = [...(o.voisin ? ["Plat voisin"] : []), ...(distinctions.get(o.article.id) ?? [])];
+    const etiquettes = [...(o.voisin ? ["Plat voisin"] : []), ...(o.dejaCommande ? ["Déjà commandé"] : []), ...(distinctions.get(o.article.id) ?? [])];
     return (
       <li key={o.article.id}>
         <Link href={`/restaurants/${o.restaurant.id}#plat-${o.article.id}`} className="offre-carte">

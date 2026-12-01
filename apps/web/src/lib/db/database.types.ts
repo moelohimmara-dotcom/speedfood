@@ -433,6 +433,7 @@ export type Database = {
           mode_prefere: string | null
           nom_commande: string | null
           notifications_commande: boolean
+          suggestions_personnalisees: boolean
           pseudo: string
           quartier_id: string | null
           quartier_prefere_id: string | null
@@ -448,6 +449,7 @@ export type Database = {
           mode_prefere?: string | null
           nom_commande?: string | null
           notifications_commande?: boolean
+          suggestions_personnalisees?: boolean
           pseudo: string
           quartier_id?: string | null
           quartier_prefere_id?: string | null
@@ -463,6 +465,7 @@ export type Database = {
           mode_prefere?: string | null
           nom_commande?: string | null
           notifications_commande?: boolean
+          suggestions_personnalisees?: boolean
           pseudo?: string
           quartier_id?: string | null
           quartier_prefere_id?: string | null

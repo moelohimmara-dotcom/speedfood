@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 const RESPONSABLE = "Mo elohim";
 const CONTACT = "moelohimmara@gmail.com";
-const DERNIERE_MISE_A_JOUR = "19 novembre 2026";
+const DERNIERE_MISE_A_JOUR = "1er décembre 2026";
 const DUREE_PAR_DEFAUT = 90;
 
 async function lireDureeConservation(): Promise<number> {
@@ -153,6 +153,12 @@ export default async function ConfidentialitePage() {
         numéro de téléphone et votre adresse pour préremplir vos prochaines commandes. Elle n&apos;est jamais cochée d&apos;office. Ces
         informations ne sont vues que par vous, et vous pouvez les effacer à tout moment depuis « Mon compte » ; elles sont aussi
         effacées si vous supprimez votre compte. Votre adresse n&apos;est transmise à un restaurant que pour une livraison.
+      </p>
+      <p>
+        Avec un compte, Speedfood utilise vos commandes passées (plats, restaurants, dates) pour vous proposer des suggestions « Pour vous »
+        et ordonner les résultats de recherche selon vos goûts. Ce calcul se fait à chaque visite à partir de vos commandes ; aucun profil
+        supplémentaire n&apos;est conservé, rien n&apos;est déduit sur votre santé et rien n&apos;est transmis aux restaurants. C&apos;est activé
+        par défaut : vous pouvez le couper à tout moment dans « Mon compte », « Mes préférences », case « Suggestions personnalisées ».
       </p>
 
       <h2 id="conf-9">Paiement</h2>
