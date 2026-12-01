@@ -119,5 +119,10 @@ verifier("SF-12 : sommaire de la confidentialité relié à chaque partie", conf
 verifier("SF-12 : recherche dans les crédits", lire("src/app/credits-photos/page.tsx").includes('<FiltreListe conteneurId="credits-liste"') , true);
 verifier("SF-12 : retour au site depuis l'installation", lire("src/app/installer/page.tsx").includes('<LienRetour href="/">Retour au site</LienRetour>'), true);
 
+// SF-07 : sur téléphone, le panier n'est plus dans l'en-tête là où la barre du bas l'offre déjà.
+const css = lire("src/app/public.css");
+verifier("SF-07 : panier d'en-tête masqué sur téléphone avec barre basse", /@media \(max-width: 899px\) and \(min-height: 521px\) \{\s*\.avec-navigation \.pub-panier \{\s*display: none;/.test(css), true);
+verifier("SF-07 : la barre du bas garde son accès Panier", lire("src/components/NavigationClient.tsx").includes('href="/panier"'), true);
+
 if (ko > 0) { console.log(`\n${ko} échec(s)`); process.exit(1); }
 console.log("\nContrôles du lot SF (site) : tous passent.");

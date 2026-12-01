@@ -8,7 +8,7 @@ import { RUBRIQUES, rubriqueActive } from "@/lib/site/rubriques";
 
 /**
  * En-tête du site public (direction B). Grand écran (≥ 900 px) : marque, navigation en pilule par rubrique, panier avec son
- * total. Téléphone : barre courte (marque, panier, menu) ; le menu ouvre un tiroir (`<dialog>` natif : clavier, focus et
+ * total. Téléphone : barre courte (marque, menu ; le panier passe à la barre du bas, SF-07) ; le menu ouvre un tiroir (`<dialog>` natif : clavier, focus et
  * lecteurs d'écran gérés par le navigateur) qui liste toutes les rubriques. La navigation basse reste le raccourci des
  * quatre destinations principales.
  */

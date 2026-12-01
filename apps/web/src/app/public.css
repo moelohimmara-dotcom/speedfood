@@ -523,3 +523,12 @@
   margin-bottom: var(--space-2);
   border-radius: 14px;
 }
+
+/* SF-07 (registre du 30/11/2026) : sur téléphone, un seul accès au panier, celui de la barre du bas (sous le pouce).
+   L'en-tête ne le garde que sur les pages sans barre basse (parcours de commande) et en fenêtre basse, où la barre
+   du bas n'est plus fixe. Le pied de page conserve son simple lien « Mon panier ». */
+@media (max-width: 899px) and (min-height: 521px) {
+  .avec-navigation .pub-panier {
+    display: none;
+  }
+}
