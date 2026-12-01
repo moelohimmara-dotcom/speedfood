@@ -17,14 +17,14 @@ create unique index if not exists recherches_sans_offre_cle
 create index if not exists recherches_sans_offre_jour on public.recherches_sans_offre (jour desc);
 
 alter table public.recherches_sans_offre enable row level security;
--- Aucune politique : ni le public ni les comptes ne lisent ou n'écrivent directement. L'écriture passe par la fonction ci-dessous ;
+-- Aucune politique : ni le public ni les comptes ne lisent ni n'écrivent. Seul le SERVEUR (rôle de service) écrit, par la fonction ci-dessous ;
 -- la lecture (console d'administration, plus tard) passera par le rôle de service.
 revoke all on public.recherches_sans_offre from anon, authenticated;
 
 create or replace function public.fn_noter_recherche_sans_offre(p_terme text, p_quartier uuid default null)
 returns void
 language plpgsql
-security definer
+security invoker
 set search_path = public
 as $$
 declare
@@ -46,4 +46,5 @@ end;
 $$;
 
 revoke all on function public.fn_noter_recherche_sans_offre(text, uuid) from public;
-grant execute on function public.fn_noter_recherche_sans_offre(text, uuid) to anon, authenticated;
+revoke all on function public.fn_noter_recherche_sans_offre(text, uuid) from anon, authenticated;
+grant execute on function public.fn_noter_recherche_sans_offre(text, uuid) to service_role;

@@ -78,7 +78,7 @@ verifier("page : journal après la réponse", page.includes("after(() => noterRe
 verifier("accueil : familles en images", lire("src/components/accueil/AccueilAccroche.tsx").includes("<FamillesPlats"), true);
 const migration = lire("../../supabase/migrations/20261201120000_recherches_sans_offre.sql");
 verifier("journal : aucune donnée personnelle (ni compte ni IP)", /user_id|utilisateur|adresse_ip|ip_address/i.test(migration.replace(/--.*$/gm, "")), false);
-verifier("journal : table fermée, écriture par fonction", migration.includes("enable row level security") && migration.includes("security definer"), true);
+verifier("journal : table fermée, écrite par le serveur seul (aucune fonction privilégiée ouverte aux visiteurs)", migration.includes("enable row level security") && migration.includes("revoke all on function public.fn_noter_recherche_sans_offre(text, uuid) from anon, authenticated;") && migration.includes("grant execute on function public.fn_noter_recherche_sans_offre(text, uuid) to service_role;") && !migration.includes("security definer"), true);
 
 if (ko > 0) { console.log(`\n${ko} échec(s)`); process.exit(1); }
 console.log("\nLot 1 de la recherche : tous les contrôles passent.");
