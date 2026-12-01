@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { VERSION_APPLICATION } from "@/lib/application/version";
+import { LienRetour } from "@/components/LienRetour";
 import { applicationRecommandee, presentationApkMobile } from "@/lib/application/installer-mobile";
 
 export const metadata: Metadata = {
@@ -71,6 +72,8 @@ function Atouts() {
 export default function InstallerPage() {
   return (
     <main className="pub-conteneur pub-rubrique installer-page">
+      {/* SF-12 (registre du 30/11/2026) : revenir au site depuis la page de téléchargement. */}
+      <LienRetour href="/">Retour au site</LienRetour>
       <div className="pub-entete-rubrique">
         <p className="pub-kicker">Application</p>
         <h1 className="pub-titre pub-h1-page">

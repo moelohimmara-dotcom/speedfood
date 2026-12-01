@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { classerResultats } from "../../src/lib/decouverte/classement";
+import { CLE_RETOUR_RESULTATS, DUREE_RETOUR_RESULTATS_MS, restaurantDuLien, retourDisponible } from "../../src/components/recherche/retour-resultats";
 import { TYPES_ETABLISSEMENT, libelleReferencer, libelleTypeDemande, lireTypeEtablissement, validerDemandeReferencement } from "../../src/lib/site/referencement";
 
 /** Registre SF du 30/11/2026 : SF-05 (lieu dans l'annuaire), SF-06 (budget), SF-10 (motif partenaire), SF-11 (ordre du formulaire). */
@@ -86,6 +87,37 @@ verifier("formulaire : précision demandée seulement pour « Autre »", formula
 const migration = lire("../../supabase/migrations/20261130120000_types_etablissement_alimentaires.sql");
 verifier("migration : même liste que le code", TYPES_ETABLISSEMENT.every((t) => migration.includes("'" + t + "'")), true);
 verifier("candidature appli : le type envoyé est lu, défaut restaurant", lire("src/lib/referencement/candidature.ts").includes('type: c.type === undefined ? "restaurant" : c.type,'), true);
+
+// SF-04 : « Retour aux résultats » seulement sur la fiche de l'offre touchée, peu après, depuis la recherche.
+const RID = "73bd8244-71ed-445c-862b-53b9b07ff207";
+verifier("SF-04 : restaurant lu sur un lien d'offre", [restaurantDuLien("/restaurants/" + RID + "#plat-x"), restaurantDuLien("/restaurants"), restaurantDuLien(null)], [RID, null, null]);
+const T0 = 1_000_000;
+const memoire = JSON.stringify({ url: "/recherche?q=poulet", restaurant: RID, t: T0 });
+verifier("SF-04 : même restaurant, récent → bouton", retourDisponible(memoire, RID, T0 + 60_000), true);
+verifier("SF-04 : autre restaurant → pas de bouton", retourDisponible(memoire, "autre-id-0000", T0 + 60_000), false);
+verifier("SF-04 : trop ancien → pas de bouton", retourDisponible(memoire, RID, T0 + DUREE_RETOUR_RESULTATS_MS + 1), false);
+verifier("SF-04 : stockage illisible ou absent → pas de bouton", [retourDisponible("{pas du json", RID, T0), retourDisponible(null, RID, T0), retourDisponible(JSON.stringify({ url: "/ailleurs", restaurant: RID, t: T0 }), RID, T0)], [false, false, false]);
+verifier("SF-04 : clé de stockage", CLE_RETOUR_RESULTATS, "sf_retour_resultats");
+verifier("SF-04 : la recherche retient l'offre, la fiche propose le retour", lire("src/app/recherche/page.tsx").includes("<MemoireResultats />") && lire("src/app/restaurants/[id]/page.tsx").includes("<RetourResultats restaurantId={restaurant.id}>"), true);
+
+// SF-08 : trois espaces sur /acces.
+const accesPage = lire("src/app/acces/page.tsx");
+verifier("SF-08 : client, restaurateur et livreur", ["acces-piste-client", "acces-piste-resto", "acces-piste-livreur"].every((id) => accesPage.includes(`id="${id}"`)), true);
+verifier("SF-08 : connexion livreur vers sa console", accesPage.includes('href="/connexion?suite=/livreur"'), true);
+
+// SF-02 : titre tourné vers la recherche ; la localité en second.
+const emplacements = lire("src/lib/cms/emplacements.ts");
+verifier("SF-02 : titre de l'accueil", emplacements.includes('defaut: "Trouvez le plat qui vous fait envie, partout en Guinée."'), true);
+verifier("SF-02 : localité présentée comme alternative", emplacements.includes("Ou parcourez les restaurants d'une localité"), true);
+verifier("SF-02 : bandeau défilant masqué aux lecteurs d'écran (lu une seule fois)", lire("src/components/accueil/AccueilBandeau.tsx").includes('className="pub-bandeau" aria-hidden="true"'), true);
+
+// SF-12 : pages annexes.
+const aide = lire("src/app/aide/page.tsx");
+verifier("SF-12 : accès rapide Commander / Payer / Suivre", ["aide-commander", "aide-payer", "aide-suivre"].every((a) => aide.includes(`ancre: "${a}"`)) && aide.includes("<AccesRapide"), true);
+const conf = lire("src/app/confidentialite/page.tsx");
+verifier("SF-12 : sommaire de la confidentialité relié à chaque partie", conf.split('<a href="#conf-').length === conf.split('<h2 id="conf-').length && conf.split('<h2 id="conf-').length > 5 && conf.includes('aria-label="Sommaire"'), true);
+verifier("SF-12 : recherche dans les crédits", lire("src/app/credits-photos/page.tsx").includes('<FiltreListe conteneurId="credits-liste"') , true);
+verifier("SF-12 : retour au site depuis l'installation", lire("src/app/installer/page.tsx").includes('<LienRetour href="/">Retour au site</LienRetour>'), true);
 
 if (ko > 0) { console.log(`\n${ko} échec(s)`); process.exit(1); }
 console.log("\nContrôles du lot SF (site) : tous passent.");

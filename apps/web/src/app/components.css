@@ -224,6 +224,14 @@
   font-weight: 700;
   font-size: 0.9rem;
 }
+/* SF-04 : « Retour aux résultats » est un bouton (retour en arrière du navigateur) qui ressemble au lien de retour. */
+.lien-retour-bouton {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
 .lien-retour:hover {
   color: var(--encre);
 }
@@ -422,4 +430,69 @@ input[type="file"]::file-selector-button {
   border-radius: var(--radius-md);
   background: var(--creme);
   font-weight: 700;
+}
+
+/* SF-12 (registre du 30/11/2026) : accès rapide de l'aide, sommaire de la confidentialité, recherche dans les crédits. */
+.acces-rapide {
+  margin: 0 0 var(--space-4);
+}
+.acces-rapide-titre,
+.confidentialite-sommaire-titre {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+}
+.acces-rapide ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.acces-rapide .chip {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.confidentialite-sommaire {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--bordure);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.confidentialite-sommaire ol {
+  margin: 0;
+  padding-left: 1.4em;
+  columns: 2 16rem;
+  column-gap: var(--space-5);
+}
+.confidentialite-sommaire li {
+  break-inside: avoid;
+  padding: 4px 0;
+}
+.confidentialite-sommaire a {
+  display: inline-block;
+  min-height: 32px;
+  color: var(--rouge-fonce);
+  font-weight: 600;
+}
+.confidentialite-page h2[id],
+.pub-faq-item[id] {
+  scroll-margin-top: 96px;
+}
+.filtre-liste {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 32rem;
+  margin: 0 0 var(--space-4);
+}
+.filtre-liste label {
+  font-weight: 700;
+}
+.filtre-liste-resultat {
+  margin: 0;
+  min-height: 1.4em;
+  color: var(--secondaire);
+  font-size: 0.9rem;
 }

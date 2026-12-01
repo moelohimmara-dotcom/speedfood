@@ -1676,6 +1676,13 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+/* SF-08 (30/11/2026) : trois espaces (client, restaurateur, livreur) côte à côte sur grand écran. */
+@media (min-width: 1040px) {
+  .acces-piste-grille {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1120px;
+  }
+}
 
 
 /* Récapitulatif de commande : « Me connecter » et « Créer un compte » côte à côte, empilés sur mobile. */

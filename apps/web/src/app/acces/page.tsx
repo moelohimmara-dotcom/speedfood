@@ -67,6 +67,18 @@ export default async function AccesPage({ searchParams }: { searchParams: Promis
             <Link href="/restaurateurs" className="lien-texte">Comment ça marche pour un restaurateur ?</Link>
           </p>
         </section>
+
+        {/* SF-08 (registre du 30/11/2026) : les trois espaces visiteur, comme dans l'appli. On devient livreur par un lien d'activation de l'équipe. */}
+        <section className="acces-piste-carte" aria-labelledby="acces-piste-livreur">
+          <SymboleAudience public="livreur" />
+          <h2 id="acces-piste-livreur">Je suis livreur</h2>
+          <p>Je livre pour Speedfood ou pour un restaurant : je vois mes courses, j&apos;indique ma disponibilité et je suis mes gains.</p>
+          <div className="acces-piste-actions">
+            <Link href="/connexion?suite=/livreur" className="btn btn-primary btn-block">Me connecter à mon espace livreur</Link>
+            <Link href="/aide" className="btn btn-secondary btn-block">Devenir livreur : contacter l&apos;équipe</Link>
+          </div>
+          <p className="acces-piste-note">L&apos;équipe Speedfood vous envoie un lien d&apos;activation après un échange avec vous.</p>
+        </section>
       </div>
 
       <p className="acces-piste-equipe">
