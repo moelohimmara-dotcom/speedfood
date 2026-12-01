@@ -1,4 +1,6 @@
 import { detailLivraison } from "@/lib/site/livraison";
+import { lirePairesRestaurant } from "@/lib/decouverte/apprentissage";
+import { SouventEnsemble } from "@/components/recherche/SouventEnsemble";
 import { notFound } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/db/database.types";
@@ -146,7 +148,7 @@ export default async function FicheRestaurantPage({
   const etatResto = etatRestaurant({ ouvert: restaurant.ouvert, accepteCommandes: restaurant.accepte_commandes });
   const libelleResto = libelleEtatRestaurant(etatResto);
 
-  const [{ data: menu }, { data: sections }] = await Promise.all([
+  const [{ data: menu }, { data: sections }, paires] = await Promise.all([
     supabase
       .from("menu_items")
       .select("id, nom, description, prix, prix_promo, disponible, disponibilite_confirmee_le, photo_url, illustration, section_id")
@@ -154,6 +156,8 @@ export default async function FicheRestaurantPage({
       .is("archive_le", null)
       .order("nom"),
     supabase.from("menu_sections").select("id, nom").eq("restaurant_id", id).order("position"),
+    // Lot 3 : plats commandés ensemble (vraies commandes, calcul nocturne) ; vide tant qu'aucune paire n'atteint le seuil.
+    lirePairesRestaurant(id),
   ]);
 
   const sectionsListe = sections ?? [];
@@ -384,6 +388,7 @@ export default async function FicheRestaurantPage({
           ) : (
             <MenuFiltre groupes={groupesFiltre} niveauSection={avecSections} />
           )}
+          <SouventEnsemble paires={paires} plats={menuListe} />
         </div>
         {apercuSansCommande ? (
           <aside className="fiche-panier fiche-panier-apercu" aria-label="Aperçu de la commande">

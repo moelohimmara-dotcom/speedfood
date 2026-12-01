@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { after } from "next/server";
 import { FamillesPlats } from "@/components/recherche/FamillesPlats";
+import { ZoneMesuree } from "@/components/recherche/ZoneMesuree";
 import { noterRechercheSansOffre } from "@/lib/decouverte/journal-recherche";
 import { lireProfilGouts } from "@/lib/client/profil-gouts";
 import { ChoixQuartierRecherche } from "./ChoixQuartierRecherche";
@@ -82,13 +83,13 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
     after(() => noterRechercheSansOffre(q, quartier?.id ?? null));
   }
 
-  const carte = (o: Offre, complement?: string) => {
+  const carte = (o: Offre, complement?: string, bras?: string) => {
     const ouvert = o.restaurant.ouvert && o.restaurant.accepteCommandes;
     const distance = libelleDistance(o.distanceKm, origineLibelle);
     const etiquettes = [...(o.voisin ? ["Plat voisin"] : []), ...(o.dejaCommande ? ["Déjà commandé"] : []), ...(distinctions.get(o.article.id) ?? [])];
     return (
       <li key={o.article.id}>
-        <Link href={`/restaurants/${o.restaurant.id}#plat-${o.article.id}`} className="offre-carte">
+        <Link href={`/restaurants/${o.restaurant.id}#plat-${o.article.id}`} className="offre-carte" data-bras={bras ?? (o.voisin ? "voisin" : undefined)}>
           <span className="offre-texte">
             {etiquettes.length > 0 ? <span className="offre-etiquettes">{etiquettes.map((e) => <span key={e} className={`offre-etiquette${e === "Plat voisin" ? " offre-etiquette-voisin" : ""}`}>{e}</span>)}</span> : null}
             <span className="offre-plat">{o.article.nom}</span>
@@ -167,15 +168,16 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
             </div>
           ) : null}
           {absent ? <p className="recherche-offres-absent" role="status">{absent}</p> : null}
+          <ZoneMesuree rubrique="recherche" className="recherche-offres-zone">
           {duo ? (
             <div className="offres-duo">
               <section aria-labelledby="duo-demande">
                 <h2 id="duo-demande" className="offres-duo-titre">Ce que vous cherchez</h2>
-                <ol className="recherche-offres-liste">{carte(duo.demande)}</ol>
+                <ol className="recherche-offres-liste">{carte(duo.demande, undefined, "demande")}</ol>
               </section>
               <section aria-labelledby="duo-proche">
                 <h2 id="duo-proche" className="offres-duo-titre">{duo.presDeVous.voisin ? "Plat voisin, près de vous" : "Près de vous"}</h2>
-                <ol className="recherche-offres-liste">{carte(duo.presDeVous)}</ol>
+                <ol className="recherche-offres-liste">{carte(duo.presDeVous, undefined, duo.presDeVous.voisin ? "pres-voisin" : "pres")}</ol>
               </section>
             </div>
           ) : null}
@@ -193,6 +195,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
               ))}
             </ol>
           ) : null}
+          </ZoneMesuree>
           {liste.length > 0 && !tout && liste.length > PREMIERES ? <Link href={lien(etat, { tout: "1" })} className="btn btn-secondary">Voir {liste.length - PREMIERES} offres de plus</Link> : null}
         </section>
       ) : null}

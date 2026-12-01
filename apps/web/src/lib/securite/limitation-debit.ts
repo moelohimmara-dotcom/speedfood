@@ -312,6 +312,13 @@ export async function limiterZoneAlerte(): Promise<void> {
   await appliquerLimite(LIMITE_ZONE_ALERTE_PAR_IP, await adresseClient());
 }
 
+// Lot 3 : compteurs anonymes des suggestions (affiché, touché). Une navigation normale envoie quelques lots par page.
+export const LIMITE_MESURE_PAR_IP: RegleLimite = { nom: "mesure-ip", max: 120, fenetreSecondes: 600 };
+
+export async function limiterMesure(): Promise<void> {
+  await appliquerLimite(LIMITE_MESURE_PAR_IP, await adresseClient());
+}
+
 // Notes d'avis : quelques dizaines par heure suffisent largement à un client réel.
 export const LIMITE_NOTATION_PAR_IP: RegleLimite = { nom: "notation-ip", max: 120, fenetreSecondes: 3600 };
 

@@ -216,6 +216,7 @@ export const GROUPES_SYSTEME: readonly GroupeSysteme[] = [
       { href: "/system/scores-qualite", libelle: "Scores qualité", permission: "parametres.editer" },
       { href: "/system/avis", libelle: "Avis", permission: "commande.support" },
       { href: "/system/aide-choix", libelle: "Aide au choix", permission: "commande.support" },
+      { href: "/system/recherche-suggestions", libelle: "Recherche et suggestions", permission: "parametres.editer" },
     ],
   },
   {
