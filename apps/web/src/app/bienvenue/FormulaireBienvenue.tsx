@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { enregistrerProfilAction, type EtatProfil } from "@/lib/client/actions";
+import { deconnexionClientAction, enregistrerProfilAction, type EtatProfil } from "@/lib/client/actions";
 import { AVATARS, genererPseudo } from "@/lib/client/profil";
 import { Alert } from "@/components/ui";
 
@@ -123,6 +123,13 @@ export function FormulaireBienvenue({
             </div>
           </>
         )}
+      </form>
+      {/* Sortie toujours possible : sans profil, /compte renvoie ici, donc c'est le seul endroit où se déconnecter (mauvais compte, téléphone prêté). */}
+      <form action={deconnexionClientAction} className="bienvenue-sortie">
+        <span>Ce n&apos;est pas votre compte ?</span>
+        <button type="submit" className="btn btn-secondary btn-compact">
+          Se déconnecter
+        </button>
       </form>
     </main>
   );

@@ -59,6 +59,11 @@ verifier("SF-09 : l'aide dit toujours la règle", lire("src/app/aide/page.tsx").
 // Décision de Malika (30/11/2026) : « Guinée partout » dans les textes publics ; la phrase sur les commandes reste exacte (chaque restaurant les ouvre).
 const publics = ["src/app/a-propos/page.tsx", "src/app/comment-ca-marche/page.tsx", "src/app/conditions/page.tsx", "src/app/devenir-partenaire/page.tsx", "src/app/installer/page.tsx", "src/app/quartiers/page.tsx", "src/app/restaurateurs/page.tsx", "src/components/PiedSite.tsx", "src/lib/cms/emplacements.ts", "src/lib/parametres/promesse-defauts.ts"];
 verifier("Guinée : plus de Conakry comme périmètre dans les textes publics", publics.filter((p) => /Conakry/.test(lire(p))), []);
+// SF-01 (01/12/2026) : un compte sans profil client était enfermé (/compte renvoie vers /bienvenue, qui n'avait pas de déconnexion).
+const bienvenue = lire("src/app/bienvenue/FormulaireBienvenue.tsx");
+verifier("SF-01 : /bienvenue permet de se déconnecter", bienvenue.includes("<form action={deconnexionClientAction}") && bienvenue.includes("Se déconnecter"), true);
+verifier("SF-01 : /compte renvoie toujours vers /bienvenue sans profil (la sortie doit donc y être)", lire("src/app/compte/page.tsx").includes('redirect("/bienvenue")'), true);
+
 // SF-09 (01/12/2026) : « Livre à … » aussi sur les cartes du catalogue, même règle et même phrase que l'accueil.
 const catalogueRestos = lire("src/app/restaurants/page.tsx");
 const carteResto = lire("src/components/RestaurantCard.tsx");
