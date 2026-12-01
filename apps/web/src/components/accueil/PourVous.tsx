@@ -3,17 +3,21 @@ import { BoutonRecommander } from "@/components/BoutonRecommander";
 import { lireProfilGouts } from "@/lib/client/profil-gouts";
 import { listerMesCommandes } from "@/lib/client/mes-commandes";
 import { lireCatalogueOffres } from "@/lib/decouverte/offres";
-import { suggestionsPourVous, type Suggestion } from "@/lib/menu/profil-gouts";
+import { brasDecouverte, suggestionsPourVous, type Suggestion } from "@/lib/menu/profil-gouts";
+import { facettesDe } from "@/lib/menu/equivalences-plats";
+import { coefficientBandit } from "@/lib/menu/apprentissage";
+import { lireStatsRubrique } from "@/lib/decouverte/apprentissage";
+import { ZoneMesuree } from "@/components/recherche/ZoneMesuree";
 import { formaterDateCommande } from "@/lib/client/espace";
 
 const gnf = (n: number) => `${n.toLocaleString("fr-FR")} GNF`;
 /** Commandes proposées à « Commander à nouveau » : les plus récentes, abouties. */
 const A_REFAIRE = 2;
 
-function Carte({ s }: { s: Suggestion }) {
+function Carte({ s, bras }: { s: Suggestion; bras: string }) {
   return (
     <li>
-      <Link href={`/restaurants/${s.restaurant.id}#plat-${s.article.id}`} className="pour-vous-carte">
+      <Link href={`/restaurants/${s.restaurant.id}#plat-${s.article.id}`} className="pour-vous-carte" data-bras={bras}>
         {s.article.photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- photo du plat (Supabase Storage), déjà servie sur la fiche.
           <img src={s.article.photo} alt="" width={140} height={96} loading="lazy" className="pour-vous-photo" />
@@ -37,12 +41,13 @@ function Carte({ s }: { s: Suggestion }) {
 export async function PourVous() {
   const { profil, utilisateurId } = await lireProfilGouts();
   if (!utilisateurId) return null;
-  const [commandes, offres] = await Promise.all([
+  const [commandes, offres, statsDecouvertes] = await Promise.all([
     listerMesCommandes(utilisateurId).catch(() => []),
     profil ? lireCatalogueOffres().catch(() => null) : Promise.resolve(null),
+    lireStatsRubrique("pour_vous_decouvertes"),
   ]);
   const aRefaire = commandes.filter((c) => !c.estTest && c.statut === "terminee").slice(0, A_REFAIRE);
-  const { preferes, decouvertes } = profil && offres && !offres.erreur ? suggestionsPourVous(profil, offres.catalogue) : { preferes: [], decouvertes: [] };
+  const { preferes, decouvertes } = profil && offres && !offres.erreur ? suggestionsPourVous(profil, offres.catalogue, { coefficient: (bras) => coefficientBandit(bras, statsDecouvertes, Math.random) }) : { preferes: [], decouvertes: [] };
   if (aRefaire.length === 0 && preferes.length === 0 && decouvertes.length === 0) return null;
 
   return (
@@ -69,13 +74,13 @@ export async function PourVous() {
       {preferes.length > 0 ? (
         <div className="pour-vous-bloc">
           <h3 className="pour-vous-sous">Vos plats préférés, disponibles maintenant</h3>
-          <ul className="pour-vous-rangee">{preferes.map((s) => <Carte key={s.article.id} s={s} />)}</ul>
+          <ZoneMesuree rubrique="pour_vous_preferes"><ul className="pour-vous-rangee">{preferes.map((s) => <Carte key={s.article.id} s={s} bras="prefere" />)}</ul></ZoneMesuree>
         </div>
       ) : null}
       {decouvertes.length > 0 ? (
         <div className="pour-vous-bloc">
           <h3 className="pour-vous-sous">À découvrir</h3>
-          <ul className="pour-vous-rangee">{decouvertes.map((s) => <Carte key={s.article.id} s={s} />)}</ul>
+          <ZoneMesuree rubrique="pour_vous_decouvertes"><ul className="pour-vous-rangee">{decouvertes.map((s) => <Carte key={s.article.id} s={s} bras={brasDecouverte(facettesDe(s.article.nom))} />)}</ul></ZoneMesuree>
         </div>
       ) : null}
     </section>

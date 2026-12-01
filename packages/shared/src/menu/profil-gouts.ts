@@ -129,6 +129,11 @@ export interface Suggestion {
 
 const commandable = (a: ArticleOffre, r: RestaurantOffre) => a.disponibilite !== "epuise" && r.ouvert && r.accepteCommandes;
 
+/** Bras d'exploration d'une découverte : sa base (« foutou »), sinon sa sauce, sinon « autre ». */
+export function brasDecouverte(f: Facettes): string {
+  return f.base[0] ?? f.sauce[0] ?? "autre";
+}
+
 /** « le foutou », « l'attiéké », « les pâtes », « la banane plantain ». */
 export function avecArticle(base: string): string {
   const l = libelleBase(base);
@@ -149,7 +154,7 @@ function basePreferee(profil: ProfilGouts): string | null {
  * « Pour vous » : les plats préférés du client que l'on peut commander maintenant (le même article d'abord, sinon le même plat ailleurs),
  * puis des DÉCOUVERTES (plats jamais commandés qui ressemblent à ses goûts), variées par MMR.
  */
-export function suggestionsPourVous(profil: ProfilGouts, catalogue: CatalogueOffres, options: { preferes?: number; decouvertes?: number } = {}): { preferes: Suggestion[]; decouvertes: Suggestion[] } {
+export function suggestionsPourVous(profil: ProfilGouts, catalogue: CatalogueOffres, options: { preferes?: number; decouvertes?: number; /** Lot 3 : coefficient d'exploration (bandit) par bras (base du plat), 1 par défaut. */ coefficient?: (bras: string) => number } = {}): { preferes: Suggestion[]; decouvertes: Suggestion[] } {
   if (profil.commandes === 0) return { preferes: [], decouvertes: [] };
   const maxPreferes = options.preferes ?? 6;
   const maxDecouvertes = options.decouvertes ?? 8;
@@ -188,7 +193,8 @@ export function suggestionsPourVous(profil: ProfilGouts, catalogue: CatalogueOff
     const f = facettesDe(a.nom);
     if (f.base.length === 0 && f.sauce.length === 0) continue;
     const g = gout(profil, f);
-    if (g >= 0.35) pool.push({ a, r, f, g });
+    // Le seuil de goût porte sur le goût seul ; le coefficient d'exploration ne fait que réordonner les plats retenus.
+    if (g >= 0.35) pool.push({ a, r, f, g: g * (options.coefficient ? options.coefficient(brasDecouverte(f)) : 1) });
   }
   const similarite = (x: (typeof pool)[number], y: (typeof pool)[number]) => {
     const memeResto = x.r.id === y.r.id ? 0.5 : 0;
