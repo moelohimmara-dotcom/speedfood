@@ -59,6 +59,14 @@ verifier("SF-09 : l'aide dit toujours la règle", lire("src/app/aide/page.tsx").
 // Décision de Malika (30/11/2026) : « Guinée partout » dans les textes publics ; la phrase sur les commandes reste exacte (chaque restaurant les ouvre).
 const publics = ["src/app/a-propos/page.tsx", "src/app/comment-ca-marche/page.tsx", "src/app/conditions/page.tsx", "src/app/devenir-partenaire/page.tsx", "src/app/installer/page.tsx", "src/app/quartiers/page.tsx", "src/app/restaurateurs/page.tsx", "src/components/PiedSite.tsx", "src/lib/cms/emplacements.ts", "src/lib/parametres/promesse-defauts.ts"];
 verifier("Guinée : plus de Conakry comme périmètre dans les textes publics", publics.filter((p) => /Conakry/.test(lire(p))), []);
+// SF-09 (01/12/2026) : « Livre à … » aussi sur les cartes du catalogue, même règle et même phrase que l'accueil.
+const catalogueRestos = lire("src/app/restaurants/page.tsx");
+const carteResto = lire("src/components/RestaurantCard.tsx");
+const lectureLivraison = lire("src/lib/site/livraison-lecture.ts");
+verifier("SF-09 : le catalogue lit la livraison vers le quartier ou la commune choisis", catalogueRestos.includes("libellesLivraisonCatalogue({ quartierId: quartier, communeSlug: communeFiltre || undefined }"), true);
+verifier("SF-09 : chaque carte du catalogue reçoit sa phrase de livraison", (catalogueRestos.match(/livraisons\.get\(r\.restaurant\.id\) \?\? null/g) ?? []).length, 2);
+verifier("SF-09 : la carte affiche la phrase seulement si elle existe", carteResto.includes('{livraison ? <p className="pub-carte-livraison">{livraison}</p> : null}'), true);
+verifier("SF-09 : même phrase que l'accueil, interrupteur zones_livraison respecté", lectureLivraison.includes("libelleLivraison(statutLivraison(") && lectureLivraison.includes('fonctionnaliteActive("zones_livraison")'), true);
 verifier("SF-09 : plus de « Le quartier d'abord » ni d'étape « Choisissez votre zone »", [lire("src/app/a-propos/page.tsx").includes("Le quartier d'abord"), lire("src/lib/cms/emplacements.ts").includes('defaut: "Choisissez votre zone"'), lire("src/app/comment-ca-marche/page.tsx").includes('titre: "Choisissez votre zone"')], [false, false, false]);
 
 // SF-11 : un seul libellé, choisi par Malika le 30/11/2026 : « Référencer mon établissement ».

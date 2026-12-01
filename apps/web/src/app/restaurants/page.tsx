@@ -21,6 +21,7 @@ import { lireTout } from "@/lib/db/lecture-complete";
 import { fonctionnaliteActive } from "@/lib/fonctionnalites/lire";
 import { MentionIllustrative } from "@/components/MentionIllustrative";
 import { estImageIllustrative } from "@/lib/menu/image-illustrative";
+import { libellesLivraisonCatalogue } from "@/lib/site/livraison-lecture";
 
 interface Recherche {
   q?: string;
@@ -113,6 +114,8 @@ export default async function CataloguePage({
         : (premierRestaurantZone?.regionNom ?? "");
   const typeZoneFiltre = communeFiltre ? "Commune" : prefectureFiltre ? "Préfecture" : "Région";
   const nomQuartierActif = (quartiers ?? []).find((x) => x.id === quartier)?.nom;
+  // SF-09 : « Livre à … » sur les cartes quand un quartier ou une commune est choisi (même règle que l'accueil, rien sans déclaration).
+  const livraisons = await libellesLivraisonCatalogue({ quartierId: quartier, communeSlug: communeFiltre || undefined }, resultats.map((r) => r.restaurant.id));
   const compter = (liste: ResultatClasse<RestaurantCatalogue>[]) => liste.length;
   const optionsCuisine: OptionFiltre[] = (categories ?? []).map((c) => ({
     cle: c.id,
@@ -322,13 +325,13 @@ export default async function CataloguePage({
             <section key={groupe}>
               <h2 className="groupe-resultats-titre">{LIBELLES_GROUPES[groupe]}</h2>
               <div className="grille-restaurants">
-                {duGroupe.map((r) => carte(r, recherche.maintenant, recherche.reputations))}
+                {duGroupe.map((r) => carte(r, recherche.maintenant, recherche.reputations, livraisons.get(r.restaurant.id) ?? null))}
               </div>
             </section>
           );
         })
       ) : (
-        <div className="grille-restaurants">{resultats.map((r) => carte(r, recherche.maintenant, recherche.reputations))}</div>
+        <div className="grille-restaurants">{resultats.map((r) => carte(r, recherche.maintenant, recherche.reputations, livraisons.get(r.restaurant.id) ?? null))}</div>
       )}
         </div>
       </div>
@@ -336,7 +339,7 @@ export default async function CataloguePage({
   );
 }
 
-function carte(resultat: ResultatClasse<RestaurantCatalogue>, maintenant: Date, reputations: Map<string, ReputationRestaurant>) {
+function carte(resultat: ResultatClasse<RestaurantCatalogue>, maintenant: Date, reputations: Map<string, ReputationRestaurant>, livraison: string | null) {
   const r = resultat.restaurant;
   const plats: PlatCarte[] = resultat.platsCorrespondants.slice(0, MAX_PLATS_PAR_CARTE).map((p) => ({
     id: p.plat.id,
@@ -360,6 +363,7 @@ function carte(resultat: ResultatClasse<RestaurantCatalogue>, maintenant: Date, 
       quartier={r.lieu}
       plats={plats}
       autresPlats={Math.max(0, resultat.platsCorrespondants.length - MAX_PLATS_PAR_CARTE)}
+      livraison={livraison}
     />
   );
 }
