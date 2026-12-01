@@ -54,13 +54,13 @@ export const VERSION_APPLICATION: VersionApplication = {
   // l'ancienne appli ne peut pas installer cette appli (autre identifiant) et ne lit pas ce bloc. APK hébergée sur R2 (62 Mio > 25 Mio autorisés dans le Worker du site).
   // Plan : docs/plans/2026-11-11-nouvelle-identite-android.md.
   mobile: {
-    code: 131,
-    nom: "3.1.28",
-    notes: "Nouvel espace Paramètres pour régler l'application et chacun de vos espaces. Connexion Google plus simple à annuler, et référencement ouvert à tous les commerces alimentaires.",
+    code: 132,
+    nom: "3.1.29",
+    notes: "Recherche plus intelligente : si votre plat manque, Speedfood vous propose des plats proches (foufou, tô, placali pour un foutou) et montre côte à côte le plat demandé et l'offre la plus proche. Nouvelle rubrique « Pour vous » selon vos commandes, réglable dans vos préférences.",
     obligatoire: false,
-    apkSha256: "19e77704d05d351cebedfd04f73d4c6bb82c6a35fc8db069e76badb97f0db6a0",
-    apkTaille: 40143505,
+    apkSha256: "36d6dd8905425aa102dc01f1b04c9f6b2e864a8b56f0868a3089b6e3584686dc",
+    apkTaille: 40172177,
     apkChemin: "/speedfood-mobile.apk",
-    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.28.apk",
+    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.29.apk",
   },
 };
