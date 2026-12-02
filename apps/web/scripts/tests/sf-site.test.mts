@@ -101,6 +101,10 @@ verifier("ADM-05 : la ligne « Texte d'origine » a une cible d'au moins 44 px",
 // Puce active (« 14 jours ») : le texte suit le thème, il était blanc sur fond crème en thème sombre.
 verifier("PUCE : le texte de la puce active n'est plus blanc fixe", /\.chip\.actif \{\s+background: var\(--encre\);\s+color: var\(--surface\);/.test(lire("src/app/components.css")), true);
 
+// Thème sombre : surfaces jaunes et boutons saumon lisibles, sans casser les enfants à fond sombre.
+const themeCss = lire("src/app/theme.css");
+verifier("SOMBRE : surfaces jaunes (encre foncée), enfants à fond sombre préservés, boutons saumon", [themeCss.includes(".pub-rangee-etat:not(.ferme)"), themeCss.includes(":is(.chip, .btn-secondary, .pub-btn-clair)"), /\.pub-btn:not\(\.pub-btn-clair\), \.btn-primary\) \{\s+color: var\(--surface\);/.test(themeCss)], [true, true, true]);
+
 // Thème sombre : pied de page et ticket lisibles (texte du pied de page suit --surface ; ticket garde son encre foncée).
 verifier("SOMBRE : le pied de page n'a plus de blanc fixe et le ticket garde son encre", [!/\.site-pied \{[^}]*rgba\(255, 255, 255/.test(lire("src/app/cadre.css")), lire("src/app/cadre.css").includes("color: color-mix(in srgb, var(--surface) 82%, transparent)"), /\.pub-ticket \{\s+--encre: #2b211d;/.test(lire("src/app/public-mouvement.css"))], [true, true, true]);
 
