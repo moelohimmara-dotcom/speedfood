@@ -95,6 +95,9 @@ verifier("LIVREUR : hors ligne, l'erreur de position est effacée ; refus et sig
 // ADM-12 (02/12/2026) : le récapitulatif « 7 derniers jours » ne liste que les 7 derniers jours (la page charge 14 jours pour comparer).
 verifier("ADM-12 : le récapitulatif de l'accueil restaurateur est limité à la période annoncée", lire("src/app/restaurant/(console)/page.tsx").includes("commandes={commandes.filter((c) => new Date(c.creeLe).getTime() >= maintenant.getTime() - PERIODE * 86_400_000)} jours={PERIODE}"), true);
 
+// ADM-05 (02/12/2026) : « Texte d'origine » (49 fois sur Textes du site) fait au moins 44 px de haut (17 px mesurés à 360 px).
+verifier("ADM-05 : la ligne « Texte d'origine » a une cible d'au moins 44 px", lire("src/app/console-b.css").includes(".ad-app .etx-origine summary { cursor: pointer; padding: 14px 0; }"), true);
+
 // SF-05 (02/12/2026) : « Référencé, pas de commandes » distingue un restaurant sans commandes d'un restaurant fermé pour la nuit.
 verifier("SF-05 : quatre situations, quatre libellés", [
   libelleStatutRestaurant({ ouvert: true, accepteCommandes: true }).texte,
