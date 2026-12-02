@@ -21,6 +21,14 @@ function secondesRestantes(expireLe: string): number {
   return Math.max(0, Math.ceil((new Date(expireLe).getTime() - Date.now()) / 1000));
 }
 
+const MESSAGE_SANS_LOCALISATION = "Ce navigateur ne donne pas la position : utilisez un autre navigateur ou l'application pour recevoir des courses.";
+
+/** Message selon la cause : refus de l'autorisation (1), signal introuvable (2) ou délai dépassé (3, la recherche continue). */
+function messagePosition(code: number): string {
+  if (code === 1) return "Localisation refusée : autorisez-la pour ce site dans les réglages du navigateur, sinon vous ne recevrez pas de courses.";
+  return "Position introuvable pour le moment : vérifiez que le GPS est actif. La recherche continue, vous ne recevrez de courses qu'une fois la position trouvée.";
+}
+
 /** Console du livreur : rafraîchie toutes les 4 secondes ; la position est envoyée toutes les 8 secondes tant que le livreur est en ligne ou en course. */
 export function ConsoleLivreur({ etatInitial }: { etatInitial: EtatLivreur }) {
   const [etat, setEtat] = useState<EtatLivreur>(etatInitial);
@@ -59,6 +67,9 @@ export function ConsoleLivreur({ etatInitial }: { etatInitial: EtatLivreur }) {
 
   // Position : tant que le livreur est en ligne ou en course, la page doit rester ouverte.
   const actif = etat.livreur.statut !== "hors_ligne";
+  // Hors ligne, plus aucun message de position (02/12/2026 : l'erreur d'une mise en ligne restait affichée après la mise hors ligne).
+  const sansLocalisation = actif && typeof navigator !== "undefined" && !("geolocation" in navigator);
+  const messageErreurPosition = actif ? (erreurPosition ?? (sansLocalisation ? MESSAGE_SANS_LOCALISATION : null)) : null;
   useEffect(() => {
     if (!actif || !("geolocation" in navigator)) return;
     const id = navigator.geolocation.watchPosition(
@@ -69,7 +80,7 @@ export function ConsoleLivreur({ etatInitial }: { etatInitial: EtatLivreur }) {
         derniereEnvoi.current = maintenant;
         void envoyerPositionAction(p.coords.latitude, p.coords.longitude);
       },
-      () => setErreurPosition("Position indisponible : autorisez la localisation pour recevoir des courses."),
+      (erreur) => setErreurPosition(messagePosition(erreur.code)),
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
     );
     return () => navigator.geolocation.clearWatch(id);
@@ -98,8 +109,8 @@ export function ConsoleLivreur({ etatInitial }: { etatInitial: EtatLivreur }) {
           </Button>
         ) : null}
         {actif ? <p className="aide-champ">Gardez cette page ouverte et l&apos;écran allumé : sinon la position n&apos;est plus envoyée et vous ne recevez plus de courses.</p> : null}
-        {actif && !etat.positionConnue ? <p className="aide-champ">En attente de votre position…</p> : null}
-        {erreurPosition ? <Alert ton="danger">{erreurPosition}</Alert> : null}
+        {actif && !etat.positionConnue && !messageErreurPosition ? <p className="aide-champ">En attente de votre position…</p> : null}
+        {messageErreurPosition ? <Alert ton="danger">{messageErreurPosition}</Alert> : null}
       </Card>
 
       {offre && reste > 0 ? (

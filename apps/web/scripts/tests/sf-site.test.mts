@@ -77,6 +77,21 @@ verifier("ADM : la page des demandes affiche le résultat de chaque action", [
 ], [false, true, true, true]);
 verifier("ADM : la liste des statuts est recréée avec le statut enregistré (sinon elle revient à l'ancien après « Enregistrer »)", [pageReferencements.includes("<select key={d.statut} name=\"statut\"")], [true]);
 
+// ADM (02/12/2026) : le journal d'audit et le tableau de bord ne comptent plus les restaurants en attente de deux façons différentes.
+const sourcesAttente = ["src/lib/system-admin/journalAudit.ts", "src/lib/system-admin/audit-equipe-service.ts", "src/lib/system-admin/tableauDeBord.ts"].map(lire);
+verifier("ADM : journal d'audit, application de l'équipe et tableau de bord écartent la démonstration", sourcesAttente.map((s) => s.includes(".eq(\"donnees_demo\", false)")), [true, true, true]);
+verifier("ADM : la définition des commandes actives dit qu'elle n'a pas de limite de date", lire("src/lib/system-admin/audit-equipe-regles.ts").includes("sans limite de date"), true);
+
+// Console livreur (02/12/2026) : messages de position justes.
+const consoleLivreur = lire("src/app/livreur/ConsoleLivreur.tsx");
+verifier("LIVREUR : hors ligne, l'erreur de position est effacée ; refus et signal introuvable ont chacun leur message", [
+  consoleLivreur.includes("const messageErreurPosition = actif ? (erreurPosition"),
+  consoleLivreur.includes("if (code === 1) return \"Localisation refusée"),
+  consoleLivreur.includes("Position introuvable pour le moment"),
+  consoleLivreur.includes("!etat.positionConnue && !messageErreurPosition"),
+  !consoleLivreur.includes("Position indisponible : autorisez"),
+], [true, true, true, true, true]);
+
 // SF-05 (02/12/2026) : « Référencé, pas de commandes » distingue un restaurant sans commandes d'un restaurant fermé pour la nuit.
 verifier("SF-05 : quatre situations, quatre libellés", [
   libelleStatutRestaurant({ ouvert: true, accepteCommandes: true }).texte,
