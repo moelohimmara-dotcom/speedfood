@@ -10,6 +10,7 @@ import { creerClientAdmin } from "@/lib/db/admin";
 import { CarteChiffre, EtatVide, PageHeader, Panneau, Pastille } from "@/components/admin/blocs";
 import { SousNav } from "../../SousNav";
 import { CreationEtablissement } from "./CreationEtablissement";
+import { FormulaireAction } from "./FormulaireAction";
 
 export const metadata = { title: "Référencements (administration)" };
 export const dynamic = "force-dynamic";
@@ -144,7 +145,7 @@ export default async function ReferencementsPage() {
                           {d.statut === "creee" ? (
                             <Pastille ton="succes">{LIBELLES_STATUTS_REFERENCEMENT.creee}</Pastille>
                           ) : (
-                            <form action={changerStatutReferencementAction} className="partenariat-admin-statut">
+                            <FormulaireAction action={changerStatutReferencementAction} className="partenariat-admin-statut">
                               <input type="hidden" name="id" value={d.id} />
                               <select name="statut" defaultValue={d.statut} aria-label={`Statut de la demande de ${d.organisation}`}>
                                 {STATUTS_REFERENCEMENT.filter((s) => s !== "creee").map((s) => (
@@ -159,7 +160,7 @@ export default async function ReferencementsPage() {
                               <button type="submit" className="btn btn-secondary btn-compact">
                                 Enregistrer
                               </button>
-                            </form>
+                            </FormulaireAction>
                           )}
                         </td>
                         <td data-label="Suite">
@@ -179,22 +180,22 @@ export default async function ReferencementsPage() {
                             d.candidature.compteRattache ? (
                               <span className="ad-aide-champ referencement-admin-ligne">Compte du candidat rattaché : son espace restaurateur est ouvert.</span>
                             ) : (
-                              <form action={rattacherCompteCandidatAction} className="referencement-admin-ligne">
+                              <FormulaireAction action={rattacherCompteCandidatAction} className="referencement-admin-ligne">
                                 <input type="hidden" name="id" value={d.id} />
                                 <span className="ad-aide-champ">Le compte de {d.email} a déposé cette demande.</span>
                                 <button type="submit" className="btn btn-secondary btn-compact">
                                   Rattacher ce compte comme propriétaire
                                 </button>
-                              </form>
+                              </FormulaireAction>
                             )
                           ) : null}
                           {d.restaurantId ? null : (
-                            <form action={supprimerReferencementAction} className="referencement-admin-ligne">
+                            <FormulaireAction action={supprimerReferencementAction} className="referencement-admin-ligne">
                               <input type="hidden" name="id" value={d.id} />
                               <button type="submit" className="btn btn-danger btn-compact">
                                 Supprimer
                               </button>
-                            </form>
+                            </FormulaireAction>
                           )}
                         </td>
                       </tr>
