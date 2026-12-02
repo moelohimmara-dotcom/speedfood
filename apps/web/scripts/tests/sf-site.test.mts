@@ -82,6 +82,16 @@ const sourcesAttente = ["src/lib/system-admin/journalAudit.ts", "src/lib/system-
 verifier("ADM : journal d'audit, application de l'équipe et tableau de bord écartent la démonstration", sourcesAttente.map((s) => s.includes(".eq(\"donnees_demo\", false)")), [true, true, true]);
 verifier("ADM : la définition des commandes actives dit qu'elle n'a pas de limite de date", lire("src/lib/system-admin/audit-equipe-regles.ts").includes("sans limite de date"), true);
 
+// Console livreur (02/12/2026) : messages de position justes.
+const consoleLivreur = lire("src/app/livreur/ConsoleLivreur.tsx");
+verifier("LIVREUR : hors ligne, l'erreur de position est effacée ; refus et signal introuvable ont chacun leur message", [
+  /if \(!actif\) \{\s+setErreurPosition\(null\)/.test(consoleLivreur),
+  consoleLivreur.includes("if (code === 1) return \"Localisation refusée"),
+  consoleLivreur.includes("Position introuvable pour le moment"),
+  consoleLivreur.includes("!etat.positionConnue && !erreurPosition"),
+  !consoleLivreur.includes("Position indisponible : autorisez"),
+], [true, true, true, true, true]);
+
 // SF-05 (02/12/2026) : « Référencé, pas de commandes » distingue un restaurant sans commandes d'un restaurant fermé pour la nuit.
 verifier("SF-05 : quatre situations, quatre libellés", [
   libelleStatutRestaurant({ ouvert: true, accepteCommandes: true }).texte,
