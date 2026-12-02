@@ -105,6 +105,9 @@ verifier("PUCE : le texte de la puce active n'est plus blanc fixe", /\.chip\.act
 const themeCss = lire("src/app/theme.css");
 verifier("SOMBRE : surfaces jaunes (encre foncée), enfants à fond sombre préservés, boutons saumon", [themeCss.includes(".pub-rangee-etat:not(.ferme)"), themeCss.includes(":is(.chip, .btn-secondary, .pub-btn-clair)"), /\.pub-btn:not\(\.pub-btn-clair\), \.btn-primary\) \{\s+color: var\(--surface\);/.test(themeCss)], [true, true, true]);
 
+// Thème sombre : pied de page et ticket lisibles (texte du pied de page suit --surface ; ticket garde son encre foncée).
+verifier("SOMBRE : le pied de page n'a plus de blanc fixe et le ticket garde son encre", [!/\.site-pied \{[^}]*rgba\(255, 255, 255/.test(lire("src/app/cadre.css")), lire("src/app/cadre.css").includes("color: color-mix(in srgb, var(--surface) 82%, transparent)"), /\.pub-ticket \{\s+--encre: #2b211d;/.test(lire("src/app/public-mouvement.css"))], [true, true, true]);
+
 // SF-05 (02/12/2026) : « Référencé, pas de commandes » distingue un restaurant sans commandes d'un restaurant fermé pour la nuit.
 verifier("SF-05 : quatre situations, quatre libellés", [
   libelleStatutRestaurant({ ouvert: true, accepteCommandes: true }).texte,
