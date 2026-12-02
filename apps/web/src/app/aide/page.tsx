@@ -24,6 +24,11 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 const QUESTIONS: { question: string; reponse: string; ancre?: string }[] = [
   {
+    question: "Comment fonctionne la recherche ?",
+    reponse:
+      "Sur l'accueil, « Qu'est-ce que vous cherchez ? » cherche un article : un plat, une boisson ou un produit. La recherche couvre tout le catalogue, toutes villes et tous quartiers confondus, sans demander votre position ni votre quartier. Les offres directes s'affichent avant les suggestions proches. Le quartier que vous choisissez ensuite renseigne seulement les conditions de livraison : il peut vous indiquer si un restaurant livre vers vous, mais ne cache pas les offres plus éloignées, que vous pouvez toujours retirer sur place. Vous pouvez aussi trier par prix, ou par distance depuis le centre du quartier choisi.",
+  },
+  {
     ancre: "aide-commander",
     question: "Faut-il un compte ou une application pour commander ?",
     reponse:

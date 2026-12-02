@@ -666,12 +666,18 @@ a.ad-tuile-lien:hover {
     display: grid;
     /* ADM-04 (30/11/2026) : la colonne minimale ne dépasse jamais la largeur disponible ; aucun onglet ne sort du cadre, même à 320 px. */
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+    gap: var(--space-2) var(--space-3);
     max-width: 100%;
     overflow: visible;
   }
+  .ad-onglets > li {
+    min-width: 0;
+  }
   .ad-onglet {
     justify-content: center;
-    padding: 0 6px;
+    min-width: 0;
+    padding: 0 var(--space-2);
+    overflow-wrap: anywhere;
     font-size: 0.92rem;
     text-align: center;
     white-space: normal;
@@ -893,6 +899,14 @@ a.ad-tuile-lien:hover {
   }
   .ad-table td.ad-cellule-principale::before {
     content: none;
+  }
+  /* ADM-04 : les informations secondaires restent accessibles, en rangées compactes sous la cellule principale. */
+  .ad-table td.ad-secondaire {
+    padding: 2px 0;
+    font-size: 0.88rem;
+  }
+  .ad-table td.ad-secondaire::before {
+    font-size: 0.72rem;
   }
 }
 
@@ -1540,6 +1554,9 @@ a.ad-carte-lien:hover {
   display: none;
 }
 .ad-volet-titre {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-bricolage), sans-serif;
   font-size: 1.1rem;
   font-weight: 700;
@@ -1547,9 +1564,19 @@ a.ad-carte-lien:hover {
 .ad-volet-resume {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--secondaire);
   font-size: 0.85rem;
   text-align: right;
+}
+@media (max-width: 719px) {
+  .ad-volet summary {
+    flex-wrap: wrap;
+  }
+  .ad-volet-resume {
+    flex-basis: 100%;
+    text-align: left;
+  }
 }
 .ad-volet-chevron {
   display: inline-flex;
@@ -2643,7 +2670,9 @@ a.ad-carte-lien:hover {
   }
 }
 .geo-fusion-resume {
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
   font-weight: 700;
 }
 .geo-import-apercu {
@@ -3096,6 +3125,11 @@ a.ad-carte-lien:hover {
   display: grid;
   gap: var(--space-2);
   min-width: 14rem;
+}
+@media (max-width: 719px) {
+  .paiement-admin-actions {
+    min-width: 0;
+  }
 }
 .paiement-admin-boutons {
   display: flex;

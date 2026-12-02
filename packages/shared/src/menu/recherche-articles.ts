@@ -229,7 +229,7 @@ export function rechercherArticles(requete: RequeteArticles, source: readonly Ar
     if (note) trouves.push({ ...note, article });
   }
   trouves.sort((x, y) => RANG[x.niveau] - RANG[y.niveau] || y.score - x.score || x.article.nom.length - y.article.nom.length || x.article.nom.localeCompare(y.article.nom, "fr"));
-  return trouves.slice(0, limite);
+  return trouves.slice(0, limite + 1);
 }
 
 export interface GroupeRestaurant {

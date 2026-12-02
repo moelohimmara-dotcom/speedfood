@@ -12,6 +12,29 @@ import { lireTout } from "@/lib/db/lecture-complete";
  * les décomptes viennent des restaurants publiés, et les zones se comparent par identifiant, jamais par nom.
  */
 
+/**
+ * Couverture de livraison par quartier (SF-05) : combien de restaurants distincts déclarent livrer
+ * dans chaque quartier (zone de quartier ou commune entière). Clé « commune|quartier », comme les résumés.
+ */
+export const lireCouvertureLivraison = cache(async (): Promise<Map<string, ReadonlySet<string>>> => {
+  const supabase = creerClientPublic();
+  const { data, error } = await lireTout((de, a) =>
+    supabase.from("restaurant_zones_desservies").select("restaurant_id, communes(nom), neighborhoods(nom, communes(nom))").order("id").range(de, a)
+  );
+  const couverture = new Map<string, Set<string>>();
+  if (error || !data) return new Map();
+  for (const z of data as unknown as Array<{ restaurant_id: string; communes: { nom: string } | null; neighborhoods: { nom: string; communes: { nom: string } | null } | null }>) {
+    const quartier = z.neighborhoods?.nom;
+    const commune = z.neighborhoods?.communes?.nom ?? z.communes?.nom;
+    if (!commune) continue;
+    const cle = `${commune}|${quartier ?? ""}`;
+    const ensemble = couverture.get(cle) ?? new Set<string>();
+    ensemble.add(z.restaurant_id);
+    couverture.set(cle, ensemble);
+  }
+  return couverture;
+});
+
 export interface ZoneQuartier {
   id: string;
   nom: string;

@@ -3,7 +3,7 @@ import { VecteurQuartiers } from "@/components/site/vecteurs/VecteurQuartiers";
 import type { Metadata } from "next";
 import { ParcourirLocalites } from "@/components/site/ParcourirLocalites";
 import { lireAccueil, grouperQuartiersParCommune } from "@/lib/site/accueil";
-import { lireHierarchieZones } from "@/lib/site/zones";
+import { lireCouvertureLivraison, lireHierarchieZones } from "@/lib/site/zones";
 import { slugQuartier } from "@/lib/site/quartiers";
 import { origineDuSite } from "@/lib/partage/origine";
 import { fonctionnaliteActive } from "@/lib/fonctionnalites/lire";
@@ -24,7 +24,7 @@ function pluriel(nombre: number, singulier: string, plusieurs: string): string {
 }
 
 export default async function QuartiersPage() {
-  const [{ quartiers, erreur }, hierarchie, attenteActive] = await Promise.all([lireAccueil(), lireHierarchieZones(), fonctionnaliteActive("zone_liste_attente")]);
+  const [{ quartiers, erreur }, hierarchie, attenteActive, couverture] = await Promise.all([lireAccueil(), lireHierarchieZones(), fonctionnaliteActive("zone_liste_attente"), lireCouvertureLivraison()]);
   const groupes = grouperQuartiersParCommune(quartiers);
 
   return (
@@ -82,8 +82,10 @@ export default async function QuartiersPage() {
                       <Link href={`/quartiers/${q.slug}`}>
                         <span className="pub-quartier-nom">{q.nom}</span>
                         <span className="pub-quartier-compte">
-                          {pluriel(q.restaurants, "restaurant", "restaurants")}
-                          {q.ouverts > 0 ? `, ${q.ouverts} ouvert${q.ouverts > 1 ? "s" : ""}` : ""}
+                          {pluriel(q.restaurants, "restaurant référencé", "restaurants référencés")}
+                          {q.ouverts > 0 ? ` · ${q.ouverts} ouvert${q.ouverts > 1 ? "s" : ""} aux commandes` : ""}
+                          {(() => { const livrent = new Set([...(couverture.get(`${groupe.communeNom}|${q.nom}`) ?? []), ...(couverture.get(`${groupe.communeNom}|`) ?? [])]).size; return livrent > 0 ? ` · ${livrent} livre${livrent > 1 ? "nt" : ""} ici` : ""; })()}
+                          {q.nom === "Kipé" && groupe.communeNom === "Ratoma" ? " · Quartier pilote" : ""}
                         </span>
                         <span className="pub-quartier-fleche" aria-hidden="true">
                           <svg

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { ConsoleProviders } from "@/components/console/ConsoleProviders";
 import "./utilitaires.css";
 import "./globals.css";
+import "./theme.css";
 import "./components.css";
 import "./questions.css";
 import "./landing.css";
@@ -115,7 +116,11 @@ function StyleJetons({ css }: { css: string }) {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const css = await cssJetonsSite();
   return (
-    <html lang="fr" className={`${dmSans.variable} ${bricolage.variable}`}>
+    <html lang="fr" className={`${dmSans.variable} ${bricolage.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Thème gardé sur l'appareil, appliqué avant le premier rendu : aucun éclair de thème, aucun remontage. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var m=localStorage.getItem('speedfood-theme');if(['clair','sombre','systeme','personnalise'].indexOf(m)<0)m='systeme';var a=localStorage.getItem('speedfood-theme-accent')||'';if(['','brique','ocean','foret','prune'].indexOf(a)<0)a='';var s=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=(m==='sombre'||(m==='systeme'&&s))?'sombre':'clair';if(m==='personnalise'&&a)document.documentElement.dataset.accent=a;}catch(e){}" }} />
+      </head>
       <body>
         <StyleJetons css={css} />
         {/* Confirmation et notifications communes : consoles ET site public (panier, suivi), un seul fournisseur. */}

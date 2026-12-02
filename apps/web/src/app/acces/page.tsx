@@ -55,6 +55,16 @@ export default async function AccesPage({ searchParams }: { searchParams: Promis
           </p>
         </section>
 
+        <section className="acces-piste-carte" aria-labelledby="acces-piste-livreur">
+          <SymboleAudience public="livreur" />
+          <h2 id="acces-piste-livreur">Je suis livreur</h2>
+          <p>Je veux proposer des livraisons et recevoir des offres de courses.</p>
+          <div className="acces-piste-actions">
+            <Link href="/aide" className="btn btn-primary btn-block">Devenir livreur : contacter l’équipe</Link>
+            <Link href="/livreur" className="btn btn-secondary btn-block">Me connecter à mon poste</Link>
+          </div>
+        </section>
+
         <section className="acces-piste-carte acces-piste-carte-resto" aria-labelledby="acces-piste-resto">
           <SymboleAudience public="restaurateur" />
           <h2 id="acces-piste-resto">Je suis restaurateur</h2>

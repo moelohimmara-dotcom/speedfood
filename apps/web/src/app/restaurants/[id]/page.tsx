@@ -1,6 +1,7 @@
 import { detailLivraison } from "@/lib/site/livraison";
 import { lirePairesRestaurant } from "@/lib/decouverte/apprentissage";
 import { SouventEnsemble } from "@/components/recherche/SouventEnsemble";
+import { estCheminInterneSur } from "@/lib/auth/redirection";
 import { notFound } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/db/database.types";
@@ -79,9 +80,11 @@ export default async function FicheRestaurantPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ vue?: string }>;
+  searchParams: Promise<{ vue?: string; retour?: string }>;
 }) {
   const { id } = await params;
+  const retourBrut = (await searchParams).retour;
+  const retourResultats = typeof retourBrut === "string" && estCheminInterneSur(retourBrut) && (retourBrut === "/recherche" || retourBrut.startsWith("/recherche?")) ? retourBrut : null;
   // Qui regarde : visiteur, propriétaire (ou équipe) ou administrateur. Les deux derniers voient la page même non publiée, avec un bandeau
   // d'aperçu, et peuvent basculer en « vue visiteur » (?vue=visiteur) pour voir exactement ce que voit un client.
   const role = await lireVueFiche(id);
@@ -301,7 +304,7 @@ export default async function FicheRestaurantPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(donneesStructurees).replace(/</g, "\\u003c") }}
       />
       <RetourResultats restaurantId={restaurant.id}>
-        <LienRetour href="/restaurants">Retour aux restaurants</LienRetour>
+        {retourResultats ? <LienRetour href={retourResultats}>Retour aux résultats</LienRetour> : <LienRetour href="/restaurants">Retour aux restaurants</LienRetour>}
       </RetourResultats>
       <MemoireTable restaurantId={restaurant.id} accepteSurPlace={restaurant.accepte_sur_place && (await fonctionnaliteActive("commande_a_table"))} />
 

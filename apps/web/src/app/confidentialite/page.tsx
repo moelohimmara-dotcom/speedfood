@@ -84,10 +84,13 @@ export default async function ConfidentialitePage() {
       </nav>
 
       <h2 id="conf-1">Ce que nous demandons</h2>
-      <p>
-        Pour envoyer une demande, nous vous demandons votre nom et votre numéro de téléphone, et votre adresse seulement si
-        vous demandez une livraison. Rien d&apos;autre. Vous n&apos;avez pas besoin de créer de compte.
-      </p>
+      <p>Pour envoyer une commande, deux chemins existent : avec un compte (Google ou Facebook) ou en visiteur, en saisissant vos coordonnées à chaque commande. Dans les deux cas, nous demandons :</p>
+      <ul className="aide-liste">
+        <li><strong>Nom et téléphone</strong> : ils sont le récapitulatif de la commande et le restaurant peut vous appeler.</li>
+        <li><strong>Repère ou adresse</strong> (livraison seulement) : ce que vous écrivez sur le quartier, par exemple « près de la pharmacie », pour guider le livreur.</li>
+        <li><strong>Quartier</strong> : il indique où livrer et si la livraison est confirmée ; les restaurants hors du quartier restent visibles et peuvent être commandés à retirer sur place.</li>
+        <li><strong>Code promo</strong> (facultatif) : le code est contrôlé par le serveur et la remise éventuelle est déduite du total.</li>
+      </ul>
 
       <h2 id="conf-2">Votre position (facultatif)</h2>
       <p>
@@ -131,12 +134,19 @@ export default async function ConfidentialitePage() {
         Uniquement pour que le restaurant puisse traiter votre commande et vous joindre. Nous ne vous envoyons pas de
         publicité et nous ne vendons pas vos informations.
       </p>
+      <p>Les statuts lus dans l’application se rangent ainsi :</p>
+      <ul className="aide-liste">
+        <li><strong>Article confirmé</strong> : le restaurant a dit que le plat est prêt ou disponible (informations fournies par le restaurant).</li>
+        <li><strong>Restaurant ouvert</strong> : il accepte les commandes sur Speedfood au moment de l’envoi.</li>
+        <li><strong>Livraison vers une commune ou un quartier</strong> : une zone doit être déclarée par le restaurant pour être marquée livrable ; sinon, les plats vous sont proposés à retirer sur place.</li>
+        <li><strong>Retrait</strong> : vous vous déplacez chercher la commande, sans frais de livraison.</li>
+      </ul>
 
       <h2 id="conf-7">Qui peut les voir</h2>
       <p>
-        Le restaurant que vous avez choisi, pour votre commande. L&apos;équipe Speedfood ne voit votre téléphone et votre adresse
-        que si une aide est nécessaire, avec un motif obligatoire qui est enregistré. Votre lien de suivi est secret : ne le
-        partagez pas.
+        Le restaurant livrant voit vos coordonnées, l’article, le code promo et la remise ; le livreur voit le nom, le téléphone et le
+        repère ou l’adresse de la commande. L’équipe Speedfood peut voir ces éléments pour l’assistance ou en cas de litige.
+        Nous ne partageons ni ne vendons votre historique. Votre lien de suivi est secret : ne le partagez pas. Détails dans « Liste d’attente d’une zone ».
       </p>
 
       <h2 id="conf-8">Si vous créez un compte (facultatif)</h2>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Illustration } from "@/components/illustrations/Illustration";
+import { ChampRechercheArticle } from "@/components/site/ChampRechercheArticle";
 import { SelecteurEnvie, type EnvieAffichee } from "@/components/site/SelecteurEnvie";
 import { lireTextes } from "@/lib/cms/textes";
 import { etatDisponibilite, libelleDisponibilite } from "@/lib/disponibilite/etat";
@@ -94,10 +95,7 @@ export async function AccueilAccroche({ zone = null }: { zone?: ZoneChoisie | nu
         {/* Recherche par article d'abord (29/11/2026) : un plat, partout, sans quartier ni compte. La localité vient ensuite. */}
         <form action="/recherche" method="GET" role="search" className="accueil-recherche-article">
           <label htmlFor="accueil-q" className="accueil-recherche-article-titre">Qu&apos;est-ce que vous cherchez ?</label>
-          <div className="recherche-offres-ligne">
-            <input id="accueil-q" name="q" type="search" maxLength={100} placeholder="Un plat, une boisson, un produit…" autoComplete="off" className="input" />
-            <button type="submit" className="btn btn-primary">Chercher</button>
-          </div>
+          <ChampRechercheArticle id="accueil-q" />
           <div className="recherche-offres-raccourcis">
             <Link href="/recherche?tri=distance" className="chip">Près de moi</Link>
             <Link href="/recherche?budget=30000" className="chip">Dans mon budget</Link>

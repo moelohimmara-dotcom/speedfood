@@ -105,6 +105,14 @@ export default async function CommandeDetailSystemePage({
         </div>
 
         <div className="ad-pile">
+          <Panneau titre="Action de support">
+            <p className="u-fs-0-85rem-c-secondaire-mt-0">
+              Réservée à une procédure de support explicite (motif obligatoire, journalisée). Ce n’est pas l’action
+              normale du restaurant.
+            </p>
+            <ActionSupportStatut commandeId={commande.id} statutActuel={commande.statut} />
+          </Panneau>
+
           <Panneau titre="Historique">
             {commande.historique.length === 0 ? (
               <p className="u-m-0-c-secondaire">Aucun événement.</p>
@@ -138,14 +146,6 @@ export default async function CommandeDetailSystemePage({
               <ResoudreEchecLivraison commandeId={commande.id} />
             </Panneau>
           ) : null}
-
-          <Panneau titre="Action de support">
-            <p className="u-fs-0-85rem-c-secondaire-mt-0">
-              Réservée à une procédure de support explicite (motif obligatoire, journalisée). Ce n&apos;est pas l&apos;action
-              normale du restaurant.
-            </p>
-            <ActionSupportStatut commandeId={commande.id} statutActuel={commande.statut} />
-          </Panneau>
         </div>
       </div>
     </div>

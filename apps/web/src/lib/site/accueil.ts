@@ -93,7 +93,8 @@ export function grouperQuartiersParCommune(quartiers: QuartierResume[]): GroupeQ
     parCommune.set(nom, groupe);
   }
   for (const g of parCommune.values()) {
-    g.quartiers.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    // Kipé de Ratoma d'abord (SF-05) : c'est le quartier pilote de Conakry ; un homonyme d'une autre commune n'est pas promu.
+    g.quartiers.sort((a, b) => Number(!(a.nom === "Kipé" && g.communeNom === "Ratoma")) - Number(!(b.nom === "Kipé" && g.communeNom === "Ratoma")) || a.nom.localeCompare(b.nom, "fr"));
   }
   return [...parCommune.values()].sort((a, b) => a.communeNom.localeCompare(b.communeNom, "fr"));
 }

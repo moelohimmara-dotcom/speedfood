@@ -292,7 +292,7 @@ export function EditeurTextes({ groupes, lectureSeule, urlApercu = "/?apercu_tex
           </div>
         )}
 
-        <div className="etx-barre" role="region" aria-label="Enregistrement">
+        <div className={`etx-barre${modifications === 0 && !message ? " etx-barre-propre" : ""}`} role="region" aria-label="Enregistrement">
           <div aria-live="polite" className="etx-barre-etat">
             {message ? <span className={message.ton === "danger" ? "etx-barre-erreur" : "etx-barre-ok"}>{message.texte}</span> : modifications > 0 ? <strong>{modifications} modification{modifications > 1 ? "s" : ""} non enregistrée{modifications > 1 ? "s" : ""}</strong> : <span>Tout est enregistré.</span>}
           </div>

@@ -76,6 +76,13 @@
   overflow-y: auto;
   padding-right: var(--space-2);
 }
+@media (max-width: 719px) {
+  .dj-liste {
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+}
 
 .dj-ligne {
   border: 1px solid var(--bordure);
