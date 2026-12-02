@@ -25,6 +25,8 @@ export function ChoixTheme() {
 
   useEffect(() => {
     const lu = lireChoixTheme(window.localStorage);
+    // Lecture du stockage au montage seulement (indisponible au rendu serveur).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setApplique(lu);
     setBrouillon(lu);
   }, []);
