@@ -98,6 +98,9 @@ verifier("ADM-12 : le récapitulatif de l'accueil restaurateur est limité à la
 // ADM-05 (02/12/2026) : « Texte d'origine » (49 fois sur Textes du site) fait au moins 44 px de haut (17 px mesurés à 360 px).
 verifier("ADM-05 : la ligne « Texte d'origine » a une cible d'au moins 44 px", lire("src/app/console-b.css").includes(".ad-app .etx-origine summary { cursor: pointer; padding: 14px 0; }"), true);
 
+// Puce active (« 14 jours ») : le texte suit le thème, il était blanc sur fond crème en thème sombre.
+verifier("PUCE : le texte de la puce active n'est plus blanc fixe", /\.chip\.actif \{\s+background: var\(--encre\);\s+color: var\(--surface\);/.test(lire("src/app/components.css")), true);
+
 // SF-05 (02/12/2026) : « Référencé, pas de commandes » distingue un restaurant sans commandes d'un restaurant fermé pour la nuit.
 verifier("SF-05 : quatre situations, quatre libellés", [
   libelleStatutRestaurant({ ouvert: true, accepteCommandes: true }).texte,
