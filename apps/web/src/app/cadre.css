@@ -21,7 +21,7 @@
 /* --- Pied de page --- */
 .site-pied {
   background: var(--encre);
-  color: rgba(255, 255, 255, 0.82);
+  color: color-mix(in srgb, var(--surface) 82%, transparent);
   margin-top: var(--space-8);
   padding: var(--space-8) var(--space-4) var(--space-6);
 }
@@ -44,14 +44,14 @@
 .site-pied-colonne .site-pied-titre {
   font-family: var(--font-bricolage), system-ui, sans-serif;
   font-size: 1.15rem;
-  color: #fff;
+  color: var(--surface);
   margin: 0 0 6px;
 }
 .site-pied-colonne a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: #fff;
+  color: var(--surface);
   text-decoration: none;
 }
 .site-pied-colonne a:hover,
@@ -60,13 +60,13 @@
 }
 /* Fond sombre : anneau blanc (le rouge ne contraste pas assez sur `--encre`) */
 .site-pied :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--surface);
 }
 .site-pied-mentions {
   max-width: 1160px;
   margin: var(--space-6) auto 0;
   padding-top: var(--space-4);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 1px solid color-mix(in srgb, var(--surface) 18%, transparent);
   font-size: 0.8rem;
 }
 /* La navigation basse (téléphone) et la barre de panier sont fixes : la réserve d'espace qui
