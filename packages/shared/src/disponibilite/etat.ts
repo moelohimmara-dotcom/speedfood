@@ -117,6 +117,21 @@ export function estCommandable(statut: StatutRestaurant): boolean {
   return etatRestaurant(statut) === "ouvert";
 }
 
+/**
+ * SF-05 (02/12/2026) : ni ouvert ni acceptant les commandes. Le restaurant est référencé (on peut voir son menu) mais ne prend pas de commandes
+ * pour le moment : à ne pas confondre avec « Fermé » (fermé pour la nuit, il reprend ses commandes à l'ouverture).
+ */
+export function estReferenceSansCommandes(statut: StatutRestaurant): boolean {
+  return !statut.ouvert && !statut.accepteCommandes;
+}
+
+export const LIBELLE_REFERENCE_SANS_COMMANDES = { texte: "Référencé, pas de commandes", court: "Référencé", ton: "neutre" } as const;
+
+/** Libellé d'un restaurant : les trois états ci-dessus, plus « Référencé » quand il ne prend pas de commandes et n'est pas ouvert. */
+export function libelleStatutRestaurant(statut: StatutRestaurant): { texte: string; ton: TonEtat } {
+  return estReferenceSansCommandes(statut) ? { texte: LIBELLE_REFERENCE_SANS_COMMANDES.texte, ton: LIBELLE_REFERENCE_SANS_COMMANDES.ton } : libelleEtatRestaurant(etatRestaurant(statut));
+}
+
 export function libelleEtatRestaurant(etat: EtatRestaurant): { texte: string; ton: TonEtat } {
   switch (etat) {
     case "ouvert":

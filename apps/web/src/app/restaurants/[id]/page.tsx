@@ -36,7 +36,8 @@ import {
   etatDisponibilite,
   etatRestaurant,
   libelleDisponibilite,
-  libelleEtatRestaurant,
+  estReferenceSansCommandes,
+  libelleStatutRestaurant,
 } from "@/lib/disponibilite/etat";
 
 /**
@@ -145,8 +146,10 @@ export default async function FicheRestaurantPage({
   const { disponibiliteFraicheurHeures } = await obtenirParametresApplication();
   const reservation = reservationPromesse ? await reservationPromesse : null;
   const reservationOuverte = reservation !== null && reservation.ok && reservation.donnees.accepteReservation;
-  const etatResto = etatRestaurant({ ouvert: restaurant.ouvert, accepteCommandes: restaurant.accepte_commandes });
-  const libelleResto = libelleEtatRestaurant(etatResto);
+  const statutResto = { ouvert: restaurant.ouvert, accepteCommandes: restaurant.accepte_commandes };
+  const etatResto = etatRestaurant(statutResto);
+  const referencieResto = estReferenceSansCommandes(statutResto);
+  const libelleResto = libelleStatutRestaurant(statutResto);
 
   const [{ data: menu }, { data: sections }, paires] = await Promise.all([
     supabase
@@ -362,7 +365,11 @@ export default async function FicheRestaurantPage({
 
       {reservationOuverte ? <BlocReservation restaurantId={restaurant.id} /> : null}
 
-      {etatResto === "ferme" ? (
+      {referencieResto ? (
+        <Alert ton="info" className="u-mt-s4">
+          Ce restaurant est référencé sur Speedfood mais ne prend pas de commandes pour le moment. Vous pouvez consulter son menu.
+        </Alert>
+      ) : etatResto === "ferme" ? (
         <Alert ton="info" className="u-mt-s4">
           Ce restaurant est actuellement fermé. Vous pouvez consulter le menu, mais pas commander.
         </Alert>
