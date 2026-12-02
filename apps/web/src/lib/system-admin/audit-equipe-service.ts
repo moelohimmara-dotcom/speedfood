@@ -149,6 +149,7 @@ async function lireIndicateursAudit(contexte: ContexteEquipeApi, maintenant: num
       .from("restaurants")
       .select("id", { count: "exact", head: true })
       .eq("publie", false)
+      .eq("donnees_demo", false)
       .is("suspendu_le", null)
       .eq("correction_demandee", false),
     contexte.supabase.from("restaurants").select("id", { count: "exact", head: true }).not("suspendu_le", "is", null),

@@ -96,7 +96,7 @@ export const INDICATEURS_AUDIT: readonly { cle: string; libelle: string; definit
     cle: "restaurants_en_attente",
     libelle: "Restaurants en attente de validation",
     definition:
-      "Restaurants créés mais ni publiés, ni suspendus, ni en attente d'une correction demandée (jamais examinés).",
+      "Restaurants créés mais ni publiés, ni suspendus, ni en attente d'une correction demandée (jamais examinés), hors contenu de démonstration. Les restaurants d'essai y sont comptés ; le tableau de bord les met à part.",
   },
   {
     cle: "restaurants_suspendus",
@@ -107,7 +107,7 @@ export const INDICATEURS_AUDIT: readonly { cle: string; libelle: string; definit
     cle: "commandes_actives",
     libelle: "Commandes actives",
     definition:
-      "Commandes dont le statut est « en attente », « acceptée » ou « prête » (ni terminale, ni refusée, ni annulée), tous restaurants confondus.",
+      "Commandes dont le statut est « en attente », « acceptée » ou « prête » (ni terminale, ni refusée, ni annulée), tous restaurants confondus, sans limite de date : le tableau de bord, lui, ne compte que la période choisie.",
   },
   {
     cle: "revelations_coordonnees_7j",
