@@ -32,7 +32,12 @@
   max-width: 440px;
   width: 100%;
 }
+/* Papier blanc fixe : l'encre du ticket reste foncée même en thème sombre (sinon crème sur blanc). */
 .pub-ticket {
+  --encre: #2b211d;
+  --secondaire: #75695f;
+  --creme: #fff8e7;
+  color: var(--encre);
   position: relative;
   width: 100%;
   padding: var(--space-5);
