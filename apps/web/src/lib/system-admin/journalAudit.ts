@@ -77,6 +77,7 @@ export async function obtenirIndicateurs(): Promise<Indicateur[]> {
       .from("restaurants")
       .select("id", { count: "exact", head: true })
       .eq("publie", false)
+      .eq("donnees_demo", false)
       .is("suspendu_le", null)
       .eq("correction_demandee", false),
     supabase
@@ -97,7 +98,7 @@ export async function obtenirIndicateurs(): Promise<Indicateur[]> {
       cle: "restaurants_en_attente",
       libelle: "Restaurants en attente de validation",
       definition:
-        "Restaurants créés mais ni publiés, ni suspendus, ni en attente d'une correction demandée (jamais examinés).",
+        "Restaurants créés mais ni publiés, ni suspendus, ni en attente d'une correction demandée (jamais examinés), hors contenu de démonstration. Les restaurants d'essai y sont comptés ; le tableau de bord les met à part.",
       valeur: restaurantsEnAttente ?? 0,
     },
     {
@@ -110,7 +111,7 @@ export async function obtenirIndicateurs(): Promise<Indicateur[]> {
       cle: "commandes_actives",
       libelle: "Commandes actives",
       definition:
-        "Commandes dont le statut est « en attente », « acceptée » ou « prête » (ni terminale, ni refusée, ni annulée), tous restaurants confondus.",
+        "Commandes dont le statut est « en attente », « acceptée » ou « prête » (ni terminale, ni refusée, ni annulée), tous restaurants confondus, sans limite de date : le tableau de bord, lui, ne compte que la période choisie.",
       valeur: typeof commandesActives === "number" ? commandesActives : 0,
     },
     {
