@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { VERSION_APPLICATION } from "@/lib/application/version";
 import { LienRetour } from "@/components/LienRetour";
 import { applicationRecommandee, presentationApkMobile } from "@/lib/application/installer-mobile";
@@ -81,7 +82,7 @@ export default function InstallerPage() {
         </h1>
         <p className="pub-accueil-lead">Les restaurants de Guinée dans votre poche : commandez, suivez votre livraison, retrouvez vos commandes.</p>
         <p className="installer-note">
-          Version {RECOMMANDEE.nom}{RECOMMANDEE.tailleMo > 0 ? ` · ${RECOMMANDEE.tailleMo} Mo` : ""} · <a className="lien-texte" href="/restaurants">Retour aux restaurants du site</a>
+          Version {RECOMMANDEE.nom}{RECOMMANDEE.tailleMo > 0 ? ` · ${RECOMMANDEE.tailleMo} Mo` : ""} · <Link className="lien-texte" href="/restaurants">Retour aux restaurants du site</Link>
         </p>
         <p>
           <a className="pub-btn" href={RECOMMANDEE.chemin} download="speedfood-mobile.apk">
