@@ -147,7 +147,8 @@ export default async function ReferencementsPage() {
                           ) : (
                             <FormulaireAction action={changerStatutReferencementAction} className="partenariat-admin-statut">
                               <input type="hidden" name="id" value={d.id} />
-                              <select name="statut" defaultValue={d.statut} aria-label={`Statut de la demande de ${d.organisation}`}>
+                              {/* key : après l'enregistrement, React remet le formulaire à sa valeur d'origine ; la clé recrée la liste avec le statut qui vient d'être enregistré. */}
+                              <select key={d.statut} name="statut" defaultValue={d.statut} aria-label={`Statut de la demande de ${d.organisation}`}>
                                 {STATUTS_REFERENCEMENT.filter((s) => s !== "creee").map((s) => (
                                   <option key={s} value={s}>
                                     {LIBELLES_STATUTS_REFERENCEMENT[s]}
@@ -155,7 +156,7 @@ export default async function ReferencementsPage() {
                                 ))}
                               </select>
                               {d.candidature ? (
-                                <input type="text" name="motif" maxLength={300} defaultValue={d.candidature.motifRefus ?? ""} placeholder="Motif du refus (vu par le candidat)" aria-label={`Motif du refus pour ${d.organisation}`} />
+                                <input key={d.candidature.motifRefus ?? ""} type="text" name="motif" maxLength={300} defaultValue={d.candidature.motifRefus ?? ""} placeholder="Motif du refus (vu par le candidat)" aria-label={`Motif du refus pour ${d.organisation}`} />
                               ) : null}
                               <button type="submit" className="btn btn-secondary btn-compact">
                                 Enregistrer

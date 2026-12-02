@@ -75,6 +75,7 @@ verifier("ADM : la page des demandes affiche le résultat de chaque action", [
   pageReferencements.includes("<FormulaireAction action={rattacherCompteCandidatAction}"),
   pageReferencements.includes("<FormulaireAction action={supprimerReferencementAction}"),
 ], [false, true, true, true]);
+verifier("ADM : la liste des statuts est recréée avec le statut enregistré (sinon elle revient à l'ancien après « Enregistrer »)", [pageReferencements.includes("<select key={d.statut} name=\"statut\"")], [true]);
 
 // SF-05 (02/12/2026) : « Référencé, pas de commandes » distingue un restaurant sans commandes d'un restaurant fermé pour la nuit.
 verifier("SF-05 : quatre situations, quatre libellés", [
