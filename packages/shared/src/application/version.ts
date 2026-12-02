@@ -54,13 +54,13 @@ export const VERSION_APPLICATION: VersionApplication = {
   // l'ancienne appli ne peut pas installer cette appli (autre identifiant) et ne lit pas ce bloc. APK hébergée sur R2 (62 Mio > 25 Mio autorisés dans le Worker du site).
   // Plan : docs/plans/2026-11-11-nouvelle-identite-android.md.
   mobile: {
-    code: 133,
-    nom: "3.1.30",
-    notes: "Suggestions qui s'améliorent : l'ordre des familles « Envie de… » et des découvertes de « Pour vous » s'ajuste selon ce que les clients choisissent vraiment, à partir de compteurs anonymes. Rien n'est envoyé si vous coupez les suggestions personnalisées dans vos préférences.",
+    code: 134,
+    nom: "3.1.31",
+    notes: "Paramètres rangés en « Général » et « Avancé » : chaque réglage dit s'il concerne votre appareil, votre compte ou votre restaurant. Les messages et le suivi de position des livreurs progressent aussi.",
     obligatoire: false,
-    apkSha256: "6c4f30e5f2401c1353422bf493291a10cff94461274a55be0e2edeeb837ef6b3",
+    apkSha256: "cb5f99c2aeff681284fb1d5ddb5fe39ccfd495924f37e699be7914c678d8d51d",
     apkTaille: 40188561,
     apkChemin: "/speedfood-mobile.apk",
-    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.30.apk",
+    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.31.apk",
   },
 };
