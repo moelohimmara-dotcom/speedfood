@@ -188,7 +188,7 @@
 }
 .chip.actif {
   background: var(--encre);
-  color: white;
+  color: var(--surface);
   border-color: var(--encre);
 }
 
