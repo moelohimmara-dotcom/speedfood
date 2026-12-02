@@ -60,6 +60,22 @@ verifier("SF-09 : l'aide dit toujours la règle", lire("src/app/aide/page.tsx").
 // Décision de Malika (30/11/2026) : « Guinée partout » dans les textes publics ; la phrase sur les commandes reste exacte (chaque restaurant les ouvre).
 const publics = ["src/app/a-propos/page.tsx", "src/app/comment-ca-marche/page.tsx", "src/app/conditions/page.tsx", "src/app/devenir-partenaire/page.tsx", "src/app/installer/page.tsx", "src/app/quartiers/page.tsx", "src/app/restaurateurs/page.tsx", "src/components/PiedSite.tsx", "src/lib/cms/emplacements.ts", "src/lib/parametres/promesse-defauts.ts"];
 verifier("Guinée : plus de Conakry comme périmètre dans les textes publics", publics.filter((p) => /Conakry/.test(lire(p))), []);
+// ADM (02/12/2026) : un échec de « Enregistrer » sur les demandes de référencement ne doit plus être silencieux.
+const actionsReferencement = lire("src/lib/system-admin/referencements.ts");
+const pageReferencements = lire("src/app/system/catalogue/referencements/page.tsx");
+verifier("ADM : les trois actions de la page des demandes renvoient une erreur au lieu de se taire", [
+  actionsReferencement.includes("if (!r.ok) return { erreur: r.message };"),
+  actionsReferencement.includes("La demande n'a pas pu être supprimée"),
+  !actionsReferencement.includes("if (!r.ok) return;"),
+  !actionsReferencement.includes("if (error) return;"),
+], [true, true, true, true]);
+verifier("ADM : la page des demandes affiche le résultat de chaque action", [
+  /<form action={(changerStatut|rattacherCompte|supprimer)/.test(pageReferencements),
+  pageReferencements.includes("<FormulaireAction action={changerStatutReferencementAction}"),
+  pageReferencements.includes("<FormulaireAction action={rattacherCompteCandidatAction}"),
+  pageReferencements.includes("<FormulaireAction action={supprimerReferencementAction}"),
+], [false, true, true, true]);
+
 // SF-05 (02/12/2026) : « Référencé, pas de commandes » distingue un restaurant sans commandes d'un restaurant fermé pour la nuit.
 verifier("SF-05 : quatre situations, quatre libellés", [
   libelleStatutRestaurant({ ouvert: true, accepteCommandes: true }).texte,

@@ -18,23 +18,31 @@ export interface EtatCreationEtablissement {
   erreur?: string;
 }
 
-export async function changerStatutReferencementAction(formData: FormData): Promise<void> {
+/** Résultat d'une action de la page : un échec n'est jamais silencieux (ADM, 02/12/2026 : « Enregistrer » sans effet ni message). */
+export interface EtatActionReferencement {
+  erreur?: string;
+  message?: string;
+}
+
+export async function changerStatutReferencementAction(_etat: EtatActionReferencement, formData: FormData): Promise<EtatActionReferencement> {
   const contexte = await verifierPermission("restaurant.moderer");
   const r = await changerStatutReferencement(formData.get("id"), formData.get("statut"), formData.get("motif"));
-  if (!r.ok) return;
+  if (!r.ok) return { erreur: r.message };
   await journaliserActionSysteme(contexte, r.trace);
   revalidatePath("/system/catalogue/referencements");
+  return { message: "Statut enregistré." };
 }
 
 /** Supprime une demande (retrait demandé par la personne, ou demande indésirable). Irréversible ; les coordonnées ne sont pas écrites dans le journal. */
-export async function supprimerReferencementAction(formData: FormData): Promise<void> {
+export async function supprimerReferencementAction(_etat: EtatActionReferencement, formData: FormData): Promise<EtatActionReferencement> {
   const contexte = await verifierPermission("restaurant.moderer");
   const id = String(formData.get("id") ?? "");
-  if (!estUuid(id)) return;
+  if (!estUuid(id)) return { erreur: "Demande invalide. Actualisez la page." };
   const { error } = await creerClientAdmin().from("referencement_demandes").delete().eq("id", id);
-  if (error) return;
+  if (error) return { erreur: "La demande n'a pas pu être supprimée. Réessayez dans un instant." };
   await journaliserActionSysteme(contexte, { action: "referencement.suppression", cibleType: "referencement_demandes", cibleId: id });
   revalidatePath("/system/catalogue/referencements");
+  return { message: "Demande supprimée." };
 }
 
 export async function creerEtablissementDepuisDemandeAction(
@@ -50,10 +58,11 @@ export async function creerEtablissementDepuisDemandeAction(
 }
 
 /** Rattache le compte du candidat à l'établissement créé (règles dans le service, commun avec l'application de l'équipe). */
-export async function rattacherCompteCandidatAction(formData: FormData): Promise<void> {
+export async function rattacherCompteCandidatAction(_etat: EtatActionReferencement, formData: FormData): Promise<EtatActionReferencement> {
   const contexte = await verifierPermission("restaurant.moderer");
   const r = await rattacherCompteCandidat(formData.get("id"));
-  if (!r.ok) return;
+  if (!r.ok) return { erreur: r.message };
   await journaliserActionSysteme(contexte, r.trace);
   revalidatePath("/system/catalogue/referencements");
+  return { message: "Compte rattaché." };
 }
