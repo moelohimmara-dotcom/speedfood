@@ -101,6 +101,10 @@ verifier("ADM-05 : la ligne « Texte d'origine » a une cible d'au moins 44 px",
 // Puce active (« 14 jours ») : le texte suit le thème, il était blanc sur fond crème en thème sombre.
 verifier("PUCE : le texte de la puce active n'est plus blanc fixe", /\.chip\.actif \{\s+background: var\(--encre\);\s+color: var\(--surface\);/.test(lire("src/app/components.css")), true);
 
+// Thème sombre : surfaces jaunes et boutons saumon lisibles, sans casser les enfants à fond sombre.
+const themeCss = lire("src/app/theme.css");
+verifier("SOMBRE : surfaces jaunes (encre foncée), enfants à fond sombre préservés, boutons saumon", [themeCss.includes(".pub-rangee-etat:not(.ferme)"), themeCss.includes(":is(.chip, .btn-secondary, .pub-btn-clair)"), /\.pub-btn:not\(\.pub-btn-clair\), \.btn-primary\) \{\s+color: var\(--surface\);/.test(themeCss)], [true, true, true]);
+
 // SF-05 (02/12/2026) : « Référencé, pas de commandes » distingue un restaurant sans commandes d'un restaurant fermé pour la nuit.
 verifier("SF-05 : quatre situations, quatre libellés", [
   libelleStatutRestaurant({ ouvert: true, accepteCommandes: true }).texte,
