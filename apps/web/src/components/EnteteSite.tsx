@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { nombreArticlesPanier, sousTotalPanier, usePanier } from "@/components/panier/panier";
 import { RUBRIQUES, rubriqueActive } from "@/lib/site/rubriques";
+import { ChoixTheme } from "@/components/ChoixTheme";
 
 /**
  * En-tête du site public (direction B). Grand écran (≥ 900 px) : marque, navigation en pilule par rubrique, panier avec son
@@ -64,6 +65,7 @@ export function EnteteSite({ compact = false, compteActif = false }: { compact?:
               })}
             </nav>
             <div className="pub-actions">
+              <ChoixTheme />
               <Link href="/installer" className="pub-lien-simple pub-seulement-large">
                 Application
               </Link>

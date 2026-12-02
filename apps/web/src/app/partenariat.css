@@ -25,6 +25,7 @@
 .audience-sym-client { background: var(--creme); }
 .audience-sym-restaurateur { background: var(--mangue); }
 .audience-sym-partenaire { background: var(--surface-alt); }
+.audience-sym-livreur { background: var(--surface-alt); }
 .partenariat-sym svg,
 .audience-sym svg {
   display: block;

@@ -14,10 +14,26 @@ const DUREE_MS = 6000;
 /**
  * Quatre étapes cliquables. Les étapes défilent seules (barre de progression) sauf si la personne a choisi une étape ou réduit les
  * animations : on ne la prive jamais du contrôle. Sans JavaScript, la première étape et la liste complète (rendu serveur) restent lisibles.
+ * Au clavier, les flèches gauche et droite changent d'étape (motif onglets ARIA) et seul l'onglet actif est dans la tabulation.
  */
 export function EtapesInteractives({ etapes }: { etapes: EtapeAffichee[] }) {
   const [actuelle, setActuelle] = useState(0);
   const [auto, setAuto] = useState(true);
+
+  const auClavier = (e: React.KeyboardEvent) => {
+    const focalise = Number((document.activeElement?.id ?? "").replace("etape-onglet-", ""));
+    const depart = Number.isInteger(focalise) && focalise >= 0 && focalise < etapes.length ? focalise : actuelle;
+    let cible: number | null = null;
+    if (e.key === "ArrowRight") cible = (depart + 1) % etapes.length;
+    else if (e.key === "ArrowLeft") cible = (depart - 1 + etapes.length) % etapes.length;
+    else if (e.key === "Home") cible = 0;
+    else if (e.key === "End") cible = etapes.length - 1;
+    if (cible === null) return;
+    e.preventDefault();
+    setAuto(false);
+    setActuelle(cible);
+    document.getElementById(`etape-onglet-${cible}`)?.focus();
+  };
 
   useEffect(() => {
     if (!auto || typeof window === "undefined") return;
@@ -30,13 +46,14 @@ export function EtapesInteractives({ etapes }: { etapes: EtapeAffichee[] }) {
 
   return (
     <div className="pub-etapes-inter">
-      <div className="pub-etapes-onglets" role="tablist" aria-label="Les quatre étapes">
+      <div className="pub-etapes-onglets" role="tablist" aria-label="Les quatre étapes" onKeyDown={auClavier} onFocus={() => setAuto(false)}>
         {etapes.map((x, i) => (
           <button
             key={x.titre}
             type="button"
             role="tab"
             id={`etape-onglet-${i}`}
+            tabIndex={i === actuelle ? 0 : -1}
             aria-selected={i === actuelle}
             aria-controls="etape-panneau"
             className="pub-etape-onglet"

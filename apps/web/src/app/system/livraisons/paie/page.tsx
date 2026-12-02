@@ -1,7 +1,7 @@
 import { exigerPermissionPage } from "@/lib/system-admin/contexte";
 import { lireRelevePaieLivreurs } from "@/lib/system-admin/paie-livreurs-service";
 import { BAREME_PAIE_DEVELOPPEMENT } from "@/lib/system-admin/paie-livreurs-regles";
-import { Alert } from "@/components/ui";
+import { Alert, Button } from "@/components/ui";
 import { CarteChiffre, EtatVide, PageHeader } from "@/components/admin/blocs";
 import { ActionsPaieLivreur } from "./ActionsPaieLivreur";
 import type { Metadata } from "next";
@@ -23,13 +23,15 @@ export default async function PaieLivreursPage({ searchParams }: { searchParams:
   const debut = dateSaisie(params.debut, new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth(), 1)));
   const fin = dateSaisie(params.fin, maintenant);
   const finValide = debut < fin;
-  const releve = finValide ? await lireRelevePaieLivreurs(debut, fin, params.livreur) : { lignes: [], livreurs: [] };
+  // Période invalide : on lit quand même la liste des livreurs (fenêtre d’un jour) pour ne pas perdre le livreur choisi dans le filtre.
+  const releveBrut = await lireRelevePaieLivreurs(debut, finValide ? fin : new Date(debut.getTime() + 24 * 60 * 60 * 1000), params.livreur);
+  const releve = finValide ? releveBrut : { lignes: [], livreurs: releveBrut.livreurs };
   const total = releve.lignes.reduce((s, l) => s + l.totalGnf, 0);
   const courses = releve.lignes.reduce((s, l) => s + l.nombreCourses, 0);
   return <div>
     <PageHeader titre="Paie des livreurs" description="Relevé des courses livrées et gains calculés. Les montants sont factices en développement ; aucun paiement réel n&apos;est déclenché ici." />
     <Alert ton="info" className="u-mb-s4">Barème de développement : {montant(BAREME_PAIE_DEVELOPPEMENT.forfaitParCourseGnf)} par course + {montant(BAREME_PAIE_DEVELOPPEMENT.partVariableParKmGnf)} par km (plafond {BAREME_PAIE_DEVELOPPEMENT.kilometrageMaximumPrisEnCompte} km). Le barème se modifie dans <code>paie-livreurs-regles.ts</code>.</Alert>
-    <form method="get" className="ad-panneau u-mb-s4"><div className="grille-formulaire"><label>Du <input type="date" name="debut" defaultValue={params.debut} required /></label><label>Au <input type="date" name="fin" defaultValue={params.fin} required /></label><label>Livreur <select name="livreur" defaultValue={params.livreur ?? ""}><option value="">Tous les livreurs</option>{releve.livreurs.map((l) => <option key={l.id} value={l.id}>{l.nom}</option>)}</select></label><button type="submit" className="bouton bouton-secondaire">Filtrer</button></div></form>
+    <form method="get" className="ad-panneau u-mb-s4"><div className="ad-panneau-corps"><div className="field"><label htmlFor="paie-debut">Du</label><input id="paie-debut" type="date" name="debut" defaultValue={params.debut} required /></div><div className="field"><label htmlFor="paie-fin">Au</label><input id="paie-fin" type="date" name="fin" defaultValue={params.fin} required /></div><div className="field"><label htmlFor="paie-livreur">Livreur</label><select id="paie-livreur" name="livreur" defaultValue={params.livreur ?? ""}><option value="">Tous les livreurs</option>{releve.livreurs.map((l) => <option key={l.id} value={l.id}>{l.nom}</option>)}</select></div><Button type="submit" variante="secondary">Filtrer</Button></div></form>
     {!finValide ? <Alert ton="danger" className="u-mb-s4">La date de début doit être antérieure à la date de fin. Corrigez la période puis relancez le relevé.</Alert> : null}
     <div className="ad-cartes livreurs-compteurs"><CarteChiffre libelle="Courses livrées" valeur={courses} sous="Dans la période sélectionnée" /><CarteChiffre libelle="Gains calculés" valeur={montant(total)} sous="Barème de développement" ton={total > 0 ? "succes" : "neutre"} /><CarteChiffre libelle="Livreurs concernés" valeur={releve.lignes.length} sous="Avec au moins une course" /></div>
     {finValide && releve.lignes.length === 0 ? <div className="ad-panneau"><EtatVide icone="commandes" titre="Aucun gain sur cette période" texte="Choisissez une autre période ou un autre livreur. Seules les courses au statut livrée sont prises en compte." /></div> : null}

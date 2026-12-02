@@ -89,6 +89,8 @@ export interface ResultatOffres {
   totalSansFiltres: number;
   /** Filtres actifs qui ont écarté des offres (le premier sert au message « Aucune livraison confirmée à Kipé… »). */
   filtresBloquants: FiltreOffres[];
+  /** Vrai quand le moteur a atteint sa limite interne : des offres peuvent exister au-delà, l'écran doit le dire. */
+  tronque?: boolean;
 }
 
 /** Index préparé une fois (articles indexés + restaurants par identifiant). */
@@ -177,8 +179,10 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
   const repere = options.repere ?? null;
   const origine = options.origine ?? null;
   const trouves = rechercherArticles(resoudreRequete(requete, catalogue.index), catalogue.index, options.limite ?? 400);
+  // La recherche rend une ligne de plus que la limite : la présence de cette ligne prouve la troncature, sans faux positif à la borne exacte.
+  const tronque = trouves.length > (options.limite ?? 400);
   const toutes: Offre[] = [];
-  for (const t of trouves) {
+  for (const t of trouves.slice(0, options.limite ?? 400)) {
     const article = catalogue.articles.get(t.article.id);
     const restaurant = article ? catalogue.restaurants.get(article.restaurantId) : undefined;
     if (!article || !restaurant) continue;
@@ -224,7 +228,7 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
     return RANG_NIVEAU[a.niveau] - RANG_NIVEAU[b.niveau] || tranche(b.score) - tranche(a.score) || departage(a, b) || b.score - a.score || a.article.prixGnf - b.article.prixGnf;
   });
   const vide = gardees.length === 0 || (principales.length > 0 && !principalesGardees);
-  return { etat: vide ? "filtre_vide" : "ok", offres: gardees, totalSansFiltres: reference.length, filtresBloquants: vide && filtresBloquants.length === 0 ? tests.map(([n]) => n) : filtresBloquants };
+  return { etat: vide ? "filtre_vide" : "ok", offres: gardees, totalSansFiltres: reference.length, filtresBloquants: vide && filtresBloquants.length === 0 ? tests.map(([n]) => n) : filtresBloquants, tronque };
 }
 
 /**

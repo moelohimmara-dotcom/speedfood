@@ -157,7 +157,7 @@ if (!racine) {
 }
 const globalsCss = fs.readFileSync(path.join(racine, "src", "app", "globals.css"), "utf8");
 // Les jetons sont semés par la migration d'origine puis complétés par des migrations ultérieures (jamais en modifiant celle déjà appliquée).
-const migration = ["20261007184500_jetons_design.sql", "20261020140000_jetons_design_complements.sql"]
+const migration = ["20261007184500_jetons_design.sql", "20261020140000_jetons_design_complements.sql", "20261128170000_fond_mangue.sql"]
   .map((f) => fs.readFileSync(path.join(racine, "..", "..", "supabase", "migrations", f), "utf8"))
   .join(" ");
 
@@ -168,10 +168,14 @@ for (const m of blocRoot.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
   variablesCss.set(m[1], m[2].trim());
 }
 
-// Extrait les lignes d'insertion `('site', 'cle', 'valeur', ...)` de la migration.
+// Extrait les lignes d'insertion `('site', 'cle', 'valeur', ...)` de la migration, puis les mises à jour
+// ultérieures (`set valeur = '...'` bornées par `cle = '...'`) : la dernière valeur écrase la semence.
 const semences = new Map<string, string>();
 for (const m of migration.matchAll(/\('site',\s*'([^']+)',\s*'([^']*)'/g)) {
   semences.set(m[1], m[2]);
+}
+for (const m of migration.matchAll(/set valeur = '([^']*)'[^;]*?cle = '([^']+)'/g)) {
+  semences.set(m[2], m[1]);
 }
 
 // Chaque variable CSS du bloc :root qui doit avoir un jeton correspondant. La liste est écrite à

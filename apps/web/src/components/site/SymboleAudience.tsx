@@ -3,7 +3,7 @@
  * dans une marmite). Même trait épais et mêmes aplats que les illustrations du site ; décoratifs (le libellé est toujours écrit à côté).
  * La couleur d'accent de chaque public est portée par `audience-sym-<public>` (partenariat.css).
  */
-export type PublicSpeedfood = "client" | "restaurateur" | "partenaire";
+export type PublicSpeedfood = "client" | "restaurateur" | "partenaire" | "livreur";
 
 export function SymboleAudience({ public: audience }: { public: PublicSpeedfood }) {
   return (
@@ -22,6 +22,14 @@ export function SymboleAudience({ public: audience }: { public: PublicSpeedfood 
             <path d="M8 26l4-14h40l4 14z" className="v-rouge v-e3" />
             <path d="M20 26v4a4 4 0 0 1-8 0M36 26v4a4 4 0 0 1-8 0M52 26v4a4 4 0 0 1-8 0" className="v-trait3" />
             <rect x="26" y="38" width="12" height="16" rx="2" className="v-mangue v-e3" />
+          </g>
+        ) : null}
+        {audience === "livreur" ? (
+          <g className="audience-sym-anime">
+            <circle cx="18" cy="44" r="7" className="v-trait3" />
+            <circle cx="46" cy="44" r="7" className="v-trait3" />
+            <path d="M18 44l10-16h10l8 16M28 28l6 16" className="v-trait3" />
+            <rect x="24" y="8" width="16" height="13" rx="2" className="v-mangue v-e3" />
           </g>
         ) : null}
         {audience === "partenaire" ? (

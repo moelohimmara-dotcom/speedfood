@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { origineDuSite } from "@/lib/partage/origine";
 import { BIBLIOTHEQUE_PHOTOS } from "@/lib/menu/bibliotheque-photos";
 import { construireCredits } from "@/lib/menu/credits-photos";
+import { ListeCredits } from "./ListeCredits";
 
 export async function generateMetadata(): Promise<Metadata> {
   const origine = await origineDuSite();
@@ -43,30 +44,7 @@ export default function CreditsPhotosPage() {
             Ces photos sont publiées par leurs auteurs sous licence Creative Commons (CC BY ou CC BY-SA), qui autorise leur réutilisation à condition de citer
             l&apos;auteur et la licence. Chaque ligne indique le plat représenté, l&apos;auteur, la licence et la page d&apos;origine de la photo.
           </p>
-          <ul className="pub-liste-simple">
-            {credits.obligatoires.map((c) => (
-              <li key={c.photoId}>
-                <strong>{c.plat}</strong> : photo de {c.auteur},{" "}
-                {c.urlLicence ? (
-                  <a href={c.urlLicence} className="lien-texte" rel="noopener noreferrer" target="_blank">
-                    {c.licence}
-                  </a>
-                ) : (
-                  c.licence
-                )}
-                {c.page ? (
-                  <>
-                    {" "}
-                    (
-                    <a href={c.page} className="lien-texte" rel="noopener noreferrer" target="_blank">
-                      page d&apos;origine
-                    </a>
-                    )
-                  </>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <ListeCredits lignes={credits.obligatoires} />
         </section>
 
         <section id="banques" aria-labelledby="c-banques" className="pub-carte pub-carte-pad">

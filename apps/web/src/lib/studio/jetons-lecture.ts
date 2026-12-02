@@ -35,7 +35,7 @@ const DEFAUTS: readonly LigneBase[] = [
   { cle: "couleur.rouge-fonce", valeur: "#b82a20", libelle: "Rouge foncé", groupe: "couleurs" },
   { cle: "couleur.orange", valeur: "#ff7a1a", libelle: "Orange", groupe: "couleurs" },
   { cle: "couleur.mangue", valeur: "#ffc247", libelle: "Mangue", groupe: "couleurs" },
-  { cle: "couleur.creme", valeur: "#fff6ed", libelle: "Crème", groupe: "couleurs" },
+  { cle: "couleur.creme", valeur: "#fff8e7", libelle: "Crème", groupe: "couleurs" },
   { cle: "couleur.surface", valeur: "#fffefc", libelle: "Surface", groupe: "couleurs" },
   { cle: "couleur.encre", valeur: "#2b211d", libelle: "Encre", groupe: "couleurs" },
   { cle: "couleur.secondaire", valeur: "#75695f", libelle: "Gris secondaire", groupe: "couleurs" },

@@ -58,9 +58,9 @@ export default async function AuditSystemePage({
       ) : (
         <>
           <p className="ad-resume" role="status">
-            {journal.length} action{journal.length > 1 ? "s" : ""}
+            {journal.length} action{journal.length > 1 ? "s" : ""}{journal.length >= 200 ? " (200 plus récentes)" : ""}
           </p>
-          <div className="ad-table-cadre">
+          <div className="ad-table-cadre" role="region" aria-label="Journal d’audit" tabIndex={0}>
             <table className="ad-table">
               <caption className="sr-only">Journal d&apos;audit</caption>
               <thead>

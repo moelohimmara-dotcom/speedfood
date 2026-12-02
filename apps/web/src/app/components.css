@@ -309,6 +309,10 @@ input[type="file"]::file-selector-button {
   background: var(--creme);
   cursor: not-allowed;
 }
+.liste-choix-valeur {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .liste-choix-vide {
   color: var(--secondaire);
 }

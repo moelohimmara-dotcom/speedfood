@@ -84,13 +84,24 @@ export function NavigationClient() {
           {ICONES.decouvrir}
           <span>Restaurants</span>
         </Link>
-        <Link href="/panier" className={`nav-basse-item${surPanier ? " actif" : ""}`} aria-current={surPanier ? "page" : undefined}>
-          <span className="nav-basse-icone">
-            {ICONES.panier}
-            {nombre > 0 ? <span key={nombre} className="nav-basse-badge" aria-hidden="true">{nombre}</span> : null}
+        {nombre > 0 && !surPanier ? (
+          <span className="nav-basse-item nav-basse-item-relais">
+            <span className="nav-basse-icone">
+              {ICONES.panier}
+              <span key={nombre} className="nav-basse-badge" aria-hidden="true">{nombre}</span>
+            </span>
+            <span>Panier ci-dessus</span>
+            <span className="sr-only">{nombre} article{nombre > 1 ? "s" : ""} dans le panier, accessible par la barre au-dessus</span>
           </span>
-          <span>Panier</span>
-        </Link>
+        ) : (
+          <Link href="/panier" className={`nav-basse-item${surPanier ? " actif" : ""}`} aria-current={surPanier ? "page" : undefined}>
+            <span className="nav-basse-icone">
+              {ICONES.panier}
+              {nombre > 0 ? <span key={nombre} className="nav-basse-badge" aria-hidden="true">{nombre}</span> : null}
+            </span>
+            <span>Panier</span>
+          </Link>
+        )}
         <Link href="/connexion" className="nav-basse-item">
           {ICONES.pro}
           <span>Espace pro</span>

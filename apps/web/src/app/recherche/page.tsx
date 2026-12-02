@@ -15,6 +15,8 @@ import {
   type TriOffres,
 } from "@/lib/menu/offres-recherche";
 import { estImageIllustrative } from "@/lib/menu/image-illustrative";
+import { ChampRechercheArticle } from "@/components/site/ChampRechercheArticle";
+import { DefilementRecherche } from "./DefilementRecherche";
 import { BUDGETS_PROPOSES_GNF, RECHERCHE_LONGUEUR_MAX, SEUIL_LIVRAISON_INCLUSE_GNF } from "@/lib/commande/regles-commande";
 
 export const dynamic = "force-dynamic";
@@ -61,12 +63,13 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
   const offres = resultat && (resultat.etat === "ok" || resultat.etat === "filtre_vide") ? resultat.offres : [];
   const visibles = tout ? offres : offres.slice(0, PREMIERES);
 
+  const retour = encodeURIComponent(lien(etat, { tout: tout ? "1" : undefined }));
   const carte = (o: Offre, complement?: string) => {
     const ouvert = o.restaurant.ouvert && o.restaurant.accepteCommandes;
     const distance = libelleDistance(o.distanceKm, origineLibelle);
     return (
       <li key={o.article.id}>
-        <Link href={`/restaurants/${o.restaurant.id}#plat-${o.article.id}`} className="offre-carte">
+        <Link href={`/restaurants/${o.restaurant.id}?retour=${retour}#plat-${o.article.id}`} className="offre-carte">
           <span className="offre-texte">
             <span className="offre-plat">{o.article.nom}</span>
             <span className="offre-prix">{gnf(o.article.prixGnf)}</span>
@@ -93,13 +96,11 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
 
   return (
     <main className="recherche-offres">
+      <DefilementRecherche />
       <form action="/recherche" method="GET" role="search" className="recherche-offres-form">
         <label htmlFor="recherche-q" className="recherche-offres-titre">Qu&apos;est-ce que vous cherchez ?</label>
-        <div className="recherche-offres-ligne">
-          <input id="recherche-q" name="q" type="search" maxLength={RECHERCHE_LONGUEUR_MAX} defaultValue={q} placeholder="Un plat, une boisson, un produit…" autoComplete="off" className="input" />
-          {etat.budget ? <input type="hidden" name="budget" value={etat.budget} /> : null}
-          <button type="submit" className="btn btn-primary">Chercher</button>
-        </div>
+        <ChampRechercheArticle id="recherche-q" defaut={q} />
+        {etat.budget ? <input type="hidden" name="budget" value={etat.budget} /> : null}
         <div className="recherche-offres-raccourcis">
           <ChoixQuartierRecherche initial={etat.quartier ?? ""} options={quartiers.map((x) => ({ valeur: x.id, libelle: x.communeNom ? `${x.nom} (${x.communeNom})` : x.nom }))} />
           <Link href={lien(etat, { tri: "distance" })} className={`chip${tri === "distance" ? " actif" : ""}`}>Près de moi</Link>
@@ -152,6 +153,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
               ))}
             </ol>
           ) : null}
+          {resultat.tronque ? <p role="status" className="recherche-offres-aide">Beaucoup de plats portent ce nom : seuls les premiers résultats du catalogue sont affichés. Précisez le nom du plat pour affiner.</p> : null}
           {offres.length > 0 && !tout && offres.length > PREMIERES ? <Link href={lien(etat, { tout: "1" })} className="btn btn-secondary">Voir {offres.length - PREMIERES} offres de plus</Link> : null}
         </section>
       ) : null}

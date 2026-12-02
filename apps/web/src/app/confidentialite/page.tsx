@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 const RESPONSABLE = "Mo elohim";
 const CONTACT = "moelohimmara@gmail.com";
-const DERNIERE_MISE_A_JOUR = "19 novembre 2026";
+const DERNIERE_MISE_A_JOUR = "28 novembre 2026";
 const DUREE_PAR_DEFAUT = 90;
 
 async function lireDureeConservation(): Promise<number> {
@@ -38,12 +38,15 @@ export default async function ConfidentialitePage() {
       </p>
 
       <h2>Ce que nous demandons</h2>
-      <p>
-        Pour envoyer une demande, nous vous demandons votre nom et votre numéro de téléphone, et votre adresse seulement si
-        vous demandez une livraison. Rien d&apos;autre. Vous n&apos;avez pas besoin de créer de compte.
-      </p>
+      <p>Pour envoyer une commande, deux chemins existent : avec un compte (Google ou Facebook) ou en visiteur, en saisissant vos coordonnées à chaque commande. Dans les deux cas, nous demandons :</p>
+      <ul className="aide-liste">
+        <li><strong>Nom et téléphone</strong> : ils sont le récapitulatif de la commande et le restaurant peut vous appeler.</li>
+        <li><strong>Repère ou adresse</strong> (livraison seulement) : ce que vous écrivez sur le quartier, par exemple « près de la pharmacie », pour guider le livreur.</li>
+        <li><strong>Quartier</strong> : il indique où livrer et si la livraison est confirmée ; les restaurants hors du quartier restent visibles et peuvent être commandés à retirer sur place.</li>
+        <li><strong>Code promo</strong> (facultatif) : le code est contrôlé par le serveur et la remise éventuelle est déduite du total.</li>
+      </ul>
 
-      <h2>Votre position (facultatif)</h2>
+      <h2 id="position">Votre position (facultatif)</h2>
       <p>
         Le bouton « Utiliser ma position » de l&apos;accueil ne s&apos;active que si vous cliquez dessus et acceptez que votre appareil
         la partage. Elle sert uniquement à retrouver votre commune ou votre quartier : elle est arrondie (environ 100 mètres),
@@ -72,7 +75,7 @@ export default async function ConfidentialitePage() {
         traiter un litige.
       </p>
 
-      <h2>Liste d&apos;attente d&apos;une zone (facultatif)</h2>
+      <h2 id="liste-attente">Liste d&apos;attente d&apos;une zone (facultatif)</h2>
       <p>
         Si aucun restaurant n&apos;est encore référencé dans votre zone, vous pouvez laisser votre e-mail ou votre numéro pour être
         prévenu(e) une seule fois à l&apos;ouverture d&apos;un restaurant. Vous cochez une case de consentement avant l&apos;envoi. Votre
@@ -81,16 +84,19 @@ export default async function ConfidentialitePage() {
       </p>
 
       <h2>Pourquoi</h2>
-      <p>
-        Uniquement pour que le restaurant puisse traiter votre commande et vous joindre. Nous ne vous envoyons pas de
-        publicité et nous ne vendons pas vos informations.
-      </p>
+      <p>Pour que le restaurant prépare puis confirme votre commande et que le livreur, s’il y en a un, puisse vous trouver. Les statuts lus dans l’application se rangent ainsi :</p>
+      <ul className="aide-liste">
+        <li><strong>Article confirmé</strong> : le restaurant a dit que le plat est prêt ou disponible (informations fournies par le restaurant).</li>
+        <li><strong>Restaurant ouvert</strong> : il accepte les commandes sur Speedfood au moment de l’envoi.</li>
+        <li><strong>Livraison vers une commune ou un quartier</strong> : une zone doit être déclarée par le restaurant pour être marquée livrable ; sinon, les plats vous sont proposés à retirer sur place.</li>
+        <li><strong>Retrait</strong> : vous vous déplacez chercher la commande, sans frais de livraison.</li>
+      </ul>
 
       <h2>Qui peut les voir</h2>
       <p>
-        Le restaurant que vous avez choisi, pour votre commande. L&apos;équipe Speedfood ne voit votre téléphone et votre adresse
-        que si une aide est nécessaire, avec un motif obligatoire qui est enregistré. Votre lien de suivi est secret : ne le
-        partagez pas.
+        Le restaurant livrant voit vos coordonnées, l’article, le code promo et la remise ; le livreur voit le nom, le téléphone et le
+        repère ou l’adresse de la commande. L’équipe Speedfood peut voir ces éléments pour l’assistance ou en cas de litige.
+        Nous ne partageons ni ne vendons votre historique. Votre lien de suivi est secret : ne le partagez pas. Détails dans « Liste d’attente d’une zone ».
       </p>
 
       <h2>Si vous créez un compte (facultatif)</h2>
@@ -109,7 +115,7 @@ export default async function ConfidentialitePage() {
         effacées si vous supprimez votre compte. Votre adresse n&apos;est transmise à un restaurant que pour une livraison.
       </p>
 
-      <h2>Paiement</h2>
+      <h2 id="paiement">Paiement</h2>
       <p>Speedfood ne reçoit aucun paiement. Vous réglez directement avec le restaurant.</p>
 
       <h2>Combien de temps</h2>
@@ -136,6 +142,17 @@ export default async function ConfidentialitePage() {
         Pour vérifier qu&apos;une commande n&apos;est pas envoyée par un robot, nous utilisons le contrôle anti-robot de Cloudflare
         (Turnstile).
       </p>
+
+      <h2>Sommaire de cette page</h2>
+      <ul className="aide-sommaire">
+        <li><a className="lien-texte" href="#conservation">Combien de temps (conservation)</a></li>
+        <li><a className="lien-texte" href="#paiement">Paiement</a></li>
+        <li><a className="lien-texte" href="#liste-attente">Liste d’attente d’une zone</a></li>
+        <li><a className="lien-texte" href="#position">Position et position du livreur</a></li>
+      </ul>
+
+      <h2 id="conservation">Conservation récapitulative</h2>
+      <p>Vos coordonnées sont effacées <strong>{duree} jours</strong> après la fin de la commande ; le compte, lui, reste jusqu’à sa suppression par vous-même.</p>
 
       <h2>Responsable</h2>
       <p>

@@ -28,6 +28,7 @@ export default async function MisesAJourPage() {
   const parCle = new Map(fonctionnalites.map((f) => [f.cle, f]));
   const coupees = fonctionnalites.filter((f) => !f.active).length;
   const [annonce, appareils] = await Promise.all([derniereAnnonce(), compterAppareils()]);
+  const groupesVus = new Set<string>();
 
   return (
     <div>
@@ -70,11 +71,20 @@ export default async function MisesAJourPage() {
         </p>
       </Panneau>
 
+      <nav aria-label="Groupes de fonctionnalités" className="ad-ancres u-mt-s4">
+        {Object.entries(GROUPES).map(([cle, libelle]) => (
+          <a key={cle} href={`#groupe-${cle}`} className="chip">{libelle}</a>
+        ))}
+        {coupees > 0 ? <span className="chip" aria-label={`${coupees} fonctionnalité${coupees > 1 ? "s" : ""} coupée${coupees > 1 ? "s" : ""}`}>{coupees} coupée{coupees > 1 ? "s" : ""}</span> : null}
+      </nav>
+
       <div className="mj-liste">
         {MISES_A_JOUR.map((m) => {
           const f = m.cle ? parCle.get(m.cle) : undefined;
+          const premierDuGroupe = f && !groupesVus.has(f.groupe) ? f.groupe : undefined;
+          if (f) groupesVus.add(f.groupe);
           return (
-            <article key={m.id} className="mj-carte">
+            <article key={m.id} className="mj-carte" id={premierDuGroupe ? `groupe-${premierDuGroupe}` : undefined}>
               <div className="mj-entete">
                 <div>
                   <p className="mj-date">{new Date(m.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</p>

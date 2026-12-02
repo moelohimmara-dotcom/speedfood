@@ -45,6 +45,12 @@ export default async function DesignPage() {
         </p>
       )}
 
+      <nav aria-label="Sections de Design" className="ad-ancres u-mb-s4">
+        <a href="#design-reglages" className="chip">Réglages du site</a>
+        <a href="#design-historique" className="chip">Historique</a>
+        <a href="#design-limites" className="chip">Limites</a>
+      </nav>
+
       {/* Pile de panneaux : sans `ad-pile`, les trois cadres se collent (aucun espace entre eux). */}
       <div className="ad-pile">
         <Panneau titre="Réglages du site" id="design-reglages">

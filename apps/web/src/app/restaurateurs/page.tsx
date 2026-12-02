@@ -22,20 +22,12 @@ const ETAPES = [
     texte: "Un formulaire de deux minutes : votre établissement, son emplacement, la personne à rappeler.",
   },
   {
-    titre: "L'équipe vous rappelle",
-    texte: "Un appel, puis une visite : nous parlons de vos plats, de vos prix, de vos horaires et des conditions, que vous êtes libre d'accepter ou non.",
+    titre: "L'équipe vous rappelle, puis crée votre fiche avec vous",
+    texte: "Un rappel sous 48 heures, puis une visite : nous parlons de vos plats, de vos prix, de vos horaires et des conditions, que vous êtes libre d'accepter ou non. L'équipe saisit ensuite votre catalogue (plats, prix, photos, horaires) et le tient à jour avec vous. Vos prix restent les vôtres.",
   },
   {
-    titre: "Nous créons votre fiche avec vous",
-    texte: "L'équipe saisit votre catalogue (plats, prix, photos, horaires) et le tient à jour avec vous. Vos prix restent les vôtres.",
-  },
-  {
-    titre: "Vous recevez les commandes",
-    texte: "Chaque commande vous est confirmée avant d'être validée, par appel, WhatsApp ou depuis votre console si vous en avez une.",
-  },
-  {
-    titre: "Vous préparez",
-    texte: "Vous préparez ; l'organisation de la livraison (par vous, ou avec l'aide de Speedfood quand ce service existera) se décide avec vous lors de la visite.",
+    titre: "Vous recevez les commandes et vous préparez",
+    texte: "Chaque commande vous est confirmée avant d'être validée, par appel, WhatsApp ou depuis votre console si vous en avez une. Vous préparez ; l'organisation de la livraison (par vous, ou avec l'aide de Speedfood quand ce service existera) se décide avec vous lors de la visite. L'équipe vous rappelle sous 48 heures après votre demande.",
   },
 ];
 
@@ -91,7 +83,7 @@ export default async function RestaurateursPage() {
       <div className="pub-deux">
         <section aria-labelledby="partenaire-etapes">
           <h2 id="partenaire-etapes" className="pub-titre pub-h3-page">
-            Cinq étapes
+            Trois étapes
           </h2>
           <ol className="pub-etapes-pro">
             {ETAPES.map((e, i) => (

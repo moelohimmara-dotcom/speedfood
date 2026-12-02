@@ -77,6 +77,14 @@ export default function InstallerPage() {
           L&apos;application <span className="pub-surligne">Speedfood</span>
         </h1>
         <p className="pub-accueil-lead">Les restaurants de Guinée dans votre poche : commandez, suivez votre livraison, retrouvez vos commandes.</p>
+        <p className="installer-note">
+          Version {RECOMMANDEE.nom}{RECOMMANDEE.tailleMo > 0 ? ` · ${RECOMMANDEE.tailleMo} Mo` : ""} · <a className="lien-texte" href="/restaurants">Retour aux restaurants du site</a>
+        </p>
+        <p>
+          <a className="pub-btn" href={RECOMMANDEE.chemin} download="speedfood-mobile.apk">
+            Télécharger Speedfood pour Android ({RECOMMANDEE.nom})
+          </a>
+        </p>
       </div>
 
       {MOBILE ? (
