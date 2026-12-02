@@ -85,10 +85,10 @@ verifier("ADM : la définition des commandes actives dit qu'elle n'a pas de limi
 // Console livreur (02/12/2026) : messages de position justes.
 const consoleLivreur = lire("src/app/livreur/ConsoleLivreur.tsx");
 verifier("LIVREUR : hors ligne, l'erreur de position est effacée ; refus et signal introuvable ont chacun leur message", [
-  /if \(!actif\) \{\s+setErreurPosition\(null\)/.test(consoleLivreur),
+  consoleLivreur.includes("const messageErreurPosition = actif ? (erreurPosition"),
   consoleLivreur.includes("if (code === 1) return \"Localisation refusée"),
   consoleLivreur.includes("Position introuvable pour le moment"),
-  consoleLivreur.includes("!etat.positionConnue && !erreurPosition"),
+  consoleLivreur.includes("!etat.positionConnue && !messageErreurPosition"),
   !consoleLivreur.includes("Position indisponible : autorisez"),
 ], [true, true, true, true, true]);
 

@@ -67,16 +67,11 @@ export function ConsoleLivreur({ etatInitial }: { etatInitial: EtatLivreur }) {
 
   // Position : tant que le livreur est en ligne ou en course, la page doit rester ouverte.
   const actif = etat.livreur.statut !== "hors_ligne";
+  // Hors ligne, plus aucun message de position (02/12/2026 : l'erreur d'une mise en ligne restait affichée après la mise hors ligne).
+  const sansLocalisation = actif && typeof navigator !== "undefined" && !("geolocation" in navigator);
+  const messageErreurPosition = actif ? (erreurPosition ?? (sansLocalisation ? MESSAGE_SANS_LOCALISATION : null)) : null;
   useEffect(() => {
-    // Hors ligne, plus aucun message de position (02/12/2026 : l'erreur d'une mise en ligne restait affichée après la mise hors ligne).
-    if (!actif) {
-      setErreurPosition(null);
-      return;
-    }
-    if (!("geolocation" in navigator)) {
-      setErreurPosition(MESSAGE_SANS_LOCALISATION);
-      return;
-    }
+    if (!actif || !("geolocation" in navigator)) return;
     const id = navigator.geolocation.watchPosition(
       (p) => {
         setErreurPosition(null);
@@ -114,8 +109,8 @@ export function ConsoleLivreur({ etatInitial }: { etatInitial: EtatLivreur }) {
           </Button>
         ) : null}
         {actif ? <p className="aide-champ">Gardez cette page ouverte et l&apos;écran allumé : sinon la position n&apos;est plus envoyée et vous ne recevez plus de courses.</p> : null}
-        {actif && !etat.positionConnue && !erreurPosition ? <p className="aide-champ">En attente de votre position…</p> : null}
-        {erreurPosition ? <Alert ton="danger">{erreurPosition}</Alert> : null}
+        {actif && !etat.positionConnue && !messageErreurPosition ? <p className="aide-champ">En attente de votre position…</p> : null}
+        {messageErreurPosition ? <Alert ton="danger">{messageErreurPosition}</Alert> : null}
       </Card>
 
       {offre && reste > 0 ? (
