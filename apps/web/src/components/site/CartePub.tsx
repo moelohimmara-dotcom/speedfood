@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Illustration } from "@/components/illustrations/Illustration";
 import { familleDepuisCategorie, illustrationCouverture, illustrationLogo } from "@/lib/illustrations/automatique";
 import type { RestaurantCatalogue } from "@/lib/decouverte/recherche";
+import { LIBELLE_REFERENCE_SANS_COMMANDES, estReferenceSansCommandes } from "@/lib/disponibilite/etat";
 import type { PlatPublic } from "@/lib/decouverte/classement";
 
 /**
@@ -42,7 +43,7 @@ export function CartePub({
           ) : (
             <Illustration valeur={couverture} nom={`Illustration de ${restaurant.nom}`} decoratif />
           )}
-          <span className={`pub-autocollant pub-carte-etat${ouvert ? "" : " ferme"}`}>{ouvert ? "Ouvert" : "Fermé"}</span>
+          <span className={`pub-autocollant pub-carte-etat${ouvert ? "" : " ferme"}`}>{ouvert ? "Ouvert" : estReferenceSansCommandes(restaurant) ? LIBELLE_REFERENCE_SANS_COMMANDES.court : "Fermé"}</span>
           <span className="pub-carte-logo">
             {restaurant.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- logo hébergé dans Supabase Storage.

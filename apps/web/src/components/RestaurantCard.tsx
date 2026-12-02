@@ -5,7 +5,7 @@ import { familleDepuisCategorie, illustrationCouverture, illustrationLogo } from
 import type { Illustration as ModeleIllustration } from "@/lib/illustrations/modele";
 import { NoteResume } from "@/components/notation/NoteResume";
 import type { Pastille } from "@/lib/decouverte/recommandation";
-import { libelleEtatRestaurant, type EtatRestaurant, type LibelleDisponibilite } from "@/lib/disponibilite/etat";
+import { LIBELLE_REFERENCE_SANS_COMMANDES, libelleEtatRestaurant, type EtatRestaurant, type LibelleDisponibilite } from "@/lib/disponibilite/etat";
 
 export interface PlatCarte {
   id: string;
@@ -33,6 +33,8 @@ interface RestaurantCardProps {
   reputation?: { moyenne: number | null; total: number; pastilles: Pastille[] };
   /** Livraison vers la zone choisie (« Livre à Ratoma · 10 000 GNF »), seulement ce que le restaurant a déclaré ; `null` : rien n'est affirmé. */
   livraison?: string | null;
+  /** SF-05 : référencé mais ni ouvert ni acceptant les commandes (voir `estReferenceSansCommandes`) : « Référencé, pas de commandes » au lieu de « Fermé ». */
+  referencie?: boolean;
 }
 
 /**
@@ -63,12 +65,13 @@ export function RestaurantCard({
   logoIllustration,
   reputation,
   livraison = null,
+  referencie = false,
 }: RestaurantCardProps) {
   const famille = familleDepuisCategorie(categorie);
   const couverture = couvertureIllustration ?? illustrationCouverture(famille);
   const logoIllustre = logoIllustration ?? illustrationLogo(nom, famille);
   const couleurCategorie = COULEUR_PAR_CATEGORIE[categorie] ?? "var(--secondaire)";
-  const libelleEtat = libelleEtatRestaurant(etat);
+  const libelleEtat = referencie ? LIBELLE_REFERENCE_SANS_COMMANDES : libelleEtatRestaurant(etat);
 
   return (
     <Link href={`/restaurants/${id}`} className="u-td-none">

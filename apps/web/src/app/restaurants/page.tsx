@@ -11,7 +11,7 @@ import { StampFraicheur } from "@/components/StampFraicheur";
 import { rechercherCatalogue } from "@/lib/decouverte/recherche";
 import { LIBELLES_TRI, estModeTri, type ModeTri } from "@/lib/decouverte/recommandation";
 import { LIBELLES_GROUPES, ORDRE_GROUPES, type ResultatClasse } from "@/lib/decouverte/classement";
-import { etatRestaurant, libelleDisponibilite } from "@/lib/disponibilite/etat";
+import { estReferenceSansCommandes, etatRestaurant, libelleDisponibilite } from "@/lib/disponibilite/etat";
 import type { ReputationRestaurant, RestaurantCatalogue } from "@/lib/decouverte/recherche";
 import type { Metadata } from "next";
 import { lirePromesse } from "@/lib/parametres/promesse";
@@ -364,6 +364,7 @@ function carte(resultat: ResultatClasse<RestaurantCatalogue>, maintenant: Date, 
       plats={plats}
       autresPlats={Math.max(0, resultat.platsCorrespondants.length - MAX_PLATS_PAR_CARTE)}
       livraison={livraison}
+      referencie={estReferenceSansCommandes(r)}
     />
   );
 }

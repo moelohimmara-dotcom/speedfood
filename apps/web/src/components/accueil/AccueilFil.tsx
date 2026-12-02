@@ -3,6 +3,7 @@ import { Illustration } from "@/components/illustrations/Illustration";
 import type { PlatPublic } from "@/lib/decouverte/classement";
 import type { RestaurantCatalogue } from "@/lib/decouverte/recherche";
 import { familleDepuisCategorie, illustrationCouverture } from "@/lib/illustrations/automatique";
+import { LIBELLE_REFERENCE_SANS_COMMANDES, estReferenceSansCommandes } from "@/lib/disponibilite/etat";
 import { lireAccueil } from "@/lib/site/accueil";
 import { composerRangees } from "@/lib/site/rangees";
 import { FLECHE } from "./commun";
@@ -29,7 +30,7 @@ function CarteRangee({ restaurant, plats }: { restaurant: RestaurantCatalogue; p
           ) : (
             <Illustration valeur={couverture} nom="" decoratif />
           )}
-          <span className={`pub-rangee-etat${ouvert ? "" : " ferme"}`}>{ouvert ? "Ouvert" : "Fermé"}</span>
+          <span className={`pub-rangee-etat${ouvert ? "" : " ferme"}`}>{ouvert ? "Ouvert" : estReferenceSansCommandes(restaurant) ? LIBELLE_REFERENCE_SANS_COMMANDES.court : "Fermé"}</span>
         </span>
         <span className="pub-rangee-nom">{restaurant.nom}</span>
         <span className="pub-rangee-meta">{[restaurant.categorie, lieu].filter(Boolean).join(" · ")}</span>

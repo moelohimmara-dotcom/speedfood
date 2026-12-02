@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { classerResultats } from "../../src/lib/decouverte/classement";
+import { estReferenceSansCommandes, libelleStatutRestaurant } from "../../src/lib/disponibilite/etat";
 import { CLE_RETOUR_RESULTATS, DUREE_RETOUR_RESULTATS_MS, restaurantDuLien, retourDisponible } from "../../src/components/recherche/retour-resultats";
 import { TYPES_ETABLISSEMENT, libelleReferencer, libelleTypeDemande, lireTypeEtablissement, validerDemandeReferencement } from "../../src/lib/site/referencement";
 
@@ -59,6 +60,23 @@ verifier("SF-09 : l'aide dit toujours la règle", lire("src/app/aide/page.tsx").
 // Décision de Malika (30/11/2026) : « Guinée partout » dans les textes publics ; la phrase sur les commandes reste exacte (chaque restaurant les ouvre).
 const publics = ["src/app/a-propos/page.tsx", "src/app/comment-ca-marche/page.tsx", "src/app/conditions/page.tsx", "src/app/devenir-partenaire/page.tsx", "src/app/installer/page.tsx", "src/app/quartiers/page.tsx", "src/app/restaurateurs/page.tsx", "src/components/PiedSite.tsx", "src/lib/cms/emplacements.ts", "src/lib/parametres/promesse-defauts.ts"];
 verifier("Guinée : plus de Conakry comme périmètre dans les textes publics", publics.filter((p) => /Conakry/.test(lire(p))), []);
+// SF-05 (02/12/2026) : « Référencé, pas de commandes » distingue un restaurant sans commandes d'un restaurant fermé pour la nuit.
+verifier("SF-05 : quatre situations, quatre libellés", [
+  libelleStatutRestaurant({ ouvert: true, accepteCommandes: true }).texte,
+  libelleStatutRestaurant({ ouvert: true, accepteCommandes: false }).texte,
+  libelleStatutRestaurant({ ouvert: false, accepteCommandes: true }).texte,
+  libelleStatutRestaurant({ ouvert: false, accepteCommandes: false }).texte,
+], ["Ouvert", "Commandes en pause", "Fermé", "Référencé, pas de commandes"]);
+verifier("SF-05 : seul « ni ouvert ni acceptant » est référencé sans commandes", [true, false].flatMap((o) => [true, false].map((a) => estReferenceSansCommandes({ ouvert: o, accepteCommandes: a }))), [false, false, false, true]);
+const sourcesEtiquette = ["src/components/RestaurantCard.tsx", "src/app/restaurants/page.tsx", "src/app/restaurants/[id]/page.tsx", "src/components/site/CartePub.tsx", "src/components/accueil/AccueilFil.tsx"].map(lire);
+verifier("SF-05 : catalogue, fiche et cartes de l'accueil utilisent le libellé « Référencé »", [
+  sourcesEtiquette[0].includes("referencie ? LIBELLE_REFERENCE_SANS_COMMANDES"),
+  sourcesEtiquette[1].includes("referencie={estReferenceSansCommandes(r)}"),
+  sourcesEtiquette[2].includes("libelleStatutRestaurant(statutResto)") && sourcesEtiquette[2].includes("référencé sur Speedfood mais ne prend pas de commandes"),
+  sourcesEtiquette[3].includes("estReferenceSansCommandes(restaurant) ? LIBELLE_REFERENCE_SANS_COMMANDES.court"),
+  sourcesEtiquette[4].includes("estReferenceSansCommandes(restaurant) ? LIBELLE_REFERENCE_SANS_COMMANDES.court"),
+], [true, true, true, true, true]);
+
 // SF-01 (01/12/2026) : un compte sans profil client était enfermé (/compte renvoie vers /bienvenue, qui n'avait pas de déconnexion).
 const bienvenue = lire("src/app/bienvenue/FormulaireBienvenue.tsx");
 verifier("SF-01 : /bienvenue permet de se déconnecter", bienvenue.includes("<form action={deconnexionClientAction}") && bienvenue.includes("Se déconnecter"), true);
