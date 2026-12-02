@@ -90,6 +90,10 @@ Relevés du 30/11 sur le site en ligne, largeur 360 px sauf mention.
 | ADM-06 | P3 | **À confirmer à l'œil** (même réserve que ADM-05) | Cibles sous 32 px à 360 px : Campagnes (9), Paie (3), Design (3), Référencements (2), Incidents (2), Finances (2), Reçus et factures restaurateur (2). Design lent (9,3 s à 360 px). | Cibles d'au moins 44 px. |
 | ADM-07 | P3 | **Corrigé, à déployer** : titres « Console livreur » et « Devenir livreur » (le gabarit ajoute « · Speedfood ») | Console livreur : titre d'onglet « Console livreur · Speedfood · Speedfood » (nom en double). | Titre sans doublon. |
 | ADM-08 | — | **Sans défaut mesuré** | Restaurateur : commandes, ouverture, menu, menu du jour, profil (1 texte coupé), affiche, avis, positionnement, réservations, salle, tables. Équipe : taxonomie, menus, confirmation des menus, établissements, contacts, répartition, quarts, livraisons, livreurs, paiements, finances, scores, avis, aide au choix, paramètres (sauf réinitialisation), mises à jour, audit. Aucun tableau non défilable, aucune page qui déborde. Limite : mesures automatiques ; les modales, formulaires remplis et états d'erreur restent à voir à l'œil. | — |
+| ADM-09 | P1 | **Corrigé et en ligne** (PR 50 et 51, vérifié le 02/12/2026) | Équipe, demandes de référencement : deux « Enregistrer » sur le statut sont restés sans effet ni message (aucune requête n'est arrivée à la base, probablement la limite de calcul du forfait gratuit, ADM-01) ; les actions faisaient `if (!r.ok) return;`. Le troisième essai a marché. Après correction du silence, la liste revenait visuellement à l'ancien statut après l'enregistrement. | Chaque action dit son résultat (erreur ou « Statut enregistré. ») ; la liste garde le statut enregistré. Les autres actions de la console Équipe qui font `return` sans message restent à chercher. |
+| ADM-10 | P2 | **Corrigé et en ligne** (PR 52, vérifié le 02/12/2026) | Tableau de bord « 0 en attente de validation » contre journal d'audit « 18 » : 17 sont de la démonstration dépubliée, 1 un restaurant d'essai ; le journal ne les écartait pas. « Commandes actives » 4 contre 0 : 4 essais de septembre et octobre, hors des 14 jours du tableau de bord. | Le journal écarte la démonstration (1 affiché) ; les définitions disent ce qui est compté. **Reste** : clôturer les 4 commandes d'essai (écriture avec motif, accord de Malika). |
+| ADM-11 | P2 | **Corrigé et en ligne** (PR 53, vérifié le 02/12/2026) | Console livreur : « Position indisponible » restait affiché après la mise hors ligne ; un seul message pour trois causes ; « En attente de votre position… » à côté d'une erreur. | Hors ligne, aucun message de position ; refus et signal introuvable ont chacun leur message. Le message de refus n'a pas été vu (autorisation de Chrome laissée sur « demander »). |
+| ADM-12 | P3 | **À voir** | Récapitulatif de l'accueil restaurateur intitulé « 7 derniers jours » mais listant deux commandes des 20 et 21 novembre, alors que la carte « Commandes, 7 derniers jours » affiche 0. Console livreur sans menu, lien de retour, déconnexion, historique ni gains (choix de conception). Aucun message de confirmation après l'enregistrement du prix d'un plat. | Récapitulatif limité à la période annoncée ; décision de Malika sur la console livreur. |
 
 ## Recette (RC) : couverture actuelle
 
@@ -102,14 +106,14 @@ Relevés du 30/11 sur le site en ligne, largeur 360 px sauf mention.
 | Android : installation neuve, visite complète, trois rôles visiteur | Visite (29/11), rôles (30/11) |
 | TalkBack, grands caractères, animations réduites, clavier, barres système | Grands caractères et animations (29/11), TalkBack partiel (AND-14) |
 | Thème avec formulaire rempli | Fait sur Android (30/11) |
-| Consoles : tâches principales par rôle | Non commencé (ADM-00) |
+| Consoles : tâches principales par rôle | Fait en partie le 02/12/2026 (ADM-09 à ADM-12) : Restaurateur (pause des commandes, prix d'un plat, ouvrir ma journée), Équipe (tableau de bord, journal d'audit, statut d'une demande de référencement), Livreur (en ligne, hors ligne). Non vu : traiter une commande reçue, course de livraison, console à 360 px, autres pages de l'Équipe |
 
 ## Prochains sous-lots proposés
 
 1. ~~**SF-01** : vérification connectée~~ : faite le 02/12/2026 (voir la ligne SF-01).
-2. **SF-05, SF-06, SF-10, SF-11** : défauts reproduits, corrections ciblées sur le site.
+2. ~~**SF-05, SF-06, SF-10, SF-11**~~ : en ligne et vérifiés (SF-05 le 02/12, SF-06, SF-10 et SF-11 le 30/11).
 3. ~~**SF-09**~~ : règle de compte confirmée et textes harmonisés ; reste à faire déclarer leurs zones de livraison aux vrais restaurants.
-4. **ADM-00** : audit des consoles avec le compte super_admin.
+4. ~~**ADM-00**~~ : audit de mise en page fait le 30/11, tâches principales en partie le 02/12 (ADM-09 à ADM-12) ; reste à voir une commande reçue et une course de livraison.
 5. **DS-01** : décision palette Mangue / Braise avant toute migration de couleurs.
 
 ## Décisions de Malika (30/11/2026)
