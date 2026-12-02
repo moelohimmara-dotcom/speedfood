@@ -92,6 +92,9 @@ verifier("LIVREUR : hors ligne, l'erreur de position est effacée ; refus et sig
   !consoleLivreur.includes("Position indisponible : autorisez"),
 ], [true, true, true, true, true]);
 
+// ADM-12 (02/12/2026) : le récapitulatif « 7 derniers jours » ne liste que les 7 derniers jours (la page charge 14 jours pour comparer).
+verifier("ADM-12 : le récapitulatif de l'accueil restaurateur est limité à la période annoncée", lire("src/app/restaurant/(console)/page.tsx").includes("commandes={commandes.filter((c) => new Date(c.creeLe).getTime() >= maintenant.getTime() - PERIODE * 86_400_000)} jours={PERIODE}"), true);
+
 // SF-05 (02/12/2026) : « Référencé, pas de commandes » distingue un restaurant sans commandes d'un restaurant fermé pour la nuit.
 verifier("SF-05 : quatre situations, quatre libellés", [
   libelleStatutRestaurant({ ouvert: true, accepteCommandes: true }).texte,

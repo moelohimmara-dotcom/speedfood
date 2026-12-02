@@ -271,7 +271,7 @@ export default async function AccueilConsolePage() {
       </div>
 
       <Panneau titre="Ma journée sur papier">
-        <RecapitulatifJour restaurantNom={restaurant?.nom ?? "Votre restaurant"} commandes={commandes} jours={PERIODE} />
+        <RecapitulatifJour restaurantNom={restaurant?.nom ?? "Votre restaurant"} commandes={commandes.filter((c) => new Date(c.creeLe).getTime() >= maintenant.getTime() - PERIODE * 86_400_000)} jours={PERIODE} />
       </Panneau>
     </div>
   );
