@@ -69,6 +69,16 @@
               ] },
               { "fontFamily": "Bricolage", "fontDefinitions": [
                 { "path": "./assets/fonts/bricolage_700.ttf", "weight": 700 }
+              ] },
+              { "fontFamily": "Unbounded", "fontDefinitions": [
+                { "path": "./assets/fonts/unbounded_500.ttf", "weight": 500 },
+                { "path": "./assets/fonts/unbounded_700.ttf", "weight": 700 }
+              ] },
+              { "fontFamily": "Figtree", "fontDefinitions": [
+                { "path": "./assets/fonts/figtree_400.ttf", "weight": 400 },
+                { "path": "./assets/fonts/figtree_500.ttf", "weight": 500 },
+                { "path": "./assets/fonts/figtree_600.ttf", "weight": 600 },
+                { "path": "./assets/fonts/figtree_700.ttf", "weight": 700 }
               ] }
             ]
           }

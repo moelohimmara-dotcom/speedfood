@@ -16,6 +16,7 @@ import { Texte } from '../design/Composants';
 import { CatalogueReel } from '../catalogue/CatalogueReel';
 import { BandeauMiseAJour } from '../livraison/BandeauMiseAJour';
 import { RacineTheme, useCouleurs } from '../design/theme';
+import { VitrineTakeIt } from '../takeit/Vitrine';
 function Navigation() { const c = useCouleurs();
   const chemin = usePathname();
   const insets = useSafeAreaInsets();
@@ -52,6 +53,8 @@ export default function Layout() { const c = useCouleurs();
   const [introTerminee, setIntroTerminee] = useState(false);
   // Garde-fou : si les polices ne se chargent jamais, l'écran natif ne reste pas affiché plus de 4 s.
   useEffect(() => { const m = setTimeout(() => { void SplashScreen.hideAsync().catch(() => undefined); }, 4000); return () => clearTimeout(m); }, []);
+  // Vitrine du design système Take It (refonte, lot 2) : développement seulement, jamais dans une version publiée.
+  if (__DEV__ && chemin === '/takeit-design') return <RacineTheme><SafeAreaProvider><SafeAreaView style={{ flex: 1 }}><VitrineTakeIt /></SafeAreaView></SafeAreaProvider></RacineTheme>;
   if (!chargees && !erreur) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.fond }}><Text>Speedfood</Text></View>;
   // Premier branchement réel en lecture. Aucun écran démo ni stockage démo monté.
   // Intro du logo par-dessus le catalogue déjà monté : elle ne bloque ni ne retarde les lectures.
