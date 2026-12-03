@@ -41,6 +41,11 @@ import Users from 'lucide-react-native/icons/users';
 import Utensils from 'lucide-react-native/icons/utensils';
 import X from 'lucide-react-native/icons/x';
 import Zap from 'lucide-react-native/icons/zap';
+import BadgeCheck from 'lucide-react-native/icons/badge-check';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
+import LayoutGrid from 'lucide-react-native/icons/layout-grid';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import ImageIcon from 'lucide-react-native/icons/image';
 import { useCouleurs } from './theme';
 
 /**
@@ -55,6 +60,7 @@ const icones = {
   actualiser: RefreshCw, externe: ExternalLink, document: FileText, engrenage: Settings, eclair: Zap, plat: Utensils, liste: List, info: Info,
   visible: Eye, masque: EyeOff, alerte: TriangleAlert, partage: Share, etoile: Star,
   livreur: Bike, restaurateur: ChefHat, equipe: Users, restaurant: Store, recu: ReceiptText, aide: CircleHelp,
+  verifie: BadgeCheck, bouclier: ShieldCheck, categories: LayoutGrid, ok: CircleCheck, image: ImageIcon,
 } as const satisfies Record<string, ComponentType<PropsLucide>>;
 export type NomIcone = keyof typeof icones;
 /** Sans couleur donnée, l'icône prend l'encre de la palette appliquée (thème à chaud). */

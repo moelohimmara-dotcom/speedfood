@@ -1,0 +1,174 @@
+/* Design système Take It (lot 2). Tout est sous .ti : rien ne déborde sur les pages Speedfood en ligne.
+   Les variables --ti-* de couleur viennent de packages/shared/src/takeit/design.ts (injectées par le layout).
+   Règles : grille de 4 px pour toutes les marges, tailles et interlignes ; bordures de 1 px (2 px pour l'erreur et la sélection) ;
+   cibles tactiles de 44 px au moins (48 pour les champs et boutons) ; icônes 16, 20, 24 ou 32 px ; texte jamais sous 12 px. */
+
+.ti {
+  --ti-r-s: 8px; --ti-r-m: 12px; --ti-r-l: 20px; --ti-r-pilule: 999px;
+  --ti-cible: 44px; --ti-controle: 48px;
+  --ti-ombre: 0 1px 2px rgba(61, 31, 7, .06), 0 4px 16px rgba(61, 31, 7, .08);
+  --ti-duree: 200ms;
+  min-height: 100dvh;
+  background: var(--ti-page); color: var(--ti-sur-page);
+  font-family: var(--ti-police-texte), "Segoe UI", system-ui, sans-serif;
+  font-size: 16px; line-height: 24px;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+[data-theme="sombre"] .ti { --ti-ombre: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .36); }
+.ti *, .ti *::before, .ti *::after { box-sizing: border-box; }
+.ti svg { flex: none; }
+@media (prefers-reduced-motion: reduce) { .ti { --ti-duree: 0ms; } .ti * { animation: none !important; } }
+
+/* Typographie : tailles et interlignes sur la grille de 4 */
+.ti-affiche, .ti-t1, .ti-t2, .ti-t3 { font-family: var(--ti-police-titre), "Arial Black", sans-serif; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+.ti-affiche { font-size: 32px; line-height: 40px; font-weight: 700; }
+.ti-t1 { font-size: 24px; line-height: 32px; font-weight: 700; }
+.ti-t2 { font-size: 20px; line-height: 28px; font-weight: 700; }
+.ti-t3 { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: 0; }
+.ti-corps { font-size: 16px; line-height: 24px; margin: 0; }
+.ti-petit { font-size: 14px; line-height: 20px; margin: 0; }
+.ti-legende { font-size: 12px; line-height: 16px; margin: 0; }
+.ti-surtitre { font-size: 12px; line-height: 16px; margin: 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ti-texte-doux); }
+.ti-doux { color: var(--ti-texte-doux); }
+.ti-fort { font-weight: 600; }
+.ti-prix { font-family: var(--ti-police-texte), sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.ti-2-lignes { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Focus commun : anneau de 2 px décalé de 2 px, visible au clavier seulement */
+.ti :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+
+/* Boutons : 48 px, 44 px pour la taille compacte, 56 px pour la grande ; icône 20 px, écart 8 px */
+.ti-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--ti-controle); padding: 0 20px; border-radius: var(--ti-r-m);
+  font: 700 16px/24px var(--ti-police-texte), sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer;
+  border: 1px solid transparent; transition: filter var(--ti-duree), transform var(--ti-duree);
+}
+.ti-btn:active:not(:disabled) { transform: scale(.98); }
+.ti-btn:hover:not(:disabled) { filter: brightness(1.06); }
+.ti-btn--principal { background: var(--ti-action); color: var(--ti-sur-action); }
+.ti-btn--contacter { background: var(--ti-succes); color: var(--ti-sur-succes); }
+.ti-btn--secondaire { background: var(--ti-action-douce); color: var(--ti-sur-action-douce); }
+.ti-btn--contour { background: transparent; color: var(--ti-sur-page); border-color: var(--ti-bordure-champ); }
+.ti-btn--discret { background: transparent; color: var(--ti-sur-page); padding: 0 12px; text-decoration: underline; text-underline-offset: 4px; }
+.ti-btn--danger { background: var(--ti-danger); color: var(--ti-sur-danger); }
+.ti-btn--large { width: 100%; }
+.ti-btn--compact { min-height: var(--ti-cible); padding: 0 16px; font-size: 14px; line-height: 20px; }
+.ti-btn--grand { min-height: 56px; padding: 0 24px; }
+.ti-btn[aria-busy="true"] { cursor: progress; opacity: .85; }
+.ti-btn:disabled:not([aria-busy="true"]) { background: var(--ti-desactive); color: var(--ti-sur-desactive); border-color: transparent; cursor: not-allowed; }
+.ti-roue { width: 20px; height: 20px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ti-tourne .8s linear infinite; }
+@keyframes ti-tourne { to { transform: rotate(360deg); } }
+
+/* Champs : libellé 14/20, saisie 48 px, marge interne 16 px, aide et erreur 14/20, écart 8 px */
+.ti-champ { display: grid; gap: 8px; align-content: start; }
+.ti-champ label { font-size: 14px; line-height: 20px; font-weight: 600; }
+.ti-champ .ti-aide { font-size: 14px; line-height: 20px; color: var(--ti-texte-doux); }
+.ti-champ .ti-erreur { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ti-danger); }
+.ti-saisie {
+  height: var(--ti-controle); width: 100%; padding: 0 16px; border-radius: var(--ti-r-m);
+  border: 1px solid var(--ti-bordure-champ); background: var(--ti-surface); color: var(--ti-sur-surface);
+  font: 400 16px/24px var(--ti-police-texte), sans-serif; transition: border-color var(--ti-duree), box-shadow var(--ti-duree);
+}
+.ti-saisie::placeholder { color: var(--ti-texte-doux); opacity: 1; }
+.ti-saisie:focus { border-color: var(--ti-focus); box-shadow: inset 0 0 0 1px var(--ti-focus); }
+.ti-saisie:focus-visible { outline: none; }
+.ti-saisie[aria-invalid="true"] { border-color: var(--ti-danger); box-shadow: inset 0 0 0 1px var(--ti-danger); }
+textarea.ti-saisie { height: auto; min-height: 96px; padding: 12px 16px; resize: vertical; }
+.ti-recherche { position: relative; }
+.ti-recherche > svg { position: absolute; left: 16px; top: 50%; translate: 0 -50%; color: var(--ti-texte-doux); pointer-events: none; }
+.ti-recherche .ti-saisie { padding-left: 48px; border-radius: var(--ti-r-pilule); }
+.ti-recherche .ti-saisie::-webkit-search-cancel-button { cursor: pointer; }
+.ti-case { display: inline-flex; gap: 12px; align-items: center; min-height: var(--ti-cible); cursor: pointer; font-size: 16px; line-height: 24px; }
+.ti-case input { width: 20px; height: 20px; accent-color: var(--ti-action); margin: 0; flex: none; }
+
+/* Puces de filtre : 44 px de haut, marge 16 px, écart 8 px */
+.ti-puces { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 0; margin: -4px 0; }
+.ti-puces::-webkit-scrollbar { display: none; }
+.ti-puce {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: var(--ti-cible); padding: 0 16px;
+  border-radius: var(--ti-r-pilule); border: 1px solid var(--ti-bordure-champ); background: var(--ti-surface); color: var(--ti-sur-surface);
+  font: 600 14px/20px var(--ti-police-texte), sans-serif; white-space: nowrap; cursor: pointer;
+}
+.ti-puce[aria-pressed="true"] { background: var(--ti-action); color: var(--ti-sur-action); border-color: var(--ti-action); }
+
+/* Badges : 24 px de haut, marge 8 px, icône 16 px, écart 4 px (non cliquables) */
+.ti-badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: var(--ti-r-pilule); font: 700 12px/16px var(--ti-police-texte), sans-serif; white-space: nowrap; }
+.ti-badge--verifie { background: var(--ti-action-douce); color: var(--ti-sur-action-douce); }
+.ti-badge--ouvert { background: var(--ti-succes); color: var(--ti-sur-succes); }
+.ti-badge--ferme { background: var(--ti-desactive); color: var(--ti-sur-desactive); }
+.ti-badge--garde { background: var(--ti-mise-en-avant); color: var(--ti-sur-mise-en-avant); }
+.ti-badge--protege { background: var(--ti-surface); color: var(--ti-sur-surface); border: 1px solid var(--ti-bordure-champ); }
+
+/* Cartes : rayon 20, marge interne 16, écart vertical 4, lignes d'information 14/20 avec icône 16 */
+.ti-carte { background: var(--ti-surface); color: var(--ti-sur-surface); border: 1px solid var(--ti-bordure); border-radius: var(--ti-r-l); overflow: hidden; display: grid; text-decoration: none; transition: box-shadow var(--ti-duree); }
+a.ti-carte:hover { box-shadow: var(--ti-ombre); }
+.ti-carte:has(> .ti-carte__image):not(.ti-carte--horizontale) { grid-template-rows: auto 1fr; }
+.ti-carte__image { aspect-ratio: 4 / 3; background: var(--ti-action-douce); display: grid; place-items: center; color: var(--ti-sur-action-douce); position: relative; overflow: hidden; }
+.ti-carte__image > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ti-carte__image > .ti-badge { position: absolute; top: 8px; left: 8px; }
+.ti-carte__corps { padding: 12px 16px 16px; display: grid; gap: 4px; align-content: start; }
+.ti-carte__ligne { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; font-size: 14px; line-height: 20px; color: var(--ti-texte-doux); }
+.ti-carte__ligne > svg { margin-right: -4px; }
+.ti-carte__badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.ti-carte--horizontale { grid-template-columns: 96px minmax(0, 1fr); }
+.ti-carte--horizontale .ti-carte__image { aspect-ratio: auto; min-height: 96px; }
+.ti-note { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--ti-sur-surface); font-variant-numeric: tabular-nums; }
+.ti-note svg { color: var(--ti-mise-en-avant); }
+.ti-note__avis { font-weight: 400; color: var(--ti-texte-doux); }
+
+/* Listes : ligne de 56 px, marge 16, icône 24 alignée sur la première ligne, séparateur sous le texte */
+.ti-liste { list-style: none; margin: 0; padding: 0; background: var(--ti-surface); border: 1px solid var(--ti-bordure); border-radius: var(--ti-r-l); overflow: hidden; }
+.ti-liste > li + li { border-top: 1px solid var(--ti-bordure); }
+.ti-liste__ligne { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 16px; color: inherit; text-decoration: none; }
+.ti-liste__ligne:hover { background: var(--ti-page); }
+.ti-liste__texte { flex: 1; min-width: 0; display: grid; }
+.ti-liste__ligne > svg:last-child { color: var(--ti-texte-doux); }
+
+/* Onglets : 48 px, marge 16, indicateur de 2 px */
+.ti-onglets { display: flex; border-bottom: 1px solid var(--ti-bordure); overflow-x: auto; scrollbar-width: none; }
+.ti-onglet { flex: none; min-height: var(--ti-controle); padding: 0 16px; border: 0; background: none; color: var(--ti-texte-doux); font: 600 16px/24px var(--ti-police-texte), sans-serif; box-shadow: inset 0 -2px 0 transparent; cursor: pointer; }
+.ti-onglet[aria-selected="true"] { color: var(--ti-sur-page); box-shadow: inset 0 -2px 0 var(--ti-action); }
+
+/* Alertes : marge 12/16, icône 20 alignée sur le titre (interligne 20), écart 12 */
+.ti-alerte { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 12px; padding: 12px 16px; border-radius: var(--ti-r-m); border: 1px solid; font-size: 14px; line-height: 20px; }
+.ti-alerte strong { display: block; font-weight: 700; }
+.ti-alerte--info { background: var(--ti-surface); border-color: var(--ti-bordure-champ); color: var(--ti-sur-surface); }
+.ti-alerte--succes { background: var(--ti-surface); border-color: var(--ti-succes); color: var(--ti-sur-surface); box-shadow: inset 4px 0 0 var(--ti-succes); }
+.ti-alerte--succes > svg { color: var(--ti-succes); }
+.ti-alerte--danger { background: var(--ti-surface); border-color: var(--ti-danger); color: var(--ti-sur-surface); box-shadow: inset 4px 0 0 var(--ti-danger); }
+.ti-alerte--danger > svg { color: var(--ti-danger); }
+.ti-alerte--attention { background: var(--ti-mise-en-avant); border-color: var(--ti-mise-en-avant); color: var(--ti-sur-mise-en-avant); }
+
+/* État vide : pastille 64, écart 8 puis 16 avant l'action */
+.ti-vide { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 32px 24px; }
+.ti-vide__icone { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--ti-action-douce); color: var(--ti-sur-action-douce); margin-bottom: 8px; }
+.ti-vide__texte { max-width: 36ch; }
+.ti-vide__action { margin-top: 8px; }
+
+/* Chargement */
+.ti-squelette { background: linear-gradient(90deg, var(--ti-bordure) 0 40%, var(--ti-page) 50%, var(--ti-bordure) 60% 100%); background-size: 300% 100%; animation: ti-reflet 1.4s ease-in-out infinite; border-radius: var(--ti-r-s); }
+@keyframes ti-reflet { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* En-tête du site : 64 px, marge 16, écart 16 */
+.ti-entete { position: sticky; top: 0; z-index: 10; background: var(--ti-surface); border-bottom: 1px solid var(--ti-bordure); }
+/* Mobile d'abord : logo et actions sur une ligne, recherche pleine largeur dessous ; dès 600 px, une seule ligne. */
+.ti-entete__ligne { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 64px; padding: 8px 16px; }
+.ti-entete__ligne .ti-recherche { order: 3; flex-basis: 100%; min-width: 0; }
+.ti-entete__actions { margin-left: auto; }
+@media (min-width: 600px) {
+  .ti-entete__ligne { flex-wrap: nowrap; }
+  .ti-entete__ligne .ti-recherche { order: 0; flex: 1; flex-basis: auto; max-width: 560px; }
+  .ti-entete__actions { margin-left: 0; }
+}
+
+/* Barre du bas : 64 px, icône 24, libellé 12/16, écart 4 */
+.ti-barre-bas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--ti-surface); border-top: 1px solid var(--ti-bordure); padding-bottom: env(safe-area-inset-bottom, 0); }
+.ti-barre-bas a { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 64px; color: var(--ti-texte-doux); font: 600 12px/16px var(--ti-police-texte), sans-serif; text-decoration: none; }
+.ti-barre-bas a[aria-current="page"] { color: var(--ti-action); }
+
+/* Logo : images exportées du kit final, version crème en thème sombre. */
+.ti-logo { display: inline-block; flex: none; }
+.ti-logo img { height: 100%; width: auto; display: block; }
+.ti-logo .ti-logo--sombre, [data-theme="sombre"] .ti-logo .ti-logo--clair { display: none; }
+[data-theme="sombre"] .ti-logo .ti-logo--sombre { display: block; }
