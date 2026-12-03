@@ -16,10 +16,21 @@ import Info from "lucide-react/icons/info";
 import TriangleAlert from "lucide-react/icons/triangle-alert";
 import CircleCheck from "lucide-react/icons/circle-check";
 import ImageIcon from "lucide-react/icons/image";
+import Clock from "lucide-react/icons/clock";
+import X from "lucide-react/icons/x";
+import Lock from "lucide-react/icons/lock";
+import Menu from "lucide-react/icons/menu";
+import ChevronLeft from "lucide-react/icons/chevron-left";
+import ChevronDown from "lucide-react/icons/chevron-down";
+import TrendingUp from "lucide-react/icons/trending-up";
+import TrendingDown from "lucide-react/icons/trending-down";
+import ImagePlus from "lucide-react/icons/image-plus";
+import Settings from "lucide-react/icons/settings";
 
 // Un seul jeu d’icônes, comme l’application : Lucide (licence ISC), importé icône par icône, trait de 2.
 const icones = {
   recherche: Search, verifie: BadgeCheck, position: MapPin, message: MessageCircle, etoile: Star, bouclier: ShieldCheck, accueil: House, categories: LayoutGrid, compte: User, chevron: ChevronRight, coche: Check, info: Info, alerte: TriangleAlert, ok: CircleCheck, image: ImageIcon,
+  horloge: Clock, fermer: X, cadenas: Lock, menu: Menu, precedent: ChevronLeft, bas: ChevronDown, hausse: TrendingUp, baisse: TrendingDown, photo: ImagePlus, engrenage: Settings,
 } as const satisfies Record<string, LucideIcon>;
 export type NomIcone = keyof typeof icones;
 

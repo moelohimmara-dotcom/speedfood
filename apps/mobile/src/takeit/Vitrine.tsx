@@ -6,6 +6,10 @@ import {
   Alerte, Badge, BarreBas, Bouton, Case, CarteAnnonce, CarteArticle, CarteChargement, CarteEtablissement, CartePrestation,
   Champ, EtatVide, Liste, Logo, Onglets, Prix, Puce, Recherche, type Onglet,
 } from './Composants';
+import {
+  BarreConsole, CarteChiffre, ChampDate, ChargerPlus, Dialogue, EntetePage, EnvoiPhoto, Filtres, ListeDonnees, MenuConsole, SectionFormulaire, Selecteur, Statut, Toast,
+  type LigneDonnees,
+} from './Console';
 import { POLICES_TAKEIT, ThemeTakeItForce, police, textes, useTakeIt } from './theme';
 
 /**
@@ -25,6 +29,12 @@ export function VitrineTakeIt() {
   );
 }
 
+const demandes: LigneDonnees[] = [
+  { id: '1', titre: 'Pharmacie de l’Avenue', statut: 'attente', champs: [['Catégorie', 'Pharmacie'], ['Quartier', 'Ratoma'], ['Déposée le', '02/12']] },
+  { id: '2', titre: 'Quincaillerie du Marché', statut: 'verifie', champs: [['Catégorie', 'Maison et travaux'], ['Quartier', 'Madina'], ['Déposée le', '01/12']] },
+  { id: '3', titre: 'Agence Kipé Immo', statut: 'refuse', champs: [['Catégorie', 'Immobilier'], ['Quartier', 'Kipé'], ['Déposée le', '30/11']] },
+];
+
 function Bloc({ titre, children }: { titre: string; children: ReactNode }) {
   const t = useTakeIt();
   return <View style={{ gap: 16 }}><Text accessibilityRole="header" style={{ ...textes.titre2, color: t.page.texte }}>{titre}</Text>{children}</View>;
@@ -39,6 +49,14 @@ function Contenu({ theme, changer }: { theme: NomTheme; changer: (n: NomTheme) =
   const [ouvert, setOuvert] = useState(true);
   const [verifies, setVerifies] = useState(false);
   const [barre, setBarre] = useState<Onglet>('accueil');
+  const [menu, setMenu] = useState(false);
+  const [statut, setStatut] = useState('En attente');
+  const [choisis, setChoisis] = useState<string[]>([]);
+  const [affiches, setAffiches] = useState(3);
+  const [famille, setFamille] = useState<string>();
+  const [date, setDate] = useState('');
+  const [dialogue, setDialogue] = useState(false);
+  const [suspendu, setSuspendu] = useState(false);
   const paires = [['Page', 'page'], ['Surface', 'surface'], ['Action', 'action'], ['Action douce', 'actionDouce'], ['Or', 'miseEnAvant'],
     ['Flamme', 'flamme'], ['Succès', 'succes'], ['Danger', 'danger'], ['Désactivé', 'desactive']] as const;
 
@@ -155,6 +173,62 @@ function Contenu({ theme, changer }: { theme: NomTheme; changer: (n: NomTheme) =
 
         <Bloc titre="Barre du bas">
           <View style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: t.bordure }}><BarreBas actif={barre} onChange={setBarre} /></View>
+        </Bloc>
+        <Bloc titre="Console : barre, en-tête, chiffres, liste">
+          <Text style={{ ...textes.petit, color: t.texteDoux }}>Le même cadre sert l’espace vendeur, la console équipe et l’espace livreur. Le menu s’ouvre en feuille ; les tableaux du site deviennent des cartes.</Text>
+          <View style={{ borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: t.bordure }}>
+            <BarreConsole espace="Console équipe" menuOuvert={menu} onMenu={() => setMenu(true)} />
+          </View>
+          <MenuConsole visible={menu} espace="Console équipe" onFermer={() => setMenu(false)} liens={[
+            { libelle: 'Tableau de bord', icone: 'accueil' }, { libelle: 'Vérification', icone: 'verifie', actif: true, compteur: 12 },
+            { libelle: 'Modération', icone: 'alerte', compteur: 3 }, { libelle: 'Litiges', icone: 'bouclier' },
+            { libelle: 'Catalogue et rayons', icone: 'categories' }, { libelle: 'Ouverture des zones', icone: 'position' }, { libelle: 'Paramètres', icone: 'engrenage' },
+          ]} />
+          <EntetePage titre="Vérification" description="12 établissements attendent une décision." retour={{ libelle: 'Établissements', onPress: () => undefined }}
+            actions={<><Bouton compact icone="verifie">Vérifier la sélection</Bouton><Bouton compact variante="contour">Exporter</Bouton></>} />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+            <View style={{ width: colonne }}><CarteChiffre libelle="En attente" valeur="12" evolution={-8} /></View>
+            <View style={{ width: colonne }}><CarteChiffre libelle="Vérifiés ce mois" valeur="148" evolution={12} /></View>
+            <View style={{ width: colonne }}><CarteChiffre libelle="Litiges ouverts" valeur="5" evolution={25} favorable={false} /></View>
+            <View style={{ width: colonne }}><CarteChiffre libelle="Délai moyen" valeur="1,4 j" /></View>
+          </View>
+          <Recherche libelle="Rechercher un établissement" indication="Nom, quartier, téléphone…" />
+          <Filtres options={['Tous', 'En attente', 'Vérifié', 'Refusé', 'Signalé']} actif={statut} onChange={setStatut} />
+          <ListeDonnees lignes={demandes.slice(0, affiches).map((d) => ({ ...d, action: { libelle: 'Examiner', onPress: () => undefined } }))}
+            selection={choisis} onSelection={(id) => setChoisis(choisis.includes(id) ? choisis.filter((c) => c !== id) : [...choisis, id])} />
+          <ChargerPlus affiches={affiches} total={12} onPress={() => setAffiches(affiches + 3)} />
+        </Bloc>
+
+        <Bloc titre="Statuts de traitement">
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{(['attente', 'verifie', 'refuse', 'signale', 'suspendu'] as const).map((s) => <Statut key={s} type={s} />)}</View>
+        </Bloc>
+
+        <Bloc titre="Formulaire long en sections">
+          <View style={{ backgroundColor: t.surface.fond, borderRadius: 20, borderWidth: 1, borderColor: t.bordure, paddingHorizontal: 16, paddingTop: 24 }}>
+            <SectionFormulaire premiere titre="L’article" description="Ce que l’acheteur voit en premier dans les résultats.">
+              <Champ libelle="Nom de l’article" placeholder="Ex. Ciment 50 kg, sac" />
+              <Selecteur libelle="Famille" options={['Ciment et liants', 'Fers à béton', 'Tôles']} valeur={famille} onChange={setFamille} aide="Elle détermine les caractéristiques à remplir." />
+              <Champ libelle="Prix (GNF)" keyboardType="number-pad" placeholder="95 000" />
+              <ChampDate libelle="Disponible à partir du" valeur={date} onChange={setDate} />
+            </SectionFormulaire>
+            <SectionFormulaire titre="Photos" description="Une photo nette sur fond clair suffit. La première sert de vignette.">
+              <EnvoiPhoto libelle="Photos de l’article" photos={[]} onAjouter={() => undefined} />
+            </SectionFormulaire>
+            <SectionFormulaire titre="Publication">
+              <Bouton large>Publier l’article</Bouton>
+              <Bouton large variante="discret">Enregistrer le brouillon</Bouton>
+            </SectionFormulaire>
+          </View>
+        </Bloc>
+
+        <Bloc titre="Confirmation et message bref">
+          <Bouton variante="danger" icone="cadenas" onPress={() => { setSuspendu(false); setDialogue(true); }}>Suspendre l’établissement</Bouton>
+          <Dialogue visible={dialogue} titre="Suspendre la Pharmacie de l’Avenue ?" confirmer="Suspendre" variante="danger"
+            texte="Ses articles ne seront plus visibles. Le commerçant est prévenu par message et peut faire appel."
+            onFermer={() => setDialogue(false)} onConfirmer={() => { setDialogue(false); setSuspendu(true); }} />
+          {suspendu && <Toast action={{ libelle: 'Annuler', onPress: () => setSuspendu(false) }}>Établissement suspendu.</Toast>}
+          <Toast>Article publié.</Toast>
+          <Toast type="danger" action={{ libelle: 'Réessayer', onPress: () => undefined }}>Envoi impossible, vérifiez votre connexion.</Toast>
         </Bloc>
       </ScrollView>
     </View>

@@ -1,10 +1,15 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { contraste, themes } from "@speedfood/shared/takeit/design";
 import {
   Alerte, Badge, BarreBas, Bouton, Case, CarteAnnonce, CarteArticle, CarteChargement, CarteEtablissement, CartePrestation,
   Champ, EtatVide, Liste, Logo, Onglets, Prix, Puce, Recherche,
 } from "@/takeit/composants";
+import {
+  BarreOutils, CarteChiffre, EntetePage, EnvoiPhoto, Pagination, SectionFormulaire, Selecteur, Statut, Tableau, Toast, type TypeStatut,
+} from "@/takeit/console";
+import { CadreConsole } from "@/takeit/console-client";
 import { BasculeTheme } from "./BasculeTheme";
+import { DemoDialogue } from "./DemoDialogue";
 
 // Vitrine du design système Take It (lot 2) : chaque composant dans ses états, en clair et en sombre. Exemples fictifs.
 export const metadata = { title: "Design système" };
@@ -25,6 +30,23 @@ function Bloc({ titre, children }: { titre: string; children: ReactNode }) {
 }
 const grille = (min: number) => ({ display: "grid", gap: 12, gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${min}px), 1fr))` });
 const ligne = { display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" } as const;
+
+type Demande = { id: string; nom: string; categorie: string; quartier: string; deposee: string; pieces: number; statut: TypeStatut };
+const demandes: Demande[] = [
+  { id: "1", nom: "Pharmacie de l’Avenue", categorie: "Pharmacie", quartier: "Ratoma", deposee: "02/12", pieces: 4, statut: "attente" },
+  { id: "2", nom: "Quincaillerie du Marché", categorie: "Maison et travaux", quartier: "Madina", deposee: "01/12", pieces: 3, statut: "verifie" },
+  { id: "3", nom: "Agence Kipé Immo", categorie: "Immobilier", quartier: "Kipé", deposee: "30/11", pieces: 1, statut: "refuse" },
+  { id: "4", nom: "Boutique Mode Fatou", categorie: "Mode", quartier: "Dixinn", deposee: "29/11", pieces: 2, statut: "signale" },
+];
+const liensEquipe = [
+  { libelle: "Tableau de bord", icone: "accueil", href: "#bord" },
+  { libelle: "Vérification", icone: "verifie", href: "#verification", actif: true, compteur: 12 },
+  { libelle: "Modération", icone: "alerte", href: "#moderation", compteur: 3 },
+  { libelle: "Litiges", icone: "bouclier", href: "#litiges" },
+  { libelle: "Catalogue et rayons", icone: "categories", href: "#catalogue" },
+  { libelle: "Ouverture des zones", icone: "position", href: "#zones" },
+  { libelle: "Paramètres", icone: "engrenage", href: "#parametres" },
+] as const;
 
 export default function VitrineDesign() {
   return (
@@ -153,6 +175,71 @@ export default function VitrineDesign() {
 
         <Bloc titre="Barre du bas (application)">
           <div className="ti-carte" style={{ maxWidth: 420 }}><BarreBas actif="accueil" /></div>
+        </Bloc>
+        <Bloc titre="Console : cadre, en-tête, chiffres, tableau">
+          <p className="ti-petit ti-doux">Le même cadre sert l’espace vendeur, la console équipe et l’espace livreur. Sous 900 px, le menu se replie ; sous 720 px, le tableau passe en cartes.</p>
+          <div style={{ border: "1px solid var(--ti-bordure)", borderRadius: 20, overflow: "hidden", "--ti-console-min": "0" } as CSSProperties}>
+            <CadreConsole espace="Console équipe" liens={[...liensEquipe]}>
+              <EntetePage titre="Vérification" description="12 établissements attendent une décision."
+                ariane={[{ libelle: "Console équipe", href: "#bord" }, { libelle: "Établissements", href: "#etablissements" }]}
+                actions={<><Bouton variante="contour" compact>Exporter</Bouton><Bouton compact icone="verifie">Vérifier la sélection</Bouton></>} />
+              <div className="ti-chiffres">
+                <CarteChiffre libelle="En attente" valeur="12" evolution={-8} />
+                <CarteChiffre libelle="Vérifiés ce mois" valeur="148" evolution={12} />
+                <CarteChiffre libelle="Litiges ouverts" valeur="5" evolution={25} favorable={false} />
+                <CarteChiffre libelle="Délai moyen" valeur="1,4 j" />
+              </div>
+              <BarreOutils>
+                <Recherche libelle="Rechercher un établissement" indication="Nom, quartier, téléphone…" />
+                <Selecteur libelle="Statut" libelleMasque options={["Tous les statuts", "En attente", "Vérifié", "Refusé", "Signalé"]} />
+                <Selecteur libelle="Catégorie" libelleMasque options={["Toutes les catégories", "Pharmacie", "Immobilier", "Mode"]} />
+              </BarreOutils>
+              <Tableau legende="Demandes de vérification" selection lignes={demandes}
+                colonnes={[
+                  { titre: "Établissement", rendu: (d) => d.nom },
+                  { titre: "Catégorie", rendu: (d) => d.categorie },
+                  { titre: "Déposée le", rendu: (d) => d.deposee, nombre: true },
+                  { titre: "Pièces", rendu: (d) => d.pieces, nombre: true },
+                  { titre: "Statut", rendu: (d) => <Statut type={d.statut} /> },
+                ]}
+                actions={() => <Bouton variante="secondaire" compact>Examiner</Bouton>} />
+              <Pagination page={2} total={12} lien={(n) => `#page-${n}`} />
+            </CadreConsole>
+          </div>
+        </Bloc>
+
+        <Bloc titre="Statuts de traitement">
+          <div style={ligne}>{(["attente", "verifie", "refuse", "signale", "suspendu"] as const).map((s) => <Statut key={s} type={s} />)}</div>
+        </Bloc>
+
+        <Bloc titre="Formulaire long en sections">
+          <form className="ti-carte" style={{ padding: 24 }}>
+            <div className="ti-formulaire">
+              <SectionFormulaire titre="L’article" description="Ce que l’acheteur voit en premier dans les résultats.">
+                <Champ libelle="Nom de l’article" placeholder="Ex. Ciment 50 kg, sac" />
+                <Selecteur libelle="Famille" options={["Choisir une famille", "Ciment et liants", "Fers à béton", "Tôles"]} aide="Elle détermine les caractéristiques à remplir." />
+                <div className="ti-champs-ligne">
+                  <Champ libelle="Prix (GNF)" inputMode="numeric" placeholder="95 000" />
+                  <Champ libelle="Disponible à partir du" type="date" />
+                </div>
+              </SectionFormulaire>
+              <SectionFormulaire titre="Photos" description="Une photo nette sur fond clair suffit. La première sert de vignette.">
+                <EnvoiPhoto libelle="Photos de l’article" photos={["/takeit/take-it-icone.svg"]} />
+              </SectionFormulaire>
+              <SectionFormulaire titre="Publication">
+                <Case libelle="Proposer le paiement protégé" />
+                <div style={ligne}><Bouton>Publier l’article</Bouton><Bouton variante="discret">Enregistrer le brouillon</Bouton></div>
+              </SectionFormulaire>
+            </div>
+          </form>
+        </Bloc>
+
+        <Bloc titre="Confirmation et message bref">
+          <DemoDialogue />
+          <div style={{ display: "grid", gap: 12 }}>
+            <Toast>Article publié.</Toast>
+            <Toast type="danger" action={<Bouton variante="discret" compact>Réessayer</Bouton>}>Envoi impossible, vérifiez votre connexion.</Toast>
+          </div>
         </Bloc>
       </main>
     </>
