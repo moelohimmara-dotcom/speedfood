@@ -29,6 +29,20 @@ export function FormulaireReglagesPaiement({ reglages: r }: { reglages: Reglages
           </Aide>
         </div>
         <div className="field">
+          <label className="case-parametre">
+            <input type="checkbox" name="demo" defaultChecked={r.demoActif} />
+            Démo de paiement (commandes de test seulement)
+          </label>
+          <Aide>
+            Quand le paiement en ligne ci-dessus est éteint, propose un paiement de démonstration aux seules commandes de test (dont toutes les commandes chez un restaurant
+            de démonstration) : la simulation, sans argent{r.essaiChapChapDisponible ? ", et l'essai avec la vraie page Chap Chap Pay (clés de test : 1 000 GNF réellement prélevés, non remboursés)" : ""}.
+            Un paiement de démonstration n&apos;est jamais versé au restaurant ni remboursé. Les vraies commandes ne voient rien.{" "}
+            {r.essaiChapChapDisponible
+              ? "Le serveur déclare des clés Chap Chap Pay de test : l'essai est proposé."
+              : "L'essai Chap Chap Pay n'est pas proposé : le serveur ne déclare pas de clés de test (CHAPCHAP_CLES_DE_TEST=1 et les deux clés Chap Chap)."}
+          </Aide>
+        </div>
+        <div className="field">
           <label htmlFor="pay-fournisseur">Fournisseur</label>
           <select id="pay-fournisseur" name="fournisseur" defaultValue={r.fournisseur}>
             <option value="simulation">Démonstration (aucun argent réel)</option>

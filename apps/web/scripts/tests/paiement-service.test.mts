@@ -22,6 +22,7 @@ const commande = (id: string, surcharge: Partial<CommandePourPaiement> = {}): Co
   statut: "acceptee",
   mode: "livraison",
   sousTotalGnf: 25_000,
+  estTest: false,
   fraisLivraisonGnf: 5_000,
   livraisonMode: "speedfood",
   livreurId: "liv-1",
@@ -491,6 +492,22 @@ verifier("numéro masqué : seuls les deux derniers chiffres", [masquerNumero("+
   }
   const s = soldes(b.etat.ecritures);
   verifier("trois commandes terminées : le livre est équilibré, plus rien à verser, l'argent restant chez le prestataire est le net de Speedfood", [estEquilibre(b.etat.ecritures), s.a_verser_restaurant, s.a_verser_livreur, s.fonds_a_liberer, s.fonds_operateur === -(s.produit_speedfood + s.charge_frais_mobile)], [true, 0, 0, 0, true]);
+}
+
+// ------------------------------------------------------------------ démo de paiement (vrai paiement éteint)
+{
+  const demo = reglagesParDefaut({ actif: false, demoActif: true, fournisseur: "chapchap" });
+  const b = banc({ reglages: demo, commandes: [commande("vraie"), commande("test", { estTest: true })] });
+  const refus = await b.service.ouvrirPaiement({ orderId: "vraie", operateur: "orange_money" });
+  verifier("démo : une vraie commande ne voit rien (desactive), rien n'est créé", [refus.ok ? "ok" : refus.raison, b.etat.paiements.size], ["desactive", 0]);
+  b.ajouterComptes();
+  const { p } = await ouvrirEtPayer(b, "test");
+  verifier("démo : commande de test, paiement marqué démonstration, fournisseur = passerelle utilisée", [p.demonstration, p.fournisseur], [true, "simulation"]);
+  const l = await b.service.libererPaiement(p.id);
+  await b.service.surCommandeTerminee("test");
+  verifier("démo : jamais libéré, aucun versement", [l.ok, b.appels.verser], [false, 0]);
+  const r = await b.service.rembourserTotal(p.id);
+  verifier("démo : jamais remboursé par le système", [r.ok, b.appels.rembourser], [false, 0]);
 }
 
 if (ko > 0) {

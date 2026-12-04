@@ -10,7 +10,7 @@ import { ErreurMetier } from "@/lib/contracts/erreurs";
 import { limiterDeclarationPaiement } from "@/lib/securite/limitation-debit";
 import { paiementOuvert, peutDeclarer } from "@/lib/paiement/regles";
 import { creerDepotSupabase } from "./depot-supabase";
-import { creerPasserelle, obtenirServicePaiement } from "./fabrique";
+import { creerPasserelle, essaiChapChapDisponible, obtenirServicePaiement } from "./fabrique";
 import { ErreurPasserelle } from "./fournisseur";
 import { creerServicePaiement } from "./service";
 import type { PasserelleSimulation } from "./simulation";
@@ -31,8 +31,12 @@ async function idCommandeParJeton(jeton: string): Promise<string | null> {
   return data ? String(data.id) : null;
 }
 
-/** Le client choisit de payer en ligne avec Orange Money ou MTN MoMo. Ouvre le paiement chez le prestataire (idempotent). */
-export async function payerEnLigneAction(jeton: string, operateur: string): Promise<ResultatPaiementEnLigne> {
+/**
+ * Le client choisit de payer en ligne avec Orange Money ou MTN MoMo. Ouvre le paiement chez le prestataire (idempotent).
+ * En démonstration (commande de test), `voie` choisit le parcours : « simulation » (aucun argent) ou « chapchap » (vraie page Chap Chap Pay,
+ * clés de TEST seulement). Hors démonstration, `voie` est ignorée : le fournisseur est celui des réglages.
+ */
+export async function payerEnLigneAction(jeton: string, operateur: string, voie: string = "simulation"): Promise<ResultatPaiementEnLigne> {
   if (!estJetonValide(jeton)) return introuvable();
   if (!estOperateur(operateur)) return refus("Opérateur invalide.", "VALIDATION");
   try {
@@ -45,7 +49,13 @@ export async function payerEnLigneAction(jeton: string, operateur: string): Prom
     const orderId = await idCommandeParJeton(jeton);
     if (!orderId) return introuvable();
 
-    const service = await obtenirServicePaiement();
+    let service;
+    if (suivi.paiement.enLigne.demo) {
+      if (voie === "chapchap" && !essaiChapChapDisponible()) return refus("L'essai avec Chap Chap Pay n'est pas disponible pour le moment.");
+      service = await obtenirServicePaiement(voie === "chapchap" ? "chapchap" : "simulation");
+    } else {
+      service = await obtenirServicePaiement();
+    }
     const r = await service.ouvrirPaiement({ orderId, operateur });
     if (!r.ok) {
       const messages: Record<typeof r.raison, string> = {
@@ -82,8 +92,8 @@ export async function simulerPaiementAction(jeton: string): Promise<ResultatPaie
     if (!orderId) return introuvable();
     const depot = creerDepotSupabase();
     const reglages = await depot.lireReglages();
-    if (reglages.fournisseur !== "simulation") return refus("Cette validation n'existe qu'en mode démonstration.");
     const paiement = await depot.paiementParCommande(orderId);
+    if (reglages.fournisseur !== "simulation" && !paiement?.demonstration) return refus("Cette validation n'existe qu'en mode démonstration.");
     if (!paiement || paiement.fournisseur !== "simulation" || paiement.etat !== "en_attente" || !paiement.referenceExterne) return refus("Aucun paiement en attente.");
 
     const passerelle = creerPasserelle("simulation") as PasserelleSimulation;
@@ -103,9 +113,9 @@ export async function simulerPaiementAction(jeton: string): Promise<ResultatPaie
   }
 }
 
-export async function payerEnLigneSessionAction(operateur: string): Promise<ResultatPaiementEnLigne> {
+export async function payerEnLigneSessionAction(operateur: string, voie: string = "simulation"): Promise<ResultatPaiementEnLigne> {
   const jeton = await lireJetonSessionSuivi();
-  return jeton ? payerEnLigneAction(jeton, operateur) : introuvable();
+  return jeton ? payerEnLigneAction(jeton, operateur, voie) : introuvable();
 }
 
 export async function simulerPaiementSessionAction(): Promise<ResultatPaiementEnLigne> {

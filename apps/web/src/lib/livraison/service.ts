@@ -48,6 +48,9 @@ export async function creerLivraisonPourCommande(commandeId: string): Promise<{ 
     .eq("id", commandeId)
     .maybeSingle();
   if (!o || o.mode !== "livraison") return null;
+  // Restaurant de démonstration : aucune course, pour ne jamais solliciter un vrai livreur avec une fausse commande.
+  const { data: resto } = await db.from("restaurants").select("donnees_demo").eq("id", o.restaurant_id).maybeSingle();
+  if (resto?.donnees_demo === true) return null;
 
   const depart = await pointDuRestaurant(db, o.restaurant_id);
   if (depart.mode === "aucune") return null; // le restaurant ne livre plus : rien à organiser

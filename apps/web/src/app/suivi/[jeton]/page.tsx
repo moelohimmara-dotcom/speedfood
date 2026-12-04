@@ -158,7 +158,7 @@ export async function renderSuiviPage(jeton: string, session = false) {
 
       {suivi.estTest ? (
         <p className="commande-test-bandeau" role="note">
-          <span className="commande-test-pastille">Test</span> Commande de test : elle suit le parcours complet mais n&apos;est comptée dans aucun chiffre et ne concerne aucun vrai client.
+          <span className="commande-test-pastille">Test</span> Commande de test ou de démonstration : elle n&apos;est comptée dans aucun chiffre. Chez un restaurant de démonstration, elle est acceptée d&apos;office et aucun repas n&apos;est préparé ni livré.
         </p>
       ) : null}
       {session ? null : <CelebrationCommande jeton={jeton} />}

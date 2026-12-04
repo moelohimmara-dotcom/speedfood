@@ -434,6 +434,15 @@ export async function creerCommande(payload: CreationCommandePayload, utilisateu
         throw new ErreurMetier("ERREUR_SERVEUR", "Commande non enregistrée. Réessayez.");
       }
 
+      // Restaurant de démonstration (personne derrière) : la commande est acceptée d'office pour que la démo avance.
+      // Meilleur effort : un échec laisse la commande « en attente », jamais supprimée.
+      try {
+        const { data: demo } = await db.from("restaurants").select("donnees_demo").eq("id", payload.restaurantId).maybeSingle();
+        if (demo?.donnees_demo === true) await appliquerTransitionStatut(db, { id: inseree.id, statut: "en_attente" }, "acceptee", "systeme:demonstration");
+      } catch {
+        // ignoré
+      }
+
       return {
         id: inseree.id,
         reference: inseree.reference,
