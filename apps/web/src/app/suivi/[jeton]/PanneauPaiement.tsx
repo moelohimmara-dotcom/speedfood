@@ -109,10 +109,10 @@ function OptionEnLigne({ jeton, session = false, enLigne, total }: { jeton?: str
   const [message, setMessage] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
 
-  function payer(operateur: "orange_money" | "mtn_momo") {
+  function payer(operateur: "orange_money" | "mtn_momo", voie: "simulation" | "chapchap" = "simulation") {
     setMessage(null);
     demarrer(async () => {
-      const r = session ? await payerEnLigneSessionAction(operateur) : jeton ? await payerEnLigneAction(jeton, operateur) : null;
+      const r = session ? await payerEnLigneSessionAction(operateur, voie) : jeton ? await payerEnLigneAction(jeton, operateur, voie) : null;
       if (!r || !r.ok) {
         setMessage(r && !r.ok ? r.erreur.message : "Lien de suivi introuvable.");
         return;
@@ -139,6 +139,21 @@ function OptionEnLigne({ jeton, session = false, enLigne, total }: { jeton?: str
   }
 
   const { etat } = enLigne;
+
+  if ((etat === "en_attente" || etat === "cree") && enLigne.demo && !enLigne.simulation) {
+    return (
+      <div className="pay-option pay-option-choisie pay-enligne">
+        <h3 className="pay-option-titre">
+          Essai Chap Chap Pay en cours <span className="pay-enligne-badge">Démo</span>
+        </h3>
+        <p className="suivi-pay-texte">
+          Terminez l&apos;essai sur la page de paiement Chap Chap Pay. <strong>1 000 GNF sont prélevés sur votre compte et ne sont pas remboursés.</strong> Votre commande reste une
+          démonstration : le restaurant ne reçoit rien. Cette page se met à jour toute seule.
+        </p>
+        {message ? <Alert ton="danger">{message}</Alert> : null}
+      </div>
+    );
+  }
 
   if (etat === "en_attente" || etat === "cree") {
     const nom = enLigne.operateur ? NOMS_OPERATEUR[enLigne.operateur] : "votre opérateur";
@@ -170,6 +185,51 @@ function OptionEnLigne({ jeton, session = false, enLigne, total }: { jeton?: str
   }
   if (etat === "rembourse") return <Alert ton="info">Votre paiement en ligne a été remboursé.</Alert>;
   if (!enLigne.disponible) return null;
+
+  if (enLigne.demo) {
+    return (
+      <div className="pay-option pay-enligne">
+        <h3 className="pay-option-titre">
+          Paiement en ligne <span className="pay-enligne-badge">Démo</span>
+        </h3>
+        <p className="suivi-pay-texte">
+          Speedfood vous montre ici comment se passera le paiement en ligne avec Chap Chap Pay (Orange Money, MTN MoMo). Le vrai paiement sera branché ensuite. Votre commande
+          est une démonstration : le restaurant ne reçoit rien.
+        </p>
+
+        <h4 className="pay-option-titre">1. Démonstration sans argent</h4>
+        <p className="pay-enligne-demo">Paiement fictif : aucun argent n&apos;est prélevé.</p>
+        <div className="pay-enligne-operateurs">
+          <Button type="button" disabled={enCours} onClick={() => payer("orange_money", "simulation")}>
+            {enCours ? "Envoi…" : "Orange Money (fictif)"}
+          </Button>
+          <Button type="button" disabled={enCours} onClick={() => payer("mtn_momo", "simulation")}>
+            {enCours ? "Envoi…" : "MTN MoMo (fictif)"}
+          </Button>
+        </div>
+
+        {enLigne.essaiChapChap ? (
+          <>
+            <h4 className="pay-option-titre">2. Essai réel avec Chap Chap Pay (mode test)</h4>
+            <p className="suivi-pay-texte">
+              Vous passez par la vraie page de paiement Chap Chap Pay, avec votre numéro Orange Money ou MTN MoMo.{" "}
+              <strong>1 000 GNF sont réellement prélevés sur votre compte, une seule fois par essai, et ne sont pas remboursés.</strong> Votre commande reste une démonstration :
+              le restaurant ne reçoit rien et rien d&apos;autre n&apos;est prélevé.
+            </p>
+            <div className="pay-enligne-operateurs">
+              <Button type="button" disabled={enCours} onClick={() => payer("orange_money", "chapchap")}>
+                {enCours ? "Envoi…" : "Essayer avec Orange Money"}
+              </Button>
+              <Button type="button" disabled={enCours} onClick={() => payer("mtn_momo", "chapchap")}>
+                {enCours ? "Envoi…" : "Essayer avec MTN MoMo"}
+              </Button>
+            </div>
+          </>
+        ) : null}
+        {message ? <Alert ton="danger">{message}</Alert> : null}
+      </div>
+    );
+  }
 
   return (
     <div className="pay-option pay-enligne">
@@ -213,6 +273,7 @@ export function PanneauPaiement({ jeton, session = false, paiement, total, resta
           {paiement.recuLe ? ` · confirmé le ${formaterDate(paiement.recuLe)}` : ""}
           {paiement.reference ? ` · réf. ${paiement.reference}` : ""}
         </p>
+        {enLigne.demo ? <p className="pay-enligne-demo">Paiement de démonstration : le restaurant ne reçoit rien et aucune somme ne lui sera versée.</p> : null}
         <Link href={`/suivi/${jeton}/recu`} className="btn btn-primary btn-block">
           Voir mon reçu
         </Link>

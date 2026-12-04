@@ -2459,6 +2459,7 @@ export type Database = {
         Row: {
           confirme_le: string | null
           cree_le: string
+          demonstration: boolean
           etat: string
           expire_le: string | null
           fournisseur: string
@@ -2484,6 +2485,7 @@ export type Database = {
         Insert: {
           confirme_le?: string | null
           cree_le?: string
+          demonstration?: boolean
           etat?: string
           expire_le?: string | null
           fournisseur: string
@@ -2509,6 +2511,7 @@ export type Database = {
         Update: {
           confirme_le?: string | null
           cree_le?: string
+          demonstration?: boolean
           etat?: string
           expire_le?: string | null
           fournisseur?: string
@@ -2736,6 +2739,7 @@ export type Database = {
           commission_reduction_excellent_permille: number
           commission_speedfood_permille: number
           delai_expiration_minutes: number
+          demo_paiement_actif: boolean
           fournisseur: string
           frais_mobile_fixe_gnf: number
           frais_mobile_permille_mtn: number
@@ -2754,6 +2758,7 @@ export type Database = {
           commission_reduction_excellent_permille?: number
           commission_speedfood_permille?: number
           delai_expiration_minutes?: number
+          demo_paiement_actif?: boolean
           fournisseur?: string
           frais_mobile_fixe_gnf?: number
           frais_mobile_permille_mtn?: number
@@ -2772,6 +2777,7 @@ export type Database = {
           commission_reduction_excellent_permille?: number
           commission_speedfood_permille?: number
           delai_expiration_minutes?: number
+          demo_paiement_actif?: boolean
           fournisseur?: string
           frais_mobile_fixe_gnf?: number
           frais_mobile_permille_mtn?: number

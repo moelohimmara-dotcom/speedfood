@@ -150,7 +150,7 @@ export async function chargerSuiviParJeton(jeton: string): Promise<SuiviCommande
     })
   );
 
-  const enLigne = await lirePaiementEnLigneSuivi(db as unknown as SupabaseClient, commande.id, statutPaiement !== "recu" && paiementOuvert(statut, propositionActive !== null));
+  const enLigne = await lirePaiementEnLigneSuivi(db as unknown as SupabaseClient, commande.id, statutPaiement !== "recu" && paiementOuvert(statut, propositionActive !== null), commande.est_test === true);
 
   return {
     reference: commande.reference,

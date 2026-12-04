@@ -28,6 +28,7 @@ export interface EcritureStockee extends Ecriture {
 export function reglagesParDefaut(surcharge: Partial<Reglages> = {}): Reglages {
   return {
     actif: true,
+    demoActif: false,
     fournisseur: "simulation",
     tauxMobilePermille: { orange_money: 15, mtn_momo: 17 },
     fraisSpeedfoodCommandeGnf: 1000,

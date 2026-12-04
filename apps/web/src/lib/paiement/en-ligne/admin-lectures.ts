@@ -63,6 +63,10 @@ export interface ReglagesAdmin {
   cleSimulationConfiguree: boolean;
   /** Vrai si les deux clés Chap Chap Pay sont présentes dans l'environnement du serveur (jamais leur valeur). */
   clesChapChapConfigurees: boolean;
+  /** Démo de paiement (commandes de test seulement, vrai paiement éteint). */
+  demoActif: boolean;
+  /** Vrai si le serveur déclare des clés Chap Chap de TEST (`CHAPCHAP_CLES_DE_TEST=1`) : l'essai Chap Chap est proposé dans la démo. */
+  essaiChapChapDisponible: boolean;
 }
 
 export interface CompteAdmin {
@@ -100,6 +104,8 @@ export async function lireReglagesAdmin(): Promise<ReglagesAdmin> {
     valeursValideesLe: typeof r.valeurs_validees_le === "string" ? r.valeurs_validees_le : null,
     cleSimulationConfiguree: (process.env.PAIEMENT_SIMULATION_CLE ?? "").length >= 16,
     clesChapChapConfigurees: (process.env.CHAPCHAP_CLE_API ?? "").length >= 8 && (process.env.CHAPCHAP_CLE_SIGNATURE ?? "").length >= 8,
+    demoActif: r.demo_paiement_actif === true,
+    essaiChapChapDisponible: process.env.CHAPCHAP_CLES_DE_TEST === "1" && (process.env.CHAPCHAP_CLE_API ?? "").length >= 8 && (process.env.CHAPCHAP_CLE_SIGNATURE ?? "").length >= 8,
   };
 }
 

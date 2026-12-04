@@ -200,6 +200,7 @@ export async function enregistrerReglagesPaiementAction(_etat: EtatActionPaiemen
   const contexte = await verifierPermission("parametres.editer");
   const fournisseur = formulaire.get("fournisseur") === "chapchap" ? "chapchap" : "simulation";
   const actif = formulaire.get("actif") === "on";
+  const demo = formulaire.get("demo") === "on";
   const valeurs = {
     frais_mobile_permille_orange: entier(formulaire.get("fraisOrange"), 0, 100),
     frais_mobile_permille_mtn: entier(formulaire.get("fraisMtn"), 0, 100),
@@ -215,6 +216,7 @@ export async function enregistrerReglagesPaiementAction(_etat: EtatActionPaiemen
   };
   if (Object.values(valeurs).some((v) => v === null)) return { erreur: "Une valeur est vide ou hors limites. Les taux sont en pour-mille (15 = 1,5 %), les montants en GNF entiers." };
 
+  if (demo && (process.env.PAIEMENT_SIMULATION_CLE ?? "").length < 16) return { erreur: "La clé de la démonstration (PAIEMENT_SIMULATION_CLE) n'est pas configurée sur le serveur : la démo de paiement ne peut pas être allumée." };
   if (actif && fournisseur === "simulation" && (process.env.PAIEMENT_SIMULATION_CLE ?? "").length < 16) return { erreur: "La clé de la démonstration (PAIEMENT_SIMULATION_CLE) n'est pas configurée sur le serveur : activation impossible." };
 
   const valide = formulaire.get("valide") === "on";
@@ -224,14 +226,14 @@ export async function enregistrerReglagesPaiementAction(_etat: EtatActionPaiemen
   }
   const { error } = await db()
     .from("parametres_paiement")
-    .update({ ...valeurs, fournisseur, paiement_en_ligne_actif: actif, valeurs_validees_le: valide ? new Date().toISOString() : null, mis_a_jour_le: new Date().toISOString() })
+    .update({ ...valeurs, fournisseur, paiement_en_ligne_actif: actif, demo_paiement_actif: demo, valeurs_validees_le: valide ? new Date().toISOString() : null, mis_a_jour_le: new Date().toISOString() })
     .eq("id", true);
   if (error) return { erreur: "Les réglages n'ont pas pu être enregistrés." };
   await journaliserActionSysteme(contexte, {
     action: "paiement.reglages_modifies",
     cibleType: "parametres_paiement",
     cibleId: "global",
-    motif: `interrupteur ${actif ? "allumé" : "éteint"}, fournisseur ${fournisseur}, commission ${valeurs.frais_speedfood_commande_gnf} GNF + ${valeurs.commission_speedfood_permille} pour-mille du repas, réduction excellent ${valeurs.commission_reduction_excellent_permille} pour-mille, valeurs ${valide ? "validées" : "de simulation"}`,
+    motif: `interrupteur ${actif ? "allumé" : "éteint"}, démo de paiement ${demo ? "allumée" : "éteinte"}, fournisseur ${fournisseur}, commission ${valeurs.frais_speedfood_commande_gnf} GNF + ${valeurs.commission_speedfood_permille} pour-mille du repas, réduction excellent ${valeurs.commission_reduction_excellent_permille} pour-mille, valeurs ${valide ? "validées" : "de simulation"}`,
   });
   revalidatePath("/system/paiements");
   return { succes: "Réglages enregistrés." };

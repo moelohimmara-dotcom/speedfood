@@ -26,7 +26,7 @@ import { estEtatPaiement, estOperateur } from "./types";
 type Ligne = Record<string, unknown>;
 
 const COLONNES_PAIEMENT =
-  "id, order_id, restaurant_id, fournisseur, operateur, etat, repas_gnf, frais_livraison_gnf, total_gnf, livraison_par, frais_speedfood_gnf, frais_mobile_gnf, restaurant_gnf, livreur_gnf, speedfood_brut_gnf, rembourse_gnf, reference_interne, reference_externe";
+  "id, order_id, restaurant_id, fournisseur, operateur, etat, repas_gnf, frais_livraison_gnf, total_gnf, livraison_par, frais_speedfood_gnf, frais_mobile_gnf, restaurant_gnf, livreur_gnf, speedfood_brut_gnf, rembourse_gnf, reference_interne, reference_externe, demonstration";
 const COLONNES_VERSEMENT = "id, paiement_id, beneficiaire_type, restaurant_id, livreur_id, operateur, montant_gnf, etat, reference_interne, reference_externe, tentatives";
 
 const UNICITE = "23505";
@@ -52,6 +52,7 @@ function enPaiement(l: Ligne): LignePaiement {
     rembourseGnf: Number(l.rembourse_gnf),
     referenceInterne: String(l.reference_interne),
     referenceExterne: typeof l.reference_externe === "string" ? l.reference_externe : null,
+    demonstration: l.demonstration === true,
   };
 }
 
@@ -93,6 +94,7 @@ export function creerDepotSupabase(db: SupabaseClient = creerClientAdmin() as un
       const r = (data ?? {}) as Ligne;
       return {
         actif: r.paiement_en_ligne_actif === true,
+        demoActif: r.demo_paiement_actif === true,
         fournisseur: r.fournisseur === "chapchap" ? "chapchap" : "simulation",
         tauxMobilePermille: { orange_money: Number(r.frais_mobile_permille_orange ?? 15), mtn_momo: Number(r.frais_mobile_permille_mtn ?? 17) },
         fraisSpeedfoodCommandeGnf: Number(r.frais_speedfood_commande_gnf ?? 1000),
@@ -109,7 +111,7 @@ export function creerDepotSupabase(db: SupabaseClient = creerClientAdmin() as un
     },
 
     async lireCommande(orderId): Promise<CommandePourPaiement | null> {
-      const { data: o } = await db.from("orders").select("id, restaurant_id, statut, mode, sous_total, frais_livraison_estime, paiement_mode, paiement_statut").eq("id", orderId).maybeSingle();
+      const { data: o } = await db.from("orders").select("id, restaurant_id, statut, mode, sous_total, frais_livraison_estime, paiement_mode, paiement_statut, est_test").eq("id", orderId).maybeSingle();
       if (!o) return null;
       const [depart, livraison] = await Promise.all([
         pointDuRestaurant(db, String(o.restaurant_id)),
@@ -128,6 +130,7 @@ export function creerDepotSupabase(db: SupabaseClient = creerClientAdmin() as un
         livreurId: typeof livreur === "string" ? livreur : null,
         paiementMode: typeof o.paiement_mode === "string" ? o.paiement_mode : null,
         paiementStatut: typeof o.paiement_statut === "string" ? o.paiement_statut : "non_demande",
+        estTest: o.est_test === true,
       };
     },
 
@@ -167,6 +170,7 @@ export function creerDepotSupabase(db: SupabaseClient = creerClientAdmin() as un
           speedfood_brut_gnf: n.speedfoodBrutGnf,
           reference_interne: n.referenceInterne,
           expire_le: n.expireLe,
+          demonstration: n.demonstration,
         })
         .select(COLONNES_PAIEMENT)
         .single();

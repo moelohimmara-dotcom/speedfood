@@ -29,6 +29,8 @@ import type { EtatPaiement, EvenementPaiement, OperateurMobile } from "./types";
 
 export interface Reglages {
   actif: boolean;
+  /** Démo de paiement : proposée aux seules commandes de test, quand le vrai paiement est éteint (voir `ouvrirPaiement`). */
+  demoActif: boolean;
   fournisseur: NomFournisseur;
   tauxMobilePermille: { orange_money: number; mtn_momo: number };
   fraisSpeedfoodCommandeGnf: number;
@@ -59,6 +61,8 @@ export interface CommandePourPaiement {
   /** Mode de paiement actuellement enregistré sur la commande (null : aucun) et son statut (« recu » : déjà payée par un autre moyen). */
   paiementMode: string | null;
   paiementStatut: string;
+  /** Commande de test (équipe, ou restaurant de démonstration) : seule à pouvoir recevoir un paiement de démonstration. */
+  estTest: boolean;
 }
 
 export interface LignePaiement {
@@ -80,6 +84,8 @@ export interface LignePaiement {
   rembourseGnf: number;
   referenceInterne: string;
   referenceExterne: string | null;
+  /** Paiement de démonstration : jamais libéré ni remboursé par le système (aucun versement, argent de test). */
+  demonstration: boolean;
 }
 
 export type NouveauPaiement = Omit<LignePaiement, "id" | "etat" | "totalGnf" | "rembourseGnf" | "referenceExterne"> & { expireLe: string };
@@ -260,7 +266,7 @@ export function creerServicePaiement(deps: DependancesService) {
    */
   async function ouvrirPaiement(entree: { orderId: string; operateur: OperateurMobile }): Promise<ResultatOuverture> {
     const reglages = await depot.lireReglages();
-    if (!reglages.actif) return { ok: false, raison: "desactive" };
+    if (!reglages.actif && !reglages.demoActif) return { ok: false, raison: "desactive" };
 
     const existant = await depot.paiementParCommande(entree.orderId);
     if (existant) return { ok: true, paiementId: existant.id, etat: existant.etat, urlPaiement: null, deja: true };
@@ -268,6 +274,9 @@ export function creerServicePaiement(deps: DependancesService) {
     const commande = await depot.lireCommande(entree.orderId);
     if (!commande) return { ok: false, raison: "commande_introuvable" };
     if (!["en_attente", "acceptee"].includes(commande.statut)) return { ok: false, raison: "commande_non_payable", detail: commande.statut };
+    // Vrai paiement éteint : seule la démonstration est ouverte, et seulement pour une commande de test.
+    const demonstration = !reglages.actif;
+    if (demonstration && !commande.estTest) return { ok: false, raison: "desactive" };
 
     const livraisonPar: LivraisonPar =
       commande.mode !== "livraison" || commande.livraisonMode === "aucune" ? "aucune" : commande.livraisonMode === "speedfood" ? "livreur_independant" : "restaurant";
@@ -301,7 +310,8 @@ export function creerServicePaiement(deps: DependancesService) {
     const paiement = await depot.creerPaiement({
       orderId: commande.id,
       restaurantId: commande.restaurantId,
-      fournisseur: reglages.fournisseur,
+      // En démonstration, le parcours choisi par le client (simulation ou essai Chap Chap) est celui de la passerelle.
+      fournisseur: demonstration ? passerelle.nom : reglages.fournisseur,
       operateur: entree.operateur,
       livraisonPar,
       repasGnf: commande.sousTotalGnf,
@@ -313,6 +323,7 @@ export function creerServicePaiement(deps: DependancesService) {
       speedfoodBrutGnf: r.speedfoodBrutGnf,
       referenceInterne,
       expireLe,
+      demonstration,
     });
 
     try {
@@ -438,6 +449,7 @@ export function creerServicePaiement(deps: DependancesService) {
   async function libererPaiement(paiementId: string, options: { depuisLitige?: boolean } = {}): Promise<ResultatLiberation> {
     const p = await depot.paiementParId(paiementId);
     if (!p) return { ok: false, raison: "introuvable" };
+    if (p.demonstration) return { ok: false, raison: "etat_incompatible", etat: p.etat }; // démonstration : aucun versement
     const reglages = await depot.lireReglages();
     if (p.etat === "libere") {
       await traiterVersements(p, reglages.fraisVersementGnf);
@@ -530,6 +542,7 @@ export function creerServicePaiement(deps: DependancesService) {
   async function rembourserTotal(paiementId: string): Promise<ResultatRemboursement> {
     const p = await depot.paiementParId(paiementId);
     if (!p) return { ok: false, raison: "introuvable" };
+    if (p.demonstration) return { ok: false, raison: "etat_incompatible", etat: p.etat }; // démonstration : jamais remboursée (annoncé au client)
     if (p.etat === "rembourse") return { ok: true, deja: true };
     if (p.etat !== "confirme" && p.etat !== "en_litige") return { ok: false, raison: "etat_incompatible", etat: p.etat };
     if (!p.referenceExterne) return { ok: false, raison: "etat_incompatible", etat: p.etat };
@@ -616,7 +629,7 @@ export function creerServicePaiement(deps: DependancesService) {
   }): Promise<{ ok: true; litigeId: string; decision: Decision } | { ok: false; raison: "introuvable" | "etat_incompatible" }> {
     const p = await depot.paiementParId(entree.paiementId);
     if (!p) return { ok: false, raison: "introuvable" };
-    if (p.etat !== "confirme" && p.etat !== "libere") return { ok: false, raison: "etat_incompatible" };
+    if (p.demonstration || (p.etat !== "confirme" && p.etat !== "libere")) return { ok: false, raison: "etat_incompatible" };
 
     const reglages = await depot.lireReglages();
     const avantLiberation = p.etat === "confirme";
@@ -697,7 +710,7 @@ export function creerServicePaiement(deps: DependancesService) {
   /** Commande terminée (remise au client, retrait fait, servie) : l'objectif est atteint, on libère. Sans effet s'il n'y a pas de paiement en ligne. */
   async function surCommandeTerminee(orderId: string): Promise<ResultatLiberation | null> {
     const p = await depot.paiementParCommande(orderId);
-    if (!p) return null;
+    if (!p || p.demonstration) return null;
     if (p.etat === "en_litige") return { ok: false, raison: "etat_incompatible", etat: p.etat };
     if (p.etat !== "confirme" && p.etat !== "libere") return { ok: false, raison: "etat_incompatible", etat: p.etat };
     return libererPaiement(p.id);
@@ -713,6 +726,7 @@ export function creerServicePaiement(deps: DependancesService) {
       if (t.ok && (await depot.changerEtat(p.id, p.etat, "annule"))) await depot.synchroniserCommande(p.orderId, "abandonnee");
       return { ok: true, deja: false };
     }
+    if (p.demonstration) return null; // démonstration : l'argent de test n'est pas rendu, rien à faire
     if (p.etat === "confirme") return rembourserOuEscalader(p.id);
     if (argentRecu(p.etat)) return { ok: false, raison: "etat_incompatible", etat: p.etat };
     return { ok: true, deja: true };
