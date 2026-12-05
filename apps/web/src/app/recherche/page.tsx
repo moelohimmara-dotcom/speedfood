@@ -47,9 +47,10 @@ const gnf = (n: number) => `${n.toLocaleString("fr-FR")} GNF`;
 const estTri = (t: string | undefined): t is TriOffres => t === "pertinence" || t === "prix" || t === "distance";
 
 /** Adresse de la recherche avec des paramètres changés (`undefined` retire le paramètre) : l'état reste dans l'adresse, partageable, et Retour le restitue. */
-function lien(etat: Params, change: Partial<Params>): string {
+function lien(etat: Params, change: Partial<Params>, garderAucunQuartier = false): string {
   const p = new URLSearchParams();
-  for (const [k, v] of Object.entries({ ...etat, ...change })) if (v) p.set(k, v);
+  // Nouveau design : « Aucun quartier » choisi exprès (`quartier=` vide) reste dans les liens, sinon le quartier de l'arrivée reviendrait.
+  for (const [k, v] of Object.entries({ ...etat, ...change })) if (v || (garderAucunQuartier && k === "quartier" && v === "")) p.set(k, v);
   const s = p.toString();
   return s ? `/recherche?${s}` : "/recherche";
 }
@@ -61,11 +62,17 @@ function lien(etat: Params, change: Partial<Params>): string {
  */
 export default async function RecherchePage({ searchParams }: { searchParams: Promise<Params> }) {
   const [params, design] = await Promise.all([searchParams, nouveauDesignActif()]);
-  // Nouveau design : sans quartier dans l'adresse, le quartier choisi à l'arrivée (lot C3) sert de repère. La recherche n'est jamais
-  // mise en cache (micro-cache : `q` exclu), elle peut donc lire ce cookie. L'ancien affichage ne change pas.
+  // Nouveau design : sans quartier dans l'adresse, le quartier choisi à l'arrivée (lot C3) sert de repère. /recherche n'est jamais
+  // mise en micro-cache (absente de lib/worker/microcache.ts), elle peut donc lire ce cookie. L'ancien affichage ne change pas.
+  let quartierDuCookie = false;
   if (design && params.quartier === undefined) {
-    const zone = lireZoneCookie(`${COOKIE_ZONE}=${(await cookies()).get(COOKIE_ZONE)?.value ?? ""}`);
-    if (zone && zone !== "aucune" && zone.niveau === "quartier") params.quartier = zone.id;
+    const brut = (await cookies()).get(COOKIE_ZONE)?.value;
+    // Next a déjà décodé la valeur : on la ré-encode pour la lecture commune (qui décode une fois).
+    const zone = brut ? lireZoneCookie(`${COOKIE_ZONE}=${brut === "aucune" ? brut : encodeURIComponent(brut)}`) : null;
+    if (zone && zone !== "aucune" && zone.niveau === "quartier") {
+      params.quartier = zone.id;
+      quartierDuCookie = true;
+    }
   }
   const q = (params.q ?? "").trim().slice(0, RECHERCHE_LONGUEUR_MAX);
   const tri: TriOffres = estTri(params.tri) ? params.tri : "pertinence";
@@ -74,6 +81,8 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
 
   const [{ catalogue, quartiers, maintenant, erreur }, { profil }] = await Promise.all([lireCatalogueOffres(), lireProfilGouts()]);
   const quartier = quartiers.find((x) => x.id === params.quartier);
+  // Quartier du cookie inconnu du site (supprimé, désactivé) : ignoré, et pas recopié dans les liens.
+  if (quartierDuCookie && !quartier) etat.quartier = undefined;
   const repere = repereDuQuartier(quartier);
   // Origine des distances : le centre du quartier choisi, et seulement lui (le site ne demande pas la position). Libellé fidèle : « du centre de Kipé ».
   const origine = quartier?.centre ?? null;
@@ -134,14 +143,18 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
   if (design) {
     // Comparateur au nouveau design (lot C4, maquette D écrans 2 et 3) : mêmes données, mêmes liens, même ordre que l'ancien affichage.
     // La fourchette est un constat (du moins cher au plus cher, plat demandé seulement) : prix habituel et signaux viendront avec les formats.
-    const fourchette = resultat && resultat.etat === "ok" ? fourchettePrix(offres) : null;
+    const lienD = (change: Partial<Params>) => lien(etat, change, true);
+    const retourD = encodeURIComponent(lienD({ tout: tout ? "1" : undefined }));
+    // Résultat tronqué : la fourchette ne porte que sur une partie des offres, elle serait fausse ; on ne l'affiche pas.
+    const fourchette = resultat && resultat.etat === "ok" && !resultat.tronque ? fourchettePrix(offres) : null;
+    const filtresActifs = etat.ouvert === "1" || etat.livre === "1" || etat.emporter === "1" || budget !== null;
     const ligne = (o: Offre, complement?: string, bras?: string) => {
       const ouvert = o.restaurant.ouvert && o.restaurant.accepteCommandes;
       const distance = libelleDistance(o.distanceKm, origineLibelle);
       const etiquettes = [...(o.voisin ? ["Plat voisin"] : []), ...(o.dejaCommande ? ["Déjà commandé"] : []), ...(distinctions.get(o.article.id) ?? [])];
       return (
         <li key={o.article.id}>
-          <Link href={`/restaurants/${o.restaurant.id}?retour=${retour}#plat-${o.article.id}`} className="sf-offre" data-ferme={!ouvert || undefined} data-bras={bras ?? (o.voisin ? "voisin" : undefined)}>
+          <Link href={`/restaurants/${o.restaurant.id}?retour=${retourD}#plat-${o.article.id}`} className="sf-offre" data-ferme={!ouvert || undefined} data-bras={bras ?? (o.voisin ? "voisin" : undefined)}>
             <span className="sf-offre__image">
               {/* eslint-disable-next-line @next/next/no-img-element -- vignette de 64 px, chargée à la demande */}
               {o.article.photo ? <img src={o.article.photo} alt="" loading="lazy" title={estImageIllustrative(o.article.photo) ? "Image illustrative" : undefined} /> : <CookingPot size={28} aria-hidden="true" />}
@@ -162,7 +175,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
     const puce = (cle: keyof Params, libelle: string) => {
       const actif = etat[cle] === "1";
       return (
-        <Link key={cle} href={lien(etat, { [cle]: actif ? undefined : "1", tout: undefined })} className="sf-puce" data-actif={actif || undefined} aria-pressed={actif}>
+        <Link key={cle} href={lienD({ [cle]: actif ? undefined : "1", tout: undefined })} className="sf-puce" data-actif={actif || undefined} aria-pressed={actif}>
           {actif ? <Check size={16} aria-hidden="true" /> : null}{libelle}{actif ? <span className="ti-masque"> (filtre actif)</span> : null}
         </Link>
       );
@@ -185,11 +198,12 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
           <nav className="sf-rangee" aria-label="Dans mon budget">
             {/* SF-06 (registre du 30/11/2026) : toucher le montant actif le garde ; « Retirer le budget » le retire. */}
             {BUDGETS.map((m) => (
-              <Link key={m} href={lien(etat, { budget: String(m), tout: undefined })} className="sf-puce" data-actif={budget === m || undefined} aria-current={budget === m ? "true" : undefined}>
+              <Link key={m} href={lienD({ budget: String(m), tout: undefined })} className="sf-puce" data-actif={budget === m || undefined} aria-current={budget === m ? "true" : undefined}>
                 {budget === m ? <Check size={16} aria-hidden="true" /> : null}{gnf(m)} max
               </Link>
             ))}
-            {budget ? <Link href={lien(etat, { budget: undefined, tout: undefined })} className="sf-puce">Retirer le budget</Link> : null}
+            {budget ? <Link href={lienD({ budget: undefined, tout: undefined })} className="sf-puce">Retirer le budget</Link> : null}
+            <Link href={lienD({ tri: "distance" })} className="sf-puce" data-actif={tri === "distance" || undefined} aria-current={tri === "distance" ? "true" : undefined}>Près de moi</Link>
           </nav>
         </section>
 
@@ -201,10 +215,12 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
             <h1 id="offres-titre" className="ti-t1">{resultat.etat === "ok" ? titreOffres(offres, q) : `Offres pour « ${q} »`}</h1>
             {fourchette ? (
               <p className="sf-fourchette">
-                {fourchette.nbPrix > 1 && fourchette.minGnf !== fourchette.maxGnf
-                  ? <>De <b className="ti-prix">{gnf(fourchette.minGnf)}</b> à <b className="ti-prix">{gnf(fourchette.maxGnf)}</b></>
-                  : <b className="ti-prix">{gnf(fourchette.minGnf)}</b>}
-                , {fourchette.nbPrix} prix dans {fourchette.nbAdresses} adresse{fourchette.nbAdresses > 1 ? "s" : ""}.
+                {fourchette.minGnf !== fourchette.maxGnf
+                  ? <>De <b className="ti-prix">{gnf(fourchette.minGnf)}</b> à <b className="ti-prix">{gnf(fourchette.maxGnf)}</b>, {fourchette.nbPrix} prix dans {fourchette.nbAdresses} adresse{fourchette.nbAdresses > 1 ? "s" : ""}</>
+                  : fourchette.nbPrix > 1
+                    ? <><b className="ti-prix">{gnf(fourchette.minGnf)}</b> dans les {fourchette.nbAdresses > 1 ? `${fourchette.nbAdresses} adresses` : "offres de l'adresse"}</>
+                    : <><b className="ti-prix">{gnf(fourchette.minGnf)}</b>, 1 prix dans 1 adresse</>}
+                {filtresActifs ? ", avec ces filtres" : ""}.
               </p>
             ) : null}
             {resultat.etat !== "introuvable" ? (
@@ -217,7 +233,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
                 <nav className="sf-tris" aria-label="Trier les offres">
                   <span className="ti-petit ti-doux">Trier</span>
                   {(["pertinence", "prix", "distance"] as TriOffres[]).map((t) => (
-                    <Link key={t} href={lien(etat, { tri: t === "pertinence" ? undefined : t })} className="sf-tri" aria-current={tri === t ? "true" : undefined}>{t === "pertinence" ? "Pertinence" : t === "prix" ? "Prix" : "Distance"}</Link>
+                    <Link key={t} href={lienD({ tri: t === "pertinence" ? undefined : t })} className="sf-tri" aria-current={tri === t ? "true" : undefined}>{t === "pertinence" ? "Pertinence" : t === "prix" ? "Prix" : "Distance"}</Link>
                   ))}
                 </nav>
               </>
@@ -234,17 +250,17 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
                 <div className="sf-duo">
                   <section aria-labelledby="duo-demande" className="sf-section">
                     <h2 id="duo-demande" className="ti-t3">Ce que vous cherchez</h2>
-                    <ol className="sf-liste">{ligne(duo.demande, undefined, "demande")}</ol>
+                    <ol className="sf-liste sf-liste--offres">{ligne(duo.demande, undefined, "demande")}</ol>
                   </section>
                   <section aria-labelledby="duo-proche" className="sf-section">
                     <h2 id="duo-proche" className="ti-t3">{duo.presDeVous.voisin ? "Plat voisin, près de vous" : "Près de vous"}</h2>
-                    <ol className="sf-liste">{ligne(duo.presDeVous, undefined, duo.presDeVous.voisin ? "pres-voisin" : "pres")}</ol>
+                    <ol className="sf-liste sf-liste--offres">{ligne(duo.presDeVous, undefined, duo.presDeVous.voisin ? "pres-voisin" : "pres")}</ol>
                   </section>
                 </div>
               ) : null}
               {resultat.etat === "filtre_vide" ? (
                 <div role="status" className="sf-section">
-                  <EtatVide titre={messageFiltreVide(resultat.filtresBloquants[0] ?? "ouvertMaintenant", repere, budget)} texte={`${resultat.totalSansFiltres} offre${resultat.totalSansFiltres > 1 ? "s" : ""} sans ce filtre.`} action={<Link href={lien(etat, { [filtreVersParam[resultat.filtresBloquants[0] ?? "ouvertMaintenant"]]: undefined })} className="ti-btn ti-btn--secondaire">Voir toutes les offres</Link>} />
+                  <EtatVide titre={messageFiltreVide(resultat.filtresBloquants[0] ?? "ouvertMaintenant", repere, budget)} texte={`${resultat.totalSansFiltres} offre${resultat.totalSansFiltres > 1 ? "s" : ""} sans ce filtre.`} action={<Link href={lienD({ [filtreVersParam[resultat.filtresBloquants[0] ?? "ouvertMaintenant"]]: undefined })} className="ti-btn ti-btn--secondaire">Voir toutes les offres</Link>} />
                 </div>
               ) : null}
               {liste.length > 0 ? (
@@ -256,7 +272,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
               ) : null}
             </ZoneMesuree>
             {resultat.tronque ? <p role="status" className="ti-petit ti-doux">Beaucoup de plats portent ce nom : seuls les premiers résultats du catalogue sont affichés. Précisez le nom du plat pour affiner.</p> : null}
-            {liste.length > 0 && !tout && liste.length > PREMIERES ? <Link href={lien(etat, { tout: "1" })} className="ti-btn ti-btn--secondaire ti-btn--large">Voir {liste.length - PREMIERES} offres de plus</Link> : null}
+            {liste.length > 0 && !tout && liste.length > PREMIERES ? <Link href={lienD({ tout: "1" })} className="ti-btn ti-btn--secondaire ti-btn--large">Voir {liste.length - PREMIERES} offres de plus</Link> : null}
           </section>
         ) : null}
 
@@ -265,7 +281,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
             <h1 id="budget-titre" className="ti-t1">{budgetOffres.length} plat{budgetOffres.length > 1 ? "s" : ""} à {gnf(budget!)} ou moins</h1>
             <p className="ti-petit ti-doux">{repere ? `Les plats livrés à ${repere.nom} d'abord, puis les autres quartiers.` : "Choisissez votre quartier pour voir d'abord les plats livrés chez vous."} {budget! <= SEUIL_LIVRAISON_INCLUSE_GNF ? ` Jusqu'à ${gnf(SEUIL_LIVRAISON_INCLUSE_GNF)}, la livraison est comptée dans le budget : si elle le fait dépasser, le plat est proposé à retirer sur place.` : " Le budget porte sur le plat ; les frais de livraison sont indiqués quand le restaurant les a déclarés."}</p>
             {budgetOffres.length === 0 ? <EtatVide titre="Rien dans ce budget pour l'instant" texte="Essayez un montant un peu plus élevé." /> : <ol className="sf-liste sf-liste--offres">{budgetOffres.slice(0, tout ? undefined : PREMIERES).map((o) => ligne(o, phraseBudget(o, budget!, repere)))}</ol>}
-            {!tout && budgetOffres.length > PREMIERES ? <Link href={lien(etat, { tout: "1" })} className="ti-btn ti-btn--secondaire ti-btn--large">Voir {budgetOffres.length - PREMIERES} plats de plus</Link> : null}
+            {!tout && budgetOffres.length > PREMIERES ? <Link href={lienD({ tout: "1" })} className="ti-btn ti-btn--secondaire ti-btn--large">Voir {budgetOffres.length - PREMIERES} plats de plus</Link> : null}
           </section>
         ) : null}
 

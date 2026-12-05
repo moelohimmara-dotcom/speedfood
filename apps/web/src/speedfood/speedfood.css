@@ -222,16 +222,16 @@
 .sf-zone-ligne > svg:first-child + .sf-lien { margin-left: 0; }
 /* Lot C4 : recherche et comparateur (maquette D écrans 2 et 3), sans signaux de prix tant que les formats de plats manquent. */
 .sf-carte-q label.ti-t2 em { font-style: normal; color: var(--ti-flamme); }
-.sf-recherche-form { display: grid; gap: 12px; }
+.sf-carte-q form.sf-recherche-form { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 .sf-recherche-repere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sf-fourchette { margin: 0; font-size: 15px; line-height: 22px; color: var(--ti-texte-doux); }
 .sf-fourchette b { color: var(--ti-sur-page); }
 .sf-tris { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sf-tri { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--ti-r-pilule); border: 1px solid var(--ti-bordure); color: var(--ti-sur-page); font-size: 14px; font-weight: 600; text-decoration: none; }
 .sf-tri[aria-current="true"] { background: var(--ti-sur-page); border-color: var(--ti-sur-page); color: var(--ti-page); }
-.sf-duo { display: grid; gap: 16px; }
+.sf-duo { display: grid; gap: 16px; align-items: start; }
 @media (min-width: 900px) { .sf-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.sf-liste--offres { grid-template-columns: minmax(0, 1fr); }
+.sf-liste--offres { grid-template-columns: minmax(0, 1fr); align-content: start; }
 .sf-liste__sous { padding-top: 8px; }
 .sf-offre { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-sur-surface); text-decoration: none; }
 .sf-offre:hover { box-shadow: var(--ti-ombre); }
@@ -246,4 +246,5 @@
 .sf-offre__prix { font-size: 16px; white-space: nowrap; }
 .sf-offre__etiquettes { display: flex; flex-wrap: wrap; gap: 4px; }
 .sf-offre__etiquette { font-size: 12px; line-height: 16px; padding: 2px 8px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); color: var(--ti-sur-page); font-weight: 600; }
+@media (max-width: 420px) { .sf-offre { grid-template-columns: 64px minmax(0, 1fr); } .sf-offre__prix { grid-column: 2; justify-self: end; } }
 .ti :is(.sf-offre, .sf-tri):focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
