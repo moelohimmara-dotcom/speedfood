@@ -7,6 +7,6 @@ import { CadreSpeedfood } from "@/speedfood/cadre-speedfood";
  * Nouveau design allumé : cadre Speedfood (la fiche reste à la même adresse, pour les liens partagés et les QR codes).
  */
 export default async function RestaurantsLayout({ children }: { children: React.ReactNode }) {
-  if (await nouveauDesignActif()) return <CadreSpeedfood actif="accueil">{children}</CadreSpeedfood>;
+  if (await nouveauDesignActif()) return <CadreSpeedfood actif="accueil"><div className="sf-habillage">{children}</div></CadreSpeedfood>;
   return <CadreSite>{children}</CadreSite>;
 }
