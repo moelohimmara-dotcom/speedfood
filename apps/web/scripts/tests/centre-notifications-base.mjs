@@ -89,7 +89,7 @@ const politiques = await db.query("select policyname, cmd, roles::text from pg_p
 verifier("lecture : toujours la seule politique du propriétaire (select, authenticated)", politiques.rows.length === 1 && politiques.rows[0].cmd === "SELECT" && politiques.rows[0].roles.includes("authenticated"), JSON.stringify(politiques.rows));
 
 try {
-  await db.exec(fs.readFileSync(path.join(dossierMigrations, "20261205200000_centre_notifications.sql"), "utf8"));
+  await db.exec(fs.readFileSync(path.join(dossierMigrations, "20261205200100_centre_notifications.sql"), "utf8"));
   verifier("migration rejouable sans erreur", true);
 } catch (e) {
   verifier("migration rejouable sans erreur", false, e.message);

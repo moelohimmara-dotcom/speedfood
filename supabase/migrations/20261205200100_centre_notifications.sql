@@ -1,3 +1,5 @@
+-- Version 20261205200100 (et non 200000) : un premier jet du lot C1 avait porté la version 20261205200000 ; ce numéro est évité
+-- pour qu'une base qui l'aurait enregistré n'ignore pas cette migration.
 -- Centre de notifications du client (lot C5b, compléments client écran 7). NON appliquée sans le feu vert de Morgano.
 --
 -- `client_notifications` servait seulement au push web des commandes (texte relu par le Service Worker, `lue_le` = remise au push).

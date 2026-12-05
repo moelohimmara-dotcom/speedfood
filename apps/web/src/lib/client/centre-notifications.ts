@@ -6,7 +6,7 @@ import { identifiantCommande } from "./espace";
 
 /**
  * Centre de notifications (lot C5b) : les 50 dernières notifications du compte de la SESSION (l'appelant passe `user.id` de la session,
- * jamais une valeur venue du navigateur). Clé de service, filtrée sur ce compte. Lecture TOLÉRANTE : avant la migration 20261205200000,
+ * jamais une valeur venue du navigateur). Clé de service, filtrée sur ce compte. Lecture TOLÉRANTE : avant la migration 20261205200100,
  * `vue_le` et `reservation_id` manquent, on relit alors les seules commandes, sans « Nouveau ». Toute panne donne une liste vide.
  */
 export const NOTIFICATIONS_AFFICHEES = 50;
