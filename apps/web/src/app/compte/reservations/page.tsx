@@ -9,6 +9,9 @@ import { tonStatutReservation } from "@/lib/reservation/console";
 import { classerMesReservations } from "@/lib/reservation/liste";
 import { type ReservationClient } from "@/lib/contracts/reservation";
 import { libelleStatutReservation } from "@/lib/reservation/statuts";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
+import { OngletsEspace } from "../OngletsEspace";
+import { Alerte, EtatVide } from "@/takeit/composants";
 
 export const metadata: Metadata = { title: "Mes réservations" };
 export const dynamic = "force-dynamic";
@@ -26,6 +29,36 @@ export default async function MesReservationsPage() {
   const r = await listerMesReservations();
   if (!r.ok && r.genre === "connexion") redirect("/entrer?suite=/compte/reservations");
   const { aVenir, passees } = r.ok ? classerMesReservations(r.donnees, new Date()) : { aVenir: [], passees: [] };
+
+  if (await nouveauDesignActif()) {
+    const ligne = (x: ReservationClient) => (
+      <li key={x.id} className="sf-commande">
+        <p className="sf-commande__tete"><Link href={`/restaurants/${x.restaurantId}`}>{x.restaurantNom}</Link></p>
+        <p className="sf-commande__meta">{formaterCreneau(x.creneau)} · {x.nbPersonnes} {x.nbPersonnes === 1 ? "personne" : "personnes"}</p>
+        <p className="sf-commande__etat" data-ton={tonStatutReservation(x.statut) === "succes" ? "succes" : tonStatutReservation(x.statut) === "danger" ? "danger" : undefined}>{libelleStatutReservation(x.statut)}</p>
+        {x.motif ? <p className="sf-commande__meta">Message de l&apos;établissement : {x.motif}</p> : null}
+        <div className="sf-commande__actions">
+          <Link href={`/compte/reservations/${x.id}`} className="ti-btn ti-btn--secondaire ti-btn--compact">Détail<span className="ti-masque"> de la réservation {x.reference}</span></Link>
+        </div>
+      </li>
+    );
+    return (
+      <>
+        <h1 className="ti-t1">Mes commandes</h1>
+        <OngletsEspace actif="reservations" nbReservations={aVenir.length} />
+        {!r.ok ? <Alerte type="info" titre="Réservations indisponibles">{r.message}</Alerte> : null}
+        {r.ok && r.donnees.length === 0 ? (
+          <EtatVide titre="Pas encore de réservation" texte="Depuis la page d'un établissement qui accepte les réservations, choisissez « Réserver une table ». Il confirme votre demande ; aucun paiement n'est demandé." action={<Link href="/" className="ti-btn ti-btn--principal">Trouver une adresse</Link>} />
+        ) : null}
+        {aVenir.length > 0 ? (
+          <section className="sf-section" aria-labelledby="res-a-venir"><h2 id="res-a-venir" className="ti-t3">À venir</h2><ul className="sf-liste sf-liste--commandes">{aVenir.map(ligne)}</ul></section>
+        ) : null}
+        {passees.length > 0 ? (
+          <section className="sf-section" aria-labelledby="res-passees"><h2 id="res-passees" className="ti-t3">Passées et terminées</h2><ul className="sf-liste sf-liste--commandes">{passees.map(ligne)}</ul></section>
+        ) : null}
+      </>
+    );
+  }
 
   return (
     <main className="page-texte">

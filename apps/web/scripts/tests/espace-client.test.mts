@@ -1,4 +1,4 @@
-import { LIBELLES_MODE_PREFERE, MODES_PREFERES, formaterDateCommande, formaterMontantClient, libellePaiementClient, libelleStatutCommandeClient, lireModePrefere, validerAdresseClient } from "../../src/lib/client/espace";
+import { etatEnCoursEnMots, heureEnMots, jourEnMots, numeroAffiche, resumeArticles, LIBELLES_MODE_PREFERE, MODES_PREFERES, formaterDateCommande, formaterMontantClient, libellePaiementClient, libelleStatutCommandeClient, lireModePrefere, validerAdresseClient } from "../../src/lib/client/espace";
 
 let ko = 0;
 function verifier(nom: string, obtenu: unknown, attendu: unknown) {
@@ -41,6 +41,21 @@ verifier("adresse : nom trop court ou trop long, adresse trop courte ou trop lon
 verifier("adresse : les messages d'erreur disent quoi faire", [validerAdresseClient("X", "Kaloum, près du marché"), validerAdresseClient("Maison", "abc")].map((r) => (r.ok ? "" : r.erreur.includes("Donnez") || r.erreur.includes("Décrivez"))), [true, true]);
 verifier("mode préféré : trois modes, vide = aucune préférence, inconnu refusé", [lireModePrefere("livraison"), lireModePrefere(""), lireModePrefere(null), lireModePrefere("drone"), lireModePrefere(42)], ["livraison", null, null, undefined, undefined]);
 verifier("chaque mode préféré a son libellé, le même partout : À emporter, Livraison, Sur place", MODES_PREFERES.map((m) => LIBELLES_MODE_PREFERE[m]), ["À emporter", "Livraison", "Sur place"]);
+
+// Lot C5a : mes commandes au nouveau design.
+verifier("heure en mots : « 13 h 16 », « 9 h 05 », illisible = vide", [heureEnMots("2026-12-05T13:16:00Z"), heureEnMots("2026-12-05T09:05:00Z"), heureEnMots("n'importe"), heureEnMots(null)], ["13 h 16", "9 h 05", "", ""]);
+const dec = new Date("2026-12-05T12:00:00Z");
+verifier("jour en mots : « Jeudi 3 décembre », année seulement si autre", [jourEnMots("2026-12-03T13:00:00Z", dec), jourEnMots("2025-11-28T13:00:00Z", dec)], ["Jeudi 3 décembre", "Vendredi 28 novembre 2025"]);
+verifier("plats : additionnés par nom, quantité écrite, au-delà de 3 « et N autres »", [
+  resumeArticles([{ nom: "Riz sauce arachide", quantite: 1 }, { nom: "Bissap", quantite: 1 }, { nom: "Bissap", quantite: 1 }]),
+  resumeArticles([{ nom: "A", quantite: 1 }, { nom: "B", quantite: 1 }, { nom: "C", quantite: 1 }, { nom: "D", quantite: 1 }, { nom: "E", quantite: 1 }]),
+  resumeArticles([{ nom: "A", quantite: 1 }, { nom: "B", quantite: 1 }, { nom: "C", quantite: 1 }, { nom: "D", quantite: 1 }]),
+  resumeArticles([]),
+], ["Riz sauce arachide, 2 Bissap", "A, B, C et 2 autres", "A, B, C et 1 autre", ""]);
+verifier("numéro : court s'il existe, sinon la référence", [numeroAffiche(2431, "SF-4KVB9"), numeroAffiche(null, "SF-4KVB9"), numeroAffiche(0, "SF-4KVB9")], ["N° 2431", "Commande SF-4KVB9", "Commande SF-4KVB9"]);
+verifier("en cours : préparation avec ou sans heure, attente, prête", [
+  etatEnCoursEnMots("acceptee", "livraison", "2026-12-05T13:16:00Z"), etatEnCoursEnMots("acceptee", "livraison", null), etatEnCoursEnMots("en_attente", "retrait", null), etatEnCoursEnMots("prete", "retrait", null),
+], ["En préparation, prête vers 13 h 16", "En préparation", "En attente du restaurant", "Prête"]);
 
 if (ko > 0) {
   console.log(`\n${ko} échec(s).`);

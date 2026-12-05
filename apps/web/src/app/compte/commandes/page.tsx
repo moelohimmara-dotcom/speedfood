@@ -8,6 +8,13 @@ import { COMMANDES_MAX_AFFICHEES, listerMesCommandes } from "@/lib/client/mes-co
 import { formaterDateCommande, formaterMontantClient, libellePaiementClient, libelleStatutCommandeClient } from "@/lib/client/espace";
 import { libelleModeClient } from "@/lib/commande/mode";
 import { BoutonRecommander } from "@/components/BoutonRecommander";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
+import { lireDetailsMesCommandes, type DetailsCommande } from "@/lib/client/details-commandes";
+import { etatEnCoursEnMots, jourEnMots, numeroAffiche } from "@/lib/client/espace";
+import { listerMesReservations } from "@/lib/reservation/api-serveur";
+import { classerMesReservations } from "@/lib/reservation/liste";
+import { EtatVide } from "@/takeit/composants";
+import { OngletsEspace } from "../OngletsEspace";
 
 export const metadata: Metadata = { title: { absolute: "Mes commandes · Speedfood" } };
 export const dynamic = "force-dynamic";
@@ -25,6 +32,37 @@ export default async function MesCommandesPage() {
   const commandes = await listerMesCommandes(user.id);
   const enCours = commandes.filter((c) => libelleStatutCommandeClient(c.statut, c.mode).enCours);
   const passees = commandes.filter((c) => !libelleStatutCommandeClient(c.statut, c.mode).enCours);
+
+  if (await nouveauDesignActif()) {
+    const [details, reservations] = await Promise.all([lireDetailsMesCommandes(user.id, commandes), listerMesReservations().catch(() => null)]);
+    const nbReservations = reservations && reservations.ok ? classerMesReservations(reservations.donnees, new Date()).aVenir.length : 0;
+    return (
+      <>
+        <h1 className="ti-t1">Mes commandes</h1>
+        <OngletsEspace actif="commandes" nbReservations={nbReservations} />
+        {commandes.length === 0 ? (
+          <EtatVide
+            titre="Pas encore de commande"
+            texte="Les commandes passées en étant connecté apparaissent ici. Une commande passée à table sans compte se rattache au vôtre depuis sa page de suivi."
+            action={<Link href="/" className="ti-btn ti-btn--principal">Trouver un plat</Link>}
+          />
+        ) : null}
+        {enCours.length > 0 ? (
+          <section className="sf-section" aria-labelledby="cmd-en-cours">
+            <h2 id="cmd-en-cours" className="ti-t3">En cours</h2>
+            <ul className="sf-liste sf-liste--commandes">{enCours.map((c) => <LigneCommande key={c.id} commande={c} details={details.get(c.id)} />)}</ul>
+          </section>
+        ) : null}
+        {passees.length > 0 ? (
+          <section className="sf-section" aria-labelledby="cmd-passees">
+            <h2 id="cmd-passees" className="ti-t3">Passées</h2>
+            <ul className="sf-liste sf-liste--commandes">{passees.map((c) => <LigneCommande key={c.id} commande={c} details={details.get(c.id)} />)}</ul>
+          </section>
+        ) : null}
+        {commandes.length >= COMMANDES_MAX_AFFICHEES ? <p className="ti-petit ti-doux">Vos {COMMANDES_MAX_AFFICHEES} commandes les plus récentes sont affichées.</p> : null}
+      </>
+    );
+  }
 
   return (
     <main className="page-texte">
@@ -96,5 +134,50 @@ function CarteCommande({ commande: c }: { commande: Awaited<ReturnType<typeof li
         <BoutonRecommander orderId={c.id} />
       </div>
     </Card>
+  );
+}
+
+type Commande = Awaited<ReturnType<typeof listerMesCommandes>>[number];
+
+/** Une commande au nouveau design (compléments, écran 6) : numéro et établissement, plats et total, état en mots, puis les actions. */
+function LigneCommande({ commande: c, details: d }: { commande: Commande; details: DetailsCommande | undefined }) {
+  const statut = libelleStatutCommandeClient(c.statut, c.mode);
+  const paiement = libellePaiementClient(c.paiementStatut, c.paiementMode);
+  const contenu = [d?.articles, statut.enCours ? null : libelleModeClient(c.mode), formaterMontantClient(c.totalGnf)].filter(Boolean).join(" · ");
+  return (
+    <li className="sf-commande" data-en-cours={statut.enCours || undefined}>
+      <p className="sf-commande__tete">
+        <span className="sf-numero">{numeroAffiche(d?.numeroCourt, c.reference)}</span>, <Link href={`/restaurants/${c.restaurantId}`}>{c.restaurantNom}</Link>
+        {c.estTest ? <span className="sf-etiquette">Test</span> : null}
+      </p>
+      {statut.enCours ? null : <p className="sf-commande__meta">{jourEnMots(c.creeLe)}</p>}
+      <p className="sf-commande__meta">{contenu}</p>
+      <p className="sf-commande__etat" data-ton={statut.ton}>
+        {statut.enCours ? etatEnCoursEnMots(c.statut, c.mode, d?.pretEstimeeLe) : statut.libelle}
+        {paiement ? <span className="sf-commande__paiement"> · {paiement}</span> : null}
+      </p>
+      <div className="sf-commande__actions">
+        <form action={ouvrirSuiviCommandeAction.bind(null, c.id, "suivi")}>
+          <button type="submit" className={statut.enCours ? "ti-btn ti-btn--principal ti-btn--compact" : "ti-btn ti-btn--secondaire ti-btn--compact"}>
+            {statut.enCours ? "Suivre" : "Détail"}<span className="ti-masque"> de la commande {numeroAffiche(d?.numeroCourt, c.reference)}</span>
+          </button>
+        </form>
+        {c.paiementStatut === "recu" ? (
+          <form action={ouvrirSuiviCommandeAction.bind(null, c.id, "recu")}>
+            <button type="submit" className="ti-btn ti-btn--secondaire ti-btn--compact">Reçu</button>
+          </form>
+        ) : null}
+        {statut.enCours ? null : <BoutonRecommander orderId={c.id} nouveauDesign />}
+        {c.statut === "terminee" ? (
+          d?.note ? (
+            <span className="sf-commande__note">Notée {d.note} sur 5</span>
+          ) : (
+            <form action={ouvrirSuiviCommandeAction.bind(null, c.id, "suivi")}>
+              <button type="submit" className="ti-btn ti-btn--secondaire ti-btn--compact">Noter<span className="ti-masque"> {c.restaurantNom}</span></button>
+            </form>
+          )
+        ) : null}
+      </div>
+    </li>
   );
 }

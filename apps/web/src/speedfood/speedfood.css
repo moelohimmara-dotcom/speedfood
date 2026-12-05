@@ -254,3 +254,22 @@
 .sf-offre__etiquette { font-size: 12px; line-height: 16px; padding: 2px 8px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); color: var(--ti-sur-page); font-weight: 600; }
 @media (max-width: 420px) { .sf-offre { grid-template-columns: 64px minmax(0, 1fr); } .sf-offre__prix { grid-column: 2; justify-self: end; } }
 .ti :is(.sf-offre, .sf-tri):focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+
+/* Mon espace : onglets-liens et commandes (lot C5a, compléments écran 6) */
+.sf-onglets a.ti-onglet { display: inline-flex; align-items: center; text-decoration: none; }
+.sf-onglets a.ti-onglet[aria-current="page"] { color: var(--ti-sur-page); box-shadow: inset 0 -2px 0 var(--ti-action); }
+.ti .sf-onglets a.ti-onglet:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: -2px; }
+.sf-liste--commandes { grid-template-columns: minmax(0, 1fr); }
+.sf-commande { display: grid; gap: 4px; padding: 16px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-sur-surface); }
+.sf-commande[data-en-cours] { border-color: var(--ti-bordure-champ); box-shadow: var(--ti-ombre); }
+.sf-commande p { margin: 0; }
+.sf-commande__tete { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; font-size: 16px; line-height: 22px; }
+.sf-commande__tete a { color: inherit; }
+.sf-commande__meta { font-size: 14px; line-height: 20px; color: var(--ti-texte-doux); }
+.sf-commande__etat { font-size: 14px; line-height: 20px; font-weight: 600; }
+.sf-commande__etat[data-ton="succes"] { color: var(--ti-succes-texte); }
+.sf-commande__etat[data-ton="danger"] { color: var(--ti-action-texte); }
+.sf-commande__paiement { font-weight: 400; color: var(--ti-texte-doux); }
+.sf-commande__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.sf-commande__actions form { margin: 0; }
+.sf-commande__note { font-size: 14px; font-weight: 600; color: var(--ti-texte-doux); }

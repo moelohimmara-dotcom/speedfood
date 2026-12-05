@@ -9,7 +9,11 @@ import { ajouterArticle, changerQuantite, lirePanier, viderPanier } from "@/comp
  * « Commander à nouveau » : remplit le panier du navigateur avec les plats d'une commande passée (prix et disponibilité d'aujourd'hui), puis ouvre
  * le panier. Si le panier contient déjà des plats d'un AUTRE restaurant, on demande avant de le remplacer.
  */
-export function BoutonRecommander({ orderId }: { orderId: string }) {
+export function BoutonRecommander({ orderId, nouveauDesign = false }: { orderId: string; nouveauDesign?: boolean }) {
+  // Nouveau design (lot C5a) : boutons Speedfood et libellé court « Recommander » ; l'ancien affichage ne change pas.
+  const c = nouveauDesign
+    ? { principal: "ti-btn ti-btn--principal ti-btn--compact", secondaire: "ti-btn ti-btn--secondaire ti-btn--compact", aide: "ti-petit ti-doux" }
+    : { principal: "btn btn-primary btn-compact", secondaire: "btn btn-secondary btn-compact", aide: "aide-champ" };
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [aConfirmer, setAConfirmer] = useState<(ResultatRecommande & { ok: true }) | null>(null);
@@ -45,21 +49,21 @@ export function BoutonRecommander({ orderId }: { orderId: string }) {
 
   return (
     <>
-      <button type="button" className="btn btn-secondary btn-compact" disabled={enCours} onClick={lancer}>
-        {enCours ? "Préparation…" : "Commander à nouveau"}
+      <button type="button" className={c.secondaire} disabled={enCours} onClick={lancer}>
+        {enCours ? "Préparation…" : nouveauDesign ? "Recommander" : "Commander à nouveau"}
       </button>
       {message ? (
-        <span role="status" className="aide-champ">
+        <span role="status" className={c.aide}>
           {message}
         </span>
       ) : null}
       {aConfirmer ? (
-        <span role="alertdialog" aria-label="Remplacer le panier" className="aide-champ">
+        <span role="alertdialog" aria-label="Remplacer le panier" className={c.aide}>
           Votre panier contient des plats d&apos;un autre restaurant. Le remplacer par cette commande ?{" "}
-          <button type="button" className="btn btn-primary btn-compact" onClick={() => remplir(aConfirmer)}>
+          <button type="button" className={c.principal} onClick={() => remplir(aConfirmer)}>
             Remplacer
           </button>{" "}
-          <button type="button" className="btn btn-secondary btn-compact" onClick={() => setAConfirmer(null)}>
+          <button type="button" className={c.secondaire} onClick={() => setAConfirmer(null)}>
             Garder mon panier
           </button>
         </span>
