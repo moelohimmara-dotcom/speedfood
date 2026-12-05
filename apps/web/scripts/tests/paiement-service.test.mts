@@ -509,6 +509,19 @@ verifier("numéro masqué : seuls les deux derniers chiffres", [masquerNumero("+
   const r = await b.service.rembourserTotal(p.id);
   verifier("démo : jamais remboursé par le système", [r.ok, b.appels.rembourser], [false, 0]);
 }
+{
+  // La démo ne prélève jamais d'argent : une passerelle réelle est refusée pour une commande de démonstration, rien n'est créé.
+  const b = banc({ reglages: reglagesParDefaut({ actif: false, demoActif: true, fournisseur: "chapchap" }), commandes: [commande("test", { estTest: true })] });
+  (b.passerelle as { nom: string }).nom = "chapchap";
+  const o = await b.service.ouvrirPaiement({ orderId: "test", operateur: "orange_money" });
+  verifier("démo : passerelle Chap Chap refusée (desactive), aucun paiement, aucun encaissement", [o.ok ? "ok" : o.raison, b.etat.paiements.size, b.appels.encaisser], ["desactive", 0, 0]);
+}
+{
+  // Vrai paiement allumé sur Chap Chap, mais l'appelant tient encore la passerelle de simulation (interrupteur changé entre-temps) : refus.
+  const b = banc({ reglages: reglagesParDefaut({ actif: true, fournisseur: "chapchap" }) });
+  const o = await b.service.ouvrirPaiement({ orderId: "cmd-1", operateur: "orange_money" });
+  verifier("vrai paiement : passerelle différente des réglages refusée, rien n'est créé", [o.ok ? "ok" : o.raison, b.etat.paiements.size], ["desactive", 0]);
+}
 
 if (ko > 0) {
   console.log(`\n${ko} échec(s).`);
