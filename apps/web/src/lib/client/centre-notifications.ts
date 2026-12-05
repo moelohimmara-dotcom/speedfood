@@ -52,16 +52,17 @@ export async function lireMesNotifications(utilisateurId: string): Promise<{ not
   return { notifications, centreComplet };
 }
 
-/** Marque vues les notifications affichées à ce compte (après l'envoi de la page). Meilleur effort. */
-export async function marquerNotificationsVues(utilisateurId: string, ids: readonly number[]): Promise<void> {
+/**
+ * Marque vues, pour ce compte seulement (après l'envoi de la page), les notifications affichées et celles plus anciennes que la dernière
+ * affichée (au-delà des 50, jamais montrées : elles ne doivent pas garder la pastille allumée). Meilleur effort.
+ */
+export async function marquerNotificationsVues(utilisateurId: string, ids: readonly number[], plusAncienneAffichee: string | null): Promise<void> {
   if (ids.length === 0) return;
-  await (creerClientAdmin() as unknown as SupabaseClient)
-    .from("client_notifications")
-    .update({ vue_le: new Date().toISOString() })
-    .eq("utilisateur_id", utilisateurId)
-    .in("id", [...ids])
-    .is("vue_le", null)
-    .then(() => undefined, () => undefined);
+  const db = creerClientAdmin() as unknown as SupabaseClient;
+  const maintenant = new Date().toISOString();
+  const base = () => db.from("client_notifications").update({ vue_le: maintenant }).eq("utilisateur_id", utilisateurId).is("vue_le", null);
+  await base().in("id", [...ids]).then(() => undefined, () => undefined);
+  if (plusAncienneAffichee) await base().lt("cree_le", plusAncienneAffichee).then(() => undefined, () => undefined);
 }
 
 /** Nombre de notifications non vues (pastille) ; 0 avant la migration ou en cas de panne. */

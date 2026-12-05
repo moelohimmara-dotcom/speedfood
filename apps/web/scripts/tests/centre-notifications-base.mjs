@@ -78,6 +78,7 @@ verifier("type de réservation sur une commande : refusé", !(await accepte("res
 verifier("type de commande sur une réservation : refusé", !(await accepte("prete", null, R)));
 verifier("type inconnu : refusé", !(await accepte("promotion", C, null)));
 verifier("réservation sans réservation : refusée", !(await accepte("reservation_refusee", null, null)));
+verifier("commande sans commande : refusée", !(await accepte("acceptee", null, null)));
 
 const index = await db.query("select indexname from pg_indexes where tablename = 'client_notifications' order by 1");
 const noms = index.rows.map((r) => r.indexname);

@@ -8,8 +8,17 @@
 -- Le texte n'est toujours pas stocké : il est composé à la lecture (nom de l'établissement, numéro), comme pour le push.
 -- Lecture : la politique existante (propriétaire seulement, jamais anon) ; écritures : serveur seulement (clé de service), inchangé.
 
+-- `vue_le` : à sa création seulement, les lignes déjà là sont posées vues (elles ont été remises sous forme d'alerte, ou sont anciennes) ;
+-- rejouer la migration ne touche plus aux « Nouveau » du centre.
+do $$
+begin
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'client_notifications' and column_name = 'vue_le') then
+    alter table public.client_notifications add column vue_le timestamptz;
+    update public.client_notifications set vue_le = coalesce(lue_le, cree_le);
+  end if;
+end $$;
+
 alter table public.client_notifications
-  add column if not exists vue_le timestamptz,
   add column if not exists reservation_id uuid references public.reservations_table (id) on delete cascade;
 
 alter table public.client_notifications drop constraint if exists client_notifications_type_check;
@@ -19,7 +28,7 @@ alter table public.client_notifications add constraint client_notifications_type
 
 alter table public.client_notifications drop constraint if exists client_notifications_une_cible;
 alter table public.client_notifications add constraint client_notifications_une_cible check (
-  (reservation_id is null and type in ('acceptee', 'prete', 'refusee', 'annulee', 'terminee'))
+  (order_id is not null and reservation_id is null and type in ('acceptee', 'prete', 'refusee', 'annulee', 'terminee'))
   or (order_id is null and reservation_id is not null and type in ('reservation_confirmee', 'reservation_refusee', 'reservation_annulee'))
 );
 
@@ -29,8 +38,8 @@ create unique index if not exists client_notifications_une_par_reponse_uq
 -- Lecture du centre : les plus récentes d'un compte.
 create index if not exists client_notifications_centre_idx on public.client_notifications (utilisateur_id, cree_le desc);
 
--- Les lignes déjà remises au push avant ce lot ont été vues sous forme d'alerte : elles n'apparaissent pas « Nouveau ».
-update public.client_notifications set vue_le = coalesce(lue_le, cree_le) where vue_le is null;
+-- Suppression d'une réservation (cascade) : retrouver ses lignes sans parcourir la table.
+create index if not exists client_notifications_reservation_idx on public.client_notifications (reservation_id) where reservation_id is not null;
 
 comment on column public.client_notifications.vue_le is 'Vue dans le centre de notifications du client ; vide = « Nouveau ». Distinct de lue_le (remise au push).';
 comment on column public.client_notifications.reservation_id is 'Réservation de table concernée (réponse de l''établissement) ; exclusif de order_id.';

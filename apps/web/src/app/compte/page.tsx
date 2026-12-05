@@ -40,11 +40,11 @@ export default async function ComptePage() {
 
   const estPro = Boolean(membre || roleSysteme);
   const designActif = await nouveauDesignActif();
-  const nbNouvelles = designActif ? await compterNotificationsNouvelles(user.id) : 0;
   if (!profil && !estPro) {
     redirect("/bienvenue");
   }
   const quartiers = profil ? await lireQuartiersActifs(supabase) : [];
+  const nbNouvelles = designActif && profil ? await compterNotificationsNouvelles(user.id) : 0;
 
   return (
     <main className="page-texte">

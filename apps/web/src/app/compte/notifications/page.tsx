@@ -27,7 +27,9 @@ export default async function NotificationsPage() {
   const { notifications } = await lireMesNotifications(user.id);
   const maintenant = new Date();
   const nouvelles = notifications.filter((n) => n.nouvelle).map((n) => n.id);
-  if (nouvelles.length > 0) after(() => marquerNotificationsVues(user.id, nouvelles));
+  // Au-delà des 50 affichées, les plus anciennes non vues le deviennent aussi : la pastille de Mon compte revient à zéro.
+  const plusAncienne = notifications.length > 0 ? notifications[notifications.length - 1].creeLe : null;
+  if (nouvelles.length > 0) after(() => marquerNotificationsVues(user.id, nouvelles, plusAncienne));
   const groupes = rangerNotifications(notifications, maintenant);
 
   return (
@@ -40,9 +42,9 @@ export default async function NotificationsPage() {
           action={<Link href="/compte/commandes" className="ti-btn ti-btn--secondaire">Mes commandes</Link>}
         />
       ) : null}
-      {groupes.map(({ groupe, lignes }) => (
-        <section key={groupe} className="sf-section" aria-labelledby={`notif-${groupe}`}>
-          <h2 id={`notif-${groupe}`} className="ti-t3">{groupe}</h2>
+      {groupes.map(({ groupe, lignes }, i) => (
+        <section key={groupe} className="sf-section" aria-labelledby={`notif-groupe-${i}`}>
+          <h2 id={`notif-groupe-${i}`} className="ti-t3">{groupe}</h2>
           <ul className="sf-liste sf-liste--notifications">
             {lignes.map((n) => <LigneNotification key={n.id} n={n} maintenant={maintenant} />)}
           </ul>
