@@ -27,7 +27,8 @@ export async function POST(request: Request) {
   if (!secretValide(request.headers.get("x-entretien-secret"), attendu)) return new NextResponse(null, { status: 404 });
 
   // Chaque passerelle n'entretient que SES paiements : on passe sur les deux, quel que soit le fournisseur des réglages (les démos passent
-  // toujours par la simulation, et d'anciens paiements peuvent rester chez l'autre fournisseur). Un fournisseur non configuré est sauté
+  // toujours par la simulation, et d'anciens paiements peuvent rester chez l'autre fournisseur). La simulation sans clé est sautée ; Chap Chap
+  // sans clés passe quand même (l'expiration ne touche que la base) et ne bloque pas l'autre.
   // sans bloquer l'autre.
   const total = { expires: 0, reprises: 0 };
   let echec = false;
