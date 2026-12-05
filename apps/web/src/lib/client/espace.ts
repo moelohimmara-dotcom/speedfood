@@ -123,6 +123,11 @@ export function numeroAffiche(numeroCourt: number | null | undefined, reference:
   return Number.isSafeInteger(numeroCourt) && (numeroCourt as number) > 0 ? `N° ${numeroCourt}` : `Commande ${reference}`;
 }
 
+/** Identifiant nu pour les textes lus par les lecteurs d'écran : « n° 2431 », sinon la référence. */
+export function identifiantCommande(numeroCourt: number | null | undefined, reference: string): string {
+  return Number.isSafeInteger(numeroCourt) && (numeroCourt as number) > 0 ? `n° ${numeroCourt}` : reference;
+}
+
 /** État d'une commande en cours, en mots, avec l'heure prévue quand le restaurant l'a donnée : « En préparation, prête vers 13 h 16 ». */
 export function etatEnCoursEnMots(statut: string, mode: string, pretEstimeeLe: string | null | undefined): string {
   if (statut === "acceptee") {

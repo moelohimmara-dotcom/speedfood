@@ -14,14 +14,14 @@ import { resumeArticles } from "./espace";
 export interface DetailsCommande {
   numeroCourt: number | null;
   articles: string;
-  /** Note (1 à 5) laissée par ce compte sur le restaurant pour cette commande ; `null` sans avis. */
+  /** Note (1 à 5) laissée par le client sur le restaurant pour cette commande (même notée à table avant rattachement) ; `null` sans avis. */
   note: number | null;
   pretEstimeeLe: string | null;
 }
 
 type Commande = { id: string; restaurantId: string; statut: string };
 
-export async function lireDetailsMesCommandes(utilisateurId: string, commandes: readonly Commande[]): Promise<Map<string, DetailsCommande>> {
+export async function lireDetailsMesCommandes(commandes: readonly Commande[]): Promise<Map<string, DetailsCommande>> {
   const resultat = new Map<string, DetailsCommande>();
   if (commandes.length === 0) return resultat;
   const db = creerClientAdmin() as unknown as SupabaseClient;
@@ -41,11 +41,11 @@ export async function lireDetailsMesCommandes(utilisateurId: string, commandes: 
     // Borne : 50 commandes au plus (COMMANDES_MAX_AFFICHEES), quelques lignes chacune.
     sur<{ order_id: string; nom: string; quantite: number }>(db.from("order_items").select("order_id, nom, quantite").in("order_id", ids).limit(2000)),
     sur<{ order_id: string; note: number }>(
-      db.from("avis").select("order_id, note").in("order_id", ids).eq("auteur_utilisateur_id", utilisateurId).eq("auteur", "client").eq("cible", "restaurant").neq("statut", "annule").limit(ids.length)
+      db.from("avis").select("order_id, note").in("order_id", ids).eq("auteur", "client").eq("cible", "restaurant").neq("statut", "annule").limit(ids.length)
     ),
     acceptees.length
       ? sur<{ order_id: string; statut_precedent: string | null; statut_suivant: string; acteur: string; horodatage: string }>(
-          db.from("order_status_events").select("order_id, statut_precedent, statut_suivant, acteur, horodatage").in("order_id", acceptees.map((c) => c.id)).order("horodatage").limit(500)
+          db.from("order_status_events").select("order_id, statut_precedent, statut_suivant, acteur, horodatage").in("order_id", acceptees.map((c) => c.id)).order("horodatage", { ascending: false }).limit(500)
         )
       : Promise.resolve([]),
     acceptees.length
@@ -59,6 +59,8 @@ export async function lireDetailsMesCommandes(utilisateurId: string, commandes: 
   for (const c of commandes) {
     const historique = evenements
       .filter((e) => e.order_id === c.id)
+      // Lus du plus récent au plus ancien (la borne garde les derniers) ; l'estimation les attend dans l'ordre du temps.
+      .sort((a, b) => Date.parse(a.horodatage) - Date.parse(b.horodatage))
       .map((e): EvenementStatutCommande => ({ commandeId: c.id, statutPrecedent: e.statut_precedent ? versStatutCommande(e.statut_precedent) : null, statutSuivant: versStatutCommande(e.statut_suivant), acteur: e.acteur, horodatage: e.horodatage }));
     resultat.set(c.id, {
       numeroCourt: numeroPar.get(c.id) ?? null,

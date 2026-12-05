@@ -9,7 +9,7 @@ import { ajouterArticle, changerQuantite, lirePanier, viderPanier } from "@/comp
  * « Commander à nouveau » : remplit le panier du navigateur avec les plats d'une commande passée (prix et disponibilité d'aujourd'hui), puis ouvre
  * le panier. Si le panier contient déjà des plats d'un AUTRE restaurant, on demande avant de le remplacer.
  */
-export function BoutonRecommander({ orderId, nouveauDesign = false }: { orderId: string; nouveauDesign?: boolean }) {
+export function BoutonRecommander({ orderId, nouveauDesign = false, libelleMasque }: { orderId: string; nouveauDesign?: boolean; libelleMasque?: string }) {
   // Nouveau design (lot C5a) : boutons Speedfood et libellé court « Recommander » ; l'ancien affichage ne change pas.
   const c = nouveauDesign
     ? { principal: "ti-btn ti-btn--principal ti-btn--compact", secondaire: "ti-btn ti-btn--secondaire ti-btn--compact", aide: "ti-petit ti-doux" }
@@ -26,7 +26,9 @@ export function BoutonRecommander({ orderId, nouveauDesign = false }: { orderId:
       ajouterArticle(r.restaurant, { id: l.menuItemId, nom: l.nom, prix: l.prix, options: l.options, photoUrl: l.photoUrl ?? null }, { remplacerSiConflit: true });
       changerQuantite(l.cle, l.quantite);
     }
-    router.push(r.message ? `/panier?info=${encodeURIComponent(r.message)}` : "/panier");
+    // Nouveau design : le panier dit toujours qu'il est aux prix du jour (maquette, compléments écran 6).
+    const info = r.message ?? (nouveauDesign ? "La commande est dans votre panier, aux prix d'aujourd'hui." : null);
+    router.push(info ? `/panier?info=${encodeURIComponent(info)}` : "/panier");
   }
 
   function lancer() {
@@ -50,7 +52,7 @@ export function BoutonRecommander({ orderId, nouveauDesign = false }: { orderId:
   return (
     <>
       <button type="button" className={c.secondaire} disabled={enCours} onClick={lancer}>
-        {enCours ? "Préparation…" : nouveauDesign ? "Recommander" : "Commander à nouveau"}
+        {enCours ? "Préparation…" : nouveauDesign ? "Recommander" : "Commander à nouveau"}{libelleMasque ? <span className="ti-masque"> {libelleMasque}</span> : null}
       </button>
       {message ? (
         <span role="status" className={c.aide}>

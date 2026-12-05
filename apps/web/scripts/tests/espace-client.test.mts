@@ -1,4 +1,4 @@
-import { etatEnCoursEnMots, heureEnMots, jourEnMots, numeroAffiche, resumeArticles, LIBELLES_MODE_PREFERE, MODES_PREFERES, formaterDateCommande, formaterMontantClient, libellePaiementClient, libelleStatutCommandeClient, lireModePrefere, validerAdresseClient } from "../../src/lib/client/espace";
+import { identifiantCommande, etatEnCoursEnMots, heureEnMots, jourEnMots, numeroAffiche, resumeArticles, LIBELLES_MODE_PREFERE, MODES_PREFERES, formaterDateCommande, formaterMontantClient, libellePaiementClient, libelleStatutCommandeClient, lireModePrefere, validerAdresseClient } from "../../src/lib/client/espace";
 
 let ko = 0;
 function verifier(nom: string, obtenu: unknown, attendu: unknown) {
@@ -53,6 +53,7 @@ verifier("plats : additionnés par nom, quantité écrite, au-delà de 3 « et N
   resumeArticles([]),
 ], ["Riz sauce arachide, 2 Bissap", "A, B, C et 2 autres", "A, B, C et 1 autre", ""]);
 verifier("numéro : court s'il existe, sinon la référence", [numeroAffiche(2431, "SF-4KVB9"), numeroAffiche(null, "SF-4KVB9"), numeroAffiche(0, "SF-4KVB9")], ["N° 2431", "Commande SF-4KVB9", "Commande SF-4KVB9"]);
+verifier("identifiant pour lecteur d'écran : nu, sans « Commande »", [identifiantCommande(2431, "SF-4KVB9"), identifiantCommande(null, "SF-4KVB9")], ["n° 2431", "SF-4KVB9"]);
 verifier("en cours : préparation avec ou sans heure, attente, prête", [
   etatEnCoursEnMots("acceptee", "livraison", "2026-12-05T13:16:00Z"), etatEnCoursEnMots("acceptee", "livraison", null), etatEnCoursEnMots("en_attente", "retrait", null), etatEnCoursEnMots("prete", "retrait", null),
 ], ["En préparation, prête vers 13 h 16", "En préparation", "En attente du restaurant", "Prête"]);

@@ -5,12 +5,11 @@ import { Badge, Card } from "@/components/ui";
 import { creerClientServeur } from "@/lib/db/server";
 import { ouvrirSuiviCommandeAction } from "@/lib/client/actions-espace";
 import { COMMANDES_MAX_AFFICHEES, listerMesCommandes } from "@/lib/client/mes-commandes";
-import { formaterDateCommande, formaterMontantClient, libellePaiementClient, libelleStatutCommandeClient } from "@/lib/client/espace";
+import { etatEnCoursEnMots, formaterDateCommande, formaterMontantClient, identifiantCommande, jourEnMots, libellePaiementClient, libelleStatutCommandeClient, numeroAffiche } from "@/lib/client/espace";
 import { libelleModeClient } from "@/lib/commande/mode";
 import { BoutonRecommander } from "@/components/BoutonRecommander";
 import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { lireDetailsMesCommandes, type DetailsCommande } from "@/lib/client/details-commandes";
-import { etatEnCoursEnMots, jourEnMots, numeroAffiche } from "@/lib/client/espace";
 import { listerMesReservations } from "@/lib/reservation/api-serveur";
 import { classerMesReservations } from "@/lib/reservation/liste";
 import { EtatVide } from "@/takeit/composants";
@@ -34,7 +33,7 @@ export default async function MesCommandesPage() {
   const passees = commandes.filter((c) => !libelleStatutCommandeClient(c.statut, c.mode).enCours);
 
   if (await nouveauDesignActif()) {
-    const [details, reservations] = await Promise.all([lireDetailsMesCommandes(user.id, commandes), listerMesReservations().catch(() => null)]);
+    const [details, reservations] = await Promise.all([lireDetailsMesCommandes(commandes), listerMesReservations().catch(() => null)]);
     const nbReservations = reservations && reservations.ok ? classerMesReservations(reservations.donnees, new Date()).aVenir.length : 0;
     return (
       <>
@@ -143,14 +142,16 @@ type Commande = Awaited<ReturnType<typeof listerMesCommandes>>[number];
 function LigneCommande({ commande: c, details: d }: { commande: Commande; details: DetailsCommande | undefined }) {
   const statut = libelleStatutCommandeClient(c.statut, c.mode);
   const paiement = libellePaiementClient(c.paiementStatut, c.paiementMode);
-  const contenu = [d?.articles, statut.enCours ? null : libelleModeClient(c.mode), formaterMontantClient(c.totalGnf)].filter(Boolean).join(" · ");
+  const id = `la commande ${identifiantCommande(d?.numeroCourt, c.reference)}, ${c.restaurantNom}`;
+  // Ligne passée : « Jeudi 3 décembre · Poulet braisé, à emporter · 40 000 GNF » (maquette) ; en cours : plats et total.
+  const plats = [d?.articles, statut.enCours ? null : libelleModeClient(c.mode).toLocaleLowerCase("fr")].filter(Boolean).join(", ");
+  const contenu = [statut.enCours ? null : jourEnMots(c.creeLe), plats, formaterMontantClient(c.totalGnf)].filter(Boolean).join(" · ");
   return (
     <li className="sf-commande" data-en-cours={statut.enCours || undefined}>
       <p className="sf-commande__tete">
-        <span className="sf-numero">{numeroAffiche(d?.numeroCourt, c.reference)}</span>, <Link href={`/restaurants/${c.restaurantId}`}>{c.restaurantNom}</Link>
+        <span className="sf-numero">{numeroAffiche(d?.numeroCourt, c.reference)}</span>, {c.restaurantNom}
         {c.estTest ? <span className="sf-etiquette">Test</span> : null}
       </p>
-      {statut.enCours ? null : <p className="sf-commande__meta">{jourEnMots(c.creeLe)}</p>}
       <p className="sf-commande__meta">{contenu}</p>
       <p className="sf-commande__etat" data-ton={statut.ton}>
         {statut.enCours ? etatEnCoursEnMots(c.statut, c.mode, d?.pretEstimeeLe) : statut.libelle}
@@ -159,21 +160,21 @@ function LigneCommande({ commande: c, details: d }: { commande: Commande; detail
       <div className="sf-commande__actions">
         <form action={ouvrirSuiviCommandeAction.bind(null, c.id, "suivi")}>
           <button type="submit" className={statut.enCours ? "ti-btn ti-btn--principal ti-btn--compact" : "ti-btn ti-btn--secondaire ti-btn--compact"}>
-            {statut.enCours ? "Suivre" : "Détail"}<span className="ti-masque"> de la commande {numeroAffiche(d?.numeroCourt, c.reference)}</span>
+            {statut.enCours ? "Suivre" : "Détail"}<span className="ti-masque"> de {id}</span>
           </button>
         </form>
         {c.paiementStatut === "recu" ? (
           <form action={ouvrirSuiviCommandeAction.bind(null, c.id, "recu")}>
-            <button type="submit" className="ti-btn ti-btn--secondaire ti-btn--compact">Reçu</button>
+            <button type="submit" className="ti-btn ti-btn--secondaire ti-btn--compact">Reçu<span className="ti-masque"> de {id}</span></button>
           </form>
         ) : null}
-        {statut.enCours ? null : <BoutonRecommander orderId={c.id} nouveauDesign />}
+        {statut.enCours ? null : <BoutonRecommander orderId={c.id} nouveauDesign libelleMasque={id} />}
         {c.statut === "terminee" ? (
           d?.note ? (
             <span className="sf-commande__note">Notée {d.note} sur 5</span>
           ) : (
             <form action={ouvrirSuiviCommandeAction.bind(null, c.id, "suivi")}>
-              <button type="submit" className="ti-btn ti-btn--secondaire ti-btn--compact">Noter<span className="ti-masque"> {c.restaurantNom}</span></button>
+              <button type="submit" className="ti-btn ti-btn--secondaire ti-btn--compact">Noter<span className="ti-masque"> {id}</span></button>
             </form>
           )
         ) : null}

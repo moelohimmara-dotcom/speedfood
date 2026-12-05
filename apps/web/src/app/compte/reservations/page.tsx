@@ -33,7 +33,7 @@ export default async function MesReservationsPage() {
   if (await nouveauDesignActif()) {
     const ligne = (x: ReservationClient) => (
       <li key={x.id} className="sf-commande">
-        <p className="sf-commande__tete"><Link href={`/restaurants/${x.restaurantId}`}>{x.restaurantNom}</Link></p>
+        <p className="sf-commande__tete">{x.restaurantNom}</p>
         <p className="sf-commande__meta">{formaterCreneau(x.creneau)} · {x.nbPersonnes} {x.nbPersonnes === 1 ? "personne" : "personnes"}</p>
         <p className="sf-commande__etat" data-ton={tonStatutReservation(x.statut) === "succes" ? "succes" : tonStatutReservation(x.statut) === "danger" ? "danger" : undefined}>{libelleStatutReservation(x.statut)}</p>
         {x.motif ? <p className="sf-commande__meta">Message de l&apos;établissement : {x.motif}</p> : null}
