@@ -35,7 +35,7 @@ export function ChampsFormat({ formatInitial, quantiteInitiale }: { formatInitia
     <div className="field">
       <input type="hidden" name="format_present" value="1" />
       <label htmlFor={`${id}-format`}>Format (pour comparer les prix)</label>
-      <select id={`${id}-format`} name="format" value={format} onChange={(e) => { setFormat(e.target.value); setMessage(""); }}>
+      <select id={`${id}-format`} name="format" value={format} aria-describedby={`${id}-format-aide`} onChange={(e) => { setFormat(e.target.value); setQuantite(""); setMessage(""); }}>
         <option value="">Non précisé</option>
         {FORMATS_PLATS.map((f) => (
           <option key={f.valeur} value={f.valeur}>{f.libelle} : {f.aide}</option>
@@ -48,7 +48,7 @@ export function ChampsFormat({ formatInitial, quantiteInitiale }: { formatInitia
         </div>
       ) : null}
       <button type="button" className="btn btn-secondary btn-compact u-mt-s3" onClick={deviner}>Deviner d&apos;après le nom</button>
-      <p className="aide-champ" role="status">{message || "Facultatif. Sans format, le plat reste visible mais n'entre pas dans le prix habituel du quartier."}</p>
+      <p id={`${id}-format-aide`} className="aide-champ" role="status">{message || "Facultatif. Sans format, le plat reste visible mais n'entre pas dans le prix habituel du quartier."}</p>
     </div>
   );
 }

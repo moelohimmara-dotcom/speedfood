@@ -7,13 +7,13 @@
 export type FormatPlat = "portion" | "demi" | "entier" | "familial" | "piece" | "poids" | "volume";
 
 export const FORMATS_PLATS: readonly { valeur: FormatPlat; libelle: string; aide: string; quantite?: "g" | "cl" }[] = [
-  { valeur: "portion", libelle: "Portion", aide: "Une assiette pour une personne" },
-  { valeur: "demi", libelle: "Demi", aide: "Un demi-poulet, un demi-poisson…" },
-  { valeur: "entier", libelle: "Entier", aide: "Un poulet ou un poisson entier" },
-  { valeur: "familial", libelle: "Familial", aide: "Un plat à partager, pour plusieurs personnes" },
-  { valeur: "piece", libelle: "Pièce", aide: "Un sandwich, un chawarma, une brochette…" },
-  { valeur: "poids", libelle: "Au poids", aide: "Une quantité en grammes (dibi 500 g…)", quantite: "g" },
-  { valeur: "volume", libelle: "En volume", aide: "Une boisson en centilitres (bissap 50 cl…)", quantite: "cl" },
+  { valeur: "portion", libelle: "Portion", aide: "une assiette pour une personne" },
+  { valeur: "demi", libelle: "Demi", aide: "un demi-poulet, un demi-poisson…" },
+  { valeur: "entier", libelle: "Entier", aide: "un poulet ou un poisson entier" },
+  { valeur: "familial", libelle: "Familial", aide: "un plat à partager, pour plusieurs personnes" },
+  { valeur: "piece", libelle: "Pièce", aide: "un sandwich, un chawarma, une brochette…" },
+  { valeur: "poids", libelle: "Au poids", aide: "une quantité en grammes (dibi 500 g…)", quantite: "g" },
+  { valeur: "volume", libelle: "En volume", aide: "une boisson en centilitres (bissap 50 cl…)", quantite: "cl" },
 ];
 
 const VALEURS = new Set<string>(FORMATS_PLATS.map((f) => f.valeur));
@@ -64,6 +64,22 @@ export function validerFormat(formatBrut: unknown, quantiteBrute: unknown): Resu
 function normaliser(texte: string): string {
   return texte.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9/,.]+/g, " ").trim();
 }
+
+/**
+ * Nom de comparaison d'un plat : minuscules, sans accents, sans les mots de format ni les quantités, ni les petits mots
+ * (« Demi-poulet braisé » et « Poulet braisé » donnent « poulet braise »). Deux offres ne se comparent que si ce nom ET la clé de format
+ * sont égaux : un « Sandwich au poulet » ne pèse jamais dans le prix habituel du poulet braisé.
+ */
+export function nomDeComparaison(nom: string): string {
+  return ` ${normaliser(nom).replace(/[/,.]/g, " ")} `
+    .replace(/ \d+ ?(g|gr|grammes?|kg|cl|l|litres?) /g, " ")
+    .replace(/ pour \d+ personnes? /g, " ")
+    .replace(/ a partager /g, " ")
+    .split(" ")
+    .filter((m) => m && !MOTS_HORS_NOM.has(m) && !/^\d+$/.test(m))
+    .join(" ");
+}
+const MOTS_HORS_NOM = new Set(["demi", "entier", "entiere", "familial", "familiale", "portion", "piece", "pieces", "le", "la", "les", "de", "du", "des", "d", "l", "au", "aux", "a", "et"]);
 
 /** Propose un format d'après le nom (et la description) ; `null` si rien de sûr. Seulement une proposition à confirmer. */
 export function proposerFormat(nom: string, description = ""): { format: FormatPlat; quantite: number | null } | null {

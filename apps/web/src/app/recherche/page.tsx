@@ -162,7 +162,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
     const offresHabituel = baseHabituel && (baseHabituel.etat === "ok" || baseHabituel.etat === "filtre_vide") && !baseHabituel.tronque ? baseHabituel.offres : [];
     const zoneComparaison = quartier ? { quartierId: quartier.id, communeId: quartier.communeId, quartierNom: quartier.nom, communeNom: quartier.communeNom } : null;
     const habituels = prixHabituels(offresHabituel, zoneComparaison, reglages);
-    const principal = formatPrincipal(habituels);
+    const principal = formatPrincipal(habituels, q);
     const formatsConnus = offresHabituel.some((o) => o.niveau === "exact" && !o.voisin && o.article.format);
     const ligneHabituel = resumeHabituel(principal, zoneComparaison, reglages, formatsConnus);
     const ligne = (o: Offre, complement?: string, bras?: string) => {
@@ -432,10 +432,15 @@ function resumeHabituel(
   if (!principal) return null;
   const lieu = principal.portee === "commune" ? zone.communeNom || zone.quartierNom : zone.quartierNom;
   const compte = `${principal.nbPrix} prix dans ${principal.nbAdresses} adresse${principal.nbAdresses > 1 ? "s" : ""}`;
+  const plat = `${principal.nomPlat} (${principal.libelleFormat})`;
   if (principal.medianeGnf !== null) {
-    return <>Prix habituel ({principal.libelleFormat}) à {lieu} : <b className="ti-prix">{gnf(principal.medianeGnf)}</b>, sur {compte}.</>;
+    return <>Prix habituel du plat {plat} à {lieu} : <b className="ti-prix">{gnf(principal.medianeGnf)}</b>, sur {compte}.</>;
   }
-  return `Pas encore de prix habituel (${principal.libelleFormat}) : ${compte} à ${zone.quartierNom}. Il en faut au moins ${reglages.minPrix}, venant de ${reglages.minAdresses} adresses.`;
+  const lieuConnu = zone.quartierNom || zone.communeNom;
+  const enCommune = principal.commune && principal.commune.nbPrix > principal.nbPrix && zone.communeNom
+    ? `, ${principal.commune.nbPrix} prix dans ${principal.commune.nbAdresses} adresse${principal.commune.nbAdresses > 1 ? "s" : ""} à ${zone.communeNom}`
+    : "";
+  return `Pas encore de prix habituel pour le plat ${plat} : ${compte} à ${lieuConnu}${enCommune}. Il en faut au moins ${reglages.minPrix}, venant d'au moins ${reglages.minAdresses} adresses différentes.`;
 }
 
 /** Signal de prix d'une offre : une icône ET des mots (jamais la couleur seule). */

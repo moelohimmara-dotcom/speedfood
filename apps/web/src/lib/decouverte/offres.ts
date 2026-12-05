@@ -5,6 +5,7 @@ import { lireTout } from "@/lib/db/lecture-complete";
 import { etatDisponibilite } from "@/lib/disponibilite/etat";
 import { lireLivraisonDesRestaurants } from "@/lib/site/livraison-lecture";
 import { lireCatalogue } from "./recherche";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { preparerCatalogueOffres, type CatalogueOffres, type Point, type RepereLivraison } from "@/lib/menu/offres-recherche";
 
 /** Quartier connu du site : repère de livraison et, s'il a des coordonnées, origine des distances (« du centre de Kipé »). */
@@ -22,14 +23,15 @@ export const lireCatalogueOffres = cache(async (): Promise<CatalogueOffresWeb> =
   const [zones, quartiers, formats] = await Promise.all([
     lireLivraisonDesRestaurants(lu.restaurants.map((r) => r.id)),
     lireTout((de, a) => supabase.from("neighborhoods").select("id, nom, commune_id, latitude, longitude, actif, generique, communes(nom)").order("ordre").order("id").range(de, a)),
-    lireFormatsDesPlats(supabase),
+    // Formats lus seulement au nouveau design (seul à afficher prix habituel et signaux) : l'ancien n'a aucune requête de plus.
+    nouveauDesignActif().then((design) => (design ? lireFormatsDesPlats(supabase) : new Map<string, { format: string; quantite: number | null }>())),
   ]);
   const articles = [...lu.platsParRestaurant.entries()].flatMap(([restaurantId, plats]) =>
     plats.map((p) => {
       const etat = etatDisponibilite({ disponible: p.disponible, confirmeLe: p.confirmeLe }, lu.fraicheurHeures, lu.maintenant);
       const prix = p.prixPromo !== null && p.prixPromo < p.prix ? p.prixPromo : p.prix;
       return {
-        id: p.id, restaurantId, nom: p.nom, description: p.description ?? "", prixGnf: prix,
+        id: p.id, restaurantId, nom: p.nom, description: p.description ?? "", prixGnf: prix, prixNormalGnf: prix !== p.prix ? p.prix : null,
         disponibilite: etat.type === "disponible" ? ("disponible" as const) : etat.type === "epuise" ? ("epuise" as const) : ("a_confirmer" as const),
         confirmeLe: p.confirmeLe, photo: p.photoUrl ?? null,
         format: formats.get(p.id)?.format ?? null, formatQuantite: formats.get(p.id)?.quantite ?? null,

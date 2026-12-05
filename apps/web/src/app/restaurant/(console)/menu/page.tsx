@@ -61,6 +61,7 @@ export default async function MenuPage() {
       .select("id, allergenes" as string)
       .eq("restaurant_id", membership.restaurant_id)
       .is("archive_le", null)
+      .order("id")
       .limit(500);
     if (!error) for (const l of (lignes ?? []) as unknown as Array<{ id: string; allergenes: string[] | null }>) allergenesParPlat.set(l.id, Array.isArray(l.allergenes) ? l.allergenes : null);
   }
@@ -74,6 +75,7 @@ export default async function MenuPage() {
       .select("id, format, format_quantite" as string)
       .eq("restaurant_id", membership.restaurant_id)
       .is("archive_le", null)
+      .order("id")
       .limit(500);
     if (!error) {
       formatsDisponibles = true;
@@ -97,7 +99,8 @@ export default async function MenuPage() {
       options: plat.menu_item_options ?? [],
       allergenes: allergenesParPlat.get(plat.id) ?? null,
       // `undefined` : formats indisponibles (colonne absente) ; `null` : format non déclaré.
-      formatDeclare: formatsDisponibles ? (formatsParPlat.get(plat.id) ?? { format: null, quantite: null }) : undefined,
+      // Plat absent de la lecture des formats (au-delà de sa borne) : champ non proposé, pour ne jamais effacer un format enregistré.
+      formatDeclare: formatsDisponibles ? formatsParPlat.get(plat.id) : undefined,
       illustration: validerIllustration(plat.illustration),
       disponibilite: libelleDisponibilite(etat, maintenant),
       aReconfirmer: etat.type === "a_confirmer",

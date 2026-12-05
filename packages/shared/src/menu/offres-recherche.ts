@@ -52,6 +52,8 @@ export interface ArticleOffre {
   format?: string | null;
   /** Grammes ou centilitres pour les formats « poids » et « volume ». */
   formatQuantite?: number | null;
+  /** Prix hors promotion quand une promotion s'applique (le prix habituel se calcule sur lui) ; absent sinon. */
+  prixNormalGnf?: number | null;
 }
 
 /** Repère de livraison : un quartier (et sa commune). Sert aux libellés « Livre à … » et au filtre volontaire « Livre dans mon quartier ». */
