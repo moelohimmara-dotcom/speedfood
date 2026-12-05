@@ -35,6 +35,8 @@ export interface EtatNotationClient {
   restaurant: AvisExistant | null;
   /** Présent seulement si un livreur a effectué la livraison (livrée). */
   livreur: { nom: string; avis: AvisExistant | null } | null;
+  /** Les questions sur le repas peuvent être enregistrées (migration 20261205210000 appliquée) : sinon on ne les pose pas. */
+  questionsDisponibles?: boolean;
 }
 
 interface CommandeDuClient {
@@ -90,6 +92,7 @@ export async function etatNotationClient(jeton: string, utilisateurId: string, m
   // Lecture TOLÉRANTE des questions sur le repas : sans la migration 20261205210000, on relit sans elles.
   const lireAvis = (colonnes: string) => clientLivraison().from("avis").select(colonnes).eq("order_id", commande.id).eq("auteur", "client");
   const [premiere, livreur] = await Promise.all([lireAvis("cible, note, etiquettes, commentaire, cree_le, portion_conforme, prix_conforme"), livreurDeLaCommande(commande.id)]);
+  const questionsDisponibles = !premiere.error;
   const { data: avis, error: erreurAvis } = premiere.error ? await lireAvis("cible, note, etiquettes, commentaire, cree_le") : premiere;
   // Table des avis absente (migration non appliquée) ou panne : on ne propose pas un formulaire qui échouerait.
   if (erreurAvis) return { notable: false, message: null, restaurantNom, restaurant: null, livreur: null };
@@ -100,7 +103,13 @@ export async function etatNotationClient(jeton: string, utilisateurId: string, m
     restaurantNom,
     restaurant: versAvisExistant(lignes.find((a) => a.cible === "restaurant"), maintenant),
     livreur: livreur ? { nom: livreur.nom, avis: versAvisExistant(lignes.find((a) => a.cible === "livreur"), maintenant) } : null,
+    questionsDisponibles,
   };
+}
+
+/** Erreur « colonne inconnue » (migration non appliquée) : seul cas où l'avis se réenregistre sans les réponses. Une panne n'en est pas un. */
+function colonneAbsente(erreur: { code?: string } | null): boolean {
+  return erreur?.code === "PGRST204" || erreur?.code === "42703";
 }
 
 export type ResultatEnregistrement = { ok: true } | { ok: false; erreur: string };
@@ -181,7 +190,7 @@ export async function enregistrerAvisClient(args: {
         db.from("avis").update({ note: avis.note, etiquettes: avis.etiquettes, commentaire: avis.commentaire, modifie_le: maintenant.toISOString(), ...(avecExtra ? extra : {}) }).eq("id", e.id);
       let { error } = await maj(true);
       // Colonnes des questions absentes (migration non appliquée) : la note s'enregistre sans elles.
-      if (error && Object.keys(extra).length > 0) ({ error } = await maj(false));
+      if (error && Object.keys(extra).length > 0 && colonneAbsente(error)) ({ error } = await maj(false));
       return error ? "Enregistrement impossible, réessayez." : null;
     }
     const inserer = (avecExtra: boolean) => db.from("avis").insert({
@@ -199,7 +208,7 @@ export async function enregistrerAvisClient(args: {
       ...(avecExtra ? extra : {}),
     });
     let { error } = await inserer(true);
-    if (error && Object.keys(extra).length > 0) ({ error } = await inserer(false));
+    if (error && Object.keys(extra).length > 0 && colonneAbsente(error)) ({ error } = await inserer(false));
 
     return error ? "Enregistrement impossible, réessayez." : null;
   };

@@ -76,6 +76,11 @@ verifier("client sur livreur avec réponse : refusé", !(await accepte("client",
 verifier("portion inconnue : refusée", !(await accepte("client", "restaurant", "peut_etre", null)));
 verifier("prix « je ne sais pas » : refusé", !(await accepte("client", "restaurant", null, "ne_sait_pas")));
 
+const droits = await db.query(
+  "select has_column_privilege('authenticated', 'public.avis', 'portion_conforme', 'select') as portion, has_column_privilege('authenticated', 'public.avis', 'prix_conforme', 'select') as prix, has_column_privilege('anon', 'public.avis', 'portion_conforme', 'select') as anon"
+);
+verifier("réponses lisibles par le serveur seulement (aucun droit pour les comptes connectés ni anonymes)", !droits.rows[0].portion && !droits.rows[0].prix && !droits.rows[0].anon, JSON.stringify(droits.rows[0]));
+
 try {
   await db.exec(fs.readFileSync(path.join(dossierMigrations, "20261205210000_avis_portion_prix.sql"), "utf8"));
   verifier("migration rejouable sans erreur", true);

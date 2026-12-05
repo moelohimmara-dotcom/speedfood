@@ -2,7 +2,9 @@
 --
 -- Deux questions facultatives, posées au client qui note l'ÉTABLISSEMENT : « La portion était-elle conforme ? » (oui, non, je ne sais pas)
 -- et « Avez-vous payé le prix affiché ? » (oui, non). Elles serviront à vérifier les prix du comparateur ; elles ne changent ni la note
--- ni son calcul. Mêmes droits que le reste de l'avis : écritures par le serveur seulement, lectures selon les politiques existantes.
+-- ni son calcul. Écritures par le serveur seulement. LECTURE : serveur seulement. La lecture de `avis` est accordée colonne par colonne
+-- (migration 20261019100000) et ces deux colonnes ne reçoivent AUCUN droit pour les comptes connectés : un établissement ne peut pas
+-- repérer le client qui a répondu « non ». Ouvrir ce droit un jour sera une décision explicite (un test le vérifie).
 
 alter table public.avis
   add column if not exists portion_conforme text check (portion_conforme is null or portion_conforme in ('oui', 'non', 'ne_sait_pas')),

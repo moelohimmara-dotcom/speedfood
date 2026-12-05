@@ -209,7 +209,7 @@ export async function renderSuiviPage(jeton: string, session = false) {
 
       {notation?.notable ? (
         designActif ? (
-          <BlocNotationD jeton={session ? undefined : jeton} restaurantNom={notation.restaurantNom} restaurant={notation.restaurant} livreur={notation.livreur} />
+          <BlocNotationD jeton={session ? undefined : jeton} restaurantNom={notation.restaurantNom} restaurant={notation.restaurant} livreur={notation.livreur} questionsDisponibles={notation.questionsDisponibles === true} />
         ) : (
           <BlocNotation jeton={session ? undefined : jeton} restaurantNom={notation.restaurantNom} restaurant={notation.restaurant} livreur={notation.livreur} />
         )
