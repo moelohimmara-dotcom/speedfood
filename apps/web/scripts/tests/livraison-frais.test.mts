@@ -59,17 +59,18 @@ verifier("réglages par défaut valides", reglagesValides(REGLAGES_PAR_DEFAUT), 
 verifier("libellé payant", libelleFrais({ ok: true, fraisGnf: 11000, distanceKm: 3, gratuite: false }).replace(/\s/g, " "), "Livraison : 11 000 GNF (3,0 km)");
 verifier("libellé offert", libelleFrais({ ok: true, fraisGnf: 0, distanceKm: 3, gratuite: true }), "Livraison offerte (3,0 km)");
 
-// Tarif par zone (lot C1, décision du 05/12/2026) : 10 000 GNF jusqu'à 2 km, 15 000 GNF jusqu'à 4 km, 20 000 GNF jusqu'à 7 km.
+// Tarif par zone (lot C1, décision du 05/12/2026) : 10 000 GNF jusqu'à 2 km, 15 000 GNF jusqu'à 4 km, 20 000 GNF jusqu'à 7 km, 25 000 GNF jusqu'à 10 km.
 const z: ReglagesLivraison = { ...REGLAGES_PAR_DEFAUT, zones: ZONES_PAR_DEFAUT };
 verifier("zone 1 : 1,5 km = 10 000 GNF", calculerFraisLivraison(1.5, 40000, z), { ok: true, fraisGnf: 10000, distanceKm: 1.5, gratuite: false, zone: 1 });
 verifier("zone 1 : 2 km pile reste en zone 1", calculerFraisLivraison(2, 40000, z), { ok: true, fraisGnf: 10000, distanceKm: 2, gratuite: false, zone: 1 });
 verifier("zone 2 : 3 km = 15 000 GNF", calculerFraisLivraison(3, 40000, z), { ok: true, fraisGnf: 15000, distanceKm: 3, gratuite: false, zone: 2 });
 verifier("zone 2 : 2,01 km passe en zone 2", calculerFraisLivraison(2.01, 40000, z), { ok: true, fraisGnf: 15000, distanceKm: 2.01, gratuite: false, zone: 2 });
 verifier("zone 3 : 7 km = 20 000 GNF", calculerFraisLivraison(7, 40000, z), { ok: true, fraisGnf: 20000, distanceKm: 7, gratuite: false, zone: 3 });
-verifier("au-delà de la zone 3 : refusée, rayon 7 km", calculerFraisLivraison(7.5, 40000, z), { ok: false, raison: "hors_rayon", distanceKm: 7.5, rayonMaxKm: 7 });
+verifier("zone 4 : 7,5 km = 25 000 GNF (les 7 à 10 km restent livrés)", calculerFraisLivraison(7.5, 40000, z), { ok: true, fraisGnf: 25000, distanceKm: 7.5, gratuite: false, zone: 4 });
+verifier("au-delà de la zone 4 : refusée, rayon 10 km", calculerFraisLivraison(10.5, 40000, z), { ok: false, raison: "hors_rayon", distanceKm: 10.5, rayonMaxKm: 10 });
 verifier("zones : gratuité respectée", calculerFraisLivraison(3, 100000, { ...z, gratuitDesGnf: 100000 }), { ok: true, fraisGnf: 0, distanceKm: 3, gratuite: true, zone: 2 });
 verifier("zones : le minimum ne s'applique pas", calculerFraisLivraison(1, 0, { ...z, minimumGnf: 50000 }).ok && (calculerFraisLivraison(1, 0, { ...z, minimumGnf: 50000 }) as { fraisGnf: number }).fraisGnf, 10000);
-verifier("rayon effectif : dernière zone", rayonEffectifKm(z), 7);
+verifier("rayon effectif : dernière zone", rayonEffectifKm(z), 10);
 verifier("rayon effectif : sans zones, le rayon maximal", rayonEffectifKm(REGLAGES_PAR_DEFAUT), 10);
 verifier("zones null : calcul à la distance inchangé", calculerFraisLivraison(3, 1000, { ...REGLAGES_PAR_DEFAUT, zones: null }), calculerFraisLivraison(3, 1000, REGLAGES_PAR_DEFAUT));
 verifier("zones non croissantes refusées", reglagesValides({ ...z, zones: [{ jusquKm: 4, fraisGnf: 10000 }, { jusquKm: 2, fraisGnf: 15000 }] }), false);

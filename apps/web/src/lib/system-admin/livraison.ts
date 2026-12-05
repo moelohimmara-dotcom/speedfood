@@ -48,7 +48,7 @@ function kilometres(brut: FormDataEntryValue | null): number {
 function zonesDuFormulaire(formData: FormData): { mode: "zones" | "distance"; zones: ZoneTarif[] } | null {
   const mode = formData.get("tarif_mode");
   if (mode !== "zones" && mode !== "distance") return null;
-  const zones = [1, 2, 3].map((i) => ({ jusquKm: kilometres(formData.get(`zone${i}_jusqu_km`)), fraisGnf: entier(formData.get(`zone${i}_gnf`)) }));
+  const zones = [1, 2, 3, 4].map((i) => ({ jusquKm: kilometres(formData.get(`zone${i}_jusqu_km`)), fraisGnf: entier(formData.get(`zone${i}_gnf`)) }));
   return { mode, zones };
 }
 
@@ -67,7 +67,7 @@ export async function modifierReglagesLivraisonAction(_prec: EtatActionLivraison
   };
   const tarif = zonesDuFormulaire(formData);
   if (tarif && (!zonesValides(tarif.zones) || tarif.zones.some((z) => z.fraisGnf > 1_000_000))) {
-    return { erreur: "Zones invalides : des distances croissantes (zone 1 < zone 2 < zone 3, 200 km au plus) et des prix entiers en GNF, 1 000 000 au plus." };
+    return { erreur: "Zones invalides : des distances croissantes (zone 1 < zone 2 < zone 3 < zone 4, 200 km au plus) et des prix entiers en GNF, 1 000 000 au plus." };
   }
   if (tarif) reglages.zones = tarif.mode === "zones" ? tarif.zones : null;
   const vitesse = entier(formData.get("vitesse_moyenne_kmh"));
@@ -124,6 +124,8 @@ export async function modifierReglagesLivraisonAction(_prec: EtatActionLivraison
             zone2_gnf: tarif.zones[1].fraisGnf,
             zone3_jusqu_km: tarif.zones[2].jusquKm,
             zone3_gnf: tarif.zones[2].fraisGnf,
+            zone4_jusqu_km: tarif.zones[3].jusquKm,
+            zone4_gnf: tarif.zones[3].fraisGnf,
           }
         : {}),
       mis_a_jour_le: new Date().toISOString(),

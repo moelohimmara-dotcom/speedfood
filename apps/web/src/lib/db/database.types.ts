@@ -2746,6 +2746,8 @@ export type Database = {
           zone2_jusqu_km: number
           zone3_gnf: number
           zone3_jusqu_km: number
+          zone4_gnf: number
+          zone4_jusqu_km: number
         }
         Insert: {
           arrondi_gnf?: number
@@ -2771,6 +2773,8 @@ export type Database = {
           zone2_jusqu_km?: number
           zone3_gnf?: number
           zone3_jusqu_km?: number
+          zone4_gnf?: number
+          zone4_jusqu_km?: number
         }
         Update: {
           arrondi_gnf?: number
@@ -2796,6 +2800,8 @@ export type Database = {
           zone2_jusqu_km?: number
           zone3_gnf?: number
           zone3_jusqu_km?: number
+          zone4_gnf?: number
+          zone4_jusqu_km?: number
         }
         Relationships: []
       }

@@ -54,7 +54,7 @@ export interface TarifZones {
 export async function lireTarifZones(db: SupabaseClient = clientLivraison()): Promise<TarifZones | null> {
   const { data, error } = await db
     .from("parametres_livraison")
-    .select("tarif_mode, zone1_jusqu_km, zone1_gnf, zone2_jusqu_km, zone2_gnf, zone3_jusqu_km, zone3_gnf")
+    .select("tarif_mode, zone1_jusqu_km, zone1_gnf, zone2_jusqu_km, zone2_gnf, zone3_jusqu_km, zone3_gnf, zone4_jusqu_km, zone4_gnf")
     .eq("id", true)
     .maybeSingle();
   if (error || !data) return null;
@@ -64,6 +64,7 @@ export async function lireTarifZones(db: SupabaseClient = clientLivraison()): Pr
       { jusquKm: Number(data.zone1_jusqu_km), fraisGnf: Number(data.zone1_gnf) },
       { jusquKm: Number(data.zone2_jusqu_km), fraisGnf: Number(data.zone2_gnf) },
       { jusquKm: Number(data.zone3_jusqu_km), fraisGnf: Number(data.zone3_gnf) },
+      { jusquKm: Number(data.zone4_jusqu_km), fraisGnf: Number(data.zone4_gnf) },
     ],
   };
 }

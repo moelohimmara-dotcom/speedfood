@@ -66,7 +66,7 @@ export function FormulaireLivraison({ valeurs }: { valeurs: ReglagesLivraisonAff
               <input type="radio" name="tarif_mode" value="distance" defaultChecked={t.mode === "distance"} />
               À la distance (départ + prix du kilomètre)
             </label>
-            <Aide>Par zone, le minimum, l&apos;arrondi et le rayon maximal ne jouent pas : au-delà de la zone 3, pas de livraison.</Aide>
+            <Aide>Par zone, le minimum, l&apos;arrondi et le rayon maximal ne jouent pas : au-delà de la dernière zone, pas de livraison.</Aide>
           </fieldset>
         )}
         {t &&

@@ -309,10 +309,10 @@ console.log("--- Confirmation des prix");
 // ---------------------------------------------------------------- 5. zones de livraison
 console.log("--- Zones de livraison");
 {
-  const r = await un("select tarif_mode, zone1_jusqu_km, zone1_gnf, zone2_jusqu_km, zone2_gnf, zone3_jusqu_km, zone3_gnf, frais_actifs from parametres_livraison where id");
+  const r = await un("select tarif_mode, zone1_jusqu_km, zone1_gnf, zone2_jusqu_km, zone2_gnf, zone3_jusqu_km, zone3_gnf, zone4_jusqu_km, zone4_gnf, frais_actifs from parametres_livraison where id");
   verifier(
-    "zones : 2 km 10 000, 4 km 15 000, 7 km 20 000 GNF",
-    r.tarif_mode === "zones" && Number(r.zone1_jusqu_km) === 2 && r.zone1_gnf === 10000 && Number(r.zone2_jusqu_km) === 4 && r.zone2_gnf === 15000 && Number(r.zone3_jusqu_km) === 7 && r.zone3_gnf === 20000,
+    "zones : 2 km 10 000, 4 km 15 000, 7 km 20 000, 10 km 25 000 GNF",
+    r.tarif_mode === "zones" && Number(r.zone1_jusqu_km) === 2 && r.zone1_gnf === 10000 && Number(r.zone2_jusqu_km) === 4 && r.zone2_gnf === 15000 && Number(r.zone3_jusqu_km) === 7 && r.zone3_gnf === 20000 && Number(r.zone4_jusqu_km) === 10 && r.zone4_gnf === 25000,
     JSON.stringify(r)
   );
   verifier("zones : le calcul des frais reste éteint (aucun changement pour les clients)", r.frais_actifs === false, JSON.stringify(r));

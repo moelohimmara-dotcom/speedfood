@@ -34,11 +34,12 @@ export interface ZoneTarif {
   fraisGnf: number;
 }
 
-/** Zones des maquettes du 05/12/2026 : 10 000 GNF jusqu'à 2 km, 15 000 GNF jusqu'à 4 km, 20 000 GNF jusqu'à 7 km. */
+/** Zones des maquettes du 05/12/2026 : 10 000 GNF jusqu'à 2 km, 15 000 GNF jusqu'à 4 km, 20 000 GNF jusqu'à 7 km ; 25 000 GNF jusqu'à 10 km (zone 4, ajoutée le 05/12/2026 pour garder livrées les adresses de 7 à 10 km). */
 export const ZONES_PAR_DEFAUT: ZoneTarif[] = [
   { jusquKm: 2, fraisGnf: 10000 },
   { jusquKm: 4, fraisGnf: 15000 },
   { jusquKm: 7, fraisGnf: 20000 },
+  { jusquKm: 10, fraisGnf: 25000 },
 ];
 
 export const REGLAGES_PAR_DEFAUT: ReglagesLivraison = {
