@@ -135,3 +135,21 @@
 .sf-barre-panier a svg { flex: none; }
 @media (min-width: 900px) { .sf-barre-panier { bottom: 16px; max-width: 480px; margin-left: auto; } }
 .ti :is(.sf-ajout, .sf-quantite button, .sf-option input):focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+
+/* Panier (lot L4) */
+.sf-lien-panier { position: relative; }
+.sf-pastille { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--ti-r-pilule); background: var(--ti-action); color: var(--ti-sur-action); font: 700 11px/18px var(--ti-police-texte), sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
+.sf-recap > div { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; }
+.sf-recap > p { padding-bottom: 12px; }
+.sf-plat .sf-quantite { flex: none; }
+
+/* Commande (lot L4) : le formulaire existant garde ses règles ; ses variables de couleur prennent celles du nouveau design. */
+.sf-commande {
+  --rouge: var(--ti-action); --rouge-fonce: var(--ti-action); --gradient-marque: var(--ti-action); --orange: var(--ti-flamme);
+  --creme: var(--ti-page); --surface: var(--ti-surface); --surface-alt: var(--ti-creux); --encre: var(--ti-sur-page);
+  --secondaire: var(--ti-texte-doux); --bordure: var(--ti-bordure); --succes: var(--ti-succes-texte); --danger: var(--ti-action-texte);
+  --shadow-sm: none; --shadow-md: var(--ti-ombre);
+  font-family: var(--ti-police-texte), sans-serif; color: var(--ti-sur-page);
+}
+.sf-commande :is(h1, h2, .commande-titre) { font-family: var(--ti-police-titre), sans-serif; line-height: 1.2; }
+.sf-commande .commande-page { padding: 0; max-width: none; }

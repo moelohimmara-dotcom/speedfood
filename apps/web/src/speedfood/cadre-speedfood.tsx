@@ -5,7 +5,7 @@ import Search from "lucide-react/icons/search";
 import Receipt from "lucide-react/icons/receipt";
 import Heart from "lucide-react/icons/heart";
 import User from "lucide-react/icons/user";
-import ShoppingBag from "lucide-react/icons/shopping-bag";
+import { LienPanier } from "./panier-speedfood";
 import { CadreDesign } from "@/takeit/cadre";
 import { LogoSpeedfood } from "@/takeit/logo-speedfood";
 import "./speedfood.css";
@@ -21,7 +21,7 @@ const RUBRIQUES: { cle: Rubrique; libelle: string; href: string; Icone: typeof H
 ];
 
 // Cadre des écrans client du nouveau design : en-tête (logo, panier, compte), contenu, barre du bas sur téléphone, liens dans l'en-tête sur ordinateur.
-export function CadreSpeedfood({ actif, children }: { actif: Rubrique; children: ReactNode }) {
+export function CadreSpeedfood({ actif, children }: { actif?: Rubrique; children: ReactNode }) {
   const courant = (cle: Rubrique) => (cle === actif ? ("page" as const) : undefined);
   return (
     <CadreDesign>
@@ -32,7 +32,7 @@ export function CadreSpeedfood({ actif, children }: { actif: Rubrique; children:
             <nav className="sf-entete__liens" aria-label="Rubriques">
               {RUBRIQUES.map((r) => <Link key={r.cle} href={r.href} aria-current={courant(r.cle)}>{r.libelle}</Link>)}
             </nav>
-            <Link href="/panier" className="sf-icone-lien" aria-label="Panier"><ShoppingBag size={24} strokeWidth={2} aria-hidden="true" /></Link>
+            <LienPanier />
           </div>
         </header>
         <main className="sf-contenu">{children}</main>
