@@ -50,7 +50,7 @@ verifier("signal : sans format, ou format sans médiane = rien", [signalPrix(o(3
 verifier("format principal : celui qui a une médiane d'abord", formatPrincipal(hm)?.cle, PB);
 
 verifier("nom de comparaison : formats, quantités et petits mots retirés", [nomDeComparaison("Demi-poulet braisé"), nomDeComparaison("Poulet braisé (entier)"), nomDeComparaison("Jus de bissap 50 cl"), nomDeComparaison("Sandwich au poulet")], ["poulet braise", "poulet braise", "jus bissap", "sandwich poulet"]);
-verifier("nom de comparaison : pluriels, « x2 », noms génériques", [nomDeComparaison("Poulets braisés"), nomDeComparaison("Brochettes"), nomDeComparaison("Jus 25 cl x2"), nomDeComparaison("Plat du jour"), nomDeComparaison("Menu"), nomDeComparaison("Riz")], ["poulet braise", "brochette", "jus", "", "", "riz"]);
+verifier("nom de comparaison : pluriels, « x2 », noms génériques", [nomDeComparaison("Poulets braisés"), nomDeComparaison("Brochettes"), nomDeComparaison("Jus 25 cl x2"), nomDeComparaison("Plat du jour"), nomDeComparaison("Menu"), nomDeComparaison("Riz"), nomDeComparaison("Pâtes"), nomDeComparaison("Pâtés"), nomDeComparaison("Brochettes x 2")], ["poulet braise", "brochette", "jus", "", "", "riz", "pates", "pate", "brochette"]);
 
 // Contre-expertise : la recherche « poulet » trouve aussi pizza, sandwich, riz gras (description) ; chacun reste dans son groupe.
 const nomme = (nom: string, prix: number, resto: string) => o(prix, resto, "demi", "kipe", "ratoma", { article: { id: `a${++n}`, nom, prixGnf: prix, format: "demi", formatQuantite: null } });

@@ -76,13 +76,15 @@ export function nomDeComparaison(nom: string): string {
     .replace(/ pour \d+ personnes? /g, " ")
     .replace(/ a partager /g, " ")
     .split(" ")
-    .filter((m) => m && !MOTS_HORS_NOM.has(m) && !/^(x?\d+x?)$/.test(m))
+    .filter((m) => m && !MOTS_HORS_NOM.has(m) && !/^(x?\d+x?|x)$/.test(m))
     // Pluriel ramené au singulier (« Poulets braisés » = « Poulet braisé ») : un « s » final retiré aux mots de plus de 3 lettres.
-    .map((m) => (m.length > 3 && m.endsWith("s") ? m.slice(0, -1) : m))
+    .map((m) => (m.length > 3 && m.endsWith("s") && !PLURIELS_GARDES.has(m) ? m.slice(0, -1) : m))
     .join(" ");
   // Noms génériques (plat du jour, menu, formule…) : d'un établissement à l'autre ce sont des plats différents, jamais comparés.
   return NOMS_GENERIQUES.has(nomNettoye) ? "" : nomNettoye;
 }
+/** Pluriels gardés : « pâtes » (le plat) ne se confond pas avec « pâté » (l'en-cas), les accents étant déjà retirés. */
+const PLURIELS_GARDES = new Set(["pates"]);
 const NOMS_GENERIQUES = new Set(["plat", "plat jour", "menu", "menu jour", "formule", "formule jour", "special", "specialite", "specialite maison", "plat maison", "suggestion", "suggestion chef"]);
 const MOTS_HORS_NOM = new Set(["demi", "entier", "entiere", "familial", "familiale", "portion", "piece", "pieces", "le", "la", "les", "de", "du", "des", "d", "l", "au", "aux", "a", "et"]);
 
