@@ -23,6 +23,9 @@ export type Theme = {
   danger: Paire;        // erreur, fermé, suppression
   desactive: Paire;     // bouton désactivé lisible
   voile: string;        // fond derrière une feuille ou une fenêtre
+  succesTexte: string;  // texte vert « ouvert », « disponible » posé sur page ou surface (variante D)
+  actionTexte: string;  // lien ou action en texte seul, sur page ou surface (variante D)
+  creux: string;        // fond en creux : réglette du comparateur, champ de recherche, zones groupées (variante D)
 };
 
 export const themes: Record<NomTheme, Theme> = {
@@ -41,22 +44,28 @@ export const themes: Record<NomTheme, Theme> = {
     danger: { fond: '#B23F1C', texte: '#FFFFFF' },
     desactive: { fond: '#E6D9B8', texte: '#5A3E26' },
     voile: 'rgba(61, 31, 7, 0.45)',
+    succesTexte: '#136B4B',
+    actionTexte: '#9B1315',
+    creux: '#EFE5CC',
   },
   sombre: {
     page: { fond: '#1A0D04', texte: '#F3E9C4' },
     surface: { fond: '#2A1609', texte: '#F3E9C4' },
     texteDoux: '#CDB58F',
-    bordure: '#4A2C14',
+    bordure: '#4A2C15',
     bordureChamp: '#9C7B58',
     focus: '#E4A518',
     action: { fond: '#DB5716', texte: '#1A0D04' },
-    actionDouce: { fond: '#3F1A0C', texte: '#F6D7B8' },
+    actionDouce: { fond: '#3B200D', texte: '#F5C79A' },
     miseEnAvant: { fond: '#E4A518', texte: '#1A0D04' },
     flamme: { fond: '#DB5716', texte: '#1A0D04' },
     succes: { fond: '#4CC08F', texte: '#06140D' },
     danger: { fond: '#F08A66', texte: '#1C0904' },
     desactive: { fond: '#4A2C14', texte: '#CDB58F' },
     voile: 'rgba(0, 0, 0, 0.6)',
+    succesTexte: '#4CC08F',
+    actionTexte: '#F08A55',
+    creux: '#3B200D',
   },
 };
 
@@ -110,6 +119,9 @@ export function variablesCss(t: Theme): Record<string, string> {
     '--ti-bordure-champ': t.bordureChamp,
     '--ti-focus': t.focus,
     '--ti-voile': t.voile,
+    '--ti-succes-texte': t.succesTexte,
+    '--ti-action-texte': t.actionTexte,
+    '--ti-creux': t.creux,
   };
   for (const cle of ['page', 'surface', 'action', 'actionDouce', 'miseEnAvant', 'flamme', 'succes', 'danger', 'desactive'] as const) {
     const nom = cle.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());

@@ -18,7 +18,7 @@ let appels = [];
 const reponse = (statut) => ({ status: statut, body: null, tag: "R" + statut });
 const sandbox = {
   self: { location: { origin: ORIGINE }, addEventListener: (n, f) => (handlers[n] = f), skipWaiting: async () => {}, clients: { claim: async () => {} }, registration: {} },
-  caches: { open: async () => cache, keys: async () => ["ancien", "speedfood-hors-ligne-v1"], delete: async (n) => { sandbox.supprime = n; return true; } },
+  caches: { open: async () => cache, keys: async () => ["ancien", "speedfood-hors-ligne-v2"], delete: async (n) => { sandbox.supprime = n; return true; } },
   fetch: async (r) => {
     appels.push(r);
     const suivant = scenario.length > 1 ? scenario.shift() : scenario[0];

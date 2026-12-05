@@ -47,3 +47,11 @@ test('Take It consoles : la date se tape au clavier numérique et prend ses barr
   assert.equal(formaterDate('03/12/2026999'), '03/12/2026');
   assert.equal(formaterDate('ab'), '');
 });
+
+test('Variante D : texte vert, action en texte et fond en creux lisibles (4,5:1 sur page, surface et creux)', () => {
+  for (const t of Object.values(themes)) for (const fond of [t.page.fond, t.surface.fond, t.creux]) {
+    assert.ok(contraste(t.succesTexte, fond) >= 4.5, `vert ${contraste(t.succesTexte, fond).toFixed(2)}`);
+    assert.ok(contraste(t.actionTexte, fond) >= 4.5, `action ${contraste(t.actionTexte, fond).toFixed(2)}`);
+    assert.ok(contraste(t.page.texte, fond) >= 4.5, 'écart de prix en brun');
+  }
+});

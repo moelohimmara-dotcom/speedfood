@@ -31,6 +31,10 @@ import { fonctionnaliteActive } from "@/lib/fonctionnalites/lire";
 import { lireDisponibiliteReservation } from "@/lib/reservation/api-serveur";
 import { BlocReservation } from "./BlocReservation";
 import { RetourResultats } from "@/components/recherche/RetourResultats";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
+import { FicheSpeedfood } from "@/speedfood/fiche-speedfood";
+import { categorieDePlats, listeDeCategorie } from "@/lib/site/categories-plats";
+import { lireAccueil } from "@/lib/site/accueil";
 import {
   ancienneteLisible,
   estCommandable,
@@ -269,6 +273,34 @@ export default async function FicheRestaurantPage({
     null
   );
   const menuConfirme = plusRecente ? `Menu confirmé ${ancienneteLisible(plusRecente, maintenant)}` : null;
+
+  // Nouveau design (lot L3) : visiteurs seulement ; l'équipe garde l'ancienne fiche et ses trois vues d'aperçu pour l'instant.
+  if (!apercu && (await nouveauDesignActif())) {
+    // Fermé ou en pause (lot L7) : jusqu'à trois adresses ouvertes de la même catégorie de plats.
+    const cleCategorie = categorieDePlats(categorie);
+    const ouvertsAilleurs = cleCategorie && (etatResto === "ferme" || etatResto === "pause")
+      ? listeDeCategorie((await lireAccueil()).restaurants, cleCategorie, true).liste.filter((r) => r.id !== restaurant.id).slice(0, 3)
+        .map((r) => ({ id: r.id, nom: r.nom, lieu: r.lieu, image: r.photoUrl ?? r.logoUrl }))
+      : [];
+    return (
+      <FicheSpeedfood
+        restaurant={{
+          id: restaurant.id, nom: restaurant.nom, photoUrl: restaurant.photo_url, logoUrl: restaurant.logo_url, categorie, lieu: lieuRestaurant,
+          horaires: restaurant.horaires ?? "", consignes: restaurant.consignes, minimumCommande: restaurant.minimum_commande_gnf ?? 0,
+        }}
+        statut={libelleResto}
+        avertissement={referencieResto ? "Cet établissement ne prend pas de commandes pour le moment." : etatResto === "ferme" ? "Cet établissement est fermé." : etatResto === "pause" ? "Les commandes sont en pause pour le moment." : null}
+        commandable={commandable}
+        menuConfirme={menuConfirme}
+        groupes={groupesMenu.map((g) => ({
+          id: g.id, nom: g.nom,
+          plats: g.plats.map((p) => ({ id: p.id, nom: p.nom, description: p.description, prix: p.prix, prixPromo: p.prix_promo, photoUrl: p.photo_url, epuise: !p.disponible })),
+        }))}
+        options={Object.fromEntries(optionsParPlat)}
+        ouvertsAilleurs={cleCategorie && ouvertsAilleurs.length > 0 ? { cle: cleCategorie, liste: ouvertsAilleurs } : null}
+      />
+    );
+  }
   const moyens = libellesMoyensPaiement(restaurant.moyens_paiement);
   const textePaiement = `Paiement : ${moyens.length > 0 ? `${moyens.join(", ")} (déclaré par le restaurant)` : "à convenir avec le restaurant"}. Speedfood n'encaisse rien.`;
 

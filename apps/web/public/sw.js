@@ -11,7 +11,7 @@
  *   adresse ni montant de client ne transite par les services de push.
  * - Un clic ouvre (ou ramène au premier plan) la liste des commandes.
  */
-const CACHE_HORS_LIGNE = "speedfood-hors-ligne-v1";
+const CACHE_HORS_LIGNE = "speedfood-hors-ligne-v2"; // v2 : page au nouveau design (lot L7)
 // Adresse SANS extension : Cloudflare redirige `/hors-ligne.html` vers `/hors-ligne` (307), et une réponse issue d'une redirection ne peut pas
 // être servie à une navigation.
 const PAGE_HORS_LIGNE = "/hors-ligne";

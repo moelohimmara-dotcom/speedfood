@@ -131,6 +131,12 @@ export function supprimerArticle(cle: string): void {
   publier();
 }
 
+/** Remet un instantané lu plus tôt avec `lirePanier` (« Annuler » juste après un ajout). */
+export function restaurerPanier(instantane: Panier): void {
+  etat = instantane;
+  publier();
+}
+
 export function viderPanier(): void {
   etat = PANIER_VIDE;
   publier();

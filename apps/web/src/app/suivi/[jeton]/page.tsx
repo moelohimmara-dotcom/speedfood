@@ -22,6 +22,7 @@ import { InviteNotation } from "./InviteNotation";
 import { etatRattachement, type EtatRattachement } from "@/lib/notation/rattachement";
 import { BlocTable } from "./BlocTable";
 import { vueTableParJeton } from "@/lib/table/service";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 
 /**
  * Suivi public d'une commande par jeton opaque (TDR.md §5, ADR-005).
@@ -147,11 +148,23 @@ export async function renderSuiviPage(jeton: string, session = false) {
     }
   }
 
+  // Nouveau design (lot L5) : numéro court du jour dans le titre. Lecture à part et tolérante (colonne ajoutée par la migration
+  // 20261205150000) : sans elle, le titre d'avant s'affiche et le suivi reste intact.
+  let numeroCourt: number | null = null;
+  if (await nouveauDesignActif()) {
+    try {
+      const { data } = await clientLivraison().from("orders").select("numero_court").eq("jeton_suivi", jeton).maybeSingle();
+      numeroCourt = (data as { numero_court: number | null } | null)?.numero_court ?? null;
+    } catch {
+      numeroCourt = null;
+    }
+  }
+
   return (
     <main className="suivi-page">
       <LienRetour href="/restaurants">Retour aux restaurants</LienRetour>
 
-      <h1 className="suivi-titre">Suivi de votre commande</h1>
+      <h1 className="suivi-titre">{numeroCourt ? <>Commande n°&nbsp;<span className="sf-numero">{numeroCourt}</span></> : "Suivi de votre commande"}</h1>
       <p className="suivi-reference">
         Référence <strong>{suivi.reference}</strong> · passée le {formaterDate(suivi.creeLe)}
       </p>
