@@ -9,7 +9,7 @@
 --    l'insertion, figée ensuite. La colonne historique `orders.reference` (SF-4KVB9, suivi client, support, paiements) ne change
 --    pas : la nouvelle colonne s'appelle `reference_globale`.
 --
--- Dépend de 20261205150000_numero_court_commande (colonne `numero_court` et déclencheur `trg_orders_numero_court`).
+-- Dépend de 20261205161308_numero_court_commande (colonne `numero_court` et déclencheur `trg_orders_numero_court`).
 -- Les déclencheurs BEFORE INSERT d'une même table s'exécutent par ordre alphabétique de nom : `trg_orders_numero_court`
 -- passe avant `trg_orders_reference_globale`, qui lit donc le numéro court déjà attribué.
 
