@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { validerFormat } from "@/lib/menu/formats-plats";
 import { redirect } from "next/navigation";
 import { creerClientServeur } from "@/lib/db/server";
 import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
@@ -85,6 +86,17 @@ export interface EtatAjoutEnLot {
  * plafond réglé par l'équipe) : le navigateur ne fournit que du texte, jamais des plats déjà « validés ». Au plus 30 plats
  * par envoi, tous dans ce restaurant (celui de la session), dans la section choisie si elle lui appartient.
  */
+/**
+ * Format du plat (lot C4b) : lu seulement si le formulaire l'a proposé (`format_present`, posé quand la colonne existe en base) ;
+ * sinon rien n'est écrit, et un plat n'est jamais modifié par accident.
+ */
+function lireFormatFormulaire(formData: FormData): { ok: true; valeurs: { format?: string | null; format_quantite?: number | null } } | { ok: false; erreur: string } {
+  if (formData.get("format_present") !== "1") return { ok: true, valeurs: {} };
+  const r = validerFormat(formData.get("format"), formData.get("format_quantite"));
+  if (!r.ok) return r;
+  return { ok: true, valeurs: { format: r.format, format_quantite: r.quantite } };
+}
+
 export async function creerPlatsEnLotAction(_etat: EtatAjoutEnLot, formData: FormData): Promise<EtatAjoutEnLot> {
   const { membership } = await obtenirContexteRestaurant("/restaurant/menu");
   const texte = String(formData.get("liste") ?? "");
@@ -159,6 +171,10 @@ export async function creerPlatAction(
   if (!sectionResultat.ok) {
     return { erreur: sectionResultat.erreur };
   }
+  const formatResultat = lireFormatFormulaire(formData);
+  if (!formatResultat.ok) {
+    return { erreur: formatResultat.erreur };
+  }
 
   let photoUrl: string | null = null;
   const fichierPhoto = formData.get("photo");
@@ -178,6 +194,7 @@ export async function creerPlatAction(
     prix_promo: prixPromoResultat.prixPromo,
     photo_url: photoUrl,
     section_id: sectionResultat.sectionId,
+    ...formatResultat.valeurs,
   });
 
   if (error) {
@@ -237,6 +254,11 @@ export async function modifierPlatAction(
     return { erreur: allergenesResultat.erreur };
   }
   const valeursAllergenes = allergenesResultat.valeurs ?? {};
+  const formatResultat = lireFormatFormulaire(formData);
+  if (!formatResultat.ok) {
+    return { erreur: formatResultat.erreur };
+  }
+  const valeursFormat = formatResultat.valeurs;
 
   const fichierPhoto = formData.get("photo");
   const changerPhoto = fichierPhoto instanceof File && fichierPhoto.size > 0;
@@ -267,6 +289,7 @@ export async function modifierPlatAction(
         photo_url: photoUrl,
         section_id: sectionResultat.sectionId,
         ...valeursAllergenes,
+        ...valeursFormat,
       })
       .eq("id", id)
       .eq("restaurant_id", membership.restaurant_id);
@@ -285,6 +308,7 @@ export async function modifierPlatAction(
         prix_promo: prixPromoResultat.prixPromo,
         section_id: sectionResultat.sectionId,
         ...valeursAllergenes,
+        ...valeursFormat,
       })
       .eq("id", id)
       .eq("restaurant_id", membership.restaurant_id);

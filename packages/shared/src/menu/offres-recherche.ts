@@ -48,6 +48,10 @@ export interface ArticleOffre {
   confirmeLe?: string | null;
   photo?: string | null;
   illustratif?: boolean;
+  /** Format déclaré par le restaurant (lot C4b : portion, demi, entier…) ; absent tant que la colonne n'existe pas ou qu'il n'est pas déclaré. */
+  format?: string | null;
+  /** Grammes ou centilitres pour les formats « poids » et « volume ». */
+  formatQuantite?: number | null;
 }
 
 /** Repère de livraison : un quartier (et sa commune). Sert aux libellés « Livre à … » et au filtre volontaire « Livre dans mon quartier ». */

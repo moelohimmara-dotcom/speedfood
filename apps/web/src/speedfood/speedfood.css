@@ -243,7 +243,14 @@
 .sf-offre__resto { font-weight: 700; font-size: 16px; line-height: 22px; }
 .sf-offre__plat { font-size: 14px; line-height: 20px; }
 .sf-offre__meta { font-size: 13px; line-height: 18px; color: var(--ti-texte-doux); }
-.sf-offre__prix { font-size: 16px; white-space: nowrap; }
+.sf-offre__prix { font-size: 16px; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.sf-offre__format { color: var(--ti-texte-doux); }
+/* Signaux de prix (lot C4b) : icône + mots, la couleur ne porte jamais le sens seule. */
+.sf-signal { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ti-texte-doux); }
+.sf-signal[data-signal="bon_prix"] { color: var(--ti-succes-texte); }
+.sf-signal[data-signal="plus_cher"] { color: var(--ti-action-texte); }
+.sf-habituel { margin: 0; font-size: 15px; line-height: 22px; color: var(--ti-texte-doux); }
+.sf-habituel b { color: var(--ti-sur-page); }
 .sf-offre__etiquettes { display: flex; flex-wrap: wrap; gap: 4px; }
 .sf-offre__etiquette { font-size: 12px; line-height: 16px; padding: 2px 8px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); color: var(--ti-sur-page); font-weight: 600; }
 @media (max-width: 420px) { .sf-offre { grid-template-columns: 64px minmax(0, 1fr); } .sf-offre__prix { grid-column: 2; justify-self: end; } }

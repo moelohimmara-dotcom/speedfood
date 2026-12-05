@@ -5,6 +5,7 @@ import { creerPlatAction, type EtatFormulaireMenu } from "@/lib/menu/actions";
 import { Input, Button, Alert } from "@/components/ui";
 import { interpreterDictee, PRIX_RAPIDES } from "@/lib/menu/saisieRapide";
 import { reduireImage } from "@/lib/menu/reduireImage";
+import { ChampsFormat } from "./ChampsFormat";
 
 const etatInitial: EtatFormulaireMenu = {};
 
@@ -59,7 +60,7 @@ function IconeAppareil() {
   );
 }
 
-export function FormulairePlat({ sections = [] }: { sections?: Section[] }) {
+export function FormulairePlat({ sections = [], formatsDisponibles = false }: { sections?: Section[]; formatsDisponibles?: boolean }) {
   const [etat, action, enCours] = useActionState(creerPlatAction, etatInitial);
   const formRef = useRef<HTMLFormElement>(null);
   const photoRef = useRef<HTMLInputElement>(null);
@@ -196,6 +197,7 @@ export function FormulairePlat({ sections = [] }: { sections?: Section[] }) {
         ))}
       </div>
       <p className="aide-champ">Prix promo : facultatif, inférieur ou égal au prix normal. Laissez vide pour ne pas proposer de promo.</p>
+      {formatsDisponibles ? <ChampsFormat formatInitial={null} quantiteInitiale={null} /> : null}
       {sections.length > 0 ? (
         <div className="field">
           <label htmlFor="section_id">Section du menu</label>
