@@ -333,6 +333,14 @@ console.log("--- Blocage des versements après un changement de numéro");
   verifier("le blocage ne se lève pas en réécrivant la date", force.rows[0] && new Date(force.rows[0].versable_des) > new Date(), force.erreur ?? JSON.stringify(force.rows));
   const p1 = await serveur(`update comptes_versement set numero = '+224620000009' where id = '${premier.rows[0]?.id}' returning versable_des`);
   verifier("numéro modifié directement : bloqué 24 h aussi", p1.rows[0] && new Date(p1.rows[0].versable_des).getTime() - Date.now() > 23.9 * 3_600_000, p1.erreur ?? JSON.stringify(p1.rows));
+  await serveur(`update comptes_versement set actif = false where id = '${second.rows[0]?.id}'`);
+  await serveur(`update comptes_versement set versable_des = versable_des where id = '${premier.rows[0]?.id}'`);
+  const reactive = await serveur(`update comptes_versement set actif = true where id = '${premier.rows[0]?.id}' returning versable_des`);
+  verifier("ancien compte réactivé : bloqué 24 h aussi", reactive.rows[0] && new Date(reactive.rows[0].versable_des).getTime() - Date.now() > 23.9 * 3_600_000, reactive.erreur ?? JSON.stringify(reactive.rows));
+  await serveur("update parametres_paiement set blocage_changement_compte_heures = 0 where id");
+  await serveur(`update comptes_versement set actif = false where restaurant_id = '${ID.mk}'`);
+  const zero = await serveur(`insert into comptes_versement (proprietaire_type, restaurant_id, operateur, numero) values ('restaurant', '${ID.mk}', 'orange_money', '+224620000777') returning versable_des`);
+  verifier("délai réglé à 0 h dans la console : versable tout de suite", zero.rows[0] && new Date(zero.rows[0].versable_des) <= new Date(), zero.erreur ?? JSON.stringify(zero.rows));
 }
 
 console.log(`\n${echecs === 0 ? "LOT C1 VÉRIFIÉ" : "ÉCHECS"} : ${reussis} contrôles réussis, ${echecs} en échec.`);

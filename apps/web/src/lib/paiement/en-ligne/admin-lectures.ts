@@ -56,6 +56,8 @@ export interface ReglagesAdmin {
   commissionReductionExcellentPermille: number;
   fraisVersementGnf: number;
   fraisMobileFixeGnf: number;
+  /** Heures d'attente après un changement de numéro de versement ; `null` tant que la migration du lot C1 manque. */
+  blocageChangementCompteHeures: number | null;
   delaiExpirationMinutes: number;
   plafondPaiementGnf: number;
   plafondRemboursementAutoPermille: number;
@@ -98,6 +100,7 @@ export async function lireReglagesAdmin(): Promise<ReglagesAdmin> {
     commissionSpeedfoodPermille: Number(r.commission_speedfood_permille ?? COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT),
     commissionReductionExcellentPermille: Number(r.commission_reduction_excellent_permille ?? 0),
     fraisVersementGnf: Number(r.frais_versement_gnf ?? 0),
+    blocageChangementCompteHeures: r.blocage_changement_compte_heures === undefined || r.blocage_changement_compte_heures === null ? null : Number(r.blocage_changement_compte_heures),
     fraisMobileFixeGnf: Number(r.frais_mobile_fixe_gnf ?? 0),
     delaiExpirationMinutes: Number(r.delai_expiration_minutes ?? 15),
     plafondPaiementGnf: Number(r.plafond_paiement_gnf ?? 500000),

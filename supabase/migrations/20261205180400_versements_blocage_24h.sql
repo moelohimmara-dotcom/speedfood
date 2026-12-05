@@ -4,12 +4,16 @@
 -- et le code applicatif lit `versable_des` à part (sans casser les versements tant que la migration n'est pas appliquée).
 --
 -- Un compte qui REMPLACE un autre compte du même bénéficiaire n'est versable qu'après le délai ; le tout premier compte
--- l'est tout de suite. Défense en base : un versement ne passe pas à « envoyé » ou « confirmé » vers un compte bloqué.
+-- l'est tout de suite. Le contrôle est fait au moment de verser (service de paiement : le versement reste « à verser »,
+-- motif `compte_change_recent`, et la reprise planifiée le verse après le délai). Pas de verrou sur paiement_versements :
+-- il bloquerait aussi l'enregistrement d'un versement déjà fait à la main par l'exploitation, ou la confirmation d'un envoi
+-- déjà parti, et le livre de comptes divergerait de l'état des versements.
 alter table public.parametres_paiement add column if not exists blocage_changement_compte_heures integer not null default 24
   check (blocage_changement_compte_heures between 0 and 720);
 
-alter table public.comptes_versement add column versable_des timestamptz;
+alter table public.comptes_versement add column if not exists versable_des timestamptz;
 update public.comptes_versement set versable_des = cree_le where versable_des is null;
+alter table public.comptes_versement alter column versable_des set default now();
 alter table public.comptes_versement alter column versable_des set not null;
 
 create or replace function public.fn_comptes_versement_versable_des()
@@ -23,7 +27,10 @@ declare
   v_remplace boolean;
 begin
   if tg_op = 'UPDATE' then
-    if new.numero is not distinct from old.numero and new.operateur is not distinct from old.operateur then
+    -- Un compte réactivé ou rattaché à un autre bénéficiaire compte aussi comme un changement.
+    if new.numero is not distinct from old.numero and new.operateur is not distinct from old.operateur
+       and (new.actif is not distinct from old.actif or not new.actif)
+       and new.restaurant_id is not distinct from old.restaurant_id and new.livreur_id is not distinct from old.livreur_id then
       new.versable_des := old.versable_des;
       return new;
     end if;
@@ -48,25 +55,5 @@ $$;
 revoke execute on function public.fn_comptes_versement_versable_des() from public, anon, authenticated;
 
 create trigger trg_comptes_versement_versable_des
-  before insert or update of numero, operateur, versable_des on public.comptes_versement
+  before insert or update of numero, operateur, actif, restaurant_id, livreur_id, versable_des on public.comptes_versement
   for each row execute function public.fn_comptes_versement_versable_des();
-
-create or replace function public.fn_paiement_versements_compte_bloque()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-begin
-  if new.etat in ('envoye', 'confirme') and new.etat is distinct from old.etat and new.compte_versement_id is not null
-     and exists (select 1 from public.comptes_versement c where c.id = new.compte_versement_id and c.versable_des > now()) then
-    raise exception 'Compte de versement modifié récemment : versement bloqué jusqu''à la fin du délai' using errcode = '42501';
-  end if;
-  return new;
-end;
-$$;
-revoke execute on function public.fn_paiement_versements_compte_bloque() from public, anon, authenticated;
-
-create trigger trg_paiement_versements_compte_bloque
-  before update of etat on public.paiement_versements
-  for each row execute function public.fn_paiement_versements_compte_bloque();
