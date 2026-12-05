@@ -6,6 +6,11 @@ import { creerClientPublic } from "@/lib/db/public";
 import { creerClientServeur } from "@/lib/db/server";
 import { lireDisponibiliteReservation } from "@/lib/reservation/api-serveur";
 import { FormulaireReservation } from "./FormulaireReservation";
+import { FormulaireReservationD } from "./FormulaireReservationD";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
+import { Alerte } from "@/takeit/composants";
+import ArrowLeft from "lucide-react/icons/arrow-left";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Réserver une table", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -35,6 +40,32 @@ export default async function ReserverPage({ params }: { params: Promise<{ id: s
   if (!dispo.ok && dispo.genre === "connexion") redirect(suite);
 
   const { data: profil } = await supabase.from("client_profils").select("nom_commande, telephone").eq("utilisateur_id", user.id).maybeSingle();
+
+  if (await nouveauDesignActif()) {
+    return (
+      <div className="sf-section">
+        <div className="sf-titre-page">
+          <Link href={retour} className="sf-icone-lien" aria-label={`Retour à ${restaurant.nom}`}><ArrowLeft size={24} aria-hidden="true" /></Link>
+          <h1 className="ti-t1">Réserver une table</h1>
+        </div>
+        <p className="sf-fiche-sous">{restaurant.nom}</p>
+        {!dispo.ok ? (
+          <Alerte type="info" titre="Réservation indisponible">{dispo.message}</Alerte>
+        ) : !dispo.donnees.accepteReservation ? (
+          <Alerte type="info" titre="Pas de réservation ici pour le moment">Cet établissement n&apos;accepte pas les réservations de table pour le moment.</Alerte>
+        ) : (
+          <FormulaireReservationD
+            restaurantId={id.toLowerCase()}
+            restaurantNom={restaurant.nom}
+            nbPersonnesMax={dispo.donnees.nbPersonnesMax}
+            maintenantIso={new Date().toISOString()}
+            nomInitial={profil?.nom_commande ?? ""}
+            telephoneInitial={profil?.telephone ?? ""}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <main className="reservation-page">

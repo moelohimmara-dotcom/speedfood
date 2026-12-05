@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  NB_JOURS_RESERVABLES, creneauAccepte, creneauIso, creneauxDuJour, formaterCreneau, formaterHeure, formaterJour, joursReservables,
+  NB_JOURS_RESERVABLES, heureCreneauEnMots, jourCourt, jourEnPhrase, momentCreneau, creneauAccepte, creneauIso, creneauxDuJour, formaterCreneau, formaterHeure, formaterJour, joursReservables,
 } from "../../src/lib/reservation/creneaux";
 import { MESSAGE_CRENEAU_HORS_PLAGE, PREMIER_CRENEAU_HEURE, DERNIER_CRENEAU_HEURE, heuresDeLaPlage } from "../../src/lib/contracts/reservation";
 import { recapitulatifReservation, validerFormulaireReservation, type BrutReservation } from "../../src/lib/reservation/formulaire";
@@ -200,6 +200,11 @@ verifier("classement : la liste d'origine n'est pas modifiée", (() => { const l
 for (const f of ["src/lib/reservation/creneaux.ts", "src/lib/reservation/formulaire.ts", "src/lib/reservation/console.ts", "src/lib/reservation/liste.ts"]) {
   verifier(`aucune mention d'espèces : ${f}`, /esp[eè]ces|\bcash\b/i.test(readFileSync(join(racine, f), "utf8")), false);
 }
+
+// Lot C5c : affichage au nouveau design.
+verifier("jour court, en phrase ; illisible = vide ou neutre", [jourCourt("2026-12-05"), jourCourt("2026-12-06"), jourEnPhrase("2026-12-06"), jourCourt("2026-13-40")], ["Sam. 5", "Dim. 6", "Dimanche 6 décembre", ""]);
+verifier("heure en mots ; illisible gardée telle quelle", [heureCreneauEnMots("13:00"), heureCreneauEnMots("09:45"), heureCreneauEnMots("x")], ["13 h 00", "9 h 45", "x"]);
+verifier("moments : midi, après-midi, soir", ["10:00", "14:45", "15:00", "17:45", "18:00", "22:45"].map(momentCreneau), ["Midi", "Midi", "Après-midi", "Après-midi", "Soir", "Soir"]);
 
 if (ko > 0) {
   console.log(`\n${ko} échec(s).`);

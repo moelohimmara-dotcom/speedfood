@@ -287,3 +287,39 @@ div.sf-notif { cursor: default; }
 .sf-notif__moment { font-size: 13px; line-height: 18px; color: var(--ti-texte-doux); }
 .sf-notif__moment b { color: var(--ti-sur-surface); }
 .ti .sf-notif:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+
+/* Réserver une table (lot C5c, compléments écrans 4 et 5) */
+.sf-reserver { display: grid; gap: 20px; }
+.sf-reserver__groupe { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.sf-reserver__groupe legend { padding: 0; margin-bottom: 8px; }
+.sf-reserver__groupe > p.ti-t3 { margin: 0; }
+.sf-reserver__moment { display: grid; gap: 6px; }
+.sf-reserver__moment > p { margin: 0; }
+.sf-choix-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+.sf-puce-radio { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: var(--ti-r-pilule); border: 1px solid var(--ti-bordure); background: var(--ti-page); color: var(--ti-sur-page); font-size: 14px; font-weight: 600; cursor: pointer; flex: none; }
+.sf-puce-radio input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.sf-puce-radio:has(input:checked) { background: var(--ti-succes-texte); border-color: var(--ti-succes-texte); color: var(--ti-surface); }
+.sf-puce-radio:has(input:focus-visible) { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+/* Repli sans :has() ou en contraste forcé : le choix coché reste lisible (souligné, bordure épaisse). */
+.sf-puce-radio input:checked + span, .sf-puce-radio input:checked ~ span[aria-hidden] { text-decoration: underline; text-underline-offset: 3px; }
+@media (forced-colors: active) { .sf-puce-radio:has(input:checked) { border-width: 3px; } }
+.sf-choix-puces { padding-top: 4px; }
+.sf-compteur { display: inline-flex; align-items: center; gap: 12px; }
+.sf-compteur__bouton { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--ti-r-pilule); border: 1px solid var(--ti-bordure-champ); background: var(--ti-surface); color: var(--ti-sur-surface); cursor: pointer; }
+.sf-compteur__bouton[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.ti .sf-compteur__bouton:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+.sf-compteur__valeur { min-width: 112px; text-align: center; font-weight: 700; font-size: 16px; }
+.sf-erreur { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ti-danger); }
+.sf-reserver__coordonnees { border: 1px solid var(--ti-bordure); border-radius: var(--ti-r-l); padding: 0 16px; background: var(--ti-surface); }
+.sf-reserver__coordonnees summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.sf-reserver__coordonnees[open] { padding-bottom: 16px; }
+.sf-reserver__coordonnees[open] .ti-champ + .ti-champ { margin-top: 12px; }
+.sf-reserver__recap { display: grid; gap: 4px; padding: 16px; border-radius: var(--ti-r-l); background: var(--ti-creux); }
+.sf-reserver__recap p { margin: 0; }
+.sf-reserver__quand { font-weight: 700; font-size: 16px; }
+.sf-faits--reservation dt { font-weight: 600; color: var(--ti-texte-doux); font-size: 14px; }
+.sf-faits--reservation dd { margin: 2px 0 0; color: var(--ti-sur-surface); font-weight: 600; }
+.sf-faits--reservation dd[data-ton="succes"] { color: var(--ti-succes-texte); }
+.sf-faits--reservation dd[data-ton="danger"] { color: var(--ti-action-texte); }
+.sf-reserver-lien { display: grid; gap: 6px; }
+.sf-reserver-lien p { margin: 0; }

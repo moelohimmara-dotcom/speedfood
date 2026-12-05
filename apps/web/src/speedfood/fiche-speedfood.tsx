@@ -31,13 +31,15 @@ export interface FicheSpeedfoodProps {
   options: Record<string, OptionPanier[]>;
   /** Fermé ou en pause : adresses ouvertes de la même catégorie de plats (trois au plus), ou `null`. */
   ouvertsAilleurs: { cle: CleCategoriePlats; liste: { id: string; nom: string; lieu: string; image: string | null }[] } | null;
+  /** L'établissement accepte les réservations de table (confirmé par l'API) : lien « Réserver une table » (lot C5c). */
+  reservable?: boolean;
 }
 
 /**
  * Fiche d'un établissement (lot L3, écran 7 de la maquette D). Même adresse que l'ancienne fiche (liens partagés et QR codes).
  * Viendront ensuite : favoris, partage, avis, réservation, livraison déclarée, itinéraire et les vues d'aperçu de l'équipe.
  */
-export function FicheSpeedfood({ restaurant, statut, avertissement, commandable, menuConfirme, groupes, options, ouvertsAilleurs }: FicheSpeedfoodProps) {
+export function FicheSpeedfood({ restaurant, statut, avertissement, commandable, menuConfirme, groupes, options, ouvertsAilleurs, reservable = false }: FicheSpeedfoodProps) {
   const image = restaurant.photoUrl ?? restaurant.logoUrl;
   const avecTitres = groupes.length > 1;
   return (
@@ -58,6 +60,12 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
           {restaurant.minimumCommande > 0 && <div><dt><Wallet size={18} aria-hidden="true" />Minimum de commande</dt><dd>{formaterPrixGnf(restaurant.minimumCommande)} (plats, hors livraison)</dd></div>}
         </dl>
         {avertissement && <Alerte type="info" titre={avertissement}>Vous pouvez consulter le menu{ouvertsAilleurs ? " ou choisir une adresse ouverte" : ""}.</Alerte>}
+        {reservable && (
+          <div className="sf-reserver-lien">
+            <Link href={`/restaurants/${restaurant.id}/reserver`} className="ti-btn ti-btn--secondaire ti-btn--large">Réserver une table</Link>
+            <p className="ti-petit ti-doux">L&apos;établissement doit confirmer votre demande. Aucun paiement.</p>
+          </div>
+        )}
       </section>
 
       {ouvertsAilleurs && (
