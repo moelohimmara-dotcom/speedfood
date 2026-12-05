@@ -7,8 +7,10 @@ import {
   prenomAffiche,
   raisonNotationImpossible,
   validerAvis,
+  validerQuestionsRepas,
   type AvisSaisi,
   type AvisValide,
+  type QuestionsRepas,
 } from "./regles";
 
 /**
@@ -21,6 +23,8 @@ export interface AvisExistant {
   etiquettes: string[];
   commentaire: string | null;
   modifiable: boolean;
+  /** Réponses aux questions sur le repas (lot C5d) ; absentes avant la migration 20261205210000 ou sans réponse. */
+  questions?: QuestionsRepas;
 }
 
 export interface EtatNotationClient {
@@ -65,9 +69,15 @@ async function livreurDeLaCommande(orderId: string): Promise<{ id: string; nom: 
   return { id: l.livreur_id, nom: l.livreurs?.nom ?? "Votre livreur" };
 }
 
-function versAvisExistant(ligne: { note: number; etiquettes: string[]; commentaire: string | null; cree_le: string } | undefined, maintenant: Date): AvisExistant | null {
+type LigneAvis = { note: number; etiquettes: string[]; commentaire: string | null; cree_le: string; portion_conforme?: string | null; prix_conforme?: string | null };
+
+function versAvisExistant(ligne: LigneAvis | undefined, maintenant: Date): AvisExistant | null {
   if (!ligne) return null;
-  return { note: ligne.note, etiquettes: ligne.etiquettes ?? [], commentaire: ligne.commentaire, modifiable: noteModifiable(ligne.cree_le, maintenant) };
+  const q = validerQuestionsRepas({ portion: ligne.portion_conforme ?? null, prix: ligne.prix_conforme ?? null });
+  return {
+    note: ligne.note, etiquettes: ligne.etiquettes ?? [], commentaire: ligne.commentaire, modifiable: noteModifiable(ligne.cree_le, maintenant),
+    ...(q.ok ? { questions: q.questions } : {}),
+  };
 }
 
 export async function etatNotationClient(jeton: string, utilisateurId: string, maintenant = new Date()): Promise<EtatNotationClient | null> {
@@ -77,13 +87,13 @@ export async function etatNotationClient(jeton: string, utilisateurId: string, m
   const raison = raisonNotationImpossible({ statut: commande.statut, estTest: commande.est_test, clotureLe: commande.mis_a_jour_le, saisiePersonnel: commande.saisie_par !== null }, maintenant);
   if (raison) return { notable: false, message: messageRefus(raison), restaurantNom, restaurant: null, livreur: null };
 
-  const [{ data: avis, error: erreurAvis }, livreur] = await Promise.all([
-    clientLivraison().from("avis").select("cible, note, etiquettes, commentaire, cree_le").eq("order_id", commande.id).eq("auteur", "client"),
-    livreurDeLaCommande(commande.id),
-  ]);
+  // Lecture TOLÉRANTE des questions sur le repas : sans la migration 20261205210000, on relit sans elles.
+  const lireAvis = (colonnes: string) => clientLivraison().from("avis").select(colonnes).eq("order_id", commande.id).eq("auteur", "client");
+  const [premiere, livreur] = await Promise.all([lireAvis("cible, note, etiquettes, commentaire, cree_le, portion_conforme, prix_conforme"), livreurDeLaCommande(commande.id)]);
+  const { data: avis, error: erreurAvis } = premiere.error ? await lireAvis("cible, note, etiquettes, commentaire, cree_le") : premiere;
   // Table des avis absente (migration non appliquée) ou panne : on ne propose pas un formulaire qui échouerait.
   if (erreurAvis) return { notable: false, message: null, restaurantNom, restaurant: null, livreur: null };
-  const lignes = (avis ?? []) as { cible: string; note: number; etiquettes: string[]; commentaire: string | null; cree_le: string }[];
+  const lignes = (avis ?? []) as unknown as (LigneAvis & { cible: string })[];
   return {
     notable: true,
     message: null,
@@ -104,6 +114,8 @@ export async function enregistrerAvisClient(args: {
   utilisateurId: string;
   restaurant: Omit<AvisSaisi, "auteur" | "cible">;
   livreur?: Omit<AvisSaisi, "auteur" | "cible"> | null;
+  /** Questions sur le repas (lot C5d), facultatives. */
+  questions?: unknown;
   maintenant?: Date;
 }): Promise<ResultatEnregistrement> {
   const maintenant = args.maintenant ?? new Date();
@@ -114,6 +126,13 @@ export async function enregistrerAvisClient(args: {
 
   const resto = validerAvis({ ...args.restaurant, auteur: "client", cible: "restaurant" });
   if (!resto.ok) return { ok: false, erreur: resto.erreur };
+  const questions = validerQuestionsRepas(args.questions);
+  if (!questions.ok) return { ok: false, erreur: questions.erreur };
+  // Colonnes écrites seulement s'il y a une réponse : sans la migration, un avis sans réponse s'enregistre comme avant.
+  const champsQuestions: Record<string, string> = {
+    ...(questions.questions.portion ? { portion_conforme: questions.questions.portion } : {}),
+    ...(questions.questions.prix ? { prix_conforme: questions.questions.prix } : {}),
+  };
 
   let livreurId: string | null = null;
   let avisLivreur: AvisValide | null = null;
@@ -147,6 +166,7 @@ export async function enregistrerAvisClient(args: {
   }
 
   const poser = async (cible: "restaurant" | "livreur", avis: AvisValide): Promise<string | null> => {
+    const extra = cible === "restaurant" ? champsQuestions : {};
     const { data: existant } = await db
       .from("avis")
       .select("id, cree_le")
@@ -157,13 +177,14 @@ export async function enregistrerAvisClient(args: {
     const e = existant as { id: string; cree_le: string } | null;
     if (e) {
       if (!noteModifiable(e.cree_le, maintenant)) return "Cette note ne peut plus être modifiée.";
-      const { error } = await db
-        .from("avis")
-        .update({ note: avis.note, etiquettes: avis.etiquettes, commentaire: avis.commentaire, modifie_le: maintenant.toISOString() })
-        .eq("id", e.id);
+      const maj = (avecExtra: boolean) =>
+        db.from("avis").update({ note: avis.note, etiquettes: avis.etiquettes, commentaire: avis.commentaire, modifie_le: maintenant.toISOString(), ...(avecExtra ? extra : {}) }).eq("id", e.id);
+      let { error } = await maj(true);
+      // Colonnes des questions absentes (migration non appliquée) : la note s'enregistre sans elles.
+      if (error && Object.keys(extra).length > 0) ({ error } = await maj(false));
       return error ? "Enregistrement impossible, réessayez." : null;
     }
-    const { error } = await db.from("avis").insert({
+    const inserer = (avecExtra: boolean) => db.from("avis").insert({
       order_id: commande.id,
       cible,
       auteur: "client",
@@ -175,7 +196,11 @@ export async function enregistrerAvisClient(args: {
       commentaire: avis.commentaire,
       prenom_affiche: cible === "restaurant" ? prenom : null,
       est_test: commande.est_test,
+      ...(avecExtra ? extra : {}),
     });
+    let { error } = await inserer(true);
+    if (error && Object.keys(extra).length > 0) ({ error } = await inserer(false));
+
     return error ? "Enregistrement impossible, réessayez." : null;
   };
 

@@ -323,3 +323,15 @@ div.sf-notif { cursor: default; }
 .sf-faits--reservation dd[data-ton="danger"] { color: var(--ti-action-texte); }
 .sf-reserver-lien { display: grid; gap: 6px; }
 .sf-reserver-lien p { margin: 0; }
+
+/* Avis après commande (lot C5d, maquette D écran 39) : étoiles au trait brun, l'or reste aux bonnes affaires */
+.sf-notation { display: grid; gap: 16px; padding: 16px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-sur-surface); }
+.sf-notation h2, .sf-notation p { margin: 0; }
+.sf-question { margin: 0; font-weight: 700; font-size: 15px; line-height: 22px; padding: 0; }
+.sf-etoiles { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; }
+.sf-etoile { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--ti-r-pilule); color: var(--ti-sur-surface); cursor: pointer; }
+.sf-etoile input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.sf-etoile[data-pleine] svg { fill: currentColor; }
+.sf-etoile:has(input:focus-visible) { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+.sf-etoiles__mots { margin-left: 8px; font-size: 14px; font-weight: 600; color: var(--ti-texte-doux); }
+.sf-choix-ligne { display: flex; flex-wrap: wrap; gap: 8px; }

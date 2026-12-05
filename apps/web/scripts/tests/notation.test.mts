@@ -1,4 +1,5 @@
 import {
+  validerQuestionsRepas,
   ETIQUETTES,
   SEUIL_AFFICHAGE,
   combinaisonAutorisee,
@@ -91,6 +92,11 @@ verifier("trois mauvaises de suite", [troisMauvaisesDeSuite([2, 1, 2, 5]), trois
 // --- prénom
 verifier("prénom affiché", [prenomAffiche("Mamadou Diallo"), prenomAffiche("  aïssatou  bah "), prenomAffiche(""), prenomAffiche("1234"), prenomAffiche("x")], ["Mamadou", "Aïssatou", "Client", "Client", "Client"]);
 verifier("prénom jamais trop long", prenomAffiche("A".repeat(60)).length <= 20, true);
+
+// Lot C5d : questions sur le repas.
+verifier("questions : absentes ou vides = sans réponse", [validerQuestionsRepas(undefined), validerQuestionsRepas({ portion: "", prix: null })], [{ ok: true, questions: { portion: null, prix: null } }, { ok: true, questions: { portion: null, prix: null } }]);
+verifier("questions : réponses admises", validerQuestionsRepas({ portion: "ne_sait_pas", prix: "non" }), { ok: true, questions: { portion: "ne_sait_pas", prix: "non" } });
+verifier("questions : valeurs inconnues refusées", [validerQuestionsRepas({ portion: "peut-etre" }).ok, validerQuestionsRepas({ prix: "ne_sait_pas" }).ok, validerQuestionsRepas("oui").ok], [false, false, false]);
 
 if (ko > 0) {
   console.log(`\n${ko} échec(s)`);

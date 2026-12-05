@@ -239,3 +239,26 @@ export function prenomAffiche(nom: string): string {
   const propre = premier.replace(/[^\p{L}'’-]/gu, "").slice(0, 20);
   return propre.length >= 2 ? propre.charAt(0).toUpperCase() + propre.slice(1) : "Client";
 }
+
+// ---------------------------------------------------------------- Questions sur le repas (lot C5d, maquette D écran 39)
+
+export type ReponsePortion = "oui" | "non" | "ne_sait_pas";
+export type ReponsePrix = "oui" | "non";
+export interface QuestionsRepas {
+  portion: ReponsePortion | null;
+  prix: ReponsePrix | null;
+}
+
+/**
+ * Deux questions facultatives posées avec la note de l'établissement : portion conforme (oui, non, je ne sais pas) et prix affiché
+ * payé (oui, non). Absente ou vide = pas de réponse ; toute autre valeur est refusée.
+ */
+export function validerQuestionsRepas(brut: unknown): { ok: true; questions: QuestionsRepas } | { ok: false; erreur: string } {
+  if (brut === undefined || brut === null) return { ok: true, questions: { portion: null, prix: null } };
+  if (typeof brut !== "object") return { ok: false, erreur: "Réponses invalides." };
+  const { portion, prix } = brut as { portion?: unknown; prix?: unknown };
+  const vide = (v: unknown) => v === undefined || v === null || v === "";
+  if (!vide(portion) && portion !== "oui" && portion !== "non" && portion !== "ne_sait_pas") return { ok: false, erreur: "Réponse sur la portion invalide." };
+  if (!vide(prix) && prix !== "oui" && prix !== "non") return { ok: false, erreur: "Réponse sur le prix invalide." };
+  return { ok: true, questions: { portion: vide(portion) ? null : (portion as ReponsePortion), prix: vide(prix) ? null : (prix as ReponsePrix) } };
+}
