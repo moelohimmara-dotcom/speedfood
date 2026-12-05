@@ -29,7 +29,7 @@ export async function notifierClientReservation(reservationId: string, statut: s
       },
       notifier: async (comptes, type) => {
         // Centre de notifications (lot C5b) : la réponse y entre, déjà « remise » (le push web ne parle que des commandes). Meilleur effort :
-        // avant la migration 20261205200000, l'insertion échoue sans rien casser ; une deuxième réponse identique est ignorée (index unique).
+        // avant la migration 20261205200100, l'insertion échoue sans rien casser ; une deuxième réponse identique est ignorée (index unique).
         await (creerClientAdmin() as unknown as SupabaseClient)
           .from("client_notifications")
           .insert(comptes.map((c) => ({ utilisateur_id: c, reservation_id: reservationId, type, lue_le: new Date().toISOString() })))
