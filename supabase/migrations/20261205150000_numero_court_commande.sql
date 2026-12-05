@@ -5,6 +5,8 @@
 -- Le numéro d'appel du comptoir (`numero_appel`, sur place) n'est pas touché.
 
 alter table public.orders add column numero_court integer check (numero_court is null or numero_court > 0);
+-- Les droits de lecture de orders sont donnés colonne par colonne (jeton_suivi est caché) : la console doit pouvoir lire le numéro.
+grant select (numero_court) on public.orders to authenticated;
 
 -- Commandes déjà passées : rang dans la journée de l'établissement, dans l'ordre de création.
 update public.orders o
