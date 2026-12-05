@@ -81,7 +81,7 @@ export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
                 {categories.map((c) => {
                   const Icone = ICONES[c.cle];
                   return (
-                    <Link key={c.cle} href={`/restaurants?groupe=${c.cle}`} className="sf-categorie" aria-label={`${c.libelle}, ${c.nombre} établissement${c.nombre > 1 ? "s" : ""}`}>
+                    <Link key={c.cle} href={`/categorie/${c.cle}`} className="sf-categorie" aria-label={`${c.libelle}, ${c.nombre} établissement${c.nombre > 1 ? "s" : ""}`}>
                       <span><Icone size={24} strokeWidth={2} aria-hidden="true" /></span>
                       {c.court}
                     </Link>

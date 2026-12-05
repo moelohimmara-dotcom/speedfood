@@ -44,3 +44,18 @@ export function categoriesNonVides(restaurants: readonly { categorie: string }[]
   }
   return CATEGORIES_PLATS.filter((c) => nombres.has(c.cle)).map((c) => ({ ...c, nombre: nombres.get(c.cle) ?? 0 }));
 }
+
+export function estCleCategoriePlats(valeur: string | undefined): valeur is CleCategoriePlats {
+  return CATEGORIES_PLATS.some((c) => c.cle === valeur);
+}
+
+/** Établissements d'une catégorie de plats : ouverts d'abord (ordre du catalogue gardé), avec le compte des ouverts et du total. */
+export function listeDeCategorie<R extends { categorie: string; ouvert: boolean; accepteCommandes: boolean }>(
+  restaurants: readonly R[], cle: CleCategoriePlats, seulementOuverts: boolean,
+): { liste: R[]; ouverts: number; total: number } {
+  const dansCategorie = restaurants.filter((r) => categorieDePlats(r.categorie) === cle);
+  const estOuvert = (r: R) => r.ouvert && r.accepteCommandes;
+  const ouverts = dansCategorie.filter(estOuvert);
+  const liste = seulementOuverts ? ouverts : [...ouverts, ...dansCategorie.filter((r) => !estOuvert(r))];
+  return { liste, ouverts: ouverts.length, total: dansCategorie.length };
+}

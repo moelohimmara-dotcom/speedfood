@@ -61,3 +61,23 @@
 .sf-categorie:hover > span:first-child { border-color: var(--ti-bordure-champ); }
 
 .ti :is(.sf-icone-lien, .sf-puce, .sf-proche, .sf-categorie, .sf-lien, .sf-barre-bas a, .sf-entete__liens a):focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+
+/* Liste d'une catégorie (lot L2) */
+.sf-titre-page { display: flex; align-items: center; gap: 4px; margin-left: -10px; }
+.sf-puce[data-actif] { gap: 6px; background: var(--ti-succes-texte); border-color: var(--ti-succes-texte); color: var(--ti-surface); }
+.sf-compte { font-size: 14px; line-height: 20px; color: var(--ti-texte-doux); }
+.sf-compte b { color: var(--ti-sur-page); }
+.sf-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+@media (min-width: 900px) { .sf-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sf-etab { display: flex; gap: 12px; padding: 12px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-sur-surface); text-decoration: none; }
+.sf-etab:hover { box-shadow: var(--ti-ombre); }
+.sf-etab[data-ferme] { background: transparent; }
+.sf-etab[data-ferme] .sf-etab__image { opacity: .6; }
+.sf-etab__image { flex: none; width: 64px; height: 64px; border-radius: 12px; background: var(--ti-creux); display: grid; place-items: center; overflow: hidden; color: var(--ti-flamme); }
+.sf-etab__image img { width: 100%; height: 100%; object-fit: cover; }
+.sf-etab__info { min-width: 0; flex: 1; display: grid; gap: 2px; align-content: center; }
+.sf-etab__nom { font-weight: 700; font-size: 16px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-etab__meta { font-size: 13px; line-height: 18px; color: var(--ti-texte-doux); }
+.sf-etab__prix { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: var(--ti-texte-doux); }
+.sf-etab__prix .ti-prix { font-size: 15px; color: var(--ti-sur-surface); }
+.ti .sf-etab:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
