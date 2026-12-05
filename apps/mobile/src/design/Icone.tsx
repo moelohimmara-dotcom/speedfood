@@ -51,6 +51,10 @@ import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import TrendingUp from 'lucide-react-native/icons/trending-up';
 import TrendingDown from 'lucide-react-native/icons/trending-down';
 import ImagePlus from 'lucide-react-native/icons/image-plus';
+import Sun from 'lucide-react-native/icons/sun';
+import Moon from 'lucide-react-native/icons/moon';
+import Smartphone from 'lucide-react-native/icons/smartphone';
+import Palette from 'lucide-react-native/icons/palette';
 import { useCouleurs } from './theme';
 
 /**
@@ -67,6 +71,7 @@ const icones = {
   livreur: Bike, restaurateur: ChefHat, equipe: Users, restaurant: Store, recu: ReceiptText, aide: CircleHelp,
   verifie: BadgeCheck, bouclier: ShieldCheck, categories: LayoutGrid, ok: CircleCheck, image: ImageIcon,
   menu: Menu, precedent: ChevronLeft, hausse: TrendingUp, baisse: TrendingDown, photo: ImagePlus,
+  soleil: Sun, lune: Moon, telephoneAppareil: Smartphone, palette: Palette,
 } as const satisfies Record<string, ComponentType<PropsLucide>>;
 export type NomIcone = keyof typeof icones;
 /** Sans couleur donnée, l'icône prend l'encre de la palette appliquée (thème à chaud). */
