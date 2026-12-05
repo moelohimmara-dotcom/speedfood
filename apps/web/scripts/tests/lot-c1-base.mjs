@@ -70,6 +70,7 @@ const ID = {
   user_resto: "00000000-0000-4000-8000-00000000aaaa",
   admin: "00000000-0000-4000-8000-00000000dddd",
   support: "00000000-0000-4000-8000-00000000eeee",
+  operations: "00000000-0000-4000-8000-00000000ffff",
 };
 async function en_tant_que(qui, fn) {
   const role = qui === null ? "anon" : "authenticated";
@@ -112,15 +113,22 @@ const CAT = "00000000-0000-4000-8000-0000000000c1";
 const QUA = "00000000-0000-4000-8000-0000000000d1";
 await db.exec(`
   insert into auth.users (id, email) values
-    ('${ID.user_resto}', 'resto@test.invalid'), ('${ID.admin}', 'admin@test.invalid'), ('${ID.support}', 'support@test.invalid');
+    ('${ID.user_resto}', 'resto@test.invalid'), ('${ID.admin}', 'admin@test.invalid'), ('${ID.support}', 'support@test.invalid'), ('${ID.operations}', 'ops@test.invalid');
   insert into menu_categories (id, nom) values ('${CAT}', 'Cat test');
   insert into neighborhoods (id, nom) values ('${QUA}', 'Quartier test');
+  insert into restaurants (id, nom, categorie_id, quartier_id, publie, cree_le, donnees_demo) values
+    ('00000000-0000-4000-8000-0000000000b9', 'Chez Mama Kadiatou (démo)', '${CAT}', '${QUA}', true, '2026-01-01T10:00:00Z', true);
   insert into restaurants (id, nom, categorie_id, quartier_id, publie, cree_le) values
     ('${ID.mk}', 'Chez Mama Kadiatou', '${CAT}', '${QUA}', true, '2026-10-01T10:00:00Z'),
     ('${ID.mk_bis}', 'Maquis Mariam Keita', '${CAT}', '${QUA}', true, '2026-10-02T10:00:00Z'),
     ('${ID.taouyah}', 'Le Taouyah', '${CAT}', '${QUA}', true, '2026-10-03T10:00:00Z');
   insert into restaurant_memberships (restaurant_id, utilisateur_id, role) values ('${ID.mk}', '${ID.user_resto}', 'owner');
-  insert into system_admin_memberships (utilisateur_id, role) values ('${ID.admin}', 'super_admin'), ('${ID.support}', 'support');
+  insert into system_admin_memberships (utilisateur_id, role) values ('${ID.admin}', 'super_admin'), ('${ID.support}', 'support'), ('${ID.operations}', 'operations');
+  alter table restaurants disable trigger trg_restaurants_touch;
+  update restaurants set mis_a_jour_le = '2026-10-01T10:00:00Z' where id = '${ID.mk}';
+  alter table restaurants enable trigger trg_restaurants_touch;
+  -- Une commission déjà réglée dans la console (2 %) et le frais fixe de 1 500 GNF : la décision s'applique quand même.
+  update parametres_paiement set commission_speedfood_permille = 20 where id;
   insert into orders (reference, jeton_suivi, restaurant_id, client_nom, client_telephone, mode, sous_total, cree_le) values
     ('SF-OLD01', 'jeton-old-1', '${ID.mk}', 'Client', '620000001', 'retrait', 1000, '2026-12-04T09:00:00Z'),
     ('SF-OLD02', 'jeton-old-2', '${ID.mk}', 'Client', '620000001', 'retrait', 1000, '2026-12-04T10:00:00Z');
@@ -133,12 +141,17 @@ console.log(`${fichiers.length} migrations rejouées (dont ${lot.length} du lot 
 // ---------------------------------------------------------------- 1. code d'établissement
 console.log("--- Code d'établissement");
 const codeDe = async (id) => (await un("select code_etablissement from restaurants where id = $1", [id])).code_etablissement;
+verifier("rattrapage : les vrais établissements d'abord, la démo antidatée ne prend pas MK", (await codeDe("00000000-0000-4000-8000-0000000000b9")) !== "MK", await codeDe("00000000-0000-4000-8000-0000000000b9"));
+{
+  const m = await un("select mis_a_jour_le from restaurants where id = $1", [ID.mk]);
+  verifier("rattrapage : la date de mise à jour des établissements ne bouge pas", new Date(m.mis_a_jour_le).toISOString() === "2026-10-01T10:00:00.000Z", JSON.stringify(m));
+}
 verifier("rattrapage : Chez Mama Kadiatou = MK (« chez » ignoré)", (await codeDe(ID.mk)) === "MK", await codeDe(ID.mk));
 verifier("rattrapage : Maquis Mariam Keita = MK2 (MK pris, « maquis » ignoré)", (await codeDe(ID.mk_bis)) === "MK2", await codeDe(ID.mk_bis));
 verifier("rattrapage : Le Taouyah = TA (un seul mot)", (await codeDe(ID.taouyah)) === "TA", await codeDe(ID.taouyah));
 {
   const r = await un("select count(*)::int n from codes_etablissement where restaurant_id is not null and retire_le is null");
-  verifier("registre : un code actif par établissement", r.n === 3, JSON.stringify(r));
+  verifier("registre : un code actif par établissement", r.n === 4, JSON.stringify(r));
 }
 const NOUVEAU = "00000000-0000-4000-8000-0000000000a4";
 {
@@ -191,6 +204,25 @@ const NOUVEAU = "00000000-0000-4000-8000-0000000000a4";
   );
 }
 {
+  const r = await ecrire(ID.operations, `update restaurants set code_etablissement = 'OPS' where id = '${ID.mk}'`);
+  verifier("opérations : ne change pas un code (refus du déclencheur)", r.erreur !== null && /ne se modifie pas/.test(r.erreur) && (await codeDe(ID.mk)) === "MK", r.erreur ?? `accepté, ${r.touchees} ligne(s)`);
+}
+{
+  const DEMO = "00000000-0000-4000-8000-0000000000b8";
+  await serveur(`insert into restaurants (id, nom, categorie_id, quartier_id, donnees_demo) values ('${DEMO}', 'Zébu Zen', '${CAT}', '${QUA}', true)`);
+  const code = await codeDe(DEMO);
+  await serveur(`delete from restaurants where id = '${DEMO}'`);
+  const reg = await un("select count(*)::int n from codes_etablissement where code = $1", [code]);
+  const reprise = await serveur(`insert into restaurants (id, nom, categorie_id, quartier_id) values ('00000000-0000-4000-8000-0000000000b7', 'Zébu Zen', '${CAT}', '${QUA}')`);
+  verifier(`démonstration : effacée, elle libère son code (${code})`, reg.n === 0 && reprise.erreur === null && (await codeDe("00000000-0000-4000-8000-0000000000b7")) === code, JSON.stringify({ reg, reprise: reprise.erreur }));
+}
+{
+  const r = await serveur(`insert into restaurants (id, nom, categorie_id, quartier_id, code_etablissement) values ('00000000-0000-4000-8000-0000000000b6', 'Espaces', '${CAT}', '${QUA}', ' qw ')`);
+  verifier("code fourni avec espaces et minuscules : nettoyé (QW)", r.erreur === null && (await codeDe("00000000-0000-4000-8000-0000000000b6")) === "QW", r.erreur ?? "");
+  const oe = await serveur(`insert into restaurants (id, nom, categorie_id, quartier_id) values ('00000000-0000-4000-8000-0000000000b5', 'Œuf Riz', '${CAT}', '${QUA}')`);
+  verifier("Œ translittéré : « Œuf Riz » = OR", oe.erreur === null && (await codeDe("00000000-0000-4000-8000-0000000000b5")) === "OR", oe.erreur ?? (await codeDe("00000000-0000-4000-8000-0000000000b5")));
+}
+{
   const r = await ecrire(null, `select code_etablissement from restaurants where id = '${ID.mk}'`);
   verifier("lecture publique du code (colonne accordée)", r.erreur === null, r.erreur ?? "");
   const reg = await ecrire(ID.user_resto, "select * from codes_etablissement");
@@ -235,8 +267,9 @@ console.log("--- Référence globale");
 // ---------------------------------------------------------------- 3. commission
 console.log("--- Commission");
 {
-  const r = await un("select commission_speedfood_permille from parametres_paiement where id");
-  verifier("commission : 0 d'origine passé à 100 pour mille (10 %)", r.commission_speedfood_permille === 100, JSON.stringify(r));
+  const r = await un("select commission_speedfood_permille, frais_speedfood_commande_gnf from parametres_paiement where id");
+  verifier("commission : 2 % réglés avant passent à 100 pour mille (10 %)", r.commission_speedfood_permille === 100, JSON.stringify(r));
+  verifier("commission : frais fixe de 1 500 GNF retiré (0)", r.frais_speedfood_commande_gnf === 0, JSON.stringify(r));
   const d = await un("select column_default from information_schema.columns where table_name = 'parametres_paiement' and column_name = 'commission_speedfood_permille'");
   verifier("commission : valeur par défaut 100", d.column_default === "100", JSON.stringify(d));
 }
@@ -246,6 +279,8 @@ console.log("--- Confirmation des prix");
 {
   const r = await un("select prix_confirme_le from menu_items where id = '00000000-0000-4000-8000-0000000b0001'");
   verifier("rattrapage : plat existant confirmé à sa dernière modification", new Date(r.prix_confirme_le).toISOString() === "2026-11-20T08:00:00.000Z", JSON.stringify(r));
+  const m = await un("select mis_a_jour_le from menu_items where id = '00000000-0000-4000-8000-0000000b0001'");
+  verifier("rattrapage : la date de mise à jour du plat ne bouge pas", new Date(m.mis_a_jour_le).toISOString() === "2026-11-20T08:00:00.000Z", JSON.stringify(m));
   const p = await un("select prix_fraicheur_jours from parametres_application where id");
   verifier("seuil : 7 jours", p.prix_fraicheur_jours === 7, JSON.stringify(p));
   const borne = await serveur("update parametres_application set prix_fraicheur_jours = 0 where id");

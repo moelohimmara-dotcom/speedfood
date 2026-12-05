@@ -117,6 +117,22 @@ export function FormulaireParametres({ parametres }: { parametres: ParametresAff
             />
             <Aide>Passé ce délai sans reconfirmation par le restaurant, un plat disponible s&apos;affiche « à confirmer ».</Aide>
           </div>
+          {parametres.prixFraicheurJours !== null && (
+            <div className="field">
+              <label htmlFor="prix_fraicheur_jours">Délai de reconfirmation des prix (jours)</label>
+              <input
+                id="prix_fraicheur_jours"
+                name="prix_fraicheur_jours"
+                type="number"
+                min={1}
+                max={90}
+                step={1}
+                required
+                defaultValue={parametres.prixFraicheurJours}
+              />
+              <Aide>Passé ce délai, le prix d&apos;un plat s&apos;affiche « à confirmer » jusqu&apos;à ce que l&apos;établissement ou l&apos;équipe le reconfirme.</Aide>
+            </div>
+          )}
         </Panneau>
       </div>
 

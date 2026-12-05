@@ -51,7 +51,8 @@ declare
   v_code text;
   i int;
 begin
-  v_propre := upper(translate(coalesce(p_nom, ''),
+  v_propre := replace(replace(replace(replace(coalesce(p_nom, ''), 'œ', 'oe'), 'Œ', 'OE'), 'æ', 'ae'), 'Æ', 'AE');
+  v_propre := upper(translate(v_propre,
     'àâäáãåçéèêëíìîïñóòôöõúùûüýÿÀÂÄÁÃÅÇÉÈÊËÍÌÎÏÑÓÒÔÖÕÚÙÛÜÝŸ',
     'aaaaaaceeeeiiiinooooouuuuyyAAAAAACEEEEIIIINOOOOOUUUUYY'));
   v_propre := regexp_replace(v_propre, '[^A-Z0-9]+', ' ', 'g');
@@ -138,7 +139,7 @@ begin
   if new.code_etablissement is null or new.code_etablissement = '' then
     new.code_etablissement := public.fn_proposer_code_etablissement(new.nom);
   end if;
-  new.code_etablissement := upper(new.code_etablissement);
+  new.code_etablissement := upper(btrim(new.code_etablissement));
 
   select c.restaurant_id, true into v_titulaire, v_trouve
   from public.codes_etablissement c where c.code = new.code_etablissement;
@@ -186,6 +187,8 @@ create trigger trg_restaurants_code_etablissement_rattacher
   for each row execute function public.fn_restaurants_code_etablissement_rattacher();
 
 -- Suppression d'un établissement : son code est retiré (la clé étrangère met restaurant_id à null, le code reste réservé).
+-- Exception : un établissement de DÉMONSTRATION (`donnees_demo` ou `demo_lot`) libère son code, sinon chaque chargement
+-- puis effacement de la démonstration (60 établissements) consommerait 60 codes pour toujours.
 create or replace function public.fn_restaurants_code_etablissement_retirer()
 returns trigger
 language plpgsql
@@ -193,8 +196,12 @@ security definer
 set search_path = public
 as $$
 begin
-  update public.codes_etablissement set retire_le = now()
-  where code = old.code_etablissement and retire_le is null;
+  if old.donnees_demo or old.demo_lot is not null then
+    delete from public.codes_etablissement where code = old.code_etablissement and restaurant_id = old.id;
+  else
+    update public.codes_etablissement set retire_le = now()
+    where code = old.code_etablissement and retire_le is null;
+  end if;
   return old;
 end;
 $$;
@@ -204,17 +211,22 @@ create trigger trg_restaurants_code_etablissement_retirer
   before delete on public.restaurants
   for each row execute function public.fn_restaurants_code_etablissement_retirer();
 
--- Établissements existants : un code chacun, dans l'ordre de création (le plus ancien garde le code le plus court).
+-- Établissements existants : un code chacun, les vrais d'abord (la démonstration ne leur prend pas « MK »), puis par ordre
+-- de création (le plus ancien garde le code le plus court). Le déclencheur `trg_restaurants_touch` est suspendu le temps du
+-- rattrapage : sans cela, tous les établissements prendraient `mis_a_jour_le = now()` (dates du plan du site faussées).
+alter table public.restaurants disable trigger trg_restaurants_touch;
 do $$
 declare
   r record;
 begin
-  for r in select id from public.restaurants where code_etablissement is null order by cree_le, id loop
+  for r in select id from public.restaurants where code_etablissement is null
+           order by (donnees_demo or demo_lot is not null), cree_le, id loop
     -- Le déclencheur propose le code depuis le nom et l'inscrit au registre.
     update public.restaurants set code_etablissement = '' where id = r.id;
   end loop;
 end;
 $$;
+alter table public.restaurants enable trigger trg_restaurants_touch;
 alter table public.restaurants alter column code_etablissement set not null;
 create unique index restaurants_code_etablissement_unique on public.restaurants (code_etablissement);
 

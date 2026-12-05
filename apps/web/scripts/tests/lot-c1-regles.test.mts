@@ -3,6 +3,8 @@ import { formaterReferenceGlobale, lireReferenceGlobale } from "@speedfood/share
 import { PRIX_FRAICHEUR_JOURS_DEFAUT, prixAConfirmer } from "@speedfood/shared/menu/prix-confirmation";
 import { COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT, tauxCommissionDepuisPermille } from "@speedfood/shared/paiement/commission";
 import { TAUX_COMMISSION_DEFAUT, calculerCommission } from "../../src/lib/system-admin/finances-regles";
+import { calculerRepartition } from "../../src/lib/paiement/en-ligne/repartition";
+import { FRAIS_SPEEDFOOD_COMMANDE_GNF_DEFAUT } from "@speedfood/shared/paiement/commission";
 
 let ko = 0;
 function verifier(nom: string, obtenu: unknown, attendu: unknown) {
@@ -47,6 +49,14 @@ verifier("commission : valeur en base respectée", tauxCommissionDepuisPermille(
 verifier("commission : 0 en base respecté (choix de la console)", tauxCommissionDepuisPermille(0), 0);
 verifier("commission : ligne absente = repli 10 %", tauxCommissionDepuisPermille(undefined), 0.1);
 verifier("commission : valeur hors bornes = repli 10 %", tauxCommissionDepuisPermille(1500), 0.1);
+
+// Le prélèvement réel du paiement : 10 % du repas et rien d'autre (frais fixe retiré).
+{
+  const r = calculerRepartition({ repasGnf: 30000, fraisLivraisonGnf: 15000, livraisonPar: "restaurant", fraisSpeedfoodGnf: FRAIS_SPEEDFOOD_COMMANDE_GNF_DEFAUT, tauxCommissionPermille: COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT, tauxFraisMobilePermille: 0 });
+  verifier("paiement : frais fixe de repli à 0", FRAIS_SPEEDFOOD_COMMANDE_GNF_DEFAUT, 0);
+  verifier("paiement : 30 000 GNF de repas = 3 000 GNF pour Speedfood (10 %)", r.ok && r.repartition.speedfoodBrutGnf, 3000);
+  verifier("paiement : le restaurant garde 27 000 GNF + la livraison de zone 2", r.ok && r.repartition.restaurantGnf, 42000);
+}
 
 if (ko > 0) {
   console.log(`\n${ko} échec(s)`);

@@ -525,6 +525,35 @@ export type Database = {
         }
         Relationships: []
       }
+      codes_etablissement: {
+        Row: {
+          attribue_le: string
+          code: string
+          restaurant_id: string | null
+          retire_le: string | null
+        }
+        Insert: {
+          attribue_le?: string
+          code: string
+          restaurant_id?: string | null
+          retire_le?: string | null
+        }
+        Update: {
+          attribue_le?: string
+          code?: string
+          restaurant_id?: string | null
+          retire_le?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "codes_etablissement_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       communes: {
         Row: {
           actif: boolean
@@ -2606,11 +2635,11 @@ export type Database = {
           conservation_non_cloturee_jours: number
           delai_validation_heures: number | null
           disponibilite_fraicheur_heures: number
-          prix_fraicheur_jours: number
           id: boolean
           mis_a_jour_le: string
           mis_a_jour_par: string | null
           position_carte_active: boolean
+          prix_fraicheur_jours: number
           prix_plat_max_gnf: number
           promesse_partage: string | null
           promesse_signature: string | null
@@ -2626,11 +2655,11 @@ export type Database = {
           conservation_non_cloturee_jours?: number
           delai_validation_heures?: number | null
           disponibilite_fraicheur_heures?: number
-          prix_fraicheur_jours?: number
           id?: boolean
           mis_a_jour_le?: string
           mis_a_jour_par?: string | null
           position_carte_active?: boolean
+          prix_fraicheur_jours?: number
           prix_plat_max_gnf?: number
           promesse_partage?: string | null
           promesse_signature?: string | null
@@ -2646,11 +2675,11 @@ export type Database = {
           conservation_non_cloturee_jours?: number
           delai_validation_heures?: number | null
           disponibilite_fraicheur_heures?: number
-          prix_fraicheur_jours?: number
           id?: boolean
           mis_a_jour_le?: string
           mis_a_jour_par?: string | null
           position_carte_active?: boolean
+          prix_fraicheur_jours?: number
           prix_plat_max_gnf?: number
           promesse_partage?: string | null
           promesse_signature?: string | null
@@ -2706,7 +2735,14 @@ export type Database = {
           mis_a_jour_par: string | null
           prix_km_gnf: number
           rayon_max_km: number
+          tarif_mode: string
           vitesse_moyenne_kmh: number
+          zone1_gnf: number
+          zone1_jusqu_km: number
+          zone2_gnf: number
+          zone2_jusqu_km: number
+          zone3_gnf: number
+          zone3_jusqu_km: number
         }
         Insert: {
           arrondi_gnf?: number
@@ -2724,7 +2760,14 @@ export type Database = {
           mis_a_jour_par?: string | null
           prix_km_gnf?: number
           rayon_max_km?: number
+          tarif_mode?: string
           vitesse_moyenne_kmh?: number
+          zone1_gnf?: number
+          zone1_jusqu_km?: number
+          zone2_gnf?: number
+          zone2_jusqu_km?: number
+          zone3_gnf?: number
+          zone3_jusqu_km?: number
         }
         Update: {
           arrondi_gnf?: number
@@ -2742,7 +2785,14 @@ export type Database = {
           mis_a_jour_par?: string | null
           prix_km_gnf?: number
           rayon_max_km?: number
+          tarif_mode?: string
           vitesse_moyenne_kmh?: number
+          zone1_gnf?: number
+          zone1_jusqu_km?: number
+          zone2_gnf?: number
+          zone2_jusqu_km?: number
+          zone3_gnf?: number
+          zone3_jusqu_km?: number
         }
         Relationships: []
       }

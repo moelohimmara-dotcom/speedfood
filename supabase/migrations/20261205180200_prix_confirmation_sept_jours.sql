@@ -15,8 +15,12 @@
 
 alter table public.menu_items add column prix_confirme_le timestamptz;
 
--- Plats existants : leur dernière modification est la meilleure date connue (le prix n'a pas changé depuis).
+-- Plats existants : leur dernière modification est la meilleure date connue (le prix n'a pas changé depuis). C'est une borne
+-- généreuse (une modification de la disponibilité compte aussi) ; un plat non touché depuis plus de 7 jours sera de toute façon
+-- « à confirmer ». `trg_menu_items_touch` est suspendu : le rattrapage ne doit pas remettre `mis_a_jour_le` à maintenant.
+alter table public.menu_items disable trigger trg_menu_items_touch;
 update public.menu_items set prix_confirme_le = mis_a_jour_le where prix_confirme_le is null;
+alter table public.menu_items enable trigger trg_menu_items_touch;
 
 alter table public.parametres_application add column prix_fraicheur_jours integer not null default 7
   check (prix_fraicheur_jours between 1 and 90);

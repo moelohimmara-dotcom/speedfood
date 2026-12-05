@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { creerClientAdmin } from "@/lib/db/admin";
-import { tauxCommissionDepuisPermille } from "@/lib/paiement/commission";
+import { FRAIS_SPEEDFOOD_COMMANDE_GNF_DEFAUT, tauxCommissionDepuisPermille } from "@/lib/paiement/commission";
 import { lireTout } from "@/lib/db/lecture-complete";
 import { agregerPaiementsLiberes, type LigneReleve } from "./finances-regles";
 
@@ -79,7 +79,7 @@ export async function lireFinances(debut?: Date, fin?: Date): Promise<{ lignes: 
     rythme: "versements réels (écran Paiements)",
     devise: "GNF",
     // Mêmes replis que le dépôt du paiement (depot-supabase) : jamais une commission « en vigueur » inventée à 0.
-    fraisFixeGnf: Number(reglages.frais_speedfood_commande_gnf ?? 1000),
+    fraisFixeGnf: Number(reglages.frais_speedfood_commande_gnf ?? FRAIS_SPEEDFOOD_COMMANDE_GNF_DEFAUT),
     reductionExcellentPermille: Number(reglages.commission_reduction_excellent_permille ?? 500),
     actif: reglages.paiement_en_ligne_actif === true,
     fournisseur: reglages.fournisseur === "chapchap" ? "chapchap" : "simulation",

@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { creerClientAdmin } from "@/lib/db/admin";
-import { COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT } from "@/lib/paiement/commission";
+import { COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT, FRAIS_SPEEDFOOD_COMMANDE_GNF_DEFAUT } from "@/lib/paiement/commission";
 import { pointDuRestaurant } from "@/lib/livraison/lecture";
 import type { Ecriture } from "./ecritures";
 import type {
@@ -98,7 +98,7 @@ export function creerDepotSupabase(db: SupabaseClient = creerClientAdmin() as un
         demoActif: r.demo_paiement_actif === true,
         fournisseur: r.fournisseur === "chapchap" ? "chapchap" : "simulation",
         tauxMobilePermille: { orange_money: Number(r.frais_mobile_permille_orange ?? 15), mtn_momo: Number(r.frais_mobile_permille_mtn ?? 17) },
-        fraisSpeedfoodCommandeGnf: Number(r.frais_speedfood_commande_gnf ?? 1000),
+        fraisSpeedfoodCommandeGnf: Number(r.frais_speedfood_commande_gnf ?? FRAIS_SPEEDFOOD_COMMANDE_GNF_DEFAUT),
         // Une seule source : la base ; à défaut, le repli partagé (100 pour mille, décision du 05/12/2026).
         commissionSpeedfoodPermille: Number(r.commission_speedfood_permille ?? COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT),
         // 0 tant que la colonne est absente (migration non appliquée) : aucune réduction inventée.

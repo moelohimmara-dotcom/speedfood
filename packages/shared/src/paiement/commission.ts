@@ -7,6 +7,9 @@
  */
 export const COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT = 100;
 
+/** Frais fixe Speedfood par commande : retiré le 05/12/2026 (la commission est seulement les 10 %). Repli seulement. */
+export const FRAIS_SPEEDFOOD_COMMANDE_GNF_DEFAUT = 0;
+
 /** Taux de commission (0,10) à partir d'une valeur en pour-mille ; une valeur absente ou hors bornes donne le repli. */
 export function tauxCommissionDepuisPermille(permille: unknown): number {
   const n = Number(permille);
