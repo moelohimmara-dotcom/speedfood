@@ -111,3 +111,33 @@ export function creneauAccepte(iso: string, maintenant: Date): "ok" | "hors_plag
   if (dernier !== undefined && instant >= Date.parse(`${dernier.valeur}T00:00:00.000Z`) + JOUR) return "trop_loin";
   return "ok";
 }
+
+// ---------------------------------------------------------------- Affichage au nouveau design (lot C5c, compléments écrans 4 et 5)
+
+const JOURS_COURTS = ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."];
+
+/** « Sam. 5 » pour une puce de jour ; vide si le jour est illisible. */
+export function jourCourt(jour: string): string {
+  const valide = lireJourReservation(jour);
+  if (valide === null) return "";
+  const d = new Date(`${valide}T00:00:00.000Z`);
+  return `${JOURS_COURTS[d.getUTCDay()]} ${d.getUTCDate()}`;
+}
+
+/** « Dimanche 6 décembre » (majuscule de début de phrase) ; texte neutre si illisible. */
+export function jourEnPhrase(jour: string): string {
+  const l = formaterJour(jour);
+  return l.charAt(0).toUpperCase() + l.slice(1);
+}
+
+/** « 13 h 00 » pour un créneau « 13:00 » ; la valeur telle quelle si elle est illisible. */
+export function heureCreneauEnMots(heure: string): string {
+  const m = REGEX_HEURE.exec(heure);
+  return m ? `${Number(m[1])} h ${m[2]}` : heure;
+}
+
+/** Moment de la journée d'un créneau « HH:MM », pour ranger les heures : midi avant 15 h, après-midi avant 18 h, soir ensuite. */
+export function momentCreneau(heure: string): "Midi" | "Après-midi" | "Soir" {
+  const h = Number(heure.slice(0, 2));
+  return h < 15 ? "Midi" : h < 18 ? "Après-midi" : "Soir";
+}

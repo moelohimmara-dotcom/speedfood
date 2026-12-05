@@ -298,6 +298,7 @@ export default async function FicheRestaurantPage({
         }))}
         options={Object.fromEntries(optionsParPlat)}
         ouvertsAilleurs={cleCategorie && ouvertsAilleurs.length > 0 ? { cle: cleCategorie, liste: ouvertsAilleurs } : null}
+        reservable={reservationOuverte}
       />
     );
   }
