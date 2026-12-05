@@ -115,6 +115,8 @@ export function prixHabituels(offres: readonly OffrePourPrixHabituel[], zone: Zo
     const base = { cle, nomPlat: nomLePlusFrequent(liste), libelleFormat: libelleFormat(premier.format, premier.formatQuantite) ?? cle };
     const duQuartier = zone.quartierId ? mesure(liste.filter((o) => o.restaurant.quartierId === zone.quartierId)) : null;
     const deLaCommune = zone.communeId ? mesure(liste.filter((o) => o.restaurant.communeId === zone.communeId)) : null;
+    // Aucun prix ni dans le quartier ni dans la commune : rien à dire de ce plat ici (ni résumé, ni signal).
+    if ((duQuartier?.prix.length ?? 0) === 0 && (deLaCommune?.prix.length ?? 0) === 0) continue;
     if (duQuartier && suffisant(duQuartier)) {
       resultat.set(cle, { ...base, medianeGnf: mediane(duQuartier.prix), portee: "quartier", nbPrix: duQuartier.prix.length, nbAdresses: duQuartier.adresses });
     } else if (deLaCommune && suffisant(deLaCommune)) {

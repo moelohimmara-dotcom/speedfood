@@ -50,6 +50,7 @@ verifier("signal : sans format, ou format sans médiane = rien", [signalPrix(o(3
 verifier("format principal : celui qui a une médiane d'abord", formatPrincipal(hm)?.cle, PB);
 
 verifier("nom de comparaison : formats, quantités et petits mots retirés", [nomDeComparaison("Demi-poulet braisé"), nomDeComparaison("Poulet braisé (entier)"), nomDeComparaison("Jus de bissap 50 cl"), nomDeComparaison("Sandwich au poulet")], ["poulet braise", "poulet braise", "jus bissap", "sandwich poulet"]);
+verifier("nom de comparaison : pluriels, « x2 », noms génériques", [nomDeComparaison("Poulets braisés"), nomDeComparaison("Brochettes"), nomDeComparaison("Jus 25 cl x2"), nomDeComparaison("Plat du jour"), nomDeComparaison("Menu"), nomDeComparaison("Riz")], ["poulet braise", "brochette", "jus", "", "", "riz"]);
 
 // Contre-expertise : la recherche « poulet » trouve aussi pizza, sandwich, riz gras (description) ; chacun reste dans son groupe.
 const nomme = (nom: string, prix: number, resto: string) => o(prix, resto, "demi", "kipe", "ratoma", { article: { id: `a${++n}`, nom, prixGnf: prix, format: "demi", formatQuantite: null } });
@@ -57,6 +58,9 @@ const poulet = [...cinqDemi, nomme("Pizza poulet", 90000, "a"), nomme("Pizza pou
 const hp = prixHabituels(poulet, KIPE, R);
 verifier("plats différents jamais mélangés : la médiane du poulet braisé ne bouge pas", [hp.get(PB)?.medianeGnf, hp.get("pizza poulet|demi")?.medianeGnf, hp.size], [55000, null, 4]);
 verifier("pizza sans médiane de son plat : aucun signal", signalPrix(poulet[5], hp, R), null);
+const ailleurs = [...cinqDemi, o(90000, "z", "entier", "kaloum-centre", "kaloum", { article: { id: "loin", nom: "Poulet", prixGnf: 90000, format: "entier", formatQuantite: null } })];
+const hai = prixHabituels(ailleurs, KIPE, R);
+verifier("plat sans aucun prix dans la zone : écarté, le résumé garde la médiane publiée", [hai.has("poulet|entier"), formatPrincipal(hai, "poulet")?.cle], [false, PB]);
 verifier("résumé : le plat dont le nom est la recherche d'abord", formatPrincipal(hp, "Poulet braisé")?.cle, PB);
 
 const doublon = [o(40000, "a"), o(40000, "a"), o(50000, "b"), o(55000, "c"), o(60000, "a")];

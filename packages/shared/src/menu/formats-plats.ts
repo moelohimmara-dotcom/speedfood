@@ -71,14 +71,19 @@ function normaliser(texte: string): string {
  * sont égaux : un « Sandwich au poulet » ne pèse jamais dans le prix habituel du poulet braisé.
  */
 export function nomDeComparaison(nom: string): string {
-  return ` ${normaliser(nom).replace(/[/,.]/g, " ")} `
+  const nomNettoye = ` ${normaliser(nom).replace(/[/,.]/g, " ")} `
     .replace(/ \d+ ?(g|gr|grammes?|kg|cl|l|litres?) /g, " ")
     .replace(/ pour \d+ personnes? /g, " ")
     .replace(/ a partager /g, " ")
     .split(" ")
-    .filter((m) => m && !MOTS_HORS_NOM.has(m) && !/^\d+$/.test(m))
+    .filter((m) => m && !MOTS_HORS_NOM.has(m) && !/^(x?\d+x?)$/.test(m))
+    // Pluriel ramené au singulier (« Poulets braisés » = « Poulet braisé ») : un « s » final retiré aux mots de plus de 3 lettres.
+    .map((m) => (m.length > 3 && m.endsWith("s") ? m.slice(0, -1) : m))
     .join(" ");
+  // Noms génériques (plat du jour, menu, formule…) : d'un établissement à l'autre ce sont des plats différents, jamais comparés.
+  return NOMS_GENERIQUES.has(nomNettoye) ? "" : nomNettoye;
 }
+const NOMS_GENERIQUES = new Set(["plat", "plat jour", "menu", "menu jour", "formule", "formule jour", "special", "specialite", "specialite maison", "plat maison", "suggestion", "suggestion chef"]);
 const MOTS_HORS_NOM = new Set(["demi", "entier", "entiere", "familial", "familiale", "portion", "piece", "pieces", "le", "la", "les", "de", "du", "des", "d", "l", "au", "aux", "a", "et"]);
 
 /** Propose un format d'après le nom (et la description) ; `null` si rien de sûr. Seulement une proposition à confirmer. */
