@@ -63,7 +63,7 @@ Lien « Positionnement prix » dans la colonne de gauche. Le restaurateur voit s
 
 Quand l'interrupteur `design_speedfood` est allumé, `/aide-au-choix` devient un questionnaire (compléments client, écrans 2 et 3) :
 
-1. **Budget** : trois tranches tirées des seuils des gammes de la console (jusqu'au seuil économique, jusqu'à l'intermédiaire, au-delà). Question passable (budget libre = seuil haut de gamme).
+1. **Budget** : trois tranches tirées des seuils des gammes de la console (jusqu'au seuil économique, jusqu'à l'intermédiaire, au-delà sans plafond). Question passable (budget libre : aucun plafond, et la raison ne parle plus de « votre budget »).
 2. **Où vous livrer ?** : quartier retenu, position du téléphone (jamais enregistrée) ou quartier choisi. Seule question non passable.
 3. **Une envie ?** : type de cuisine, ou « Peu importe ».
 4. **Qu'est-ce qui compte le plus ?** : prix, distance ou avis des clients ; ce critère pèse double.
@@ -72,4 +72,6 @@ Classement (`classerQuestionnaire`, testé) : les adresses dans le budget d'abor
 
 Migration `20261205220000_aide_choix_questionnaire.sql` (non appliquée tant que Morgano n'a pas donné son feu vert) : sans elle, les poids par défaut s'appliquent et la console ne les montre pas. Test sur copie jetable : `npm run test:aide-choix-questionnaire`.
 
-Reste à faire : propositions par plat (et non par adresse) avec le délai de livraison, quand les formats et les prix datés seront en base.
+Écart connu avec la maquette : les poids et le nombre de propositions se règlent dans la console, mais pas encore le texte des questions ni les libellés des réponses (écrits dans le code). Le lien partagé (`?b&q&c&k`, jamais la position GPS) se crée depuis l'écran des propositions.
+
+Reste à faire : questions modifiables en console ; propositions par plat (et non par adresse) avec le délai de livraison, quand les formats et les prix datés seront en base.

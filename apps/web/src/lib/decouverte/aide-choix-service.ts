@@ -163,7 +163,7 @@ export interface EntreeAideChoix {
   categorieId?: string;
   rayonKm?: number;
   /** Questionnaire (lot C5e) : classement pondéré par la console, critère prioritaire du client, peu de propositions. */
-  questionnaire?: { priorite: Priorite | null };
+  questionnaire?: { priorite: Priorite | null; budgetLibre?: boolean };
 }
 
 export interface PropositionRestaurant extends Proposition {
@@ -292,7 +292,8 @@ export async function chercherAideChoix(entree: EntreeAideChoix): Promise<Result
 
   const params: ParametresChoix = { budgetGnf: entree.budgetGnf, rayonKm, margeAuDessusPct: reglages.margeAuDessusPct, max: reglages.nbPropositions };
   // Questionnaire : on classe tout le vivier du rayon (borné), puis on n'en garde que quelques-unes, pondérées.
-  const vivier = entree.questionnaire ? proposer(candidats, { ...params, max: 50 }) : null;
+  // Toutes les adresses retenues (sans la sélection tour à tour par gamme), puis le classement pondéré.
+  const vivier = entree.questionnaire ? proposer(candidats, { ...params, max: Number.MAX_SAFE_INTEGER }) : null;
   const classees = vivier
     ? classerQuestionnaire(
         vivier.map((p) => {
@@ -301,7 +302,8 @@ export async function chercherAideChoix(entree: EntreeAideChoix): Promise<Result
         }),
         reglages.poids,
         entree.questionnaire?.priorite ?? null,
-        reglages.nbPropositionsQuestionnaire
+        reglages.nbPropositionsQuestionnaire,
+        entree.questionnaire?.budgetLibre === true
       )
     : null;
   const proposees: Proposition[] = classees ? classees.map((c) => c.proposition) : proposer(candidats, params);

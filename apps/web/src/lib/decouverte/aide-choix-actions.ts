@@ -17,7 +17,7 @@ export interface DemandeAideChoix {
   /** Retenir le quartier choisi sur le compte (compte connecté seulement). */
   retenirQuartier?: boolean;
   /** Questionnaire (lot C5e) : critère prioritaire du client, ou `null` s'il a passé la question. */
-  questionnaire?: { priorite: Priorite | null };
+  questionnaire?: { priorite: Priorite | null; budgetLibre?: boolean };
 }
 
 export type ReponseAideChoix = { ok: true; resultat: ResultatAideChoix } | { ok: false; erreur: string };
@@ -38,7 +38,7 @@ export async function aideAuChoixAction(demande: DemandeAideChoix): Promise<Repo
   if (!positionValide(demande.position)) return { ok: false, erreur: "Indiquez votre position ou choisissez votre quartier." };
   if (demande.categorieId !== undefined && !estUuid(demande.categorieId)) return { ok: false, erreur: "Type de cuisine invalide." };
   if (demande.rayonKm !== undefined && (typeof demande.rayonKm !== "number" || !Number.isFinite(demande.rayonKm))) return { ok: false, erreur: "Rayon invalide." };
-  if (demande.questionnaire !== undefined && (typeof demande.questionnaire !== "object" || demande.questionnaire === null || (demande.questionnaire.priorite !== null && !estPriorite(demande.questionnaire.priorite)))) {
+  if (demande.questionnaire !== undefined && (typeof demande.questionnaire !== "object" || demande.questionnaire === null || (demande.questionnaire.priorite !== null && !estPriorite(demande.questionnaire.priorite)) || (demande.questionnaire.budgetLibre !== undefined && typeof demande.questionnaire.budgetLibre !== "boolean"))) {
     return { ok: false, erreur: "Réponse au questionnaire invalide." };
   }
   try {
@@ -47,7 +47,7 @@ export async function aideAuChoixAction(demande: DemandeAideChoix): Promise<Repo
     return { ok: false, erreur: erreur instanceof ErreurMetier ? erreur.message : "Réessayez dans un instant." };
   }
   try {
-    const resultat = await chercherAideChoix({ budgetGnf: demande.budgetGnf, position: demande.position, categorieId: demande.categorieId, rayonKm: demande.rayonKm, questionnaire: demande.questionnaire ? { priorite: demande.questionnaire.priorite } : undefined });
+    const resultat = await chercherAideChoix({ budgetGnf: demande.budgetGnf, position: demande.position, categorieId: demande.categorieId, rayonKm: demande.rayonKm, questionnaire: demande.questionnaire ? { priorite: demande.questionnaire.priorite, budgetLibre: demande.questionnaire.budgetLibre === true } : undefined });
     if (resultat.erreur) return { ok: false, erreur: "Impossible de lire les restaurants pour le moment. Réessayez dans un instant." };
 
     if (demande.retenirQuartier && demande.position.type === "quartier") {

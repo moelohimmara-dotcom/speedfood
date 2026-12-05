@@ -375,3 +375,4 @@ div.sf-notif { cursor: default; }
 .sf-reco__raison { font-size: 14px; line-height: 20px; }
 .sf-reco-vide { display: grid; gap: 8px; padding: 16px; border-radius: var(--ti-r-l); background: var(--ti-creux); }
 .sf-reco-vide p { margin: 0; }
+.sf-questionnaire__gps { display: grid; gap: 8px; justify-items: start; }

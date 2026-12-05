@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { aideAuChoixAction } from "@/lib/decouverte/aide-choix-actions";
 import type { ResultatAideChoix } from "@/lib/decouverte/aide-choix-service";
 import { zoneLaPlusProche } from "@/lib/decouverte/zone-proche";
-import { messageAucuneProposition, momentRepas, type Priorite, type SeuilsGamme, tranchesBudget, type TrancheBudget } from "@/lib/decouverte/aide-choix";
+import { BUDGET_MAX_GNF, messageAucuneProposition, momentRepas, type Priorite, type SeuilsGamme, tranchesBudget, type TrancheBudget } from "@/lib/decouverte/aide-choix";
 import { Alerte } from "@/takeit/composants";
 import type { OptionZone } from "./AideAuChoix";
 
@@ -72,7 +72,9 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
   const premierRendu = useRef(true);
   const lancee = useRef(false);
 
-  const budgetGnf = tranche === null ? tranches[tranches.length - 1].budgetGnf : (initial.budget !== null && tranche === trancheInitiale ? initial.budget : tranches.find((t) => t.cle === tranche)!.budgetGnf);
+  // Le montant exact d'un lien partagé vaut tant que le client garde la tranche qui le contient ; budget passé : aucun plafond.
+  const montantDuLien = initial.budget !== null && tranche === trancheInitiale ? initial.budget : null;
+  const budgetGnf = tranche === null ? BUDGET_MAX_GNF : (montantDuLien ?? tranches.find((t) => t.cle === tranche)!.budgetGnf);
 
   // À chaque écran, le titre prend le focus : le lecteur d'écran annonce la nouvelle question (pas au premier affichage de la page).
   useEffect(() => {
@@ -110,7 +112,7 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
     );
   }
 
-  function chercher(rayonKm?: number) {
+  function chercher({ rayonKm, prioriteChoisie = priorite }: { rayonKm?: number; prioriteChoisie?: Priorite | null } = {}) {
     const lieu = lieuChoisi();
     if (!lieu) {
       setEtape(1);
@@ -125,7 +127,7 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
         categorieId: cuisineId ?? undefined,
         rayonKm,
         retenirQuartier: retenir && lieu.type === "quartier" && modeLieu === "quartier",
-        questionnaire: { priorite },
+        questionnaire: { priorite: prioriteChoisie, budgetLibre: tranche === null },
       });
       if (r.ok) setResultat(r.resultat);
       else {
@@ -146,7 +148,12 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
 
   function suivante() {
     if (etape === 0 && tranche === null) return setErreurEtape("Choisissez un budget, ou passez la question.");
-    if (etape === 1 && !lieuChoisi()) return setErreurEtape(modeLieu === "gps" ? "Votre position n'est pas encore trouvée : patientez ou choisissez votre quartier." : "Choisissez où vous livrer.");
+    if (etape === 1 && !lieuChoisi()) {
+      if (modeLieu === "gps" && etatGps === "refuse") return setErreurEtape("Votre position n'a pas pu être obtenue : réessayez ou choisissez votre quartier.");
+      if (modeLieu === "gps" && etatGps === "recherche") return setErreurEtape("Votre position est en cours de recherche : patientez un instant ou choisissez votre quartier.");
+      if (modeLieu === "gps") return setErreurEtape("Appuyez sur « Trouver ma position », ou choisissez votre quartier.");
+      return setErreurEtape("Choisissez où vous livrer.");
+    }
     setErreurEtape(null);
     if (etape === 3) chercher();
     else if (typeof etape === "number") setEtape((etape + 1) as Etape);
@@ -158,7 +165,7 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
     if (etape === 2) setCuisineId(null);
     if (etape === 3) {
       setPriorite(null);
-      chercher();
+      chercher({ prioriteChoisie: null });
       return;
     }
     if (typeof etape === "number") setEtape((etape + 1) as Etape);
@@ -180,15 +187,27 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
         resultat={resultat}
         recap={recapitulatif()}
         onRefaire={refaire}
-        onElargir={(km) => chercher(km)}
+        onElargir={(km) => chercher({ rayonKm: km })}
+        lienPartage={lienPartage()}
       />
     );
+  }
+
+  /** Lien partageable : budget, quartier ou commune, cuisine ; jamais la position GPS. */
+  function lienPartage(): string | null {
+    const lieu = lieuChoisi();
+    if (!lieu || lieu.type === "gps" || typeof window === "undefined") return null;
+    const u = new URL("/aide-au-choix", window.location.origin);
+    u.searchParams.set("b", String(budgetGnf));
+    u.searchParams.set(lieu.type === "quartier" ? "q" : "c", lieu.id);
+    if (cuisineId) u.searchParams.set("k", cuisineId);
+    return u.toString();
   }
 
   function recapitulatif(): string {
     const morceaux: string[] = [];
     const t = tranches.find((x) => x.cle === tranche);
-    morceaux.push(t ? `Budget ${t.libelle.charAt(0).toLowerCase()}${t.libelle.slice(1)}` : "Budget libre");
+    morceaux.push(montantDuLien !== null ? `Budget ${gnf(montantDuLien)}` : t ? `Budget ${t.libelle.charAt(0).toLowerCase()}${t.libelle.slice(1)}` : "Budget libre");
     const cuisine = cuisines.find((c) => c.id === cuisineId)?.libelle;
     if (cuisine) morceaux.push(cuisine.toLowerCase());
     const lieu = lieuChoisi();
@@ -252,23 +271,28 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
                 <CaseReponse
                   nom="lieu"
                   coche={modeLieu === "gps"}
-                  onChoisir={() => {
-                    setModeLieu("gps");
-                    if (etatGps !== "ok" && etatGps !== "recherche") localiser();
-                  }}
+                  onChoisir={() => setModeLieu("gps")}
                   libelle="Ma position"
                   aide={etatGps === "recherche" ? "Recherche de votre position…" : etatGps === "ok" ? (lieuGps ? `Trouvée, près de ${lieuGps}` : "Position trouvée") : "Utilise la position de votre téléphone"}
                 />
                 {quartiers.length > 0 ? (
                   <CaseReponse nom="lieu" coche={modeLieu === "quartier"} onChoisir={() => setModeLieu("quartier")} libelle="Choisir un quartier" aide="Dans la liste des quartiers" />
-                ) : communes.length > 0 ? (
+                ) : null}
+                {communes.length > 0 && (quartiers.length === 0 || modeLieu === "commune" || initial.communeId) ? (
                   <CaseReponse nom="lieu" coche={modeLieu === "commune"} onChoisir={() => setModeLieu("commune")} libelle="Choisir une commune" aide="Dans la liste des communes" />
                 ) : null}
               </div>
-              {modeLieu === "gps" && etatGps === "refuse" ? (
-                <p className="sf-erreur" role="alert">
-                  La position n&apos;a pas pu être obtenue. Choisissez votre quartier.
-                </p>
+              {modeLieu === "gps" && etatGps !== "ok" ? (
+                <div className="sf-questionnaire__gps">
+                  {etatGps === "refuse" ? (
+                    <p className="sf-erreur" role="alert">
+                      La position n&apos;a pas pu être obtenue. Réessayez ou choisissez votre quartier.
+                    </p>
+                  ) : null}
+                  <button type="button" className="ti-btn ti-btn--secondaire" onClick={localiser} aria-busy={etatGps === "recherche"} disabled={etatGps === "recherche"}>
+                    {etatGps === "refuse" ? "Réessayer" : "Trouver ma position"}
+                  </button>
+                </div>
               ) : null}
               {modeLieu === "gps" && etatGps === "recherche" ? <p className="ti-petit ti-doux" role="status">Recherche de votre position…</p> : null}
               {modeLieu === "quartier" ? (
@@ -390,6 +414,7 @@ function ResultatsQuestionnaire({
   recap,
   onRefaire,
   onElargir,
+  lienPartage,
 }: {
   titreRef: React.RefObject<HTMLHeadingElement | null>;
   enCours: boolean;
@@ -398,7 +423,9 @@ function ResultatsQuestionnaire({
   recap: string;
   onRefaire: () => void;
   onElargir: (km: number) => void;
+  lienPartage: string | null;
 }) {
+  const [copie, setCopie] = useState(false);
   const refaire = (
     <button type="button" className="ti-btn ti-btn--secondaire" onClick={onRefaire}>
       Refaire le questionnaire
@@ -490,6 +517,29 @@ function ResultatsQuestionnaire({
           })}
         </ol>
       )}
+      {lienPartage && resultat.propositions.length > 0 ? (
+        <div className="sf-questionnaire__actions">
+          <a className="ti-btn ti-btn--secondaire" href={`https://wa.me/?text=${encodeURIComponent(`Des adresses pour manger : ${lienPartage}`)}`} target="_blank" rel="noopener noreferrer">
+            Partager sur WhatsApp
+          </a>
+          <button
+            type="button"
+            className="sf-lien-bouton"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(lienPartage);
+                setCopie(true);
+                window.setTimeout(() => setCopie(false), 3000);
+              } catch {
+                window.prompt("Copiez ce lien :", lienPartage);
+              }
+            }}
+          >
+            {copie ? "Lien copié" : "Copier le lien de ces propositions"}
+          </button>
+          <span className="ti-masque" role="status">{copie ? "Lien copié" : ""}</span>
+        </div>
+      ) : null}
       {refaire}
     </section>
   );

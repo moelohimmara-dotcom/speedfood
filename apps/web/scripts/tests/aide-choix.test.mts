@@ -95,9 +95,9 @@ verifier("déterministe", JSON.stringify(proposer(beaucoup, P)) === JSON.stringi
 verifier(
   "tranches de budget : tirées des seuils de la console, jamais figées",
   tranchesBudget({ economiqueJusqua: 20_000, intermediaireJusqua: 40_000, hautDeGammeJusqua: 80_000 }).map((t) => [t.cle, t.libelle.replace(/\u202f|\u00a0/g, " "), t.budgetGnf]),
-  [["petit", "Jusqu'à 20 000 GNF", 20_000], ["moyen", "De 20 000 GNF à 40 000 GNF", 40_000], ["large", "Plus de 40 000 GNF", 80_000]]
+  [["petit", "Jusqu'à 20 000 GNF", 20_000], ["moyen", "De 20 000 GNF à 40 000 GNF", 40_000], ["large", "Plus de 40 000 GNF", 1_000_000]]
 );
-verifier("tranches : suivent un changement de seuil", tranchesBudget(SEUILS_PAR_DEFAUT).map((t) => t.budgetGnf), [25_000, 50_000, 100_000]);
+verifier("tranches : suivent un changement de seuil", tranchesBudget(SEUILS_PAR_DEFAUT).map((t) => t.budgetGnf), [25_000, 50_000, 1_000_000]);
 verifier(
   "moment du repas à l'heure de Conakry (UTC)",
   ["2026-12-05T07:00:00Z", "2026-12-05T12:20:00Z", "2026-12-05T16:00:00Z", "2026-12-05T20:00:00Z", "2026-12-05T02:00:00Z"].map((d) => momentRepas(new Date(d))),
@@ -123,6 +123,8 @@ verifier("questionnaire : titres en clair", [cl[0].titre, cl.find((c) => c.propo
 verifier("questionnaire : raison faite de faits", cl[0].raison.replace(/\u202f|\u00a0/g, " "), "2 plats dans votre budget, à moins d'1 km, noté 4,6 sur 5.");
 verifier("questionnaire : raison sans distance ni note", classerQuestionnaire([prop("z", 20_000, null, null)], POIDS_PAR_DEFAUT, null, 1)[0].raison, "2 plats dans votre budget, dans votre zone.");
 verifier("questionnaire : déterministe", JSON.stringify(classerQuestionnaire(pool, POIDS_PAR_DEFAUT, null, 3)) === JSON.stringify(classerQuestionnaire([...pool].reverse(), POIDS_PAR_DEFAUT, null, 3)), true);
+verifier("questionnaire : budget passé -> la raison ne parle pas de « votre budget »", classerQuestionnaire([prop("z", 20_000, null, null)], POIDS_PAR_DEFAUT, null, 1, true)[0].raison.replace(/\u202f|\u00a0/g, " "), "Plats dès 18 000 GNF, dans votre zone.");
+verifier("questionnaire : « mieux noté » seulement si les deux ont une note", classerQuestionnaire([prop("a", 20_000, 1, null), prop("b", 30_000, 3, 4.8)], { prix: 1, distance: 0, note: 0 }, null, 2)[1].titre, "Autre choix, un peu plus cher, un peu plus loin");
 const diag = { restaurantsPublies: 3, ouvertsAuxCommandes: 3, dansLaZone: 2, avecPrix: 2, cuisineFiltree: false };
 verifier(
   "aucune proposition : message honnête",

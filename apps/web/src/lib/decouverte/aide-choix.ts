@@ -240,7 +240,8 @@ export function tranchesBudget(s: SeuilsGamme): TrancheBudget[] {
   return [
     { cle: "petit", libelle: `Jusqu'à ${g(s.economiqueJusqua)}`, budgetGnf: s.economiqueJusqua },
     { cle: "moyen", libelle: `De ${g(s.economiqueJusqua)} à ${g(s.intermediaireJusqua)}`, budgetGnf: s.intermediaireJusqua },
-    { cle: "large", libelle: `Plus de ${g(s.intermediaireJusqua)}`, budgetGnf: Math.min(Math.max(s.hautDeGammeJusqua, s.intermediaireJusqua + 1), BUDGET_MAX_GNF) },
+    // « Plus de » : aucun plafond caché (le seuil haut de gamme écarterait les adresses premium).
+    { cle: "large", libelle: `Plus de ${g(s.intermediaireJusqua)}`, budgetGnf: BUDGET_MAX_GNF },
   ];
 }
 
@@ -279,9 +280,10 @@ function noteEnMots(n: number): string {
   return n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
-function raisonEnClair(p: PropositionNotee): string {
+function raisonEnClair(p: PropositionNotee, budgetLibre: boolean): string {
   const parties: string[] = [];
-  parties.push(p.groupe === "dans_budget" ? `${p.platsDansBudget} plat${p.platsDansBudget > 1 ? "s" : ""} dans votre budget` : "un peu au-dessus de votre budget");
+  if (budgetLibre) parties.push(`plats dès ${formaterGnf(p.prixMin)}`);
+  else parties.push(p.groupe === "dans_budget" ? `${p.platsDansBudget} plat${p.platsDansBudget > 1 ? "s" : ""} dans votre budget` : "un peu au-dessus de votre budget");
   parties.push(p.distanceKm !== null ? `à ${arrondiDistance(p.distanceKm)}` : "dans votre zone");
   if (p.note !== null) parties.push(`noté ${noteEnMots(p.note)} sur 5`);
   const phrase = parties.join(", ");
@@ -289,10 +291,11 @@ function raisonEnClair(p: PropositionNotee): string {
 }
 
 function titreComparatif(p: PropositionNotee, premier: PropositionNotee): string {
-  const ecartPrix = p.prixTypique - premier.prixTypique;
+  // Comparé sur le prix affiché sur la carte (« dès … »), pour que « moins cher » se vérifie à l'œil.
+  const ecartPrix = p.prixMin - premier.prixMin;
   const plusProche = p.distanceKm !== null && premier.distanceKm !== null ? p.distanceKm < premier.distanceKm - 0.2 : false;
   const plusLoin = p.distanceKm !== null && premier.distanceKm !== null ? p.distanceKm > premier.distanceKm + 0.2 : false;
-  const mieuxNote = p.note !== null && (premier.note === null || p.note > premier.note + 0.05);
+  const mieuxNote = p.note !== null && premier.note !== null && p.note > premier.note + 0.05;
   const atouts: string[] = [];
   const contreparties: string[] = [];
   if (ecartPrix < 0) atouts.push("moins cher");
@@ -310,7 +313,14 @@ function titreComparatif(p: PropositionNotee, premier: PropositionNotee): string
  * distance (plus proche = mieux) et note des clients (plus haute = mieux), pondérés par la console. Le critère prioritaire du client pèse
  * double. Une donnée inconnue (distance, note) compte pour neutre. Aucune place ne s'achète : rien d'autre n'entre dans le calcul.
  */
-export function classerQuestionnaire<T extends PropositionNotee>(propositions: readonly T[], poids: PoidsQuestionnaire, priorite: Priorite | null, max: number): PropositionClassee<T>[] {
+export function classerQuestionnaire<T extends PropositionNotee>(
+  propositions: readonly T[],
+  poids: PoidsQuestionnaire,
+  priorite: Priorite | null,
+  max: number,
+  /** Le client a passé la question du budget : la raison ne parle pas de « votre budget ». */
+  budgetLibre = false
+): PropositionClassee<T>[] {
   if (propositions.length === 0) return [];
   const base = poidsValides(poids) ? poids : POIDS_PAR_DEFAUT;
   const w = { ...base };
@@ -326,7 +336,7 @@ export function classerQuestionnaire<T extends PropositionNotee>(propositions: r
   );
   const retenues = tries.slice(0, Math.max(1, Math.floor(max)));
   const premier = retenues[0];
-  return retenues.map((p, i) => ({ proposition: p, titre: i === 0 ? "Le mieux placé" : titreComparatif(p, premier), raison: raisonEnClair(p) }));
+  return retenues.map((p, i) => ({ proposition: p, titre: i === 0 ? "Le mieux placé" : titreComparatif(p, premier), raison: raisonEnClair(p, budgetLibre) }));
 }
 
 /** Pourquoi aucune proposition : réponse honnête tirée des compteurs du serveur, jamais d'excuse inventée. */
