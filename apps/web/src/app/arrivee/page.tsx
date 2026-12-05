@@ -17,9 +17,12 @@ export const dynamic = "force-dynamic";
  * proposées sont celles réellement enregistrées (quartiers et communes) ; aucune n'est inventée. `?etape=quartier` ouvre
  * directement le choix (lien « Changer » de l'accueil) ; `?suite=` ramène où la personne était.
  */
-export default async function ArriveePage({ searchParams }: { searchParams: Promise<{ etape?: string; suite?: string }> }) {
+export default async function ArriveePage({ searchParams }: { searchParams: Promise<{ etape?: string | string[]; suite?: string | string[] }> }) {
   if (!(await nouveauDesignActif())) redirect("/");
-  const { etape, suite = "" } = await searchParams;
+  const params = await searchParams;
+  const etape = typeof params.etape === "string" ? params.etape : "";
+  // Paramètre répété (`?suite=/a&suite=/b`) : un tableau, ignoré.
+  const suite = typeof params.suite === "string" ? params.suite : "";
   const [hierarchie, positionPermise] = await Promise.all([lireHierarchieZones(), fonctionnaliteActive("zone_position").catch(() => false)]);
 
   const options: OptionArrivee[] = hierarchie.flatMap((r) =>

@@ -199,7 +199,11 @@
 /* Lot C3 : arrivée (maquette D écrans 27 à 29) et zone choisie sur l'accueil. */
 .sf-arrivee { width: 100%; max-width: 480px; min-height: 100dvh; margin: 0 auto; padding: 24px 16px 32px; display: flex; flex-direction: column; gap: 16px; }
 .sf-arrivee__corps { display: grid; gap: 12px; padding-top: 24px; }
-.sf-arrivee__titre { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 800; color: var(--ti-sur-page); }
+.sf-arrivee__titre { margin: 0; }
+.sf-arrivee__titre em { font-style: normal; color: var(--ti-flamme); }
+.sf-arrivee__points { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.sf-lien-texte { color: var(--ti-action-texte); font-weight: 600; text-underline-offset: 3px; }
+.sf-arrivee__continuer { white-space: normal; text-align: center; }
 .sf-arrivee__titre:focus { outline: none; }
 .sf-arrivee__titre:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 4px; }
 .sf-arrivee__icone { display: inline-flex; width: 64px; height: 64px; align-items: center; justify-content: center; border-radius: var(--ti-r-pilule); background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-flamme); }
