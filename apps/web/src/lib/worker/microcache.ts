@@ -29,6 +29,8 @@ const PAGES_EXACTES: Record<string, number> = {
   "/": TTL_VIVANT,
   "/restaurants": TTL_VIVANT,
   "/quartiers": TTL_LOCALITES,
+  // Arrivée du nouveau design (lot C3) : la même pour tous les visiteurs ; la zone choisie vit dans le navigateur.
+  "/arrivee": TTL_LOCALITES,
   "/comment-ca-marche": TTL_STATIQUE,
   "/aide": TTL_STATIQUE,
   "/a-propos": TTL_STATIQUE,
@@ -52,6 +54,7 @@ const LONGUEUR_MAX_RECHERCHE = 200;
  */
 const PARAMETRES_ADMIS: Record<string, ReadonlySet<string>> = {
   "/restaurants": new Set(["categorie", "quartier", "ouvert", "commandes", "dispo", "tri", "commune", "prefecture", "region"]),
+  "/arrivee": new Set(["etape"]),
 };
 const AUCUN_PARAMETRE: ReadonlySet<string> = new Set();
 

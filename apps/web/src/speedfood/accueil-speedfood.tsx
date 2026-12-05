@@ -12,6 +12,7 @@ import { Alerte, Bouton, Recherche } from "@/takeit/composants";
 import { categoriesNonVides, type CleCategoriePlats } from "@/lib/site/categories-plats";
 import type { DonneesAccueil } from "@/lib/site/accueil";
 import { CadreSpeedfood } from "./cadre-speedfood";
+import { LigneZone, RangeeOuverts, type OuvertAccueil } from "./zone-accueil";
 
 const ICONES: Record<CleCategoriePlats, typeof Flame> = {
   "cuisine-guineenne": CookingPot, grillades: Flame, "fast-food": Sandwich, "petit-dejeuner": Coffee, "cuisines-afrique": Soup,
@@ -24,7 +25,12 @@ const ICONES: Record<CleCategoriePlats, typeof Flame> = {
  */
 export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
   const plats = [...new Set(donnees.suggestions.map((s) => s.platNom))].slice(0, 4);
-  const ouverts = donnees.ouverts.slice(0, 10);
+  // La rangée se range dans le navigateur selon la zone choisie (zone-accueil.tsx) et en montre 10, comme avant. Les 10 premiers
+  // APRÈS ce rangement ne sont pas connus ici : on en envoie 30, pour que ceux de la zone aient leur place.
+  const ouverts: OuvertAccueil[] = donnees.ouverts.slice(0, 30).map((r) => ({
+    id: r.id, nom: r.nom, lieu: r.lieu, image: r.photoUrl ?? r.logoUrl ?? null,
+    quartierId: r.quartierId, communeId: r.communeId, prefectureId: r.prefectureId, regionId: r.regionId,
+  }));
   const categories = categoriesNonVides(donnees.restaurants);
 
   return (
@@ -35,6 +41,7 @@ export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
           <Recherche name="q" required libelle="Rechercher un plat" indication="Poulet braisé, riz sauce…" />
           <Bouton type="submit">Comparer les prix</Bouton>
         </form>
+        <LigneZone />
         {plats.length > 0 && (
           <nav className="sf-rangee" aria-label="Plats souvent cherchés">
             {plats.map((p) => <Link key={p} href={`/recherche?q=${encodeURIComponent(p)}`} className="sf-puce">{p}</Link>)}
@@ -51,27 +58,7 @@ export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
               <h2 id="sf-ouverts" className="ti-t2">Ouvert maintenant</h2>
               <Link href="/restaurants" className="sf-lien">Tout voir</Link>
             </div>
-            {ouverts.length > 0 ? (
-              <div className="sf-rangee">
-                {ouverts.map((r) => {
-                  const image = r.photoUrl ?? r.logoUrl;
-                  return (
-                    <Link key={r.id} href={`/restaurants/${r.id}`} className="sf-proche">
-                      <span className="sf-proche__image">
-                        {/* eslint-disable-next-line @next/next/no-img-element -- vignette de 48 px, chargée à la demande */}
-                        {image ? <img src={image} alt="" loading="lazy" /> : <CookingPot size={24} aria-hidden="true" />}
-                      </span>
-                      <div>
-                        <div className="sf-proche__nom">{r.nom}</div>
-                        <div className="sf-proche__info"><span className="sf-ouvert">Ouvert</span> · {r.lieu}</div>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="ti-petit ti-doux">Aucun établissement n&apos;est ouvert en ce moment.</p>
-            )}
+            <RangeeOuverts ouverts={ouverts} />
           </section>
 
           {categories.length > 0 && (
