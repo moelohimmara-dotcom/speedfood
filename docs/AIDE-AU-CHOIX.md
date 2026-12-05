@@ -58,3 +58,20 @@ Lien « Positionnement prix » dans la colonne de gauche. Le restaurateur voit s
 - Pas d'apprentissage ni de préférences individuelles tant qu'il n'y a pas de volume ; pas de lien encore avec le classement « Recommandés » du catalogue.
 - À faire : afficher la gamme sur les cartes du catalogue et un filtre de gamme ; tenir compte de l'heure (petit-déjeuner, déjeuner, dîner) ; mesurer (propositions affichées, clics, commandes) avant d'ajuster seuils et marge.
 - Parcours non joué en navigateur avec de vrais comptes.
+
+## Questionnaire au nouveau design (lot C5e, 5 décembre 2026)
+
+Quand l'interrupteur `design_speedfood` est allumé, `/aide-au-choix` devient un questionnaire (compléments client, écrans 2 et 3) :
+
+1. **Budget** : trois tranches tirées des seuils des gammes de la console (jusqu'au seuil économique, jusqu'à l'intermédiaire, au-delà jusqu'au plafond technique de 1 000 000 GNF). Question passable (budget libre : même plafond technique, aucun montant dans le lien partagé, et la raison ne parle plus de « votre budget »).
+2. **Où vous livrer ?** : quartier retenu, position du téléphone (jamais enregistrée) ou quartier choisi. Seule question non passable.
+3. **Une envie ?** : type de cuisine, ou « Peu importe ».
+4. **Qu'est-ce qui compte le plus ?** : prix, distance ou avis des clients ; ce critère pèse double.
+
+Classement (`classerQuestionnaire`, testé) : les adresses dans le budget d'abord, puis un score qui mêle prix typique, distance et note, pondérés par la console (`poids_prix`, `poids_distance`, `poids_note`, 0 à 10). Une donnée inconnue compte pour neutre. Le nombre de propositions (`nb_propositions_questionnaire`, 1 à 5, 3 par défaut) se règle aussi dans `/system/parametres/aide-choix`. Chaque proposition dit ce qui la distingue de la première (« Moins cher, un peu plus loin ») et sa raison en faits. Aucune place ne s'achète.
+
+Migration `20261205220000_aide_choix_questionnaire.sql` (non appliquée tant que Morgano n'a pas donné son feu vert) : sans elle, les poids par défaut s'appliquent et la console ne les montre pas. Test sur copie jetable : `npm run test:aide-choix-questionnaire`.
+
+Écart connu avec la maquette : les poids et le nombre de propositions se règlent dans la console, mais pas encore le texte des questions ni les libellés des réponses (écrits dans le code). Le lien partagé (`?b&q&c&k`, jamais la position GPS) se crée depuis l'écran des propositions.
+
+Reste à faire : questions modifiables en console ; propositions par plat (et non par adresse) avec le délai de livraison, quand les formats et les prix datés seront en base.

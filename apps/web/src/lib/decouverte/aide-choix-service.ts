@@ -4,7 +4,10 @@ import { clientLivraison } from "@/lib/livraison/lecture";
 import { distanceRouteEstimeeKm, pointValide, type Point } from "@/lib/livraison/frais";
 import { moyenneAffichee } from "@/lib/notation/regles";
 import {
+  NB_PROPOSITIONS_QUESTIONNAIRE_PAR_DEFAUT,
+  POIDS_PAR_DEFAUT,
   SEUILS_PAR_DEFAUT,
+  classerQuestionnaire,
   estGamme,
   gammeAutomatique,
   gammeEffective,
@@ -13,6 +16,8 @@ import {
   type CandidatChoix,
   type Gamme,
   type ParametresChoix,
+  type PoidsQuestionnaire,
+  type Priorite,
   type Proposition,
   type SeuilsGamme,
 } from "./aide-choix";
@@ -31,8 +36,13 @@ export interface ReglagesAideChoix {
   rayonDefautKm: number;
   margeAuDessusPct: number;
   nbPropositions: number;
+  /** Poids du classement du questionnaire (lot C5e). */
+  poids: PoidsQuestionnaire;
+  nbPropositionsQuestionnaire: number;
   /** Faux si la table n'existe pas encore (migration non appliquée). */
   disponible: boolean;
+  /** Faux tant que la migration du questionnaire (20261205220000) n'est pas appliquée : poids par défaut, non modifiables. */
+  questionnaireDisponible: boolean;
 }
 
 export const REGLAGES_PAR_DEFAUT: ReglagesAideChoix = {
@@ -40,23 +50,50 @@ export const REGLAGES_PAR_DEFAUT: ReglagesAideChoix = {
   rayonDefautKm: 5,
   margeAuDessusPct: 25,
   nbPropositions: 5,
+  poids: POIDS_PAR_DEFAUT,
+  nbPropositionsQuestionnaire: NB_PROPOSITIONS_QUESTIONNAIRE_PAR_DEFAUT,
   disponible: false,
+  questionnaireDisponible: false,
 };
+
+const COLONNES_REGLAGES = "seuil_economique_gnf, seuil_intermediaire_gnf, seuil_haut_de_gamme_gnf, rayon_defaut_km, marge_au_dessus_pct, nb_propositions";
+
+/** Colonne absente (migration non appliquée) : PostgREST ou Postgres. */
+function colonneAbsente(error: { code?: string } | null): boolean {
+  return error?.code === "PGRST204" || error?.code === "42703";
+}
 
 export async function lireReglagesAideChoix(): Promise<ReglagesAideChoix> {
   try {
-    const { data, error } = await clientLivraison()
+    const db = clientLivraison();
+    const complet = await db
       .from("parametres_aide_choix")
-      .select("seuil_economique_gnf, seuil_intermediaire_gnf, seuil_haut_de_gamme_gnf, rayon_defaut_km, marge_au_dessus_pct, nb_propositions")
+      .select(`${COLONNES_REGLAGES}, poids_prix, poids_distance, poids_note, nb_propositions_questionnaire`)
       .eq("id", true)
       .maybeSingle();
-    if (error || !data) return REGLAGES_PAR_DEFAUT;
+    let data: Record<string, unknown> | null = complet.data as Record<string, unknown> | null;
+    let questionnaireDisponible = !complet.error && Boolean(complet.data);
+    if (complet.error) {
+      // Migration du questionnaire pas encore appliquée : on relit les réglages d'origine, poids par défaut.
+      if (!colonneAbsente(complet.error)) return REGLAGES_PAR_DEFAUT;
+      const repli = await db.from("parametres_aide_choix").select(COLONNES_REGLAGES).eq("id", true).maybeSingle();
+      if (repli.error) return REGLAGES_PAR_DEFAUT;
+      data = repli.data as Record<string, unknown> | null;
+      questionnaireDisponible = false;
+    }
+    if (!data) return REGLAGES_PAR_DEFAUT;
+    const n = (v: unknown, defaut: number) => (typeof v === "number" && Number.isFinite(v) ? v : defaut);
     return {
-      seuils: { economiqueJusqua: data.seuil_economique_gnf, intermediaireJusqua: data.seuil_intermediaire_gnf, hautDeGammeJusqua: data.seuil_haut_de_gamme_gnf },
+      seuils: { economiqueJusqua: Number(data.seuil_economique_gnf), intermediaireJusqua: Number(data.seuil_intermediaire_gnf), hautDeGammeJusqua: Number(data.seuil_haut_de_gamme_gnf) },
       rayonDefautKm: Number(data.rayon_defaut_km),
-      margeAuDessusPct: data.marge_au_dessus_pct,
-      nbPropositions: data.nb_propositions,
+      margeAuDessusPct: Number(data.marge_au_dessus_pct),
+      nbPropositions: Number(data.nb_propositions),
+      poids: questionnaireDisponible
+        ? { prix: n(data.poids_prix, POIDS_PAR_DEFAUT.prix), distance: n(data.poids_distance, POIDS_PAR_DEFAUT.distance), note: n(data.poids_note, POIDS_PAR_DEFAUT.note) }
+        : POIDS_PAR_DEFAUT,
+      nbPropositionsQuestionnaire: questionnaireDisponible ? n(data.nb_propositions_questionnaire, NB_PROPOSITIONS_QUESTIONNAIRE_PAR_DEFAUT) : NB_PROPOSITIONS_QUESTIONNAIRE_PAR_DEFAUT,
       disponible: true,
+      questionnaireDisponible,
     };
   } catch {
     return REGLAGES_PAR_DEFAUT;
@@ -125,6 +162,8 @@ export interface EntreeAideChoix {
   position: PositionClient;
   categorieId?: string;
   rayonKm?: number;
+  /** Questionnaire (lot C5e) : classement pondéré par la console, critère prioritaire du client, peu de propositions. */
+  questionnaire?: { priorite: Priorite | null; budgetLibre?: boolean };
 }
 
 export interface PropositionRestaurant extends Proposition {
@@ -148,6 +187,8 @@ export interface ResultatAideChoix {
   zoneLibelle: string | null;
   /** Liste vide : le restaurant adapté au budget le plus proche, hors du rayon (pour proposer d'élargir). `null` si aucun, même à 50 km. */
   elargissement: { id: string; nom: string; distanceKm: number; approchee: boolean } | null;
+  /** Questionnaire seulement : pour chaque proposition (même ordre), ce qui la distingue et sa raison en clair. */
+  classement?: { id: string; titre: string; raison: string }[];
   erreur: boolean;
 }
 
@@ -250,7 +291,22 @@ export async function chercherAideChoix(entree: EntreeAideChoix): Promise<Result
   });
 
   const params: ParametresChoix = { budgetGnf: entree.budgetGnf, rayonKm, margeAuDessusPct: reglages.margeAuDessusPct, max: reglages.nbPropositions };
-  const proposees = proposer(candidats, params);
+  // Questionnaire : on classe tout le vivier du rayon (borné), puis on n'en garde que quelques-unes, pondérées.
+  // Toutes les adresses retenues (sans la sélection tour à tour par gamme), puis le classement pondéré.
+  const vivier = entree.questionnaire ? proposer(candidats, { ...params, max: Number.MAX_SAFE_INTEGER }) : null;
+  const classees = vivier
+    ? classerQuestionnaire(
+        vivier.map((p) => {
+          const e = signaux.entrees.get(p.id);
+          return { ...p, note: e ? moyenneAffichee(e.avisSomme, e.avisTotal) : null };
+        }),
+        reglages.poids,
+        entree.questionnaire?.priorite ?? null,
+        reglages.nbPropositionsQuestionnaire,
+        entree.questionnaire?.budgetLibre === true
+      )
+    : null;
+  const proposees: Proposition[] = classees ? classees.map((c) => c.proposition) : proposer(candidats, params);
   const parId = new Map(catalogue.restaurants.map((r) => [r.id, r]));
 
   // Liste vide : on cherche, sans limite de rayon (50 km), le restaurant adapté au budget le plus proche, pour proposer d'élargir.
@@ -292,6 +348,7 @@ export async function chercherAideChoix(entree: EntreeAideChoix): Promise<Result
     rayonKm,
     zoneLibelle: zone.libelle,
     elargissement,
+    ...(classees ? { classement: classees.map((c) => ({ id: c.proposition.id, titre: c.titre, raison: c.raison })) } : {}),
     erreur: false,
   };
 }

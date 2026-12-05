@@ -5,7 +5,9 @@ import { creerClientPublic } from "@/lib/db/public";
 import { lireReglagesAideChoix } from "@/lib/decouverte/aide-choix-service";
 import { budgetValide } from "@/lib/decouverte/aide-choix";
 import { estUuid } from "@/lib/commande/commun";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { AideAuChoix, type OptionZone } from "./AideAuChoix";
+import { AideAuChoixD } from "./AideAuChoixD";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -66,6 +68,19 @@ export default async function AideAuChoixPage({ searchParams }: { searchParams: 
     // Pas de préremplissage.
   }
 
+  const cuisines = (categories ?? []).map((c) => ({ id: c.id, libelle: c.nom }));
+  const retenu = quartierRetenu && quartierExiste(quartierRetenu) ? quartierRetenu : null;
+
+  // Nouveau design (lot C5e, compléments client écrans 2 et 3) : questionnaire en quatre écrans, puis quelques propositions expliquées.
+  if (await nouveauDesignActif()) {
+    return (
+      <>
+        <h1 className="ti-t1">Aide au choix</h1>
+        <AideAuChoixD quartiers={quartiers} communes={communes} cuisines={cuisines} connecte={connecte} quartierRetenu={retenu} seuils={reglages.seuils} initial={initial} />
+      </>
+    );
+  }
+
   return (
     <main className="aide-choix-page">
       <LienRetour href="/restaurants">Retour aux restaurants</LienRetour>
@@ -76,9 +91,9 @@ export default async function AideAuChoixPage({ searchParams }: { searchParams: 
       <AideAuChoix
         quartiers={quartiers}
         communes={communes}
-        cuisines={(categories ?? []).map((c) => ({ id: c.id, libelle: c.nom }))}
+        cuisines={cuisines}
         connecte={connecte}
-        quartierRetenu={quartierRetenu && quartierExiste(quartierRetenu) ? quartierRetenu : null}
+        quartierRetenu={retenu}
         rayonKm={reglages.rayonDefautKm}
         initial={initial}
       />

@@ -2567,6 +2567,10 @@ export type Database = {
           mis_a_jour_le: string
           mis_a_jour_par: string | null
           nb_propositions: number
+          nb_propositions_questionnaire: number
+          poids_distance: number
+          poids_note: number
+          poids_prix: number
           rayon_defaut_km: number
           seuil_economique_gnf: number
           seuil_haut_de_gamme_gnf: number
@@ -2578,6 +2582,10 @@ export type Database = {
           mis_a_jour_le?: string
           mis_a_jour_par?: string | null
           nb_propositions?: number
+          nb_propositions_questionnaire?: number
+          poids_distance?: number
+          poids_note?: number
+          poids_prix?: number
           rayon_defaut_km?: number
           seuil_economique_gnf?: number
           seuil_haut_de_gamme_gnf?: number
@@ -2589,6 +2597,10 @@ export type Database = {
           mis_a_jour_le?: string
           mis_a_jour_par?: string | null
           nb_propositions?: number
+          nb_propositions_questionnaire?: number
+          poids_distance?: number
+          poids_note?: number
+          poids_prix?: number
           rayon_defaut_km?: number
           seuil_economique_gnf?: number
           seuil_haut_de_gamme_gnf?: number

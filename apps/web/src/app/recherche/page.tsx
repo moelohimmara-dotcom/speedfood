@@ -306,11 +306,14 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
           </section>
         ) : null}
 
-        {!q && !modeBudget ? (
+        {(!q || resultat?.etat === "requete_vide") && !modeBudget ? (
           <section className="sf-section" aria-labelledby="sf-envies">
             <h1 id="sf-envies" className="ti-t2">Envie de…</h1>
             <p className="ti-petit ti-doux">Tapez un plat, une boisson ou un produit : la recherche couvre tous les établissements, dans tous les quartiers et toutes les villes.</p>
             <div className="sf-habillage"><FamillesPlats plats={platsFamilles} /></div>
+            <p className="ti-petit">
+              Vous hésitez ? <Link href="/aide-au-choix" className="sf-lien-texte">Aide au choix, en quatre questions</Link>
+            </p>
           </section>
         ) : null}
       </>
