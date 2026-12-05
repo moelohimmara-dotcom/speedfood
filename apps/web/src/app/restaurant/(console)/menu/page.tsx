@@ -61,8 +61,26 @@ export default async function MenuPage() {
       .select("id, allergenes" as string)
       .eq("restaurant_id", membership.restaurant_id)
       .is("archive_le", null)
+      .order("id")
       .limit(500);
     if (!error) for (const l of (lignes ?? []) as unknown as Array<{ id: string; allergenes: string[] | null }>) allergenesParPlat.set(l.id, Array.isArray(l.allergenes) ? l.allergenes : null);
+  }
+
+  // Formats (lot C4b) : même lecture TOLÉRANTE. Colonne absente avant la migration = le champ n'est pas proposé, rien n'est écrit.
+  const formatsParPlat = new Map<string, { format: string | null; quantite: number | null }>();
+  let formatsDisponibles = false;
+  {
+    const { data: lignes, error } = await supabase
+      .from("menu_items")
+      .select("id, format, format_quantite" as string)
+      .eq("restaurant_id", membership.restaurant_id)
+      .is("archive_le", null)
+      .order("id")
+      .limit(500);
+    if (!error) {
+      formatsDisponibles = true;
+      for (const l of (lignes ?? []) as unknown as Array<{ id: string; format: string | null; format_quantite: number | null }>) formatsParPlat.set(l.id, { format: l.format ?? null, quantite: l.format_quantite ?? null });
+    }
   }
 
   const sectionsListe = sections ?? [];
@@ -80,6 +98,9 @@ export default async function MenuPage() {
       ...plat,
       options: plat.menu_item_options ?? [],
       allergenes: allergenesParPlat.get(plat.id) ?? null,
+      // `undefined` : formats indisponibles (colonne absente) ; `null` : format non déclaré.
+      // Plat absent de la lecture des formats (au-delà de sa borne) : champ non proposé, pour ne jamais effacer un format enregistré.
+      formatDeclare: formatsDisponibles ? formatsParPlat.get(plat.id) : undefined,
       illustration: validerIllustration(plat.illustration),
       disponibilite: libelleDisponibilite(etat, maintenant),
       aReconfirmer: etat.type === "a_confirmer",
@@ -237,7 +258,7 @@ export default async function MenuPage() {
             <h2 className="u-mb-s3-fs-1-25rem">
               Ajouter un plat
             </h2>
-            <FormulairePlat sections={sectionsListe} />
+            <FormulairePlat sections={sectionsListe} formatsDisponibles={formatsDisponibles} />
           </Card>
           <Card>
             <AjoutEnLot sections={sectionsListe} prixMax={prixPlatMaxGnf} />

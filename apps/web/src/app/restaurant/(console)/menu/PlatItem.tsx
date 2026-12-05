@@ -11,6 +11,7 @@ import {
 import type { LibelleDisponibilite } from "@/lib/disponibilite/etat";
 import { Card, Badge, Button, Input, Alert } from "@/components/ui";
 import { OptionsPlat } from "./OptionsPlat";
+import { ChampsFormat } from "./ChampsFormat";
 import { ALLERGENES } from "@speedfood/shared/menu/classement-personnalise";
 import { modeInitial } from "@/lib/menu/allergenes-formulaire";
 import { useConfirmation } from "@/components/console/ConsoleProviders";
@@ -37,6 +38,8 @@ interface Plat {
   section_id: string | null;
   /** Allergènes déclarés : `null` = non renseigné ; liste vide = aucun allergène déclaré. */
   allergenes?: string[] | null;
+  /** Format déclaré (lot C4b) ; `undefined` quand la base ne connaît pas encore les formats (le champ n'est alors pas proposé). */
+  formatDeclare?: { format: string | null; quantite: number | null };
   options: { id: string; nom: string; prix: number }[];
   /** État de disponibilité tel que les clients le voient (calculé côté serveur). */
   disponibilite: LibelleDisponibilite;
@@ -138,6 +141,7 @@ export function PlatItem({ plat, sections = [], restaurantId, famille = "defaut"
               Facultatif — inférieur ou égal au prix normal. Laissez vide pour retirer la promo.
             </p>
           </div>
+          {plat.formatDeclare ? <ChampsFormat formatInitial={plat.formatDeclare.format} quantiteInitiale={plat.formatDeclare.quantite} /> : null}
           {sections.length > 0 ? (
             <div className="field">
               <label htmlFor={`section_id-${plat.id}`}>Section du menu</label>

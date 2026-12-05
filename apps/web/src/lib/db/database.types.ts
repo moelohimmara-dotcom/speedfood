@@ -1856,6 +1856,8 @@ export type Database = {
           archive_le: string | null
           cree_le: string
           description: string
+          format: string | null
+          format_quantite: number | null
           disponibilite_confirmee_le: string | null
           disponible: boolean
           id: string
@@ -1875,6 +1877,8 @@ export type Database = {
           archive_le?: string | null
           cree_le?: string
           description?: string
+          format?: string | null
+          format_quantite?: number | null
           disponibilite_confirmee_le?: string | null
           disponible?: boolean
           id?: string
@@ -1894,6 +1898,8 @@ export type Database = {
           archive_le?: string | null
           cree_le?: string
           description?: string
+          format?: string | null
+          format_quantite?: number | null
           disponibilite_confirmee_le?: string | null
           disponible?: boolean
           id?: string
@@ -2630,6 +2636,9 @@ export type Database = {
       }
       parametres_application: {
         Row: {
+          comparateur_ecart_permille: number
+          comparateur_min_adresses: number
+          comparateur_min_prix: number
           commande_proposition_delai_minutes: number
           connexion_facebook_active: boolean
           connexion_google_active: boolean
@@ -2650,6 +2659,9 @@ export type Database = {
           whatsapp_assistance: string | null
         }
         Insert: {
+          comparateur_ecart_permille?: number
+          comparateur_min_adresses?: number
+          comparateur_min_prix?: number
           commande_proposition_delai_minutes?: number
           connexion_facebook_active?: boolean
           connexion_google_active?: boolean
@@ -2670,6 +2682,9 @@ export type Database = {
           whatsapp_assistance?: string | null
         }
         Update: {
+          comparateur_ecart_permille?: number
+          comparateur_min_adresses?: number
+          comparateur_min_prix?: number
           commande_proposition_delai_minutes?: number
           connexion_facebook_active?: boolean
           connexion_google_active?: boolean
