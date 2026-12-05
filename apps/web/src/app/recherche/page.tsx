@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { after } from "next/server";
 import { FamillesPlats } from "@/components/recherche/FamillesPlats";
 import { ZoneMesuree } from "@/components/recherche/ZoneMesuree";
@@ -33,6 +33,12 @@ import Check from "lucide-react/icons/check";
 import CookingPot from "lucide-react/icons/cooking-pot";
 import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { fourchettePrix } from "@/lib/menu/fourchette-prix";
+import { formatPrincipal, prixHabituels, signalPrix, type PrixHabituel, type SignalPrix } from "@/lib/menu/prix-habituel";
+import { libelleFormat } from "@/lib/menu/formats-plats";
+import { lireReglagesComparateur } from "@/lib/parametres/comparateur";
+import ArrowDown from "lucide-react/icons/arrow-down";
+import ArrowUp from "lucide-react/icons/arrow-up";
+import Equal from "lucide-react/icons/equal";
 import { COOKIE_ZONE, lireZoneCookie } from "@/lib/site/zone-choisie";
 import { Alerte, EtatVide } from "@/takeit/composants";
 
@@ -142,12 +148,23 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
 
   if (design) {
     // Comparateur au nouveau design (lot C4, maquette D écrans 2 et 3) : mêmes données, mêmes liens, même ordre que l'ancien affichage.
-    // La fourchette est un constat (du moins cher au plus cher, plat demandé seulement) : prix habituel et signaux viendront avec les formats.
+    // La fourchette est un constat (du moins cher au plus cher, plat demandé seulement). Lot C4b : prix habituel et signaux, seulement
+    // au même format déclaré et dans la zone choisie (quartier, sinon sa commune), avec les seuils réglés en base.
     const lienD = (change: Partial<Params>) => lien(etat, change, true);
     const retourD = encodeURIComponent(lienD({ tout: tout ? "1" : undefined }));
     // Résultat tronqué : la fourchette ne porte que sur une partie des offres, elle serait fausse ; on ne l'affiche pas.
     const fourchette = resultat && resultat.etat === "ok" && !resultat.tronque ? fourchettePrix(offres) : null;
     const filtresActifs = etat.ouvert === "1" || etat.livre === "1" || etat.emporter === "1" || budget !== null;
+    // Le prix habituel porte sur TOUTES les offres du plat dans la zone, jamais sur la sélection filtrée ; résultat tronqué : aucun (il serait faux).
+    const reglages = await lireReglagesComparateur();
+    const baseHabituel = !resultat || resultat.etat === "introuvable" || resultat.etat === "requete_vide" ? null
+      : filtresActifs ? chercherOffres(q, catalogue, { tri, filtres: {}, repere, origine, maintenant, profil }) : resultat;
+    const offresHabituel = baseHabituel && (baseHabituel.etat === "ok" || baseHabituel.etat === "filtre_vide") && !baseHabituel.tronque ? baseHabituel.offres : [];
+    const zoneComparaison = quartier ? { quartierId: quartier.id, communeId: quartier.communeId, quartierNom: quartier.nom, communeNom: quartier.communeNom } : null;
+    const habituels = prixHabituels(offresHabituel, zoneComparaison, reglages);
+    const principal = formatPrincipal(habituels, q);
+    const formatsConnus = offresHabituel.some((o) => o.niveau === "exact" && !o.voisin && o.article.format);
+    const ligneHabituel = resumeHabituel(principal, zoneComparaison, reglages, formatsConnus);
     const ligne = (o: Offre, complement?: string, bras?: string) => {
       const ouvert = o.restaurant.ouvert && o.restaurant.accepteCommandes;
       const distance = libelleDistance(o.distanceKm, origineLibelle);
@@ -163,11 +180,14 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
               {etiquettes.length > 0 ? <span className="sf-offre__etiquettes">{etiquettes.map((e) => <span key={e} className="sf-offre__etiquette">{e}</span>)}</span> : null}
               <span className="sf-offre__resto">{o.restaurant.nom}</span>
               <span className="sf-offre__meta">{ouvert ? <span className="sf-ouvert">Ouvert</span> : <span>{o.libelles.commandes}</span>}{o.restaurant.lieu ? <> · {o.restaurant.lieu}</> : null}{distance ? <> · {distance}</> : null}</span>
-              <span className="sf-offre__plat">{o.article.nom}, {o.libelles.plat}</span>
+              <span className="sf-offre__plat">{o.article.nom}{libelleFormat(o.article.format, o.article.formatQuantite) ? <span className="sf-offre__format"> ({libelleFormat(o.article.format, o.article.formatQuantite)})</span> : null}, {o.libelles.plat}</span>
               <span className="sf-offre__meta">{o.libelles.reception}</span>
               {complement ? <span className="sf-offre__meta">{complement}</span> : null}
             </span>
-            <span className="sf-offre__prix ti-prix">{gnf(o.article.prixGnf)}</span>
+            <span className="sf-offre__prix">
+              <span className="ti-prix">{gnf(o.article.prixGnf)}</span>
+              <MarqueSignal signal={signalPrix(o, habituels, reglages)} />
+            </span>
           </Link>
         </li>
       );
@@ -223,6 +243,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
                 {filtresActifs ? ", avec ces filtres" : ""}.
               </p>
             ) : null}
+            {ligneHabituel ? <p className="sf-habituel" data-publie={principal?.medianeGnf != null || undefined}>{ligneHabituel}</p> : null}
             {resultat.etat !== "introuvable" ? (
               <>
                 <nav className="sf-rangee" aria-label="Filtres">
@@ -397,4 +418,35 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
       ) : null}
     </main>
   );
+}
+
+/** Phrase du prix habituel (lot C4b) : publié, insuffisant (avec ce qui manque), ou invitation à choisir un quartier. Rien sans format déclaré. */
+function resumeHabituel(
+  principal: PrixHabituel | null,
+  zone: { quartierNom?: string; communeNom?: string } | null,
+  reglages: { minPrix: number; minAdresses: number },
+  formatsConnus: boolean
+): ReactNode {
+  if (!formatsConnus) return null;
+  if (!zone) return "Choisissez votre quartier pour voir le prix habituel de ce plat près de chez vous.";
+  if (!principal) return null;
+  const lieu = principal.portee === "commune" ? zone.communeNom || zone.quartierNom : zone.quartierNom;
+  const compte = `${principal.nbPrix} prix dans ${principal.nbAdresses} adresse${principal.nbAdresses > 1 ? "s" : ""}`;
+  const plat = `${principal.nomPlat} (${principal.libelleFormat})`;
+  if (principal.medianeGnf !== null) {
+    return <>Prix habituel du plat {plat} à {lieu} : <b className="ti-prix">{gnf(principal.medianeGnf)}</b>, sur {compte}.</>;
+  }
+  const lieuConnu = zone.quartierNom || zone.communeNom;
+  const enCommune = principal.commune && principal.commune.nbPrix > principal.nbPrix && zone.communeNom
+    ? `, ${principal.commune.nbPrix} prix dans ${principal.commune.nbAdresses} adresse${principal.commune.nbAdresses > 1 ? "s" : ""} à ${zone.communeNom}`
+    : "";
+  return `Pas encore de prix habituel pour le plat ${plat} : ${compte} à ${lieuConnu}${enCommune}. Il en faut au moins ${reglages.minPrix}, venant d'au moins ${reglages.minAdresses} adresses différentes.`;
+}
+
+/** Signal de prix d'une offre : une icône ET des mots (jamais la couleur seule). */
+function MarqueSignal({ signal }: { signal: SignalPrix | null }) {
+  if (!signal) return null;
+  if (signal.type === "bon_prix") return <span className="sf-signal" data-signal="bon_prix"><ArrowDown size={14} aria-hidden="true" />Bon prix<span className="ti-masque">, {gnf(signal.ecartGnf)} de moins que le prix habituel</span></span>;
+  if (signal.type === "plus_cher") return <span className="sf-signal" data-signal="plus_cher"><ArrowUp size={14} aria-hidden="true" />Plus cher<span className="ti-masque">, {gnf(signal.ecartGnf)} de plus que le prix habituel</span></span>;
+  return <span className="sf-signal" data-signal="habituel"><Equal size={14} aria-hidden="true" />Prix habituel</span>;
 }
