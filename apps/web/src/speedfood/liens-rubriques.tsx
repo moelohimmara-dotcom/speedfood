@@ -19,7 +19,9 @@ const RUBRIQUES: { cle: Rubrique; libelle: string; href: string; Icone: typeof H
 ];
 
 // Sans rubrique donnée par la page, la rubrique active est celle dont l'adresse est le plus long début de l'adresse courante.
+// Les réservations vivent dans l'onglet « Réservations » de Mes commandes : elles allument « Commandes » (recette C6).
 function rubriqueDe(chemin: string): Rubrique | undefined {
+  if (chemin === "/compte/reservations" || chemin.startsWith("/compte/reservations/")) return "commandes";
   let trouvee: (typeof RUBRIQUES)[number] | undefined;
   for (const r of RUBRIQUES) {
     const correspond = r.href === "/" ? chemin === "/" : chemin === r.href || chemin.startsWith(r.href + "/");
