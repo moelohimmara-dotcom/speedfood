@@ -1832,6 +1832,7 @@ export type Database = {
           nom: string
           photo_url: string | null
           prix: number
+          prix_confirme_le: string | null
           prix_promo: number | null
           restaurant_id: string
           section_id: string | null
@@ -1850,6 +1851,7 @@ export type Database = {
           nom: string
           photo_url?: string | null
           prix: number
+          prix_confirme_le?: string | null
           prix_promo?: number | null
           restaurant_id: string
           section_id?: string | null
@@ -1868,6 +1870,7 @@ export type Database = {
           nom?: string
           photo_url?: string | null
           prix?: number
+          prix_confirme_le?: string | null
           prix_promo?: number | null
           restaurant_id?: string
           section_id?: string | null
@@ -2206,6 +2209,7 @@ export type Database = {
           paiement_reference: string | null
           paiement_statut: string
           reference: string
+          reference_globale: string
           restaurant_id: string
           saisie_par: string | null
           session_id: string | null
@@ -2240,6 +2244,7 @@ export type Database = {
           paiement_reference?: string | null
           paiement_statut?: string
           reference: string
+          reference_globale?: string
           restaurant_id: string
           saisie_par?: string | null
           session_id?: string | null
@@ -2274,6 +2279,7 @@ export type Database = {
           paiement_reference?: string | null
           paiement_statut?: string
           reference?: string
+          reference_globale?: string
           restaurant_id?: string
           saisie_par?: string | null
           session_id?: string | null
@@ -2600,6 +2606,7 @@ export type Database = {
           conservation_non_cloturee_jours: number
           delai_validation_heures: number | null
           disponibilite_fraicheur_heures: number
+          prix_fraicheur_jours: number
           id: boolean
           mis_a_jour_le: string
           mis_a_jour_par: string | null
@@ -2619,6 +2626,7 @@ export type Database = {
           conservation_non_cloturee_jours?: number
           delai_validation_heures?: number | null
           disponibilite_fraicheur_heures?: number
+          prix_fraicheur_jours?: number
           id?: boolean
           mis_a_jour_le?: string
           mis_a_jour_par?: string | null
@@ -2638,6 +2646,7 @@ export type Database = {
           conservation_non_cloturee_jours?: number
           delai_validation_heures?: number | null
           disponibilite_fraicheur_heures?: number
+          prix_fraicheur_jours?: number
           id?: boolean
           mis_a_jour_le?: string
           mis_a_jour_par?: string | null
@@ -3673,6 +3682,7 @@ export type Database = {
           avis_total: number
           categorie_id: string
           code_court: string
+          code_etablissement: string
           consignes: string | null
           correction_demandee: boolean | null
           couleur_accent: string | null
@@ -3715,6 +3725,7 @@ export type Database = {
           avis_total?: number
           categorie_id: string
           code_court?: string
+          code_etablissement?: string
           consignes?: string | null
           correction_demandee?: boolean | null
           couleur_accent?: string | null
@@ -3757,6 +3768,7 @@ export type Database = {
           avis_total?: number
           categorie_id?: string
           code_court?: string
+          code_etablissement?: string
           consignes?: string | null
           correction_demandee?: boolean | null
           couleur_accent?: string | null

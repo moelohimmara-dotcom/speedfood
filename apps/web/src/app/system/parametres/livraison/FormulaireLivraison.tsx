@@ -39,6 +39,7 @@ export function FormulaireLivraison({ valeurs }: { valeurs: ReglagesLivraisonAff
   const formulaire = useRef<HTMLFormElement>(null);
   const { modifie, mesurer, annuler } = useSuiviModifications(formulaire, Boolean(etat.succes));
   const r = valeurs.reglages;
+  const t = valeurs.tarif;
 
   return (
     <form ref={formulaire} action={action} className="ad-formulaire" onInput={mesurer} onChange={mesurer}>
@@ -54,6 +55,29 @@ export function FormulaireLivraison({ valeurs }: { valeurs: ReglagesLivraisonAff
             le quartier (ou la position) du client.
           </Aide>
         </div>
+        {t && (
+          <fieldset className="field">
+            <legend>Tarif</legend>
+            <label className="case-parametre">
+              <input type="radio" name="tarif_mode" value="zones" defaultChecked={t.mode === "zones"} />
+              Par zone (prix fixe selon la distance)
+            </label>
+            <label className="case-parametre">
+              <input type="radio" name="tarif_mode" value="distance" defaultChecked={t.mode === "distance"} />
+              À la distance (départ + prix du kilomètre)
+            </label>
+            <Aide>Par zone, le minimum, l&apos;arrondi et le rayon maximal ne jouent pas : au-delà de la zone 3, pas de livraison.</Aide>
+          </fieldset>
+        )}
+        {t &&
+          t.zones.map((z, i) => (
+            <div className="field" key={i}>
+              <label htmlFor={`liv-zone${i + 1}-km`}>Zone {i + 1} : jusqu&apos;à (km)</label>
+              <input id={`liv-zone${i + 1}-km`} name={`zone${i + 1}_jusqu_km`} inputMode="decimal" defaultValue={z.jusquKm} required />
+              <label htmlFor={`liv-zone${i + 1}-gnf`}>Zone {i + 1} : prix (GNF)</label>
+              <input id={`liv-zone${i + 1}-gnf`} name={`zone${i + 1}_gnf`} inputMode="numeric" defaultValue={z.fraisGnf} required />
+            </div>
+          ))}
         <div className="field">
           <label htmlFor="liv-base">Frais de départ (GNF)</label>
           <input id="liv-base" name="base_gnf" inputMode="numeric" defaultValue={r.baseGnf} required />

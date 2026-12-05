@@ -1,5 +1,10 @@
-/** Règles pures du lot L3. Paramètres de développement, à valider avant toute production. */
-export const TAUX_COMMISSION_DEFAUT = 0.10;
+import { COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT } from "@speedfood/shared/paiement/commission";
+
+/**
+ * Règles pures du lot L3. Commission : 10 % du sous-total (décision du 05/12/2026). La valeur qui fait foi est
+ * `parametres_paiement.commission_speedfood_permille` ; ce taux n'est que le repli, tiré de la même constante partagée.
+ */
+export const TAUX_COMMISSION_DEFAUT = COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT / 1000;
 export const RYTHME_VERSEMENT_DEFAUT = "hebdomadaire" as const;
 export type RythmeVersement = "hebdomadaire" | "mensuel";
 
