@@ -209,7 +209,6 @@ export interface PaiementEnLigneSuivi {
   /** Démo de paiement (commande de test, vrai paiement éteint) : jamais versée au restaurant, jamais remboursée. */
   demo: boolean;
   /** Démo : l'essai avec la vraie page Chap Chap Pay (clés de test) est proposé en plus de la simulation. */
-  essaiChapChap: boolean;
   etat: "cree" | "en_attente" | "confirme" | "libere" | "echoue" | "expire" | "annule" | "rembourse" | "en_litige" | null;
   operateur: "orange_money" | "mtn_momo" | null;
   totalGnf: number | null;

@@ -204,7 +204,7 @@ function OptionEnLigne({ jeton, session = false, enLigne, total, design = false,
           est une démonstration : le restaurant ne reçoit rien.
         </p>
 
-        <h4 className="pay-option-titre">1. Démonstration sans argent</h4>
+        <h4 className="pay-option-titre">Démonstration sans argent</h4>
         <p className="pay-enligne-demo">Paiement fictif : aucun argent n&apos;est prélevé.</p>
         <div className="pay-enligne-operateurs">
           <Button type="button" disabled={enCours} onClick={() => payer("orange_money", "simulation")}>
@@ -215,24 +215,6 @@ function OptionEnLigne({ jeton, session = false, enLigne, total, design = false,
           </Button>
         </div>
 
-        {enLigne.essaiChapChap ? (
-          <>
-            <h4 className="pay-option-titre">2. Essai réel avec Chap Chap Pay (mode test)</h4>
-            <p className="suivi-pay-texte">
-              Vous passez par la vraie page de paiement Chap Chap Pay, avec votre numéro Orange Money ou MTN MoMo.{" "}
-              <strong>1 000 GNF sont réellement prélevés sur votre compte, une seule fois par essai, et ne sont pas remboursés.</strong> Votre commande reste une démonstration :
-              le restaurant ne reçoit rien et rien d&apos;autre n&apos;est prélevé.
-            </p>
-            <div className="pay-enligne-operateurs">
-              <Button type="button" disabled={enCours} onClick={() => payer("orange_money", "chapchap")}>
-                {enCours ? "Envoi…" : "Essayer avec Orange Money"}
-              </Button>
-              <Button type="button" disabled={enCours} onClick={() => payer("mtn_momo", "chapchap")}>
-                {enCours ? "Envoi…" : "Essayer avec MTN MoMo"}
-              </Button>
-            </div>
-          </>
-        ) : null}
         {message ? <Alert ton="danger">{message}</Alert> : null}
       </div>
     );
@@ -265,7 +247,7 @@ function OptionEnLigne({ jeton, session = false, enLigne, total, design = false,
  * Paiement en ligne au nouveau design (lot C2, maquette D écrans 32 à 36). Même logique que l'ancien affichage : les actions
  * (`payer`, `simuler`) sont celles d'OptionEnLigne. `undefined` = pas de vue dédiée, l'ancien affichage s'applique.
  * Démonstration : seul le parcours sans argent est proposé (décision du 05/12/2026 : la démo ne prélève plus d'argent),
- * l'essai Chap Chap Pay en mode test n'est plus offert dans ce design.
+ * l'essai réel à 1 000 GNF est retiré partout.
  */
 function vueEnLigneSpeedfood({
   enLigne,
