@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { creerClientAdmin } from "@/lib/db/admin";
+import { COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT, FRAIS_SPEEDFOOD_COMMANDE_GNF_DEFAUT } from "@/lib/paiement/commission";
 import { pointDuRestaurant } from "@/lib/livraison/lecture";
 import type { Ecriture } from "./ecritures";
 import type {
@@ -97,8 +98,9 @@ export function creerDepotSupabase(db: SupabaseClient = creerClientAdmin() as un
         demoActif: r.demo_paiement_actif === true,
         fournisseur: r.fournisseur === "chapchap" ? "chapchap" : "simulation",
         tauxMobilePermille: { orange_money: Number(r.frais_mobile_permille_orange ?? 15), mtn_momo: Number(r.frais_mobile_permille_mtn ?? 17) },
-        fraisSpeedfoodCommandeGnf: Number(r.frais_speedfood_commande_gnf ?? 1000),
-        commissionSpeedfoodPermille: Number(r.commission_speedfood_permille ?? 0),
+        fraisSpeedfoodCommandeGnf: Number(r.frais_speedfood_commande_gnf ?? FRAIS_SPEEDFOOD_COMMANDE_GNF_DEFAUT),
+        // Une seule source : la base ; à défaut, le repli partagé (100 pour mille, décision du 05/12/2026).
+        commissionSpeedfoodPermille: Number(r.commission_speedfood_permille ?? COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT),
         // 0 tant que la colonne est absente (migration non appliquée) : aucune réduction inventée.
         commissionReductionExcellentPermille: Number(r.commission_reduction_excellent_permille ?? 0),
         fraisVersementGnf: Number(r.frais_versement_gnf ?? 0),
@@ -260,7 +262,10 @@ export function creerDepotSupabase(db: SupabaseClient = creerClientAdmin() as un
       const colonne = b === "restaurant" ? "restaurant_id" : "livreur_id";
       const { data } = await db.from("comptes_versement").select("id, operateur, numero, verifie_le").eq(colonne, proprietaireId).eq("actif", true).maybeSingle();
       if (!data || !estOperateur(data.operateur)) return null;
-      return { id: String(data.id), operateur: data.operateur, numero: String(data.numero), verifie: typeof data.verifie_le === "string" };
+      // Lu à part : avant la migration 20261205180400 la colonne manque, et le versement doit continuer comme avant.
+      const { data: blocage, error: erreurBlocage } = await db.from("comptes_versement").select("versable_des").eq("id", data.id).maybeSingle();
+      const versableDes = !erreurBlocage && typeof blocage?.versable_des === "string" ? blocage.versable_des : null;
+      return { id: String(data.id), operateur: data.operateur, numero: String(data.numero), verifie: typeof data.verifie_le === "string", versableDes };
     },
 
     async creerVersement(v) {

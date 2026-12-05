@@ -10,8 +10,11 @@ import {
   dureeEstimeeMinutes,
   libelleFrais,
   pointValide,
+  rayonEffectifKm,
+  zonesValides,
   type Point,
   type ReglagesLivraison,
+  type ZoneTarif,
 } from "./frais";
 
 /**
@@ -39,6 +42,33 @@ const DEFAUTS: ReglagesLivraisonServeur = {
   delaiOffreSecondes: 45,
 };
 
+export interface TarifZones {
+  mode: "zones" | "distance";
+  zones: ZoneTarif[];
+}
+
+/**
+ * Tarif par zone (lot C1, 05/12/2026), lu à part : tant que la migration 20261205180300 n'est pas appliquée, les colonnes
+ * manquent (`null`) et le calcul reste à la distance, comme avant, au lieu d'éteindre tout le calcul des frais.
+ */
+export async function lireTarifZones(db: SupabaseClient = clientLivraison()): Promise<TarifZones | null> {
+  const { data, error } = await db
+    .from("parametres_livraison")
+    .select("tarif_mode, zone1_jusqu_km, zone1_gnf, zone2_jusqu_km, zone2_gnf, zone3_jusqu_km, zone3_gnf, zone4_jusqu_km, zone4_gnf")
+    .eq("id", true)
+    .maybeSingle();
+  if (error || !data) return null;
+  return {
+    mode: data.tarif_mode === "zones" ? "zones" : "distance",
+    zones: [
+      { jusquKm: Number(data.zone1_jusqu_km), fraisGnf: Number(data.zone1_gnf) },
+      { jusquKm: Number(data.zone2_jusqu_km), fraisGnf: Number(data.zone2_gnf) },
+      { jusquKm: Number(data.zone3_jusqu_km), fraisGnf: Number(data.zone3_gnf) },
+      { jusquKm: Number(data.zone4_jusqu_km), fraisGnf: Number(data.zone4_gnf) },
+    ],
+  };
+}
+
 export async function lireReglagesLivraison(db: SupabaseClient = clientLivraison()): Promise<ReglagesLivraisonServeur> {
   const { data, error } = await db
     .from("parametres_livraison")
@@ -47,6 +77,9 @@ export async function lireReglagesLivraison(db: SupabaseClient = clientLivraison
     .maybeSingle();
   // Table absente (migration pas encore appliquée) ou illisible : le calcul reste éteint, la commande se passe comme avant.
   if (error || !data) return DEFAUTS;
+  const tarif = await lireTarifZones(db);
+  // Zones illisibles ou incohérentes : calcul à la distance, jamais un prix de zone inventé.
+  const zones = tarif && tarif.mode === "zones" && zonesValides(tarif.zones) ? tarif.zones : null;
   return {
     fraisActifs: data.frais_actifs === true,
     reglages: {
@@ -56,6 +89,7 @@ export async function lireReglagesLivraison(db: SupabaseClient = clientLivraison
       gratuitDesGnf: data.gratuit_des_gnf,
       rayonMaxKm: Number(data.rayon_max_km),
       arrondiGnf: data.arrondi_gnf,
+      zones,
     },
     vitesseMoyenneKmh: data.vitesse_moyenne_kmh,
     delaiOffreSecondes: data.delai_offre_secondes,
@@ -193,7 +227,7 @@ export async function estimerLivraison(
       return {
         statut: "erreur",
         code: "hors_rayon",
-        message: `Ce restaurant livre jusqu'à ${parametres.reglages.rayonMaxKm.toLocaleString("fr-FR")} km : votre adresse est trop éloignée (environ ${frais.distanceKm.toLocaleString("fr-FR")} km).`,
+        message: `Ce restaurant livre jusqu'à ${rayonEffectifKm(parametres.reglages).toLocaleString("fr-FR")} km : votre adresse est trop éloignée (environ ${frais.distanceKm.toLocaleString("fr-FR")} km).`,
       };
     }
     return { statut: "erreur", code: "depart_inconnu", message: "Le calcul de la livraison est momentanément indisponible." };

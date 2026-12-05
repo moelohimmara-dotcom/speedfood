@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { creerClientAdmin } from "@/lib/db/admin";
+import { COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT, FRAIS_SPEEDFOOD_COMMANDE_GNF_DEFAUT } from "@/lib/paiement/commission";
 
 /**
  * Lectures de l'écran d'administration des paiements (clé de service). Les numéros de compte ne sortent JAMAIS d'ici en clair : on lit
@@ -55,6 +56,8 @@ export interface ReglagesAdmin {
   commissionReductionExcellentPermille: number;
   fraisVersementGnf: number;
   fraisMobileFixeGnf: number;
+  /** Heures d'attente après un changement de numéro de versement ; `null` tant que la migration du lot C1 manque. */
+  blocageChangementCompteHeures: number | null;
   delaiExpirationMinutes: number;
   plafondPaiementGnf: number;
   plafondRemboursementAutoPermille: number;
@@ -92,10 +95,12 @@ export async function lireReglagesAdmin(): Promise<ReglagesAdmin> {
     fournisseur: r.fournisseur === "chapchap" ? "chapchap" : "simulation",
     fraisMobilePermilleOrange: Number(r.frais_mobile_permille_orange ?? 15),
     fraisMobilePermilleMtn: Number(r.frais_mobile_permille_mtn ?? 17),
-    fraisSpeedfoodCommandeGnf: Number(r.frais_speedfood_commande_gnf ?? 1000),
-    commissionSpeedfoodPermille: Number(r.commission_speedfood_permille ?? 0),
+    // Replis partagés (décision du 05/12/2026) : 10 % du repas, aucun frais fixe.
+    fraisSpeedfoodCommandeGnf: Number(r.frais_speedfood_commande_gnf ?? FRAIS_SPEEDFOOD_COMMANDE_GNF_DEFAUT),
+    commissionSpeedfoodPermille: Number(r.commission_speedfood_permille ?? COMMISSION_SPEEDFOOD_PERMILLE_DEFAUT),
     commissionReductionExcellentPermille: Number(r.commission_reduction_excellent_permille ?? 0),
     fraisVersementGnf: Number(r.frais_versement_gnf ?? 0),
+    blocageChangementCompteHeures: r.blocage_changement_compte_heures === undefined || r.blocage_changement_compte_heures === null ? null : Number(r.blocage_changement_compte_heures),
     fraisMobileFixeGnf: Number(r.frais_mobile_fixe_gnf ?? 0),
     delaiExpirationMinutes: Number(r.delai_expiration_minutes ?? 15),
     plafondPaiementGnf: Number(r.plafond_paiement_gnf ?? 500000),

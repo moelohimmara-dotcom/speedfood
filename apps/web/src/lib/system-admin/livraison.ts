@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { clientLivraison, lireReglagesLivraison } from "@/lib/livraison/lecture";
+import { clientLivraison, lireReglagesLivraison, lireTarifZones, type TarifZones } from "@/lib/livraison/lecture";
 import { lireReglagesLivreurs, type ReglagesLivreurs } from "@/lib/livraison/livreurs-service";
-import { calculerFraisLivraison, reglagesValides, type ReglagesLivraison } from "@/lib/livraison/frais";
+import { calculerFraisLivraison, reglagesValides, zonesValides, type ReglagesLivraison, type ZoneTarif } from "@/lib/livraison/frais";
 import { journaliserActionSysteme } from "./audit";
 import { verifierPermission } from "./contexte";
 
@@ -24,17 +24,32 @@ export interface ReglagesLivraisonAffiches {
   vitesseMoyenneKmh: number;
   delaiOffreSecondes: number;
   livreurs: ReglagesLivreurs;
+  /** Tarif par zone ; `null` tant que la migration du lot C1 n'est pas appliquée (le formulaire n'affiche alors pas les zones). */
+  tarif: TarifZones | null;
 }
 
 export async function listerReglagesLivraison(): Promise<ReglagesLivraisonAffiches> {
   await verifierPermission("parametres.editer");
-  const [lu, livreurs] = await Promise.all([lireReglagesLivraison(), lireReglagesLivreurs()]);
-  return { fraisActifs: lu.fraisActifs, reglages: lu.reglages, vitesseMoyenneKmh: lu.vitesseMoyenneKmh, delaiOffreSecondes: lu.delaiOffreSecondes, livreurs };
+  const [lu, livreurs, tarif] = await Promise.all([lireReglagesLivraison(), lireReglagesLivreurs(), lireTarifZones()]);
+  return { fraisActifs: lu.fraisActifs, reglages: lu.reglages, vitesseMoyenneKmh: lu.vitesseMoyenneKmh, delaiOffreSecondes: lu.delaiOffreSecondes, livreurs, tarif };
 }
 
 function entier(brut: FormDataEntryValue | null): number {
   const texte = String(brut ?? "").replace(/\s/g, "");
   return /^\d+$/.test(texte) ? Number.parseInt(texte, 10) : Number.NaN;
+}
+
+function kilometres(brut: FormDataEntryValue | null): number {
+  const n = Number(String(brut ?? "").replace(",", ".").trim());
+  return Number.isFinite(n) ? Math.round(n * 10) / 10 : Number.NaN;
+}
+
+/** Zones envoyées par le formulaire (champs absents : formulaire sans zones, avant la migration du lot C1). */
+function zonesDuFormulaire(formData: FormData): { mode: "zones" | "distance"; zones: ZoneTarif[] } | null {
+  const mode = formData.get("tarif_mode");
+  if (mode !== "zones" && mode !== "distance") return null;
+  const zones = [1, 2, 3, 4].map((i) => ({ jusquKm: kilometres(formData.get(`zone${i}_jusqu_km`)), fraisGnf: entier(formData.get(`zone${i}_gnf`)) }));
+  return { mode, zones };
 }
 
 export async function modifierReglagesLivraisonAction(_prec: EtatActionLivraison, formData: FormData): Promise<EtatActionLivraison> {
@@ -50,6 +65,11 @@ export async function modifierReglagesLivraisonAction(_prec: EtatActionLivraison
     rayonMaxKm: Math.round(rayon * 10) / 10,
     arrondiGnf: entier(formData.get("arrondi_gnf")),
   };
+  const tarif = zonesDuFormulaire(formData);
+  if (tarif && (!zonesValides(tarif.zones) || tarif.zones.some((z) => z.fraisGnf > 1_000_000))) {
+    return { erreur: "Zones invalides : des distances croissantes (zone 1 < zone 2 < zone 3 < zone 4, 200 km au plus) et des prix entiers en GNF, 1 000 000 au plus." };
+  }
+  if (tarif) reglages.zones = tarif.mode === "zones" ? tarif.zones : null;
   const vitesse = entier(formData.get("vitesse_moyenne_kmh"));
   const delaiOffre = entier(formData.get("delai_offre_secondes"));
   const fraisActifs = formData.get("frais_actifs") === "on";
@@ -95,6 +115,19 @@ export async function modifierReglagesLivraisonAction(_prec: EtatActionLivraison
       livreur_piece_requise: pieceRequise,
       livreur_urgence_requise: urgenceRequise,
       livreur_lien_validite_jours: validiteLien,
+      ...(tarif
+        ? {
+            tarif_mode: tarif.mode,
+            zone1_jusqu_km: tarif.zones[0].jusquKm,
+            zone1_gnf: tarif.zones[0].fraisGnf,
+            zone2_jusqu_km: tarif.zones[1].jusquKm,
+            zone2_gnf: tarif.zones[1].fraisGnf,
+            zone3_jusqu_km: tarif.zones[2].jusquKm,
+            zone3_gnf: tarif.zones[2].fraisGnf,
+            zone4_jusqu_km: tarif.zones[3].jusquKm,
+            zone4_gnf: tarif.zones[3].fraisGnf,
+          }
+        : {}),
       mis_a_jour_le: new Date().toISOString(),
       mis_a_jour_par: contexte.utilisateurId,
     })
@@ -105,7 +138,7 @@ export async function modifierReglagesLivraisonAction(_prec: EtatActionLivraison
     action: "livraison.reglages_modifies",
     cibleType: "parametres_livraison",
     cibleId: "singleton",
-    motif: `Calcul des frais ${fraisActifs ? "actif" : "éteint"}, base ${reglages.baseGnf} GNF, ${reglages.prixKmGnf} GNF/km, minimum ${reglages.minimumGnf} GNF, gratuit dès ${reglages.gratuitDesGnf ?? "jamais"}, rayon ${reglages.rayonMaxKm} km ; livreurs : approbation ${approbation ? "oui" : "non"}, pièce ${pieceRequise ? "oui" : "non"}, urgence ${urgenceRequise ? "oui" : "non"}, lien ${validiteLien} j`,
+    motif: `Calcul des frais ${fraisActifs ? "actif" : "éteint"}${tarif ? `, tarif ${tarif.mode === "zones" ? `par zone (${tarif.zones.map((z) => `${z.jusquKm} km ${z.fraisGnf} GNF`).join(", ")})` : "à la distance"}` : ""}, base ${reglages.baseGnf} GNF, ${reglages.prixKmGnf} GNF/km, minimum ${reglages.minimumGnf} GNF, gratuit dès ${reglages.gratuitDesGnf ?? "jamais"}, rayon ${reglages.rayonMaxKm} km ; livreurs : approbation ${approbation ? "oui" : "non"}, pièce ${pieceRequise ? "oui" : "non"}, urgence ${urgenceRequise ? "oui" : "non"}, lien ${validiteLien} j`,
   });
 
   revalidatePath("/system/parametres/livraison");
