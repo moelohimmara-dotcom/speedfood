@@ -60,8 +60,9 @@ export function FormulaireReservationD({ restaurantId, restaurantNom, nbPersonne
       if (verdict.erreurs.nom || verdict.erreurs.telephone) setCoordonneesOuvertes(true);
       // Le refus doit se voir et s'entendre : le focus va au premier champ en erreur, dans l'ordre de la page.
       const premier = (["jour", "nbPersonnes", "heure", "note", "nom", "telephone"] as const).find((c) => verdict.erreurs[c]);
-      const cible: Record<string, string> = { jour: 'input[name="jour"]:checked, input[name="jour"]', nbPersonnes: "#reserver-moins", heure: 'input[name="heure"]', note: "#reserver-note", nom: "#reserver-nom", telephone: "#reserver-telephone" };
-      if (premier) requestAnimationFrame(() => formulaire.current?.querySelector<HTMLElement>(cible[premier])?.focus());
+      const cible: Record<string, string[]> = { jour: ['input[name="jour"]:checked', 'input[name="jour"]'], nbPersonnes: ["#reserver-moins"], heure: ['input[name="heure"]'], note: ["#reserver-note"], nom: ["#reserver-nom"], telephone: ["#reserver-telephone"] };
+      const qs = (sel: string) => formulaire.current?.querySelector<HTMLElement>(sel) ?? null;
+      if (premier) requestAnimationFrame(() => cible[premier].map(qs).find(Boolean)?.focus());
       return;
     }
     setErreurs({});

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useCallback, useState } from "react";
 import { Alert, Button } from "@/components/ui";
 import { annulerReservationAction, type EtatReservation } from "@/lib/reservation/actions";
 import { Alerte } from "@/takeit/composants";
@@ -12,6 +12,8 @@ const etatInitial: EtatReservation = {};
 export function BoutonAnnulerReservation({ reservationId, resume, nouveauDesign = false }: { reservationId: string; resume: string; nouveauDesign?: boolean }) {
   const [confirmation, setConfirmation] = useState(false);
   const [etat, action, enCours] = useActionState(annulerReservationAction, etatInitial);
+  // Focus sur la question à son apparition seulement (fonction stable : React ne la rappelle pas à chaque rendu).
+  const focaliser = useCallback((el: HTMLElement | null) => el?.focus(), []);
 
   // Nouveau design (lot C5c) : mêmes étapes, mêmes textes, composants Speedfood ; l'ancien affichage ne change pas.
   if (nouveauDesign) {
@@ -22,7 +24,7 @@ export function BoutonAnnulerReservation({ reservationId, resume, nouveauDesign 
     return (
       <form action={action} className="sf-section" aria-labelledby="annuler-titre">
         <input type="hidden" name="reservationId" value={reservationId} />
-        <p id="annuler-titre" className="ti-t3" tabIndex={-1} ref={(el) => el?.focus()}>Annuler cette réservation ?</p>
+        <p id="annuler-titre" className="ti-t3" tabIndex={-1} ref={focaliser}>Annuler cette réservation ?</p>
         <p>{resume}</p>
         <p className="ti-petit ti-doux">L&apos;établissement sera informé. Cette action est définitive.</p>
         {etat.erreur ? <Alerte type={etat.incertain ? "info" : "danger"} titre={etat.incertain ? "Annulation incertaine" : "Annulation impossible"}>{etat.erreur}</Alerte> : null}
