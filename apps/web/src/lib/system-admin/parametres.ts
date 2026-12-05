@@ -180,7 +180,7 @@ export async function modifierParametresAction(
     action: "parametres.modification",
     cibleType: "parametres_application",
     cibleId: "singleton",
-    motif: `Délai proposition → ${delai} min, plafond prix plat → ${prix} GNF, fraîcheur disponibilité → ${fraicheur} h, conservation coordonnées → ${conservation} j, commande non clôturée → ${nonCloturee} j, audit → ${auditMois} mois, WhatsApp assistance → ${whatsapp === "" ? "désactivé" : "renseigné"}, délai de validation annoncé → ${delaiValidation === null ? "aucun" : delaiValidation + " h"}, position sur carte → ${positionCarteActive ? "active" : "inactive"}, connexion Facebook des clients → ${connexionFacebookActive ? "active" : "inactive"}, textes d'accueil → ${promesseSignature || promesseSousTitre || promessePartage ? "personnalisés" : "par défaut"}`,
+    motif: `Délai proposition → ${delai} min, plafond prix plat → ${prix} GNF, fraîcheur disponibilité → ${fraicheur} h, ${prixFraicheur !== null ? `reconfirmation des prix → ${prixFraicheur} j, ` : ""}conservation coordonnées → ${conservation} j, commande non clôturée → ${nonCloturee} j, audit → ${auditMois} mois, WhatsApp assistance → ${whatsapp === "" ? "désactivé" : "renseigné"}, délai de validation annoncé → ${delaiValidation === null ? "aucun" : delaiValidation + " h"}, position sur carte → ${positionCarteActive ? "active" : "inactive"}, connexion Facebook des clients → ${connexionFacebookActive ? "active" : "inactive"}, textes d'accueil → ${promesseSignature || promesseSousTitre || promessePartage ? "personnalisés" : "par défaut"}`,
   });
 
   revalidatePath("/system/parametres");

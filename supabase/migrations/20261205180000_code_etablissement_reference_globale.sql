@@ -136,7 +136,7 @@ begin
   -- Une attribution à la fois : deux créations simultanées ne proposent pas le même code.
   perform pg_advisory_xact_lock(hashtext('speedfood.codes_etablissement'));
 
-  if new.code_etablissement is null or new.code_etablissement = '' then
+  if new.code_etablissement is null or btrim(new.code_etablissement) = '' then
     new.code_etablissement := public.fn_proposer_code_etablissement(new.nom);
   end if;
   new.code_etablissement := upper(btrim(new.code_etablissement));
