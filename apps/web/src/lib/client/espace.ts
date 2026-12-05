@@ -79,3 +79,60 @@ export function formaterDateCommande(iso: string): string {
 export function formaterMontantClient(montantGnf: number): string {
   return `${String(Math.max(0, Math.round(montantGnf))).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} GNF`;
 }
+
+// ---------------------------------------------------------------- Mes commandes au nouveau design (lot C5a, compléments écran 6)
+
+const MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+
+/** « 13 h 16 » : heure de Conakry (UTC+0) écrite à la française ; chaîne vide si l'horodatage est illisible. */
+export function heureEnMots(iso: string | null | undefined): string {
+  const t = iso ? Date.parse(iso) : NaN;
+  if (Number.isNaN(t)) return "";
+  const d = new Date(t);
+  return `${d.getUTCHours()} h ${String(d.getUTCMinutes()).padStart(2, "0")}`;
+}
+
+/** « Jeudi 3 décembre » (l'année seulement si elle n'est pas celle de `maintenant`). */
+export function jourEnMots(iso: string, maintenant: Date = new Date()): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const annee = d.getUTCFullYear() !== maintenant.getUTCFullYear() ? ` ${d.getUTCFullYear()}` : "";
+  return `${JOURS[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS_LONGS[d.getUTCMonth()]}${annee}`;
+}
+
+/**
+ * Résumé des plats d'une commande : « Riz sauce arachide, 2 bissap » ; au-delà de `max` noms, « et 2 autres ». Les lignes d'un même nom
+ * sont additionnées. Vide si la commande n'a pas de ligne lisible.
+ */
+export function resumeArticles(lignes: readonly { nom: string; quantite: number }[], max = 3): string {
+  const parNom = new Map<string, number>();
+  for (const l of lignes) {
+    const nom = l.nom.replace(/\s+/g, " ").trim();
+    if (!nom) continue;
+    parNom.set(nom, (parNom.get(nom) ?? 0) + (Number.isSafeInteger(l.quantite) && l.quantite > 0 ? l.quantite : 1));
+  }
+  const noms = [...parNom.entries()].map(([nom, q]) => (q > 1 ? `${q} ${nom}` : nom));
+  if (noms.length <= max) return noms.join(", ");
+  const reste = noms.length - max;
+  return `${noms.slice(0, max).join(", ")} et ${reste} autre${reste > 1 ? "s" : ""}`;
+}
+
+/** Numéro montré au client : le numéro court du jour s'il existe (« N° 2431 »), sinon la référence de la commande. */
+export function numeroAffiche(numeroCourt: number | null | undefined, reference: string): string {
+  return Number.isSafeInteger(numeroCourt) && (numeroCourt as number) > 0 ? `N° ${numeroCourt}` : `Commande ${reference}`;
+}
+
+/** Identifiant nu pour les textes lus par les lecteurs d'écran : « n° 2431 », sinon la référence. */
+export function identifiantCommande(numeroCourt: number | null | undefined, reference: string): string {
+  return Number.isSafeInteger(numeroCourt) && (numeroCourt as number) > 0 ? `n° ${numeroCourt}` : reference;
+}
+
+/** État d'une commande en cours, en mots, avec l'heure prévue quand le restaurant l'a donnée : « En préparation, prête vers 13 h 16 ». */
+export function etatEnCoursEnMots(statut: string, mode: string, pretEstimeeLe: string | null | undefined): string {
+  if (statut === "acceptee") {
+    const heure = heureEnMots(pretEstimeeLe);
+    return heure ? `En préparation, prête vers ${heure}` : "En préparation";
+  }
+  return libelleStatutCommandeClient(statut, mode).libelle;
+}
