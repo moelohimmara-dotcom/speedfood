@@ -195,7 +195,8 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
             </div>
             <noscript><p className="ti-petit ti-doux">Après avoir choisi un quartier, touchez « Chercher ».</p></noscript>
           </form>
-          <nav className="sf-rangee" aria-label="Dans mon budget">
+          <nav className="sf-rangee" aria-label="Raccourcis">
+            <Link href={lienD({ tri: "distance" })} className="sf-puce" data-actif={tri === "distance" || undefined}>Près de moi</Link>
             {/* SF-06 (registre du 30/11/2026) : toucher le montant actif le garde ; « Retirer le budget » le retire. */}
             {BUDGETS.map((m) => (
               <Link key={m} href={lienD({ budget: String(m), tout: undefined })} className="sf-puce" data-actif={budget === m || undefined} aria-current={budget === m ? "true" : undefined}>
@@ -203,7 +204,6 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
               </Link>
             ))}
             {budget ? <Link href={lienD({ budget: undefined, tout: undefined })} className="sf-puce">Retirer le budget</Link> : null}
-            <Link href={lienD({ tri: "distance" })} className="sf-puce" data-actif={tri === "distance" || undefined} aria-current={tri === "distance" ? "true" : undefined}>Près de moi</Link>
           </nav>
         </section>
 
