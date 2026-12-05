@@ -4,6 +4,7 @@ import { creerClientServeur } from "@/lib/db/server";
 import { lireHierarchieZones } from "@/lib/site/zones";
 import { lireModePrefere } from "@/lib/client/espace";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 
 /**
  * La clé de site Turnstile est publique mais lue à l'exécution côté serveur (variable du
@@ -61,12 +62,13 @@ async function lireQuartiersLivraison() {
 }
 
 export default async function CommandePage() {
-  const [compte, quartiersLivraison] = await Promise.all([lireCompte(), lireQuartiersLivraison()]);
+  const [compte, quartiersLivraison, design] = await Promise.all([lireCompte(), lireQuartiersLivraison(), nouveauDesignActif()]);
   return (
     <CommandeClient
       cleSiteTurnstile={process.env.TURNSTILE_SITE_KEY || undefined}
       compte={compte}
       quartiersLivraison={quartiersLivraison}
+      design={design}
     />
   );
 }

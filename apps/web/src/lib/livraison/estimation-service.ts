@@ -12,7 +12,8 @@ import { estimerLivraison, type DestinationLivraison } from "./lecture";
 export type EstimationPublique =
   | { statut: "non_calcule" }
   | { statut: "ok"; fraisGnf: number; distanceKm: number; gratuite: boolean; dureeMinutes: number; libelle: string }
-  | { statut: "erreur"; message: string };
+  // horsZone : l'adresse elle-même n'est pas livrable (pas de livraison, trop loin, quartier non desservi), par opposition à une panne passagère.
+  | { statut: "erreur"; message: string; horsZone?: boolean };
 
 export async function estimerPourClient(restaurantId: unknown, destination: unknown, sousTotalGnf: unknown): Promise<EstimationPublique> {
   if (typeof restaurantId !== "string" || !estUuid(restaurantId) || typeof sousTotalGnf !== "number" || !Number.isSafeInteger(sousTotalGnf) || sousTotalGnf < 0) {
@@ -40,6 +41,9 @@ export async function estimerPourClient(restaurantId: unknown, destination: unkn
   if (e.statut === "ok") {
     return { statut: "ok", fraisGnf: e.fraisGnf, distanceKm: e.distanceKm, gratuite: e.gratuite, dureeMinutes: e.dureeMinutes, libelle: e.libelle };
   }
-  if (e.statut === "erreur") return { statut: "erreur", message: e.message };
+  if (e.statut === "erreur") {
+    const horsZone = e.code === "pas_de_livraison" || e.code === "hors_rayon" || e.code === "zone_non_desservie";
+    return horsZone ? { statut: "erreur", message: e.message, horsZone: true } : { statut: "erreur", message: e.message };
+  }
   return { statut: "non_calcule" };
 }

@@ -2,6 +2,9 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ErreurPasserelle } from "@/lib/paiement/en-ligne/fournisseur";
 import { obtenirServicePaiement } from "@/lib/paiement/en-ligne/fabrique";
+import type { NomFournisseur } from "@/lib/paiement/en-ligne/fournisseur";
+
+const FOURNISSEURS: readonly NomFournisseur[] = ["simulation", "chapchap"];
 
 /**
  * Entretien périodique du paiement en ligne, appelé par la tâche planifiée du Worker (`scheduled` dans worker-entree.js, toutes les 5
@@ -23,14 +26,23 @@ export async function POST(request: Request) {
   if (attendu.length < 16) return new NextResponse(null, { status: 404 });
   if (!secretValide(request.headers.get("x-entretien-secret"), attendu)) return new NextResponse(null, { status: 404 });
 
-  try {
-    const service = await obtenirServicePaiement();
-    const resultat = await service.entretien();
-    return NextResponse.json(resultat);
-  } catch (erreur) {
-    // Fournisseur non configuré : rien à entretenir pour l'instant.
-    if (erreur instanceof ErreurPasserelle && erreur.code === "non_configuree") return NextResponse.json({ expires: 0, reprises: 0 });
-    console.error("paiement_entretien_echec");
-    return NextResponse.json({ erreur: "Entretien impossible." }, { status: 500 });
+  // Chaque passerelle n'entretient que SES paiements : on passe sur les deux, quel que soit le fournisseur des réglages (les démos passent
+  // toujours par la simulation, et d'anciens paiements peuvent rester chez l'autre fournisseur). La simulation sans clé est sautée ; Chap Chap
+  // sans clés passe quand même (l'expiration ne touche que la base) et ne bloque pas l'autre.
+  const total = { expires: 0, reprises: 0 };
+  let echec = false;
+  for (const fournisseur of FOURNISSEURS) {
+    try {
+      const service = await obtenirServicePaiement(fournisseur);
+      const r = await service.entretien();
+      total.expires += r.expires;
+      total.reprises += r.reprises;
+    } catch (erreur) {
+      if (erreur instanceof ErreurPasserelle && erreur.code === "non_configuree") continue;
+      console.error("paiement_entretien_echec", fournisseur);
+      echec = true;
+    }
   }
+  if (echec) return NextResponse.json({ ...total, erreur: "Entretien incomplet." }, { status: 500 });
+  return NextResponse.json(total);
 }

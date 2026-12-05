@@ -28,14 +28,6 @@ export function creerPasserelle(nom: NomFournisseur): PasserelleDePaiement {
   return creerPasserelleSimulation({ cle });
 }
 
-/**
- * Démo de paiement : l'essai Chap Chap Pay n'est proposé que si le serveur DÉCLARE que ses clés Chap Chap sont des clés de TEST
- * (`CHAPCHAP_CLES_DE_TEST=1`). Une clé de production n'est jamais utilisée pour une démonstration.
- */
-export function essaiChapChapDisponible(): boolean {
-  return process.env.CHAPCHAP_CLES_DE_TEST === "1" && (process.env.CHAPCHAP_CLE_API ?? "").length >= 8 && (process.env.CHAPCHAP_CLE_SIGNATURE ?? "").length >= 8;
-}
-
 /** Service configuré selon le fournisseur ACTIF des réglages (ou celui qu'impose l'appelant, pour une notification entrante). */
 export async function obtenirServicePaiement(fournisseur?: NomFournisseur): Promise<ServicePaiement> {
   const depot = creerDepotSupabase();

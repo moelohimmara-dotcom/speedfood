@@ -10,7 +10,7 @@ import { ErreurMetier } from "@/lib/contracts/erreurs";
 import { limiterDeclarationPaiement } from "@/lib/securite/limitation-debit";
 import { paiementOuvert, peutDeclarer } from "@/lib/paiement/regles";
 import { creerDepotSupabase } from "./depot-supabase";
-import { creerPasserelle, essaiChapChapDisponible, obtenirServicePaiement } from "./fabrique";
+import { creerPasserelle, obtenirServicePaiement } from "./fabrique";
 import { ErreurPasserelle } from "./fournisseur";
 import { creerServicePaiement } from "./service";
 import type { PasserelleSimulation } from "./simulation";
@@ -33,8 +33,9 @@ async function idCommandeParJeton(jeton: string): Promise<string | null> {
 
 /**
  * Le client choisit de payer en ligne avec Orange Money ou MTN MoMo. Ouvre le paiement chez le prestataire (idempotent).
- * En démonstration (commande de test), `voie` choisit le parcours : « simulation » (aucun argent) ou « chapchap » (vraie page Chap Chap Pay,
- * clés de TEST seulement). Hors démonstration, `voie` est ignorée : le fournisseur est celui des réglages.
+ * En démonstration (commande de test), le paiement passe TOUJOURS par la simulation : la démo ne prélève jamais d'argent (décision du
+ * 05/12/2026, l'ancien essai réel à 1 000 GNF est retiré). `voie` « chapchap » y est refusée. Hors démonstration, `voie` est ignorée :
+ * le fournisseur est celui des réglages.
  */
 export async function payerEnLigneAction(jeton: string, operateur: string, voie: string = "simulation"): Promise<ResultatPaiementEnLigne> {
   if (!estJetonValide(jeton)) return introuvable();
@@ -51,8 +52,8 @@ export async function payerEnLigneAction(jeton: string, operateur: string, voie:
 
     let service;
     if (suivi.paiement.enLigne.demo) {
-      if (voie === "chapchap" && !essaiChapChapDisponible()) return refus("L'essai avec Chap Chap Pay n'est pas disponible pour le moment.");
-      service = await obtenirServicePaiement(voie === "chapchap" ? "chapchap" : "simulation");
+      if (voie === "chapchap") return refus("La démonstration ne prélève jamais d'argent : choisissez le paiement fictif.");
+      service = await obtenirServicePaiement("simulation");
     } else {
       service = await obtenirServicePaiement();
     }

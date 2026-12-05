@@ -1,7 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PaiementEnLigneSuivi } from "@/lib/contracts/commande";
-import { essaiChapChapDisponible } from "./fabrique";
 import { estEtatPaiement, estOperateur } from "./types";
 
 /**
@@ -9,7 +8,7 @@ import { estEtatPaiement, estOperateur } from "./types";
  * ouvert : réglages (interrupteur, fournisseur) et ligne de paiement. Aucun montant interne (frais, répartition) n'en sort.
  */
 export async function lirePaiementEnLigneSuivi(db: SupabaseClient, orderId: string, paiementOuvert: boolean, estTest = false): Promise<PaiementEnLigneSuivi> {
-  const inactif: PaiementEnLigneSuivi = { disponible: false, simulation: false, demo: false, essaiChapChap: false, etat: null, operateur: null, totalGnf: null };
+  const inactif: PaiementEnLigneSuivi = { disponible: false, simulation: false, demo: false, etat: null, operateur: null, totalGnf: null };
   if (!paiementOuvert) return inactif;
   const [{ data: reglages }, { data: p }] = await Promise.all([
     db.from("parametres_paiement").select("*").maybeSingle(),
@@ -23,9 +22,9 @@ export async function lirePaiementEnLigneSuivi(db: SupabaseClient, orderId: stri
   if (!actif && !etat) return inactif;
   return {
     disponible: actif,
-    simulation: p ? p.fournisseur !== "chapchap" : reglages?.fournisseur !== "chapchap",
+    // La démonstration passe toujours par la simulation : elle ne prélève jamais d'argent (décision du 05/12/2026).
+    simulation: p ? p.fournisseur !== "chapchap" : demo || reglages?.fournisseur !== "chapchap",
     demo: p ? p.demonstration === true : demo,
-    essaiChapChap: demo && essaiChapChapDisponible(),
     etat,
     operateur: p && estOperateur(p.operateur) ? p.operateur : null,
     totalGnf: p ? Number(p.total_gnf) : null,
