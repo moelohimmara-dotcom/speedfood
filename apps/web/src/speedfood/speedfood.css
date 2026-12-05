@@ -81,3 +81,57 @@
 .sf-etab__prix { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: var(--ti-texte-doux); }
 .sf-etab__prix .ti-prix { font-size: 15px; color: var(--ti-sur-surface); }
 .ti .sf-etab:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+
+/* Fiche d'un établissement (lot L3) */
+.sf-fiche-haut { position: relative; margin: -8px -16px 0; height: 200px; display: grid; place-items: center; background: var(--ti-creux); color: var(--ti-flamme); overflow: hidden; }
+@media (min-width: 900px) { .sf-fiche-haut { margin: 0; border-radius: var(--ti-r-l); height: 260px; } }
+.sf-fiche-haut__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sf-fiche-haut__retour { position: absolute; top: 12px; left: 12px; background: var(--ti-surface); box-shadow: var(--ti-ombre); }
+.sf-etiquette { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); font-size: 13px; font-weight: 600; color: var(--ti-sur-page); }
+.sf-etiquette[data-ton="succes"] { color: var(--ti-succes-texte); }
+.sf-etiquette[data-ton="danger"] { color: var(--ti-action-texte); }
+.sf-fiche-sous { color: var(--ti-texte-doux); }
+.sf-faits { margin: 0; padding: 4px 16px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); }
+.sf-faits:empty { display: none; }
+.sf-faits > div { padding: 12px 0; border-bottom: 1px solid var(--ti-bordure); }
+.sf-faits > div:last-child { border-bottom: 0; }
+.sf-faits dt { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ti-sur-surface); }
+.sf-faits dd { margin: 4px 0 0 26px; color: var(--ti-texte-doux); white-space: pre-line; }
+.sf-rubrique { display: grid; gap: 8px; }
+.sf-plats { list-style: none; margin: 0; padding: 0; display: grid; }
+.sf-plat { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--ti-bordure); scroll-margin-top: 72px; }
+.sf-plat[data-epuise] .sf-plat__image, .sf-plat[data-epuise] .sf-plat__nom { opacity: .55; }
+.sf-plat__image { flex: none; width: 56px; height: 56px; border-radius: 12px; background: var(--ti-creux); display: grid; place-items: center; overflow: hidden; color: var(--ti-flamme); }
+.sf-plat__image img { width: 100%; height: 100%; object-fit: cover; }
+.sf-plat__info { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.sf-plat__nom { font-weight: 700; }
+.sf-plat__desc { font-size: 13px; line-height: 18px; color: var(--ti-texte-doux); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sf-plat__prix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 14px; }
+.sf-plat__epuise { font-size: 12px; font-weight: 600; color: var(--ti-texte-doux); }
+.sf-ajout { flex: none; width: 44px; height: 44px; border-radius: var(--ti-r-pilule); border: 0; display: grid; place-items: center; background: var(--ti-action); color: var(--ti-sur-action); cursor: pointer; }
+.sf-ajout:hover { filter: brightness(1.08); }
+
+/* Fenêtre d'ajout au panier : feuille du bas sur téléphone, centrée sur ordinateur */
+.sf-fenetre { width: 100%; max-width: 480px; margin: auto auto 0; border: 0; border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0)); background: var(--ti-surface); color: var(--ti-sur-surface); font-family: var(--ti-police-texte), sans-serif; }
+@media (min-width: 600px) { .sf-fenetre { margin: auto; border-radius: var(--ti-r-l); } }
+.sf-fenetre::backdrop { background: var(--ti-voile); }
+.sf-fenetre__tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sf-fenetre__desc { margin: 4px 0 12px; font-size: 14px; color: var(--ti-texte-doux); }
+.sf-options { border: 0; margin: 0 0 12px; padding: 0; }
+.sf-options legend { font-weight: 700; margin-bottom: 4px; }
+.sf-option { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--ti-bordure); cursor: pointer; }
+.sf-option input { width: 20px; height: 20px; accent-color: var(--ti-action); }
+.sf-option span:nth-child(2) { flex: 1; }
+.sf-fenetre__action { display: flex; gap: 12px; align-items: center; }
+.sf-fenetre__ajouter { flex: 1; }
+.sf-quantite { display: flex; align-items: center; border: 1px solid var(--ti-bordure-champ); border-radius: var(--ti-r-pilule); }
+.sf-quantite button { width: 44px; height: 44px; border: 0; background: none; color: var(--ti-sur-surface); display: grid; place-items: center; cursor: pointer; border-radius: var(--ti-r-pilule); }
+.sf-quantite button:disabled { color: var(--ti-texte-doux); opacity: .5; cursor: default; }
+.sf-quantite output { min-width: 24px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Barre « Voir le panier » au-dessus de la barre du bas */
+.sf-barre-panier { position: sticky; bottom: 72px; z-index: 5; }
+.sf-barre-panier a { width: 100%; justify-content: space-between; gap: 8px; box-shadow: var(--ti-ombre); }
+.sf-barre-panier a svg { flex: none; }
+@media (min-width: 900px) { .sf-barre-panier { bottom: 16px; max-width: 480px; margin-left: auto; } }
+.ti :is(.sf-ajout, .sf-quantite button, .sf-option input):focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
