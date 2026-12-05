@@ -18,6 +18,7 @@ import { vueLivraisonPourClient } from "@/lib/livraison/vues";
 import { creerClientServeur } from "@/lib/db/server";
 import { etatNotationClient } from "@/lib/notation/service";
 import { BlocNotation } from "./BlocNotation";
+import { BlocNotationD } from "./BlocNotationD";
 import { InviteNotation } from "./InviteNotation";
 import { etatRattachement, type EtatRattachement } from "@/lib/notation/rattachement";
 import { BlocTable } from "./BlocTable";
@@ -151,7 +152,8 @@ export async function renderSuiviPage(jeton: string, session = false) {
   // Nouveau design (lot L5) : numéro court du jour dans le titre. Lecture à part et tolérante (colonne ajoutée par la migration
   // 20261205150000) : sans elle, le titre d'avant s'affiche et le suivi reste intact.
   let numeroCourt: number | null = null;
-  if (await nouveauDesignActif()) {
+  const designActif = await nouveauDesignActif();
+  if (designActif) {
     try {
       const { data } = await clientLivraison().from("orders").select("numero_court").eq("jeton_suivi", jeton).maybeSingle();
       numeroCourt = (data as { numero_court: number | null } | null)?.numero_court ?? null;
@@ -206,7 +208,11 @@ export async function renderSuiviPage(jeton: string, session = false) {
       {livraison ? <BlocLivraisonClient livraison={livraison} /> : null}
 
       {notation?.notable ? (
-        <BlocNotation jeton={session ? undefined : jeton} restaurantNom={notation.restaurantNom} restaurant={notation.restaurant} livreur={notation.livreur} />
+        designActif ? (
+          <BlocNotationD jeton={session ? undefined : jeton} restaurantNom={notation.restaurantNom} restaurant={notation.restaurant} livreur={notation.livreur} questionsDisponibles={notation.questionsDisponibles === true} />
+        ) : (
+          <BlocNotation jeton={session ? undefined : jeton} restaurantNom={notation.restaurantNom} restaurant={notation.restaurant} livreur={notation.livreur} />
+        )
       ) : rattachement === "non_connecte" || rattachement === "rattachable" ? (
         <InviteNotation mode={rattachement} jeton={session ? undefined : jeton} restaurantNom={suivi.restaurant.nom} />
       ) : null}

@@ -10,6 +10,8 @@ import { enregistrerAvisClient, type ResultatEnregistrement } from "./service";
 export interface SaisieNotation {
   restaurant: { note: number; etiquettes: string[]; commentaire: string };
   livreur: { note: number; etiquettes: string[] } | null;
+  /** Questions sur le repas (lot C5d) : portion conforme, prix affiché payé ; facultatives. */
+  questions?: { portion: string | null; prix: string | null };
 }
 
 /** Sur la page `/suivi` (session), le lien de suivi n'est jamais envoyé au navigateur : il vient du cookie HttpOnly. */
@@ -37,6 +39,7 @@ export async function noterCommandeAction(jetonRecu: string | undefined, saisie:
       utilisateurId: user.id,
       restaurant: { note: saisie.restaurant?.note, etiquettes: saisie.restaurant?.etiquettes, commentaire: saisie.restaurant?.commentaire },
       livreur: saisie.livreur ? { note: saisie.livreur.note, etiquettes: saisie.livreur.etiquettes } : null,
+      questions: saisie.questions,
     });
   } catch {
     return { ok: false, erreur: "Enregistrement impossible, réessayez dans un instant." };
