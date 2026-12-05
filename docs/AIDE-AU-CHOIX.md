@@ -63,7 +63,7 @@ Lien « Positionnement prix » dans la colonne de gauche. Le restaurateur voit s
 
 Quand l'interrupteur `design_speedfood` est allumé, `/aide-au-choix` devient un questionnaire (compléments client, écrans 2 et 3) :
 
-1. **Budget** : trois tranches tirées des seuils des gammes de la console (jusqu'au seuil économique, jusqu'à l'intermédiaire, au-delà sans plafond). Question passable (budget libre : aucun plafond, et la raison ne parle plus de « votre budget »).
+1. **Budget** : trois tranches tirées des seuils des gammes de la console (jusqu'au seuil économique, jusqu'à l'intermédiaire, au-delà jusqu'au plafond technique de 1 000 000 GNF). Question passable (budget libre : même plafond technique, aucun montant dans le lien partagé, et la raison ne parle plus de « votre budget »).
 2. **Où vous livrer ?** : quartier retenu, position du téléphone (jamais enregistrée) ou quartier choisi. Seule question non passable.
 3. **Une envie ?** : type de cuisine, ou « Peu importe ».
 4. **Qu'est-ce qui compte le plus ?** : prix, distance ou avis des clients ; ce critère pèse double.

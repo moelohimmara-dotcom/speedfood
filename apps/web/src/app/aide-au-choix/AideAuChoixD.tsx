@@ -71,6 +71,7 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
   const titreRef = useRef<HTMLHeadingElement>(null);
   const premierRendu = useRef(true);
   const lancee = useRef(false);
+  const caseGpsRef = useRef<HTMLInputElement>(null);
 
   // Le montant exact d'un lien partagé vaut tant que le client garde la tranche qui le contient ; budget passé : aucun plafond.
   const montantDuLien = initial.budget !== null && tranche === trancheInitiale ? initial.budget : null;
@@ -94,6 +95,7 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
   }
 
   function localiser() {
+    if (etatGps === "recherche") return; // aria-disabled : le bouton garde le focus, le clic est ignoré
     if (!("geolocation" in navigator)) {
       setEtatGps("refuse");
       return;
@@ -104,8 +106,11 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
         const point = { latitude: p.coords.latitude, longitude: p.coords.longitude };
         setGps(point);
         setEtatGps("ok");
+        setErreurEtape(null);
         const proche = zoneLaPlusProche(point, quartiers, 5);
         setLieuGps(proche && proche.km < 1 ? proche.zone.libelle : null);
+        // Le bouton « Trouver ma position » disparaît : le focus revient sur la case « Ma position ».
+        window.setTimeout(() => caseGpsRef.current?.focus(), 0);
       },
       () => setEtatGps("refuse"),
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 }
@@ -149,7 +154,7 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
   function suivante() {
     if (etape === 0 && tranche === null) return setErreurEtape("Choisissez un budget, ou passez la question.");
     if (etape === 1 && !lieuChoisi()) {
-      if (modeLieu === "gps" && etatGps === "refuse") return setErreurEtape("Votre position n'a pas pu être obtenue : réessayez ou choisissez votre quartier.");
+      if (modeLieu === "gps" && etatGps === "refuse") return; // l'alerte en ligne le dit déjà
       if (modeLieu === "gps" && etatGps === "recherche") return setErreurEtape("Votre position est en cours de recherche : patientez un instant ou choisissez votre quartier.");
       if (modeLieu === "gps") return setErreurEtape("Appuyez sur « Trouver ma position », ou choisissez votre quartier.");
       return setErreurEtape("Choisissez où vous livrer.");
@@ -198,7 +203,7 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
     const lieu = lieuChoisi();
     if (!lieu || lieu.type === "gps" || typeof window === "undefined") return null;
     const u = new URL("/aide-au-choix", window.location.origin);
-    u.searchParams.set("b", String(budgetGnf));
+    if (tranche !== null) u.searchParams.set("b", String(budgetGnf)); // budget passé : pas de montant dans le lien, il reste libre
     u.searchParams.set(lieu.type === "quartier" ? "q" : "c", lieu.id);
     if (cuisineId) u.searchParams.set("k", cuisineId);
     return u.toString();
@@ -207,7 +212,7 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
   function recapitulatif(): string {
     const morceaux: string[] = [];
     const t = tranches.find((x) => x.cle === tranche);
-    morceaux.push(montantDuLien !== null ? `Budget ${gnf(montantDuLien)}` : t ? `Budget ${t.libelle.charAt(0).toLowerCase()}${t.libelle.slice(1)}` : "Budget libre");
+    morceaux.push(montantDuLien !== null && montantDuLien !== t?.budgetGnf ? `Budget ${gnf(montantDuLien)}` : t ? `Budget ${t.libelle.charAt(0).toLowerCase()}${t.libelle.slice(1)}` : "Budget libre");
     const cuisine = cuisines.find((c) => c.id === cuisineId)?.libelle;
     if (cuisine) morceaux.push(cuisine.toLowerCase());
     const lieu = lieuChoisi();
@@ -266,20 +271,24 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
               <p className="ti-petit ti-doux">Pour trouver les adresses proches de vous. Votre position n&apos;est ni enregistrée ni conservée.</p>
               <div className="sf-cases">
                 {quartierRetenu && libelleRetenu ? (
-                  <CaseReponse nom="lieu" coche={modeLieu === "retenu"} onChoisir={() => setModeLieu("retenu")} libelle={libelleRetenu} aide="Le quartier retenu sur votre compte" />
+                  <CaseReponse nom="lieu" coche={modeLieu === "retenu"} onChoisir={() => { setErreurEtape(null); setModeLieu("retenu"); }} libelle={libelleRetenu} aide="Le quartier retenu sur votre compte" />
                 ) : null}
                 <CaseReponse
                   nom="lieu"
                   coche={modeLieu === "gps"}
-                  onChoisir={() => setModeLieu("gps")}
+                  onChoisir={() => {
+                    setErreurEtape(null);
+                    setModeLieu("gps");
+                  }}
+                  inputRef={caseGpsRef}
                   libelle="Ma position"
                   aide={etatGps === "recherche" ? "Recherche de votre position…" : etatGps === "ok" ? (lieuGps ? `Trouvée, près de ${lieuGps}` : "Position trouvée") : "Utilise la position de votre téléphone"}
                 />
                 {quartiers.length > 0 ? (
-                  <CaseReponse nom="lieu" coche={modeLieu === "quartier"} onChoisir={() => setModeLieu("quartier")} libelle="Choisir un quartier" aide="Dans la liste des quartiers" />
+                  <CaseReponse nom="lieu" coche={modeLieu === "quartier"} onChoisir={() => { setErreurEtape(null); setModeLieu("quartier"); }} libelle="Choisir un quartier" aide="Dans la liste des quartiers" />
                 ) : null}
                 {communes.length > 0 && (quartiers.length === 0 || modeLieu === "commune" || initial.communeId) ? (
-                  <CaseReponse nom="lieu" coche={modeLieu === "commune"} onChoisir={() => setModeLieu("commune")} libelle="Choisir une commune" aide="Dans la liste des communes" />
+                  <CaseReponse nom="lieu" coche={modeLieu === "commune"} onChoisir={() => { setErreurEtape(null); setModeLieu("commune"); }} libelle="Choisir une commune" aide="Dans la liste des communes" />
                 ) : null}
               </div>
               {modeLieu === "gps" && etatGps !== "ok" ? (
@@ -289,12 +298,14 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
                       La position n&apos;a pas pu être obtenue. Réessayez ou choisissez votre quartier.
                     </p>
                   ) : null}
-                  <button type="button" className="ti-btn ti-btn--secondaire" onClick={localiser} aria-busy={etatGps === "recherche"} disabled={etatGps === "recherche"}>
+                  <button type="button" className="ti-btn ti-btn--secondaire" onClick={localiser} aria-busy={etatGps === "recherche"} aria-disabled={etatGps === "recherche"}>
                     {etatGps === "refuse" ? "Réessayer" : "Trouver ma position"}
                   </button>
                 </div>
               ) : null}
-              {modeLieu === "gps" && etatGps === "recherche" ? <p className="ti-petit ti-doux" role="status">Recherche de votre position…</p> : null}
+              <p className={modeLieu === "gps" && (etatGps === "recherche" || etatGps === "ok") ? "ti-petit ti-doux" : "ti-masque"} role="status">
+                {modeLieu !== "gps" ? "" : etatGps === "recherche" ? "Recherche de votre position…" : etatGps === "ok" ? (lieuGps ? `Position trouvée, près de ${lieuGps}.` : "Position trouvée.") : ""}
+              </p>
               {modeLieu === "quartier" ? (
                 <div className="ti-champ">
                   <label htmlFor="aide-quartier">Quartier</label>
@@ -394,10 +405,24 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
 }
 
 /** Une réponse : un vrai bouton radio habillé en grande case de 64 px (clavier et lecteurs d'écran inclus). */
-function CaseReponse({ nom, coche, onChoisir, libelle, aide }: { nom: string; coche: boolean; onChoisir: () => void; libelle: string; aide?: string }) {
+function CaseReponse({
+  nom,
+  coche,
+  onChoisir,
+  libelle,
+  aide,
+  inputRef,
+}: {
+  nom: string;
+  coche: boolean;
+  onChoisir: () => void;
+  libelle: string;
+  aide?: string;
+  inputRef?: React.Ref<HTMLInputElement>;
+}) {
   return (
     <label className="sf-case-reponse">
-      <input type="radio" name={nom} checked={coche} onChange={onChoisir} />
+      <input ref={inputRef} type="radio" name={nom} checked={coche} onChange={onChoisir} />
       <span className="sf-case-reponse__texte">
         <span className="sf-case-reponse__libelle">{libelle}</span>
         {aide ? <span className="sf-case-reponse__aide">{aide}</span> : null}
@@ -520,7 +545,7 @@ function ResultatsQuestionnaire({
       {lienPartage && resultat.propositions.length > 0 ? (
         <div className="sf-questionnaire__actions">
           <a className="ti-btn ti-btn--secondaire" href={`https://wa.me/?text=${encodeURIComponent(`Des adresses pour manger : ${lienPartage}`)}`} target="_blank" rel="noopener noreferrer">
-            Partager sur WhatsApp
+            Partager sur WhatsApp<span className="ti-masque"> (nouvel onglet)</span>
           </a>
           <button
             type="button"
