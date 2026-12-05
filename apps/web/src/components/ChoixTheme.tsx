@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Sun from "lucide-react/icons/sun";
+import Moon from "lucide-react/icons/moon";
+import Monitor from "lucide-react/icons/monitor";
+import Palette from "lucide-react/icons/palette";
 import { ACCENTS_THEME, CHOIX_DEFAUT, CLE_ACCENT, CLE_THEME, lireChoixTheme, MODES_THEME, themeEffectif, type ChoixTheme, type ModeTheme } from "@/lib/site/theme";
+
+const ICONES = { clair: Sun, sombre: Moon, systeme: Monitor, personnalise: Palette } as const;
 
 /** Applique un choix à la racine, sans écrire le stockage : c'est l'aperçu. */
 function appliquer(choix: ChoixTheme) {
@@ -60,10 +66,13 @@ export function ChoixTheme() {
   const annuler = () => { appliquer(applique); setBrouillon(applique); setOuvert(false); };
   const reinitialiser = () => changer(CHOIX_DEFAUT);
 
+  const Icone = ICONES[applique.mode] ?? Monitor;
+  const libelle = `Thème : ${MODES_THEME.find((m) => m.id === applique.mode)?.libelle ?? "Système"}`;
+
   return (
     <div ref={boite} className="theme-choix">
-      <button type="button" className="pub-lien-simple" aria-expanded={ouvert} aria-haspopup="dialog" onClick={() => { if (ouvert) annuler(); else setOuvert(true); }}>
-        Thème
+      <button type="button" className="pub-icone-bouton" aria-label={libelle} title={libelle} aria-expanded={ouvert} aria-haspopup="dialog" onClick={() => { if (ouvert) annuler(); else setOuvert(true); }}>
+        <Icone size={20} strokeWidth={2} aria-hidden="true" />
       </button>
       {ouvert && (
         <div role="dialog" aria-label="Choisir le thème d'affichage" className="theme-panneau">

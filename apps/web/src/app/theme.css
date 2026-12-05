@@ -45,6 +45,12 @@
 :root:not([data-theme="sombre"])[data-accent="prune"] { --rouge-fonce: #5b2c6f; --gradient-marque: linear-gradient(135deg, #8e5aa8 0%, #5b2c6f 70%); }
 
 .theme-choix { position: relative; }
+/* Bouton du thème : icône seule du mode actif (nom complet pour les lecteurs d'écran et au survol), même cercle que le bouton du menu. */
+.pub-icone-bouton { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: var(--pub-trait) solid var(--encre); border-radius: 50%; background: var(--surface); color: var(--encre); font: inherit; cursor: pointer; transition: transform 0.25s var(--ease); }
+.pub-icone-bouton:hover { transform: translateY(-1px); }
+.pub-icone-bouton:active { transform: translateY(1px); }
+.pub-icone-bouton:focus-visible { outline: 3px solid var(--rouge-fonce); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .pub-icone-bouton { transition: none; } }
 .theme-panneau { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; background: var(--surface); color: var(--encre); border: 1px solid var(--bordure); border-radius: var(--radius-md); box-shadow: var(--shadow-md); padding: 12px; display: grid; gap: 10px; min-width: 240px; }
 .theme-modes, .theme-accents, .theme-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .theme-mode, .theme-accent { min-height: 44px; padding: 8px 12px; border-radius: var(--radius-pill); border: 1px solid var(--bordure); background: var(--surface); color: var(--encre); font: inherit; cursor: pointer; }
