@@ -70,9 +70,24 @@ export function CommandeClient({
   const invitePossible = restaurantTable !== null && restaurantAutorise === restaurantTable;
 
   if (design) {
-    if (!pret) return <CarteChargement />;
+    if (!pret) {
+      return (
+        <>
+          <h1 className="ti-t1">Votre commande</h1>
+          <div role="status" aria-busy="true">
+            <span className="ti-masque">Chargement de votre commande…</span>
+            <CarteChargement />
+          </div>
+        </>
+      );
+    }
     if (panier.lignes.length === 0 || panier.restaurantId === null) {
-      return <EtatVide titre="Votre panier est vide" texte="Rien à commander pour le moment." action={<Link href="/" className="ti-btn ti-btn--principal">Trouver un plat</Link>} />;
+      return (
+        <>
+          <h1 className="ti-t1">Votre commande</h1>
+          <EtatVide titre="Votre panier est vide" texte="Rien à commander pour le moment." action={<Link href="/" className="ti-btn ti-btn--principal">Trouver un plat</Link>} />
+        </>
+      );
     }
     return (
       <>

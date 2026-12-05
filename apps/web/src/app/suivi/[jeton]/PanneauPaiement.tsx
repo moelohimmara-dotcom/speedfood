@@ -105,7 +105,7 @@ const NOMS_OPERATEUR = { orange_money: "Orange Money", mtn_momo: "MTN MoMo" } as
  * Paiement en ligne via Speedfood : recommandé, optionnel. Le client choisit son opérateur, valide sur son téléphone ; le restaurant (et le
  * livreur) sont payés dès que la commande est remise. Les frais du paiement mobile sont à la charge de Speedfood.
  */
-function OptionEnLigne({ jeton, session = false, enLigne, total, design = false }: { jeton?: string; session?: boolean; enLigne: PaiementEnLigneSuivi; total: number; design?: boolean }) {
+function OptionEnLigne({ jeton, session = false, enLigne, total, design = false, avecOptionsEtablissement = false }: { jeton?: string; session?: boolean; enLigne: PaiementEnLigneSuivi; total: number; design?: boolean; avecOptionsEtablissement?: boolean }) {
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
@@ -144,7 +144,7 @@ function OptionEnLigne({ jeton, session = false, enLigne, total, design = false 
 
   const { etat } = enLigne;
   if (design) {
-    const vue = vueEnLigneSpeedfood({ enLigne, total, enCours, message, redirection, payer, simuler });
+    const vue = vueEnLigneSpeedfood({ enLigne, total, enCours, message, redirection, payer, simuler, avecOptionsEtablissement });
     if (vue !== undefined) return vue;
   }
   if ((etat === "en_attente" || etat === "cree") && enLigne.demo && !enLigne.simulation) {
@@ -275,6 +275,7 @@ function vueEnLigneSpeedfood({
   redirection,
   payer,
   simuler,
+  avecOptionsEtablissement,
 }: {
   enLigne: PaiementEnLigneSuivi;
   total: number;
@@ -283,6 +284,8 @@ function vueEnLigneSpeedfood({
   redirection: boolean;
   payer: (operateur: "orange_money" | "mtn_momo", voie?: "simulation" | "chapchap") => void;
   simuler: () => void;
+  /** L'établissement a au moins un moyen de paiement direct affiché sous ce bloc (sinon pas de lien vers lui). */
+  avecOptionsEtablissement: boolean;
 }): React.ReactElement | null | undefined {
   const { etat } = enLigne;
   const montant = formaterMontantGnf(enLigne.totalGnf ?? total);
@@ -296,7 +299,7 @@ function vueEnLigneSpeedfood({
   if (redirection) {
     return (
       <section className="sf-pay" role="status" aria-live="polite">
-        <h3 className="ti-t2">Vers Chap Chap Pay</h3>
+        <h2 className="ti-t2">Vers Chap Chap Pay</h2>
         <p>Vous allez valider le paiement sur la page sécurisée de Chap Chap Pay. Speedfood ne voit jamais votre code secret.</p>
         <p className="ti-doux">Ouverture de la page de paiement. Montant : <b className="ti-prix">{montant}</b></p>
       </section>
@@ -305,9 +308,21 @@ function vueEnLigneSpeedfood({
   if (etat === "en_attente" || etat === "cree") {
     if (enLigne.demo && !enLigne.simulation) return undefined;
     const nom = enLigne.operateur ? NOMS_OPERATEUR[enLigne.operateur] : "votre opérateur";
+    if (enLigne.simulation) {
+      // Simulation : aucun message n'arrive et aucun prestataire n'intervient, la validation se fait par le bouton.
+      return (
+        <section className="sf-pay" aria-labelledby="sf-pay-attente">
+          <h2 id="sf-pay-attente" className="ti-t2">Paiement simulé</h2>
+          <p><b className="ti-prix">{montant}</b> avec {nom}, en mode démonstration : aucun argent n&apos;est prélevé et aucun message n&apos;arrive sur votre téléphone.</p>
+          <p className="ti-doux" role="status">En attente de la validation simulée.</p>
+          <button type="button" className="ti-btn ti-btn--principal ti-btn--large" disabled={enCours} onClick={simuler}>{enCours ? "Validation…" : "Simuler la validation sur mon téléphone"}</button>
+          {erreur}
+        </section>
+      );
+    }
     return (
       <section className="sf-pay" aria-labelledby="sf-pay-attente">
-        <h3 id="sf-pay-attente" className="ti-t2">Validez sur votre téléphone</h3>
+        <h2 id="sf-pay-attente" className="ti-t2">Validez sur votre téléphone</h2>
         <p><b className="ti-prix">{montant}</b> avec {nom}, via Chap Chap Pay.</p>
         <ol className="sf-pay-etapes">
           <li>Un message {nom} arrive sur votre téléphone.</li>
@@ -315,12 +330,6 @@ function vueEnLigneSpeedfood({
           <li>Revenez ici : cette page se met à jour toute seule.</li>
         </ol>
         <p className="ti-doux" role="status">En attente de votre validation.</p>
-        {enLigne.simulation ? (
-          <>
-            <p className="ti-petit ti-doux">Mode démonstration : aucun argent n&apos;est prélevé.</p>
-            <button type="button" className="ti-btn ti-btn--principal ti-btn--large" disabled={enCours} onClick={simuler}>{enCours ? "Validation…" : "Simuler la validation sur mon téléphone"}</button>
-          </>
-        ) : null}
         {erreur}
       </section>
     );
@@ -328,11 +337,11 @@ function vueEnLigneSpeedfood({
   if (etat === "echoue" || etat === "expire" || etat === "annule") {
     return (
       <section className="sf-pay" aria-labelledby="sf-pay-echec">
-        <h3 id="sf-pay-echec" className="ti-t2">Paiement non abouti</h3>
+        <h2 id="sf-pay-echec" className="ti-t2">Paiement non abouti</h2>
         <p>{etat === "expire" ? "Le délai est passé sans validation de votre part." : etat === "annule" ? "Le paiement a été annulé." : "Le paiement n'a pas été accepté."} Aucun montant n&apos;a été prélevé et votre commande est gardée.</p>
         <p className="ti-petit ti-doux">Si un message de débit vous arrive quand même, gardez-le et écrivez-nous avec le numéro de la commande.</p>
-        {enLigne.disponible && !enLigne.demo ? <><p className="ti-t3">Réessayer</p>{operateurs()}</> : null}
-        <a href="#sf-payer-etablissement" className="ti-btn ti-btn--contour ti-btn--large">Payer directement l&apos;établissement</a>
+        {/* Pas de « Réessayer » en ligne : le serveur garde un seul paiement en ligne par commande et refuse un nouvel essai. */}
+        {avecOptionsEtablissement ? <a href="#sf-payer-etablissement" className="ti-btn ti-btn--contour ti-btn--large">Payer directement l&apos;établissement</a> : null}
         {erreur}
       </section>
     );
@@ -342,9 +351,9 @@ function vueEnLigneSpeedfood({
   if (enLigne.demo) {
     return (
       <section className="sf-pay" aria-labelledby="sf-pay-demo">
-        <h3 id="sf-pay-demo" className="ti-t2">Mode démonstration</h3>
-        <p>Les établissements et les prix sont réels, mais cette commande ne part pas : l&apos;établissement ne reçoit rien.</p>
-        <p className="ti-t3">Parcours sans argent</p>
+        <h2 id="sf-pay-demo" className="ti-t2">Mode démonstration</h2>
+        <p>Les établissements et les prix sont réels. Le paiement est simulé : aucun argent n&apos;est prélevé et l&apos;établissement ne reçoit aucun paiement.</p>
+        <h3 className="ti-t3">Parcours sans argent</h3>
         <p className="ti-doux">Tout le parcours, sans aucun paiement réel. Choisissez l&apos;opérateur à simuler.</p>
         {operateurs("simulation")}
         {erreur}
@@ -353,8 +362,8 @@ function vueEnLigneSpeedfood({
   }
   return (
     <section className="sf-pay" aria-labelledby="sf-pay-enligne">
-      <h3 id="sf-pay-enligne" className="ti-t2">Payer en ligne</h3>
-      <p>Orange Money ou MTN MoMo, via Chap Chap Pay. L&apos;établissement est payé quand votre commande vous est remise. Les frais du paiement mobile sont offerts par Speedfood.</p>
+      <h2 id="sf-pay-enligne" className="ti-t2">Payer en ligne</h2>
+      <p>Orange Money ou MTN MoMo{enLigne.simulation ? "" : ", via Chap Chap Pay"}. L&apos;établissement est payé quand votre commande vous est remise. Les frais du paiement mobile sont offerts par Speedfood.</p>
       {enLigne.simulation ? <p className="ti-petit ti-doux">Mode démonstration : aucun argent n&apos;est prélevé.</p> : null}
       {operateurs()}
       {erreur}
@@ -371,16 +380,21 @@ export function PanneauPaiement({ jeton, session = false, paiement, total, resta
   const { statut, mode, options, enLigne } = paiement;
   const enLigneEnCours = enLigne.etat === "cree" || enLigne.etat === "en_attente";
   const afficheEnLigne = enLigne.disponible || enLigne.etat !== null;
+  const proposees = optionsAffichables(options);
+  // Reçu : /suivi/<jeton>/recu avec un lien jeton, /suivi/recu en mode session (parcours principal après /commande).
+  const lienRecu = session || !jeton ? "/suivi/recu" : `/suivi/${jeton}/recu`;
+  // Montant payé : connu seulement pour un paiement en ligne ; un paiement direct porte sur le montant convenu avec l'établissement.
+  const montantPaye = enLigne.etat === "confirme" || enLigne.etat === "libere" ? enLigne.totalGnf : null;
   if (statut === "recu" && design) {
     // Écran 34 : le montant, le moyen et la référence, à garder en cas de question.
     return (
       <Card className="suivi-bloc suivi-paye">
         <section className="sf-pay" aria-labelledby="sf-pay-confirme">
           <h2 id="sf-pay-confirme" className="ti-t2">Paiement confirmé</h2>
-          <p><b className="ti-prix">{formaterMontantGnf(total)}</b> payés{mode ? ` avec ${LIBELLES_MODE[mode]}` : ""}{paiement.recuLe ? `, le ${formaterDate(paiement.recuLe)}` : ""}.</p>
+          <p>{montantPaye !== null ? <><b className="ti-prix">{formaterMontantGnf(montantPaye)}</b> payés</> : "Payé"}{mode ? ` avec ${LIBELLES_MODE[mode]}` : ""}{paiement.recuLe ? `, le ${formaterDate(paiement.recuLe)}` : ""}.</p>
           {paiement.reference ? <p>Référence du paiement <b className="sf-numero">{paiement.reference}</b></p> : null}
           {enLigne.demo ? <p className="ti-petit ti-doux">Paiement de démonstration : l&apos;établissement ne reçoit rien.</p> : null}
-          <Link href={`/suivi/${jeton}/recu`} className="ti-btn ti-btn--principal ti-btn--large">Voir mon reçu</Link>
+          <Link href={lienRecu} className="ti-btn ti-btn--principal ti-btn--large">Voir mon reçu</Link>
         </section>
       </Card>
     );
@@ -395,14 +409,13 @@ export function PanneauPaiement({ jeton, session = false, paiement, total, resta
           {paiement.reference ? ` · réf. ${paiement.reference}` : ""}
         </p>
         {enLigne.demo ? <p className="pay-enligne-demo">Paiement de démonstration : le restaurant ne reçoit rien et aucune somme ne lui sera versée.</p> : null}
-        <Link href={`/suivi/${jeton}/recu`} className="btn btn-primary btn-block">
+        <Link href={lienRecu} className="btn btn-primary btn-block">
           Voir mon reçu
         </Link>
       </Card>
     );
   }
 
-  const proposees = optionsAffichables(options);
   if (decisionPanneau(statut, proposees.length, afficheEnLigne) === "sans_mode") {
     return (
       <Card className="suivi-bloc">
@@ -418,7 +431,7 @@ export function PanneauPaiement({ jeton, session = false, paiement, total, resta
     <Card className="suivi-bloc">
       <p className="suivi-prop-titre">Payer {restaurant}</p>
       <p className="pay-montant">{formaterMontantGnf(total)}</p>
-      {afficheEnLigne ? <OptionEnLigne jeton={jeton} session={session} enLigne={enLigne} total={total} design={design} /> : null}
+      {afficheEnLigne ? <OptionEnLigne jeton={jeton} session={session} enLigne={enLigne} total={total} design={design} avecOptionsEtablissement={proposees.length > 0} /> : null}
       {enLigneEnCours ? null : (
         <p className="suivi-prop-aide">
           {afficheEnLigne ? "Ou payez directement le restaurant : dans ce cas Speedfood ne reçoit pas l'argent. " : "Vous payez directement le restaurant : Speedfood ne reçoit jamais l'argent. "}

@@ -35,11 +35,11 @@ export function RecapCommandeSpeedfood({ panier }: { panier: Panier }) {
               {l.options.length > 0 && <span className="sf-plat__desc">{l.options.map((o) => o.nom).join(", ")}</span>}
               <span className="sf-plat__prix"><span className="ti-prix">{formaterPrixGnf(prixLigne(l) * l.quantite)}</span></span>
             </span>
-            <span className="sf-commande-quantite" aria-label={`Quantité : ${l.quantite}`}>{l.quantite}</span>
+            <span className="sf-commande-quantite"><span className="ti-masque">Quantité : </span>{l.quantite}</span>
           </li>
         ))}
       </ul>
-      <p className="ti-petit ti-doux">{n} article{n > 1 ? "s" : ""}, {formaterPrixGnf(sousTotalPanier(panier))}. L&apos;établissement confirme le prix et la disponibilité à réception.</p>
+      <p className="ti-petit ti-doux">{n} article{n > 1 ? "s" : ""}, {formaterPrixGnf(sousTotalPanier(panier))}. Les prix sont vérifiés à l&apos;envoi de la commande.</p>
     </section>
   );
 }
@@ -97,7 +97,7 @@ export function TotauxSpeedfood({ platsGnf, livraisonGnf, livraison }: { platsGn
     <section className="sf-faits sf-recap sf-commande-totaux" aria-label="Total">
       <div><span>Plats</span><span className="ti-prix">{formaterPrixGnf(platsGnf)}</span></div>
       {livraison && <div><span>Livraison</span><span className="ti-prix">{livraisonGnf === null ? "à confirmer" : `+ ${formaterPrixGnf(livraisonGnf)}`}</span></div>}
-      <div><span>Total</span><span className="ti-prix">{formaterPrixGnf(platsGnf + (livraisonGnf ?? 0))}</span></div>
+      <div><span>{livraison && livraisonGnf === null ? "Total hors livraison" : "Total"}</span><span className="ti-prix">{formaterPrixGnf(platsGnf + (livraisonGnf ?? 0))}</span></div>
     </section>
   );
 }

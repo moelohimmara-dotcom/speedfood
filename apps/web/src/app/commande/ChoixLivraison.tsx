@@ -18,13 +18,15 @@ interface Props {
   quartiers: OptionChoix[];
   /** Frais et destination à jour, pour le total affiché et l'envoi (`fraisAffiches`). `null` tant que rien n'est calculé. */
   onChange: (etat: { destination: DestinationChoisie | null; estimation: EstimationPublique | null }) => void;
+  /** Nouveau design : l'adresse hors zone est annoncée par le formulaire (avec la sortie « À emporter »), pas ici. */
+  masquerHorsZone?: boolean;
 }
 
 /**
  * Où livrer et combien ça coûte : le client choisit son quartier ou partage sa position, le serveur calcule distance et frais.
  * La position n'est demandée qu'après un clic et n'est jamais enregistrée par ce composant (arrondie à l'envoi).
  */
-export function ChoixLivraison({ restaurantId, sousTotalGnf, quartiers, onChange }: Props) {
+export function ChoixLivraison({ restaurantId, sousTotalGnf, quartiers, onChange, masquerHorsZone = false }: Props) {
   const [quartierId, setQuartierId] = useState("");
   const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(null);
   // Résultat du calcul, avec la clé de la demande qui l'a produit : tant qu'il ne correspond pas à la demande courante, on calcule.
@@ -118,7 +120,7 @@ export function ChoixLivraison({ restaurantId, sousTotalGnf, quartiers, onChange
             {estimation.dureeMinutes > 0 ? ` · environ ${estimation.dureeMinutes} min de trajet` : ""}
           </p>
         ) : null}
-        {!calcul && estimation?.statut === "erreur" ? <Alert ton="danger">{estimation.message}</Alert> : null}
+        {!calcul && estimation?.statut === "erreur" && !(masquerHorsZone && estimation.horsZone) ? <Alert ton="danger">{estimation.message}</Alert> : null}
         {!calcul && estimation?.statut === "non_calcule" ? (
           <p className="commande-livraison-aide">Les frais de livraison sont à convenir avec le restaurant.</p>
         ) : null}
