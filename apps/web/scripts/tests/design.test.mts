@@ -10,6 +10,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 import {
   CONTRASTE_AA_TEXTE,
   COULEUR,
@@ -285,8 +286,47 @@ verifier("toutes les valeurs semées passent leur validation", invalides, []);
 
 // Montants à chiffres fixes : `font-variant-numeric: tabular-nums` n'a d'effet que si DM Sans contient la fonctionnalité tnum.
 // Les fichiers servis par Google Fonts ne l'ont pas ; ceux des auteurs (googlefonts/dm-fonts), embarqués par le site, l'ont.
+// Polices servies en woff2 (recette C6) : on en extrait la table GSUB (jamais transformée par woff2) dans un petit fichier sfnt
+// d'une seule table, que les lectures ci-dessous parcourent comme avant.
+function sfntDepuisWoff2(fichier: string): Buffer {
+  const w = fs.readFileSync(fichier);
+  if (w.toString("latin1", 0, 4) !== "wOF2") return w;
+  const nbTables = w.readUInt16BE(12);
+  const tailleCompressee = w.readUInt32BE(20);
+  let o = 48;
+  const base128 = () => { let v = 0; for (let i = 0; i < 5; i++) { const octet = w[o++]; v = v * 128 + (octet & 0x7f); if (!(octet & 0x80)) return v; } throw new Error("UIntBase128"); };
+  const tables: { gsub: boolean; longueur: number }[] = [];
+  for (let i = 0; i < nbTables; i++) {
+    const drapeaux = w[o++];
+    const index = drapeaux & 0x3f;
+    let tag = "";
+    if (index === 0x3f) { tag = w.toString("latin1", o, o + 4); o += 4; }
+    const longueurOrigine = base128();
+    const version = (drapeaux >> 6) & 3;
+    const transformee = index === 10 || index === 11 ? version === 0 : version !== 0;
+    const longueur = transformee ? base128() : longueurOrigine;
+    tables.push({ gsub: index === 28 || tag === "GSUB", longueur });
+  }
+  const flux = zlib.brotliDecompressSync(w.subarray(o, o + tailleCompressee));
+  let position = 0;
+  for (const t of tables) {
+    if (t.gsub) {
+      const sortie = Buffer.alloc(28 + t.longueur);
+      sortie.writeUInt32BE(0x00010000, 0);
+      sortie.writeUInt16BE(1, 4);
+      sortie.write("GSUB", 12, "latin1");
+      sortie.writeUInt32BE(28, 20);
+      sortie.writeUInt32BE(t.longueur, 24);
+      flux.copy(sortie, 28, position, position + t.longueur);
+      return sortie;
+    }
+    position += t.longueur;
+  }
+  throw new Error("GSUB absente");
+}
+
 function fonctionnalitesOpenType(fichier: string): string[] {
-  const b = fs.readFileSync(fichier);
+  const b = sfntDepuisWoff2(fichier);
   for (let i = 0; i < b.readUInt16BE(4); i++) {
     const o = 12 + 16 * i;
     if (b.toString("latin1", o, o + 4) !== "GSUB") continue;
@@ -298,12 +338,12 @@ function fonctionnalitesOpenType(fichier: string): string[] {
 }
 verifier(
   "DM Sans du site : les trois graisses contiennent les chiffres à largeur fixe (tnum)",
-  ["400", "600", "700"].filter((g) => !fonctionnalitesOpenType(path.join(racine, `src/app/fonts/dm-sans-${g}.ttf`)).includes("tnum")),
+  ["400", "600", "700"].filter((g) => !fonctionnalitesOpenType(path.join(racine, `src/app/fonts/dm-sans-${g}.woff2`)).includes("tnum")),
   [],
 );
 /** Nombre de glyphes que la fonctionnalité tnum REMPLACE vraiment (substitution non identité). Copie Speedfood de DM Sans : les 10 chiffres seulement. */
 function substitutionsTnum(fichier: string) {
-  const b = fs.readFileSync(fichier);
+  const b = sfntDepuisWoff2(fichier);
   const table = (tag: string) => { for (let i = 0; i < b.readUInt16BE(4); i++) { const o = 12 + 16 * i; if (b.toString("latin1", o, o + 4) === tag) return b.readUInt32BE(o + 8); } throw new Error(tag); };
   const g = table("GSUB"); const fl = g + b.readUInt16BE(g + 6), ll = g + b.readUInt16BE(g + 8);
   let n = 0;
@@ -324,7 +364,7 @@ function substitutionsTnum(fichier: string) {
 }
 verifier(
   "DM Sans du site : tnum ne change que les 10 chiffres (espaces et ponctuation gardent leur chasse)",
-  ["400", "600", "700"].map((g) => substitutionsTnum(path.join(racine, `src/app/fonts/dm-sans-${g}.ttf`))),
+  ["400", "600", "700"].map((g) => substitutionsTnum(path.join(racine, `src/app/fonts/dm-sans-${g}.woff2`))),
   [10, 10, 10],
 );
 const mise = fs.readFileSync(path.join(racine, "src/app/layout.tsx"), "utf8");
