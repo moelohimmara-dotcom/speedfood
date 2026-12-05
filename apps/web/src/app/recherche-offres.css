@@ -3,6 +3,26 @@
 .recherche-offres-form { display: grid; gap: var(--space-3); }
 .recherche-offres-titre { font-family: var(--police-titre, inherit); font-size: 1.6rem; font-weight: 700; color: var(--encre); }
 .recherche-offres-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
+/* Champ de recherche (05/12/2026) : rond, loupe à gauche, 52 px de haut, texte de 16 px (pas de zoom forcé sur téléphone), même trait et même ombre
+   décalée que le bouton « Chercher » sur le site public. Le champ n'avait aucun style : la classe « input » n'existe pas. */
+.recherche-offres-ligne { align-items: center; }
+.recherche-offres-champ { position: relative; min-width: 0; }
+.recherche-offres-champ > svg { position: absolute; left: 18px; top: 50%; translate: 0 -50%; color: var(--secondaire); pointer-events: none; }
+.recherche-offres-champ input { width: 100%; min-height: 52px; padding: 0 16px 0 48px; font-size: 1rem; color: var(--encre); background: var(--surface); border: var(--pub-trait, 1.5px) solid var(--encre); border-radius: var(--radius-pill); box-shadow: 3px 3px 0 var(--encre); transition: box-shadow 0.2s var(--ease); }
+.recherche-offres-champ input::placeholder { color: var(--secondaire); opacity: 1; }
+.recherche-offres-champ input:focus { box-shadow: 5px 5px 0 var(--encre); }
+.recherche-offres-champ input::-webkit-search-cancel-button { cursor: pointer; }
+.recherche-offres-ligne .btn { min-height: 52px; padding-inline: 24px; }
+@media (prefers-reduced-motion: reduce) { .recherche-offres-champ input { transition: none; } }
+/* Bouton : mot « Chercher » sur grand écran ; sur téléphone étroit, flèche ronde de 52 px pour laisser la place au texte d'aide (le mot reste lu). */
+.recherche-offres-bouton > svg { display: none; }
+@media (max-width: 479px) {
+  .recherche-offres-ligne .recherche-offres-bouton { width: 52px; padding: 0; }
+  .recherche-offres-bouton > svg { display: block; }
+  .recherche-offres-bouton-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .recherche-offres-champ input { padding-left: 44px; }
+  .recherche-offres-champ > svg { left: 16px; }
+}
 .recherche-offres-raccourcis, .recherche-offres-tris, .recherche-offres-filtres, .recherche-offres-budgets { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .recherche-offres-repere { display: inline-flex; gap: var(--space-2); align-items: center; font-size: .95rem; color: var(--encre); }
 .recherche-offres-repere select { min-height: 40px; max-width: 60vw; border-radius: 999px; border: 1.5px solid var(--bordure); background: var(--surface); padding: 0 12px; }
