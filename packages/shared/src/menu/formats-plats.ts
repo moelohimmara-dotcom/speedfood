@@ -71,7 +71,8 @@ function normaliser(texte: string): string {
  * sont égaux : un « Sandwich au poulet » ne pèse jamais dans le prix habituel du poulet braisé.
  */
 export function nomDeComparaison(nom: string): string {
-  const nomNettoye = ` ${normaliser(nom).replace(/[/,.]/g, " ")} `
+  // « Pâté(s) » repéré AVANT le retrait des accents : sans eux, « pâtés » et « pâtes » s'écriraient pareil.
+  const nomNettoye = ` ${normaliser(nom.toLowerCase().replace(/pâtés?(?![a-zà-ÿ])/g, "pate")).replace(/[/,.]/g, " ")} `
     .replace(/ \d+ ?(g|gr|grammes?|kg|cl|l|litres?) /g, " ")
     .replace(/ pour \d+ personnes? /g, " ")
     .replace(/ a partager /g, " ")
