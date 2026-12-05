@@ -18,6 +18,14 @@ export interface MiseAJour {
 
 export const MISES_A_JOUR: readonly MiseAJour[] = [
   {
+    id: "design-speedfood",
+    date: "2026-12-05",
+    titre: "Nouveau design Speedfood (variante D)",
+    resume: "Le parcours client du site passe d'un coup au nouveau design : couleurs Deep Flame, titres Unbounded, mode nuit. Créé coupé ; un super administrateur le voit en aperçu par /apercu-design?etat=1.",
+    cle: "design_speedfood",
+    verification: "Connecté en super administrateur, ouvrir /apercu-design?etat=1 : la page de démonstration du design s'affiche. /apercu-design?etat=0 retire l'aperçu.",
+  },
+  {
     id: "image-illustrative",
     date: "2026-11-25",
     titre: "Mention « Image illustrative »",
