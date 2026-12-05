@@ -2199,6 +2199,7 @@ export type Database = {
           mis_a_jour_le: string
           mode: string
           numero_appel: number | null
+          numero_court: number
           paiement_declare_le: string | null
           paiement_mode: string | null
           paiement_recu_le: string | null
@@ -2232,6 +2233,7 @@ export type Database = {
           mis_a_jour_le?: string
           mode: string
           numero_appel?: number | null
+          numero_court?: number
           paiement_declare_le?: string | null
           paiement_mode?: string | null
           paiement_recu_le?: string | null
@@ -2265,6 +2267,7 @@ export type Database = {
           mis_a_jour_le?: string
           mode?: string
           numero_appel?: number | null
+          numero_court?: number
           paiement_declare_le?: string | null
           paiement_mode?: string | null
           paiement_recu_le?: string | null

@@ -9,6 +9,6 @@ export const metadata: Metadata = { title: "Ma commande" };
 
 export default async function CommandeLayout({ children }: { children: React.ReactNode }) {
   // Nouveau design (lot L4) : même formulaire (mêmes règles et vérifications), habillé aux couleurs Speedfood dans le nouveau cadre.
-  if (await nouveauDesignActif()) return <CadreSpeedfood><div className="sf-commande">{children}</div></CadreSpeedfood>;
+  if (await nouveauDesignActif()) return <CadreSpeedfood><div className="sf-habillage">{children}</div></CadreSpeedfood>;
   return <CadreSite focus>{children}</CadreSite>;
 }

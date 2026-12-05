@@ -143,13 +143,25 @@
 .sf-recap > p { padding-bottom: 12px; }
 .sf-plat .sf-quantite { flex: none; }
 
-/* Commande (lot L4) : le formulaire existant garde ses règles ; ses variables de couleur prennent celles du nouveau design. */
-.sf-commande {
+/* Commande et suivi (lots L4, L5) : les écrans existants gardent leurs règles ; leurs variables de couleur prennent celles du nouveau design. */
+.sf-habillage {
   --rouge: var(--ti-action); --rouge-fonce: var(--ti-action); --gradient-marque: var(--ti-action); --orange: var(--ti-flamme);
   --creme: var(--ti-page); --surface: var(--ti-surface); --surface-alt: var(--ti-creux); --encre: var(--ti-sur-page);
   --secondaire: var(--ti-texte-doux); --bordure: var(--ti-bordure); --succes: var(--ti-succes-texte); --danger: var(--ti-action-texte);
   --shadow-sm: none; --shadow-md: var(--ti-ombre);
   font-family: var(--ti-police-texte), sans-serif; color: var(--ti-sur-page);
 }
-.sf-commande :is(h1, h2, .commande-titre) { font-family: var(--ti-police-titre), sans-serif; line-height: 1.2; }
-.sf-commande .commande-page { padding: 0; max-width: none; }
+.sf-habillage :is(h1, h2, .commande-titre) { font-family: var(--ti-police-titre), sans-serif; line-height: 1.2; }
+.sf-habillage .commande-page { padding: 0; max-width: none; }
+.sf-habillage .suivi-page { padding: 0; max-width: none; }
+.sf-habillage .suivi-titre { font-family: var(--ti-police-titre), sans-serif; line-height: 1.2; }
+/* Frise du suivi (maquette D, écran 10) : étapes faites et en cours en vert, étape à venir cerclée de brun. */
+.sf-habillage { --mangue: var(--ti-action-douce); }
+.sf-habillage .suivi-etape { border: 1px solid var(--ti-bordure); box-shadow: none; background: var(--ti-surface); }
+.sf-habillage .suivi-etape-point { border-width: 2px; border-color: var(--ti-texte-doux); }
+.sf-habillage :is(.suivi-etape-faite, .suivi-etape-courante) { background: var(--ti-surface); color: var(--ti-succes-texte); border-color: var(--ti-succes-texte); }
+.sf-habillage :is(.suivi-etape-faite, .suivi-etape-courante) .suivi-etape-point { background: var(--ti-succes-texte); border-color: var(--ti-succes-texte); color: var(--ti-surface); }
+.sf-habillage .commande-test-bandeau { border: 1px dashed var(--ti-bordure-champ); background: var(--ti-surface); font-weight: 600; }
+.sf-habillage .commande-test-pastille { border: 0; }
+/* Numéro de commande en Figtree 800, chiffres tabulaires (décision du 05/12/2026 : Unbounded pour les titres seulement). */
+.sf-numero { font-family: var(--ti-police-texte), sans-serif; font-weight: 800; font-variant-numeric: tabular-nums; }
