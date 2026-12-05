@@ -45,7 +45,7 @@ export default async function MaReservationPage({ params, searchParams }: { para
           <Alerte type="info" titre="Réservation indisponible">{!r.ok ? r.message : ""}</Alerte>
         ) : (
           <>
-            {envoyeeEnAttente ? <p>{x.restaurantNom} vous répond dans vos notifications.</p> : <p className="sf-fiche-sous">{x.restaurantNom}</p>}
+            <p>{envoyeeEnAttente ? <>{x.restaurantNom} vous répond dans vos notifications. </> : null}<Link href={`/restaurants/${x.restaurantId}`} className="sf-lien">Voir {envoyeeEnAttente ? "la fiche" : x.restaurantNom}</Link></p>
             <dl className="sf-faits sf-faits--reservation">
               <div><dt>État</dt><dd data-ton={tonStatutReservation(x.statut)}>{etatEnMots}</dd></div>
               {x.motif ? <div><dt>Message de l&apos;établissement</dt><dd>{x.motif}</dd></div> : null}
@@ -57,7 +57,7 @@ export default async function MaReservationPage({ params, searchParams }: { para
               <div><dt>Référence</dt><dd>{x.reference}</dd></div>
             </dl>
             <p className="ti-petit ti-doux">
-              {peutAnnulerReservation(x, new Date()) ? "Annulation gratuite jusqu'à l'heure réservée. " : ""}Aucun paiement n&apos;est demandé.
+              {peutAnnulerReservation(x, new Date()) ? "Vous pouvez annuler jusqu'à l'heure réservée. " : ""}Aucun paiement n&apos;est demandé.
             </p>
             {peutAnnulerReservation(x, new Date()) ? (
               <BoutonAnnulerReservation

@@ -300,9 +300,13 @@ div.sf-notif { cursor: default; }
 .sf-puce-radio input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .sf-puce-radio:has(input:checked) { background: var(--ti-succes-texte); border-color: var(--ti-succes-texte); color: var(--ti-surface); }
 .sf-puce-radio:has(input:focus-visible) { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+/* Repli sans :has() ou en contraste forcé : le choix coché reste lisible (souligné, bordure épaisse). */
+.sf-puce-radio input:checked + span, .sf-puce-radio input:checked ~ span[aria-hidden] { text-decoration: underline; text-underline-offset: 3px; }
+@media (forced-colors: active) { .sf-puce-radio:has(input:checked) { border-width: 3px; } }
+.sf-choix-puces { padding-top: 4px; }
 .sf-compteur { display: inline-flex; align-items: center; gap: 12px; }
 .sf-compteur__bouton { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--ti-r-pilule); border: 1px solid var(--ti-bordure-champ); background: var(--ti-surface); color: var(--ti-sur-surface); cursor: pointer; }
-.sf-compteur__bouton:disabled { opacity: .45; cursor: not-allowed; }
+.sf-compteur__bouton[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .ti .sf-compteur__bouton:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
 .sf-compteur__valeur { min-width: 112px; text-align: center; font-weight: 700; font-size: 16px; }
 .sf-erreur { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ti-danger); }

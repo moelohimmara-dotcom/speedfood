@@ -22,7 +22,7 @@ export function BoutonAnnulerReservation({ reservationId, resume, nouveauDesign 
     return (
       <form action={action} className="sf-section" aria-labelledby="annuler-titre">
         <input type="hidden" name="reservationId" value={reservationId} />
-        <p id="annuler-titre" className="ti-t3">Annuler cette réservation ?</p>
+        <p id="annuler-titre" className="ti-t3" tabIndex={-1} ref={(el) => el?.focus()}>Annuler cette réservation ?</p>
         <p>{resume}</p>
         <p className="ti-petit ti-doux">L&apos;établissement sera informé. Cette action est définitive.</p>
         {etat.erreur ? <Alerte type={etat.incertain ? "info" : "danger"} titre={etat.incertain ? "Annulation incertaine" : "Annulation impossible"}>{etat.erreur}</Alerte> : null}

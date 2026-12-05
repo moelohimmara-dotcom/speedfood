@@ -118,8 +118,8 @@ export default async function FicheRestaurantPage({
     notFound();
   }
   const restaurantSur = restaurant;
-  // « Réserver une table » : lu auprès de l'API par le serveur, seulement pour une personne connectée (l'API exige une session) et hors aperçu. Lancé tout de suite pour se
-  // faire en même temps que les autres lectures ; ne lève jamais. Service éteint, en panne ou visiteur anonyme : le bloc n'apparaît pas, la page reste intacte.
+  // « Réserver une table » : lu auprès de l'API par le serveur, lecture publique (sans session ni cookie, donc identique pour tous les visiteurs) et hors aperçu. Lancé tout de suite pour se
+  // faire en même temps que les autres lectures ; ne lève jamais. Service éteint ou en panne : le bloc n'apparaît pas, la page reste intacte.
   const reservationPromesse = apercu ? null : lireDisponibiliteReservation(restaurant.id);
   const maintenant = new Date();
   const origine = await origineDuSite();

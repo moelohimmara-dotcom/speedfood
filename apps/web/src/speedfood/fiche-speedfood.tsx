@@ -63,7 +63,7 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
         {reservable && (
           <div className="sf-reserver-lien">
             <Link href={`/restaurants/${restaurant.id}/reserver`} className="ti-btn ti-btn--secondaire ti-btn--large">Réserver une table</Link>
-            <p className="ti-petit ti-doux">L&apos;établissement confirme votre demande. Aucun paiement.</p>
+            <p className="ti-petit ti-doux">L&apos;établissement doit confirmer votre demande. Aucun paiement.</p>
           </div>
         )}
       </section>
