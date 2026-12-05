@@ -12,6 +12,8 @@ import { LienRetour } from "@/components/LienRetour";
 import { FormulaireCommande } from "./FormulaireCommande";
 import { ConnexionForm } from "@/app/connexion/ConnexionForm";
 import type { OptionChoix } from "@/components/ui/ListeChoix";
+import { DerniereEtapeSpeedfood, RecapCommandeSpeedfood } from "@/speedfood/commande-speedfood";
+import { CarteChargement, EtatVide } from "@/takeit/composants";
 
 /**
  * Checkout invité (TDR.md §6 « Parcours client », ADR-005) : sans compte,
@@ -37,10 +39,13 @@ export function CommandeClient({
   cleSiteTurnstile,
   compte,
   quartiersLivraison,
+  design = false,
 }: {
   cleSiteTurnstile?: string;
   compte: CompteCommande;
   quartiersLivraison: OptionChoix[];
+  /** Nouveau design Speedfood (lot C2) : même logique, autre affichage. */
+  design?: boolean;
 }) {
   const panier = usePanier();
   const pret = usePanierPret();
@@ -63,6 +68,28 @@ export function CommandeClient({
     };
   }, [restaurantTable]);
   const invitePossible = restaurantTable !== null && restaurantAutorise === restaurantTable;
+
+  if (design) {
+    if (!pret) return <CarteChargement />;
+    if (panier.lignes.length === 0 || panier.restaurantId === null) {
+      return <EtatVide titre="Votre panier est vide" texte="Rien à commander pour le moment." action={<Link href="/" className="ti-btn ti-btn--principal">Trouver un plat</Link>} />;
+    }
+    return (
+      <>
+        <h1 className="ti-t1">Votre commande</h1>
+        <RecapCommandeSpeedfood panier={panier} />
+        {compte.connecte || invitePossible ? (
+          <FormulaireCommande panier={panier} cleSiteTurnstile={cleSiteTurnstile} compte={compte} quartiersLivraison={quartiersLivraison} invite={!compte.connecte} design />
+        ) : (
+          <DerniereEtapeSpeedfood totalGnf={sousTotalPanier(panier)}>
+            <ConnexionForm suite="/commande" role="client" />
+            <Link href={avecSuite("/entrer", "/commande")} className="ti-btn ti-btn--contour ti-btn--large">Créer un compte</Link>
+          </DerniereEtapeSpeedfood>
+        )}
+        <p className="ti-petit ti-doux">Une fois envoyée, votre commande attend la réponse de l&apos;établissement. Vous suivez tout sur la page de suivi.</p>
+      </>
+    );
+  }
 
   if (!pret) {
     return (
