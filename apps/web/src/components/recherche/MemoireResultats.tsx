@@ -7,7 +7,7 @@ import { CLE_RETOUR_RESULTATS, restaurantDuLien } from "./retour-resultats";
 export function MemoireResultats() {
   useEffect(() => {
     const surClic = (e: MouseEvent) => {
-      const lien = (e.target as Element | null)?.closest?.("a.offre-carte");
+      const lien = (e.target as Element | null)?.closest?.("a.offre-carte, a.sf-offre");
       const restaurant = restaurantDuLien(lien?.getAttribute("href"));
       if (!restaurant) return;
       try {

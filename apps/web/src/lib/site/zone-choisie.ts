@@ -1,9 +1,9 @@
 // Pur, sans dépendance : testable seul (npm run test:unit).
 
 /**
- * Zone choisie à l'arrivée (lot C3, maquette D écrans 27 à 29) : gardée dans un cookie du navigateur, lue seulement côté navigateur.
- * L'accueil reste identique pour tous les visiteurs sans session (le micro-cache du Worker le partage, voir lib/worker/microcache.ts) :
- * la mise en avant « autour de moi » se fait donc après chargement, sur la page déjà rendue. Le cookie ne contient qu'une zone
+ * Zone choisie à l'arrivée (lot C3, maquette D écrans 27 à 29) : gardée dans un cookie du navigateur. Sur l'accueil, elle est lue
+ * côté navigateur seulement : l'accueil reste identique pour tous les visiteurs sans session (micro-cache du Worker, voir
+ * lib/worker/microcache.ts), la mise en avant « autour de moi » se fait après chargement. La recherche (jamais en cache) la lit côté serveur. Le cookie ne contient qu'une zone
  * PUBLIQUE (niveau, identifiant, adresse, nom) ; jamais une position. « aucune » = la personne a passé l'écran sans choisir.
  */
 
