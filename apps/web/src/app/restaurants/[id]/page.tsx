@@ -33,6 +33,8 @@ import { BlocReservation } from "./BlocReservation";
 import { RetourResultats } from "@/components/recherche/RetourResultats";
 import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { FicheSpeedfood } from "@/speedfood/fiche-speedfood";
+import { categorieDePlats, listeDeCategorie } from "@/lib/site/categories-plats";
+import { lireAccueil } from "@/lib/site/accueil";
 import {
   ancienneteLisible,
   estCommandable,
@@ -274,6 +276,12 @@ export default async function FicheRestaurantPage({
 
   // Nouveau design (lot L3) : visiteurs seulement ; l'équipe garde l'ancienne fiche et ses trois vues d'aperçu pour l'instant.
   if (!apercu && (await nouveauDesignActif())) {
+    // Fermé ou en pause (lot L7) : jusqu'à trois adresses ouvertes de la même catégorie de plats.
+    const cleCategorie = categorieDePlats(categorie);
+    const ouvertsAilleurs = cleCategorie && (etatResto === "ferme" || etatResto === "pause")
+      ? listeDeCategorie((await lireAccueil()).restaurants, cleCategorie, true).liste.filter((r) => r.id !== restaurant.id).slice(0, 3)
+        .map((r) => ({ id: r.id, nom: r.nom, lieu: r.lieu, image: r.photoUrl ?? r.logoUrl }))
+      : [];
     return (
       <FicheSpeedfood
         restaurant={{
@@ -289,6 +297,7 @@ export default async function FicheRestaurantPage({
           plats: g.plats.map((p) => ({ id: p.id, nom: p.nom, description: p.description, prix: p.prix, prixPromo: p.prix_promo, photoUrl: p.photo_url, epuise: !p.disponible })),
         }))}
         options={Object.fromEntries(optionsParPlat)}
+        ouvertsAilleurs={cleCategorie && ouvertsAilleurs.length > 0 ? { cle: cleCategorie, liste: ouvertsAilleurs } : null}
       />
     );
   }

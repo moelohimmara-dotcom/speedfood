@@ -6,6 +6,7 @@ import Receipt from "lucide-react/icons/receipt";
 import Heart from "lucide-react/icons/heart";
 import User from "lucide-react/icons/user";
 import { LienPanier } from "./panier-speedfood";
+import { MessageCourt } from "./message-court";
 import { CadreDesign } from "@/takeit/cadre";
 import { LogoSpeedfood } from "@/takeit/logo-speedfood";
 import "./speedfood.css";
@@ -36,6 +37,7 @@ export function CadreSpeedfood({ actif, children }: { actif?: Rubrique; children
           </div>
         </header>
         <main className="sf-contenu">{children}</main>
+        <MessageCourt />
         <nav className="sf-barre-bas" aria-label="Navigation principale">
           {RUBRIQUES.map(({ cle, libelle, href, Icone }) => (
             <Link key={cle} href={href} aria-current={courant(cle)}>

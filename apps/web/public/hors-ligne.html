@@ -4,31 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#b82a20">
+<meta name="theme-color" content="#9B1315">
 <title>Hors connexion · Speedfood</title>
+<script>
+  /* Même thème que le site (réglage gardé sur l'appareil, sinon celui de l'appareil). */
+  try { var m = localStorage.getItem("speedfood-theme"); var s = window.matchMedia("(prefers-color-scheme: dark)").matches; document.documentElement.dataset.theme = (m === "sombre" || ((m === null || m === "systeme") && s)) ? "sombre" : "clair"; } catch (e) {}
+</script>
 <style>
-  :root { color-scheme: light; }
+  /* Couleurs du nouveau design (variante D), polices de l'appareil : rien d'autre n'est disponible hors connexion. */
+  :root { color-scheme: light; --page: #F7F1DF; --texte: #3D1F07; --doux: #6B4A2E; --surface: #FFFDF7; --bordure: #E6D9B8; --action: #9B1315; --sur-action: #FFF8E7; --flamme: #DB5716; --focus: #9B1315; }
+  :root[data-theme="sombre"] { color-scheme: dark; --page: #1A0D04; --texte: #F3E9C4; --doux: #CDB58F; --surface: #2A1609; --bordure: #4A2C15; --action: #DB5716; --sur-action: #1A0D04; --flamme: #F08A55; --focus: #E4A518; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: #fff6ed; color: #2a1a14; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
-  main { width: 100%; max-width: 26rem; text-align: center; display: grid; gap: 16px; justify-items: center; }
-  img { width: 72px; height: 72px; border-radius: 18px; }
-  h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
-  p { margin: 0; color: #5a4a40; }
-  button { appearance: none; border: 0; border-radius: 999px; padding: 14px 28px; min-height: 48px; background: #b82a20; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-  button:focus-visible { outline: 3px solid #2a1a14; outline-offset: 3px; }
-  .etat { font-size: .9rem; color: #75695f; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--page); color: var(--texte); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+  main { width: 100%; max-width: 26rem; display: grid; gap: 16px; }
+  .tete { display: grid; gap: 12px; justify-items: center; text-align: center; }
+  img { width: 64px; height: 64px; border-radius: 16px; }
+  h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; font-weight: 800; }
+  h1 em { font-style: normal; color: var(--flamme); }
+  p { margin: 0; }
+  .doux { color: var(--doux); }
+  .carte { padding: 12px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--bordure); }
+  .carte b { display: block; }
+  button { appearance: none; border: 0; border-radius: 12px; min-height: 48px; padding: 0 20px; background: var(--action); color: var(--sur-action); font: inherit; font-weight: 700; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  [hidden] { display: none; }
 </style>
 </head>
 <body>
 <main>
-  <img src="/icons/icon-192.png" alt="" width="72" height="72">
-  <h1>Pas de connexion pour le moment</h1>
-  <p>Speedfood a besoin d&rsquo;internet pour afficher les restaurants et envoyer votre commande. Vérifiez vos données mobiles ou le Wi-Fi.</p>
+  <div class="tete">
+    <img src="/icons/icon-192.png" alt="" width="64" height="64">
+    <h1>Pas de <em>connexion</em></h1>
+    <p class="doux">Le réseau ne répond pas. Vérifiez vos données mobiles ou le Wi-Fi.</p>
+  </div>
+  <div class="carte" id="panier" hidden><b>Votre panier est gardé</b><span class="doux">Il reste sur ce téléphone, vous le retrouverez au retour du réseau.</span></div>
   <button type="button" id="reessayer">Réessayer</button>
-  <p class="etat" id="etat" role="status">Dès que le réseau revient, cette page se recharge d&rsquo;elle-même.</p>
+  <p class="doux" id="etat" role="status" style="text-align: center">Dès que le réseau revient, cette page se recharge d&rsquo;elle-même.</p>
 </main>
 <script>
   var etat = document.getElementById("etat");
+  try { var p = JSON.parse(localStorage.getItem("speedfood.panier.v1") || "null"); if (p && p.lignes && p.lignes.length) document.getElementById("panier").hidden = false; } catch (e) {}
   document.getElementById("reessayer").addEventListener("click", function () {
     etat.textContent = "Nouvelle tentative…";
     location.reload();

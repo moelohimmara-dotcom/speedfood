@@ -7,6 +7,7 @@ import CookingPot from "lucide-react/icons/cooking-pot";
 import { Alerte } from "@/takeit/composants";
 import { formaterPrixGnf } from "@/lib/menu/ouverture";
 import type { OptionPanier } from "@/components/panier/panier";
+import type { CleCategoriePlats } from "@/lib/site/categories-plats";
 import { AjoutPlat, BarrePanierFiche } from "./ajout-plat";
 
 export interface PlatFiche {
@@ -28,13 +29,15 @@ export interface FicheSpeedfoodProps {
   menuConfirme: string | null;
   groupes: { id: string; nom: string; plats: PlatFiche[] }[];
   options: Record<string, OptionPanier[]>;
+  /** Fermé ou en pause : adresses ouvertes de la même catégorie de plats (trois au plus), ou `null`. */
+  ouvertsAilleurs: { cle: CleCategoriePlats; liste: { id: string; nom: string; lieu: string; image: string | null }[] } | null;
 }
 
 /**
  * Fiche d'un établissement (lot L3, écran 7 de la maquette D). Même adresse que l'ancienne fiche (liens partagés et QR codes).
  * Viendront ensuite : favoris, partage, avis, réservation, livraison déclarée, itinéraire et les vues d'aperçu de l'équipe.
  */
-export function FicheSpeedfood({ restaurant, statut, avertissement, commandable, menuConfirme, groupes, options }: FicheSpeedfoodProps) {
+export function FicheSpeedfood({ restaurant, statut, avertissement, commandable, menuConfirme, groupes, options, ouvertsAilleurs }: FicheSpeedfoodProps) {
   const image = restaurant.photoUrl ?? restaurant.logoUrl;
   const avecTitres = groupes.length > 1;
   return (
@@ -54,8 +57,33 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
           {restaurant.horaires && <div><dt><Clock size={18} aria-hidden="true" />Horaires</dt><dd>{restaurant.horaires}</dd></div>}
           {restaurant.minimumCommande > 0 && <div><dt><Wallet size={18} aria-hidden="true" />Minimum de commande</dt><dd>{formaterPrixGnf(restaurant.minimumCommande)} (plats, hors livraison)</dd></div>}
         </dl>
-        {avertissement && <Alerte type="info" titre={avertissement}>Vous pouvez consulter le menu.</Alerte>}
+        {avertissement && <Alerte type="info" titre={avertissement}>Vous pouvez consulter le menu{ouvertsAilleurs ? " ou choisir une adresse ouverte" : ""}.</Alerte>}
       </section>
+
+      {ouvertsAilleurs && (
+        <section className="sf-section" aria-labelledby="sf-ailleurs">
+          <div className="sf-section__titre">
+            <h2 id="sf-ailleurs" className="ti-t2">Ouvert maintenant</h2>
+            <Link href={`/categorie/${ouvertsAilleurs.cle}?ouvert=1`} className="sf-lien">Tout voir</Link>
+          </div>
+          <ul className="sf-liste">
+            {ouvertsAilleurs.liste.map((r) => (
+              <li key={r.id}>
+                <Link href={`/restaurants/${r.id}`} className="sf-etab">
+                  <span className="sf-etab__image">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- vignette de 64 px, chargée à la demande */}
+                    {r.image ? <img src={r.image} alt="" loading="lazy" /> : <CookingPot size={28} aria-hidden="true" />}
+                  </span>
+                  <span className="sf-etab__info">
+                    <span className="sf-etab__nom">{r.nom}</span>
+                    <span className="sf-etab__meta"><span className="sf-ouvert">Ouvert</span>{r.lieu && <> · {r.lieu}</>}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="sf-section" aria-labelledby="sf-menu">
         <div className="sf-section__titre">

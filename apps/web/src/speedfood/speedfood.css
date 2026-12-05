@@ -183,3 +183,10 @@
 .sf-choix__option small { display: block; color: var(--ti-texte-doux); font-size: 13px; }
 .sf-choix__option input { width: 22px; height: 22px; accent-color: var(--ti-action); }
 .sf-choix__option input:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+
+/* Messages courts (lot L7) : au-dessus de la barre du bas et de la barre du panier de la fiche. */
+.sf-messages { position: fixed; inset: auto 16px calc(140px + env(safe-area-inset-bottom, 0px)) 16px; z-index: 20; display: grid; justify-items: center; pointer-events: none; }
+.sf-messages .ti-toast { width: 100%; pointer-events: auto; }
+.sf-messages .ti-btn--discret:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+@media (min-width: 900px) { .sf-messages { bottom: 88px; } }
+.sf-squelette-ligne { height: 88px; border-radius: var(--ti-r-l); }

@@ -4,7 +4,9 @@ import { themes } from "@speedfood/shared/takeit/design";
 import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { CadreDesign } from "@/takeit/cadre";
 import { LogoSpeedfood } from "@/takeit/logo-speedfood";
-import { Alerte, Badge, Bouton, Prix, Puce, Recherche } from "@/takeit/composants";
+import { Alerte, Badge, Bouton, EtatVide, Icone, Prix, Puce, Recherche } from "@/takeit/composants";
+import { ChargementSpeedfood } from "@/speedfood/etats";
+import "@/speedfood/speedfood.css";
 import { BasculeTheme } from "../takeit/design/BasculeTheme";
 
 // Démonstration des fondations du nouveau design Speedfood (lot L0) : logo, couleurs de la variante D, typographie. Visible seulement avec le
@@ -75,6 +77,21 @@ export default async function PageDesignSpeedfood() {
           </div>
           <a href="#" className="ti-corps" style={{ color: "var(--ti-action-texte)", fontWeight: 600 }}>Lien d&apos;action</a>
           <Alerte type="info" titre="Aperçu">Fondations du nouveau design. Les écrans arrivent aux lots suivants.</Alerte>
+        </Bloc>
+        <Bloc titre="États (lot L7)">
+          <h3 className="ti-t3">Chargement</h3>
+          <ChargementSpeedfood texte="Exemple de chargement" />
+          <h3 className="ti-t3">Vide</h3>
+          <EtatVide titre="Rien d&apos;ouvert pour l&apos;instant" texte="Retirez le filtre pour voir toutes les adresses." />
+          <h3 className="ti-t3">Erreur</h3>
+          <EtatVide icone="alerte" titre="Le service ne répond pas" texte="La page n&apos;a pas pu s&apos;afficher. Vérifiez votre connexion puis réessayez." action={<a href="/design-speedfood" className="ti-btn ti-btn--principal">Réessayer</a>} />
+          <h3 className="ti-t3">Établissement fermé</h3>
+          <Alerte type="info" titre="Cet établissement est fermé.">Vous pouvez consulter le menu ou choisir une adresse ouverte.</Alerte>
+          <p className="ti-petit ti-doux">Sur la fiche, la liste « Ouvert maintenant » suit : trois adresses ouvertes de la même catégorie de plats.</p>
+          <h3 className="ti-t3">Hors ligne</h3>
+          <a href="/hors-ligne" className="sf-lien">Ouvrir la page hors ligne</a>
+          <h3 className="ti-t3">Message court</h3>
+          <div className="ti-toast"><Icone nom="ok" /><span className="ti-toast__texte">Mafé poulet ajouté au panier.</span><button type="button" className="ti-btn ti-btn--discret">Annuler</button></div>
         </Bloc>
       </main>
     </CadreDesign>

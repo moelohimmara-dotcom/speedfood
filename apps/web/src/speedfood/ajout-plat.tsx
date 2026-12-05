@@ -5,7 +5,8 @@ import Plus from "lucide-react/icons/plus";
 import Minus from "lucide-react/icons/minus";
 import X from "lucide-react/icons/x";
 import ShoppingBag from "lucide-react/icons/shopping-bag";
-import { ajouterArticle, usePanier, sousTotalPanier, nombreArticlesPanier, QUANTITE_MAX_LIGNE, type OptionPanier, type RestaurantPanier } from "@/components/panier/panier";
+import { ajouterArticle, lirePanier, restaurerPanier, usePanier, sousTotalPanier, nombreArticlesPanier, QUANTITE_MAX_LIGNE, type OptionPanier, type RestaurantPanier } from "@/components/panier/panier";
+import { annoncer } from "./message-court";
 import { useConfirmation } from "@/components/console/ConsoleProviders";
 import { formaterPrixGnf } from "@/lib/menu/ouverture";
 
@@ -32,6 +33,7 @@ export function AjoutPlat({ restaurant, plat, options }: { restaurant: Restauran
 
   async function ajouter() {
     const article = { id: plat.id, nom: plat.nom, prix: plat.prix, photoUrl: plat.photoUrl, options: optionsChoisies };
+    const avant = lirePanier();
     let remplacer = false;
     if (ajouterArticle(restaurant, article) === "conflit") {
       fenetre.current?.close();
@@ -48,6 +50,7 @@ export function AjoutPlat({ restaurant, plat, options }: { restaurant: Restauran
     // Le premier ajout est fait ; les suivants s'empilent sur la même ligne (plafond de quantité appliqué par le panier).
     for (let i = 1; i < quantite; i++) ajouterArticle(restaurant, article);
     if (!remplacer) fenetre.current?.close();
+    if (lirePanier() !== avant) annoncer({ texte: `${plat.nom} ajouté au panier.`, action: { libelle: "Annuler", etiquette: `Annuler l'ajout de ${plat.nom}`, faire: () => restaurerPanier(avant) } });
   }
 
   return (
