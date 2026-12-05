@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { clientLivraison } from "@/lib/livraison/lecture";
-import { seuilsValides } from "@/lib/decouverte/aide-choix";
+import { poidsValides, seuilsValides } from "@/lib/decouverte/aide-choix";
 import { lireReglagesAideChoix, type ReglagesAideChoix } from "@/lib/decouverte/aide-choix-service";
 import { journaliserActionSysteme } from "./audit";
 import { verifierPermission } from "./contexte";
@@ -43,6 +43,15 @@ export async function modifierReglagesAideChoixAction(_prec: EtatActionAideChoix
   if (!Number.isInteger(marge) || marge < 0 || marge > 100) return { erreur: "La marge « un peu au-dessus » doit être comprise entre 0 et 100 %." };
   if (!Number.isInteger(nb) || nb < 1 || nb > 10) return { erreur: "Le nombre de propositions doit être compris entre 1 et 10." };
 
+  // Questionnaire (lot C5e) : champs présents seulement quand la migration est appliquée (le formulaire ne les montre pas sinon).
+  const avecQuestionnaire = formData.has("poids_prix");
+  const poids = { prix: entier(formData.get("poids_prix")), distance: entier(formData.get("poids_distance")), note: entier(formData.get("poids_note")) };
+  const nbQuestionnaire = entier(formData.get("nb_propositions_questionnaire"));
+  if (avecQuestionnaire) {
+    if (!poidsValides(poids)) return { erreur: "Les poids du questionnaire sont des entiers de 0 à 10, et au moins l'un d'eux doit être supérieur à 0." };
+    if (!Number.isInteger(nbQuestionnaire) || nbQuestionnaire < 1 || nbQuestionnaire > 5) return { erreur: "Le nombre de propositions du questionnaire doit être compris entre 1 et 5." };
+  }
+
   const { error } = await clientLivraison()
     .from("parametres_aide_choix")
     .update({
@@ -52,6 +61,7 @@ export async function modifierReglagesAideChoixAction(_prec: EtatActionAideChoix
       rayon_defaut_km: rayon,
       marge_au_dessus_pct: marge,
       nb_propositions: nb,
+      ...(avecQuestionnaire ? { poids_prix: poids.prix, poids_distance: poids.distance, poids_note: poids.note, nb_propositions_questionnaire: nbQuestionnaire } : {}),
       mis_a_jour_le: new Date().toISOString(),
       mis_a_jour_par: contexte.utilisateurId,
     })
@@ -62,7 +72,7 @@ export async function modifierReglagesAideChoixAction(_prec: EtatActionAideChoix
     action: "aide_choix.reglages_modifies",
     cibleType: "parametres_aide_choix",
     cibleId: "singleton",
-    motif: `Seuils ${seuils.economiqueJusqua} / ${seuils.intermediaireJusqua} / ${seuils.hautDeGammeJusqua} GNF ; rayon ${rayon} km ; marge ${marge} % ; ${nb} propositions`,
+    motif: `Seuils ${seuils.economiqueJusqua} / ${seuils.intermediaireJusqua} / ${seuils.hautDeGammeJusqua} GNF ; rayon ${rayon} km ; marge ${marge} % ; ${nb} propositions${avecQuestionnaire ? ` ; questionnaire : poids prix ${poids.prix}, distance ${poids.distance}, note ${poids.note}, ${nbQuestionnaire} propositions` : ""}`,
   });
   revalidatePath("/system/parametres/aide-choix");
   revalidatePath("/aide-au-choix");

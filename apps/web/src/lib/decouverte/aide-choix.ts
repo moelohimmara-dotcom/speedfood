@@ -201,3 +201,142 @@ export function proposer(candidats: readonly CandidatChoix[], params: Parametres
   const ordreGroupe: Record<GroupeChoix, number> = { dans_budget: 0, un_peu_au_dessus: 1 };
   return retenues.sort((a, b) => ordreGroupe[a.groupe] - ordreGroupe[b.groupe] || compare(a, b));
 }
+
+// ---------------------------------------------------------------- questionnaire (lot C5e, compléments client écrans 2 et 3)
+
+/** Poids du classement du questionnaire, réglés dans la console : entiers de 0 à 10, seule leur proportion compte. */
+export interface PoidsQuestionnaire {
+  prix: number;
+  distance: number;
+  note: number;
+}
+
+export const POIDS_PAR_DEFAUT: PoidsQuestionnaire = { prix: 3, distance: 2, note: 2 };
+export const NB_PROPOSITIONS_QUESTIONNAIRE_PAR_DEFAUT = 3;
+
+export function poidsValides(p: PoidsQuestionnaire): boolean {
+  const ok = (x: number) => Number.isInteger(x) && x >= 0 && x <= 10;
+  return ok(p.prix) && ok(p.distance) && ok(p.note) && p.prix + p.distance + p.note > 0;
+}
+
+/** Ce qui compte le plus pour le client (dernière question) : son critère pèse double. */
+export type Priorite = "prix" | "distance" | "note";
+export const PRIORITES: readonly Priorite[] = ["prix", "distance", "note"];
+export function estPriorite(v: unknown): v is Priorite {
+  return typeof v === "string" && (PRIORITES as readonly string[]).includes(v);
+}
+
+export interface TrancheBudget {
+  cle: "petit" | "moyen" | "large";
+  /** Libellé en GNF, tiré des seuils de la console : jamais de montant figé dans le code. */
+  libelle: string;
+  /** Budget envoyé à la recherche (borne haute de la tranche). */
+  budgetGnf: number;
+}
+
+/** Trois tranches de budget dérivées des seuils des gammes : jusqu'au seuil économique, jusqu'à l'intermédiaire, au-delà. */
+export function tranchesBudget(s: SeuilsGamme): TrancheBudget[] {
+  const g = (n: number) => formaterGnf(n);
+  return [
+    { cle: "petit", libelle: `Jusqu'à ${g(s.economiqueJusqua)}`, budgetGnf: s.economiqueJusqua },
+    { cle: "moyen", libelle: `De ${g(s.economiqueJusqua)} à ${g(s.intermediaireJusqua)}`, budgetGnf: s.intermediaireJusqua },
+    { cle: "large", libelle: `Plus de ${g(s.intermediaireJusqua)}`, budgetGnf: Math.min(Math.max(s.hautDeGammeJusqua, s.intermediaireJusqua + 1), BUDGET_MAX_GNF) },
+  ];
+}
+
+/** Moment du repas, à l'heure de Conakry (UTC) : « ce matin », « ce midi », « cet après-midi » ou « ce soir ». */
+export function momentRepas(maintenant: Date): string {
+  const h = maintenant.getUTCHours();
+  if (h >= 5 && h < 11) return "ce matin";
+  if (h >= 11 && h < 15) return "ce midi";
+  if (h >= 15 && h < 18) return "cet après-midi";
+  return "ce soir";
+}
+
+export interface PropositionNotee extends Proposition {
+  note: number | null;
+}
+
+export interface PropositionClassee<T extends PropositionNotee> {
+  proposition: T;
+  /** « Le mieux placé » pour la première, sinon ce qui la distingue de la première (« Moins cher, un peu plus loin »). */
+  titre: string;
+  /** La raison en clair, faite de faits vérifiables (budget, distance, note). */
+  raison: string;
+}
+
+function echelle(valeurs: (number | null)[], v: number | null, plusPetitMieux: boolean): number {
+  if (v === null) return 0.5; // inconnu : neutre, ni bonus ni pénalité inventés
+  const connues = valeurs.filter((x): x is number => x !== null);
+  const min = Math.min(...connues);
+  const max = Math.max(...connues);
+  if (max === min) return 1;
+  const r = (v - min) / (max - min);
+  return plusPetitMieux ? 1 - r : r;
+}
+
+function noteEnMots(n: number): string {
+  return n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
+function raisonEnClair(p: PropositionNotee): string {
+  const parties: string[] = [];
+  parties.push(p.groupe === "dans_budget" ? `${p.platsDansBudget} plat${p.platsDansBudget > 1 ? "s" : ""} dans votre budget` : "un peu au-dessus de votre budget");
+  parties.push(p.distanceKm !== null ? `à ${arrondiDistance(p.distanceKm)}` : "dans votre zone");
+  if (p.note !== null) parties.push(`noté ${noteEnMots(p.note)} sur 5`);
+  const phrase = parties.join(", ");
+  return phrase.charAt(0).toUpperCase() + phrase.slice(1) + ".";
+}
+
+function titreComparatif(p: PropositionNotee, premier: PropositionNotee): string {
+  const ecartPrix = p.prixTypique - premier.prixTypique;
+  const plusProche = p.distanceKm !== null && premier.distanceKm !== null ? p.distanceKm < premier.distanceKm - 0.2 : false;
+  const plusLoin = p.distanceKm !== null && premier.distanceKm !== null ? p.distanceKm > premier.distanceKm + 0.2 : false;
+  const mieuxNote = p.note !== null && (premier.note === null || p.note > premier.note + 0.05);
+  const atouts: string[] = [];
+  const contreparties: string[] = [];
+  if (ecartPrix < 0) atouts.push("moins cher");
+  else if (ecartPrix > 0) contreparties.push("un peu plus cher");
+  if (plusProche) atouts.push("plus proche");
+  else if (plusLoin) contreparties.push("un peu plus loin");
+  if (mieuxNote) atouts.push("mieux noté");
+  if (p.id !== premier.id && atouts.length === 0 && contreparties.length === 0) return "Autre choix comparable";
+  const mots = [...atouts, ...contreparties].slice(0, 2).join(", ");
+  return atouts.length === 0 ? `Autre choix, ${mots}` : mots.charAt(0).toUpperCase() + mots.slice(1);
+}
+
+/**
+ * Classement du questionnaire : les propositions dans le budget d'abord, puis un score qui mêle prix typique (plus bas = mieux),
+ * distance (plus proche = mieux) et note des clients (plus haute = mieux), pondérés par la console. Le critère prioritaire du client pèse
+ * double. Une donnée inconnue (distance, note) compte pour neutre. Aucune place ne s'achète : rien d'autre n'entre dans le calcul.
+ */
+export function classerQuestionnaire<T extends PropositionNotee>(propositions: readonly T[], poids: PoidsQuestionnaire, priorite: Priorite | null, max: number): PropositionClassee<T>[] {
+  if (propositions.length === 0) return [];
+  const base = poidsValides(poids) ? poids : POIDS_PAR_DEFAUT;
+  const w = { ...base };
+  if (priorite) w[priorite] = w[priorite] * 2 || 1;
+  const total = w.prix + w.distance + w.note;
+  const prix = propositions.map((p) => p.prixTypique);
+  const distances = propositions.map((p) => p.distanceKm);
+  const notes = propositions.map((p) => p.note);
+  const score = (p: T) => (w.prix * echelle(prix, p.prixTypique, true) + w.distance * echelle(distances, p.distanceKm, true) + w.note * echelle(notes, p.note, false)) / total;
+  const ordreGroupe: Record<GroupeChoix, number> = { dans_budget: 0, un_peu_au_dessus: 1 };
+  const tries = [...propositions].sort(
+    (a, b) => ordreGroupe[a.groupe] - ordreGroupe[b.groupe] || score(b) - score(a) || compare(a, b)
+  );
+  const retenues = tries.slice(0, Math.max(1, Math.floor(max)));
+  const premier = retenues[0];
+  return retenues.map((p, i) => ({ proposition: p, titre: i === 0 ? "Le mieux placé" : titreComparatif(p, premier), raison: raisonEnClair(p) }));
+}
+
+/** Pourquoi aucune proposition : réponse honnête tirée des compteurs du serveur, jamais d'excuse inventée. */
+export function messageAucuneProposition(
+  d: { restaurantsPublies: number; ouvertsAuxCommandes: number; dansLaZone: number; avecPrix: number; cuisineFiltree: boolean },
+  rayonKm: number
+): string {
+  if (d.restaurantsPublies === 0) return d.cuisineFiltree ? "Aucune adresse de cette cuisine n'est publiée pour le moment. Essayez « Peu importe »." : "Aucune adresse n'est publiée pour le moment.";
+  if (d.ouvertsAuxCommandes === 0) return "Aucune adresse n'accepte de commandes en ce moment.";
+  if (d.dansLaZone === 0) return `Aucune adresse ouverte dans un rayon de ${rayonKm.toLocaleString("fr-FR")} km ou dans cette zone.`;
+  if (d.avecPrix === 0) return "Les adresses ouvertes de cette zone n'ont pas encore de plat disponible avec un prix.";
+  return "Les adresses ouvertes de cette zone dépassent ce budget. Essayez un budget un peu plus large.";
+}

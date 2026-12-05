@@ -56,6 +56,34 @@ export function FormulaireAideChoix({ valeurs }: { valeurs: ReglagesAideChoix })
           <input id="ac-nb" name="nb_propositions" inputMode="numeric" defaultValue={valeurs.nbPropositions} required />
         </div>
       </Panneau>
+      {valeurs.questionnaireDisponible ? (
+        <Panneau titre="Questionnaire (classement des propositions)">
+          <Aide>
+            Les propositions dans le budget passent toujours en premier. Ensuite, chaque critère compte selon son poids (0 à 10, seule la proportion compte). Le critère que le client désigne comme le plus
+            important pèse double. Aucune place ne s&apos;achète.
+          </Aide>
+          <div className="field">
+            <label htmlFor="ac-poids-prix">Poids du prix (0 à 10)</label>
+            <input id="ac-poids-prix" name="poids_prix" inputMode="numeric" defaultValue={valeurs.poids.prix} required />
+          </div>
+          <div className="field">
+            <label htmlFor="ac-poids-distance">Poids de la distance (0 à 10)</label>
+            <input id="ac-poids-distance" name="poids_distance" inputMode="numeric" defaultValue={valeurs.poids.distance} required />
+          </div>
+          <div className="field">
+            <label htmlFor="ac-poids-note">Poids de la note des clients (0 à 10)</label>
+            <input id="ac-poids-note" name="poids_note" inputMode="numeric" defaultValue={valeurs.poids.note} required />
+          </div>
+          <div className="field">
+            <label htmlFor="ac-nb-q">Propositions à la fin du questionnaire (1 à 5)</label>
+            <input id="ac-nb-q" name="nb_propositions_questionnaire" inputMode="numeric" defaultValue={valeurs.nbPropositionsQuestionnaire} required />
+          </div>
+        </Panneau>
+      ) : valeurs.disponible ? (
+        <p className="ad-aide-champ" role="note">
+          Les poids du questionnaire ne sont pas encore activés en base (migration du questionnaire non appliquée) : le classement utilise les poids par défaut (prix {valeurs.poids.prix}, distance {valeurs.poids.distance}, note {valeurs.poids.note}).
+        </p>
+      ) : null}
       {etat.erreur ? <p className="notation-erreur" role="alert">{etat.erreur}</p> : null}
       <BarreEnregistrement modifie={modifie} enCours={enCours} etat={etat} onAnnuler={annuler} messageSucces="Réglages de l'aide au choix enregistrés" />
     </form>

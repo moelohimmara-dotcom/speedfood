@@ -8,6 +8,14 @@ import {
   seuilsValides,
   type CandidatChoix,
   type ParametresChoix,
+  POIDS_PAR_DEFAUT,
+  classerQuestionnaire,
+  estPriorite,
+  messageAucuneProposition,
+  momentRepas,
+  poidsValides,
+  tranchesBudget,
+  type PropositionNotee,
 } from "../../src/lib/decouverte/aide-choix";
 import { distanceDroiteKm, zoneLaPlusProche } from "../../src/lib/decouverte/zone-proche";
 
@@ -82,6 +90,45 @@ verifier("plafond : une proposition par gamme avant d'en doubler", retenus.lengt
 verifier("plafond : résultat trié du moins cher au plus huppé", retenus, ["e1", "i1", "h1"]);
 verifier("max respecté et jamais 0", [proposer(beaucoup, { ...P, max: 2 }).length, proposer(beaucoup, { ...P, max: 0 }).length], [2, 1]);
 verifier("déterministe", JSON.stringify(proposer(beaucoup, P)) === JSON.stringify(proposer([...beaucoup].reverse(), P)), true);
+
+// --- questionnaire (lot C5e)
+verifier(
+  "tranches de budget : tirées des seuils de la console, jamais figées",
+  tranchesBudget({ economiqueJusqua: 20_000, intermediaireJusqua: 40_000, hautDeGammeJusqua: 80_000 }).map((t) => [t.cle, t.libelle.replace(/\u202f|\u00a0/g, " "), t.budgetGnf]),
+  [["petit", "Jusqu'à 20 000 GNF", 20_000], ["moyen", "De 20 000 GNF à 40 000 GNF", 40_000], ["large", "Plus de 40 000 GNF", 80_000]]
+);
+verifier("tranches : suivent un changement de seuil", tranchesBudget(SEUILS_PAR_DEFAUT).map((t) => t.budgetGnf), [25_000, 50_000, 100_000]);
+verifier(
+  "moment du repas à l'heure de Conakry (UTC)",
+  ["2026-12-05T07:00:00Z", "2026-12-05T12:20:00Z", "2026-12-05T16:00:00Z", "2026-12-05T20:00:00Z", "2026-12-05T02:00:00Z"].map((d) => momentRepas(new Date(d))),
+  ["ce matin", "ce midi", "cet après-midi", "ce soir", "ce soir"]
+);
+verifier("poids valides", [poidsValides(POIDS_PAR_DEFAUT), poidsValides({ prix: 0, distance: 0, note: 0 }), poidsValides({ prix: 11, distance: 1, note: 1 }), poidsValides({ prix: 1.5, distance: 1, note: 1 }), poidsValides({ prix: 0, distance: 0, note: 1 })], [true, false, false, false, true]);
+verifier("priorité reconnue", [estPriorite("prix"), estPriorite("note"), estPriorite("gamme"), estPriorite(null)], [true, true, false, false]);
+
+const prop = (id: string, prixTypique: number, distanceKm: number | null, note: number | null, groupe: "dans_budget" | "un_peu_au_dessus" = "dans_budget"): PropositionNotee => ({
+  id, nom: id, groupe, gamme: null, prixMin: prixTypique - 2_000, prixTypique, platsDansBudget: groupe === "dans_budget" ? 2 : 0, distanceKm, raisons: [], note,
+});
+const pool = [prop("cher-proche", 35_000, 0.4, 4.6), prop("pascher-loin", 22_000, 4, 4.1), prop("moyen", 28_000, 2, null), prop("au-dessus", 21_000, 0.3, 5, "un_peu_au_dessus")];
+const idsQ = (l: { proposition: { id: string } }[]) => l.map((x) => x.proposition.id);
+verifier("questionnaire : 3 propositions au plus, dans le budget d'abord", idsQ(classerQuestionnaire(pool, POIDS_PAR_DEFAUT, null, 3)).includes("au-dessus"), false);
+verifier("questionnaire : priorité prix -> le moins cher en tête", idsQ(classerQuestionnaire(pool, POIDS_PAR_DEFAUT, "prix", 3))[0], "pascher-loin");
+verifier("questionnaire : priorité distance -> le plus proche en tête", idsQ(classerQuestionnaire(pool, POIDS_PAR_DEFAUT, "distance", 3))[0], "cher-proche");
+verifier("questionnaire : poids de la console respectés (note seule)", idsQ(classerQuestionnaire(pool, { prix: 0, distance: 0, note: 5 }, null, 1)), ["cher-proche"]);
+verifier("questionnaire : poids invalides -> poids par défaut, pas de plantage", classerQuestionnaire(pool, { prix: 0, distance: 0, note: 0 }, "note", 3).length, 3);
+verifier("questionnaire : max jamais 0, liste vide sans erreur", [classerQuestionnaire(pool, POIDS_PAR_DEFAUT, null, 0).length, classerQuestionnaire([], POIDS_PAR_DEFAUT, null, 3).length], [1, 0]);
+verifier("questionnaire : au-dessus du budget seulement si rien dedans", idsQ(classerQuestionnaire([prop("au-dessus", 21_000, 0.3, 5, "un_peu_au_dessus"), prop("dedans", 39_000, 5, null)], POIDS_PAR_DEFAUT, "prix", 2)), ["dedans", "au-dessus"]);
+const cl = classerQuestionnaire(pool, POIDS_PAR_DEFAUT, "distance", 3);
+verifier("questionnaire : titres en clair", [cl[0].titre, cl.find((c) => c.proposition.id === "pascher-loin")?.titre], ["Le mieux placé", "Moins cher, un peu plus loin"]);
+verifier("questionnaire : raison faite de faits", cl[0].raison.replace(/\u202f|\u00a0/g, " "), "2 plats dans votre budget, à moins d'1 km, noté 4,6 sur 5.");
+verifier("questionnaire : raison sans distance ni note", classerQuestionnaire([prop("z", 20_000, null, null)], POIDS_PAR_DEFAUT, null, 1)[0].raison, "2 plats dans votre budget, dans votre zone.");
+verifier("questionnaire : déterministe", JSON.stringify(classerQuestionnaire(pool, POIDS_PAR_DEFAUT, null, 3)) === JSON.stringify(classerQuestionnaire([...pool].reverse(), POIDS_PAR_DEFAUT, null, 3)), true);
+const diag = { restaurantsPublies: 3, ouvertsAuxCommandes: 3, dansLaZone: 2, avecPrix: 2, cuisineFiltree: false };
+verifier(
+  "aucune proposition : message honnête",
+  [messageAucuneProposition({ ...diag, restaurantsPublies: 0, cuisineFiltree: true }, 5), messageAucuneProposition({ ...diag, dansLaZone: 0 }, 5), messageAucuneProposition(diag, 5)],
+  ["Aucune adresse de cette cuisine n'est publiée pour le moment. Essayez « Peu importe ».", "Aucune adresse ouverte dans un rayon de 5 km ou dans cette zone.", "Les adresses ouvertes de cette zone dépassent ce budget. Essayez un budget un peu plus large."]
+);
 
 if (ko > 0) {
   console.log(`\n${ko} échec(s)`);
