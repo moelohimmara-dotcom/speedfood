@@ -8,6 +8,7 @@ import { continuerAvecFacebookAction } from "@/lib/client/actions";
 import { ContinuerAvecGoogle } from "@/components/compte/ContinuerAvecGoogle";
 import { connexionClientActive, connexionGoogleActive } from "@/lib/client/reglage";
 import { creerClientServeur } from "@/lib/db/server";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { InscriptionCompleteForm } from "./InscriptionCompleteForm";
 
 export const metadata: Metadata = { title: "Rejoindre Speedfood" };
@@ -40,7 +41,7 @@ export default async function EntrerPage({
     redirect(suiteSure);
   }
 
-  const [actif, googleActif] = await Promise.all([connexionClientActive(), connexionGoogleActive()]);
+  const [actif, googleActif, designActif] = await Promise.all([connexionClientActive(), connexionGoogleActive(), nouveauDesignActif()]);
   const message = erreur ? MESSAGES_ERREUR[erreur] : undefined;
 
   return (
@@ -64,6 +65,12 @@ export default async function EntrerPage({
           Pas envie de compte ? <Link href="/restaurants" className="lien-texte">Parcourir les restaurants</Link>
           <br />
           Vous tenez un restaurant ? <Link href="/inscription" className="lien-texte">Référencer mon établissement</Link>
+          {designActif ? (
+            <>
+              <br />
+              Clair ou sombre ? <Link href="/parametres/apparence" className="lien-texte">Apparence</Link>
+            </>
+          ) : null}
         </p>
       }
     >

@@ -6,6 +6,7 @@ import { deconnexionClientAction, oublierCoordonneesAction } from "@/lib/client/
 import { emojiAvatar } from "@/lib/client/profil";
 import { assurerProfilClient } from "@/lib/client/profil-serveur";
 import { creerClientServeur } from "@/lib/db/server";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { SuppressionCompte } from "./SuppressionCompte";
 import { FormulaireQuartierClient } from "./FormulaireQuartierClient";
 import { grouperParCommune, lireQuartiersActifs } from "@/lib/geographie/quartiers";
@@ -37,6 +38,7 @@ export default async function ComptePage() {
   ]);
 
   const estPro = Boolean(membre || roleSysteme);
+  const designActif = await nouveauDesignActif();
   if (!profil && !estPro) {
     redirect("/bienvenue");
   }
@@ -101,6 +103,14 @@ export default async function ComptePage() {
                 <span>Mode de commande habituel, notifications de suivi</span>
               </Link>
             </li>
+            {designActif ? (
+              <li>
+                <Link href="/parametres/apparence" className="compte-espace-lien">
+                  <strong>Apparence</strong>
+                  <span>Clair, sombre ou selon l&apos;appareil</span>
+                </Link>
+              </li>
+            ) : null}
             <li>
               <Link href="/compte/securite" className="compte-espace-lien">
                 <strong>Sécurité du compte</strong>
