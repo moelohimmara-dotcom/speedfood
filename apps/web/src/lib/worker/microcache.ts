@@ -29,6 +29,8 @@ const PAGES_EXACTES: Record<string, number> = {
   "/": TTL_VIVANT,
   "/restaurants": TTL_VIVANT,
   "/quartiers": TTL_LOCALITES,
+  // Arrivée du nouveau design (lot C3) : la même pour tous les visiteurs ; la zone choisie vit dans le navigateur.
+  "/arrivee": TTL_LOCALITES,
   "/comment-ca-marche": TTL_STATIQUE,
   "/aide": TTL_STATIQUE,
   "/a-propos": TTL_STATIQUE,
@@ -52,8 +54,13 @@ const LONGUEUR_MAX_RECHERCHE = 200;
  */
 const PARAMETRES_ADMIS: Record<string, ReadonlySet<string>> = {
   "/restaurants": new Set(["categorie", "quartier", "ouvert", "commandes", "dispo", "tri", "commune", "prefecture", "region"]),
+  "/arrivee": new Set(["etape"]),
 };
 const AUCUN_PARAMETRE: ReadonlySet<string> = new Set();
+/** Paramètres dont seules quelques valeurs sont mises en cache ; toute autre valeur passe sans cache. */
+const VALEURS_ADMISES: Record<string, Record<string, ReadonlySet<string>>> = {
+  "/arrivee": { etape: new Set(["quartier"]) },
+};
 
 export interface RequeteLue {
   methode: string;
@@ -82,6 +89,10 @@ export function decisionCache(r: RequeteLue): DecisionCache | null {
   const admis = PARAMETRES_ADMIS[chemin] ?? AUCUN_PARAMETRE;
   for (const nom of url.searchParams.keys()) {
     if (!admis.has(nom)) return null;
+  }
+  // Valeurs fermées : une valeur libre créerait une entrée par variante (`?etape=n1`, `?etape=n2`…) et évincerait les vraies pages.
+  for (const [nom, valeurs] of Object.entries(VALEURS_ADMISES[chemin] ?? {})) {
+    if (url.searchParams.getAll(nom).some((v) => !valeurs.has(v))) return null;
   }
   let ttlMs = PAGES_EXACTES[chemin];
   if (ttlMs === undefined) {
