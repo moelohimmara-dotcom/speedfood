@@ -129,13 +129,14 @@ export function LigneInterrupteur({ titre, aide, portee, valeur, changer, premie
   </Pressable>;
 }
 /** Choix unique (boutons radio) : le choix actif est coché ET marqué d'une coche, jamais par la seule couleur. */
-export function ChoixUnique<T extends string>({ libelle, options, valeur, choisir }: { libelle: string; options: ReadonlyArray<{ id: T; titre: string; aide?: string }>; valeur: T; choisir(v: T): void }) {
+export function ChoixUnique<T extends string>({ libelle, options, valeur, choisir }: { libelle: string; options: ReadonlyArray<{ id: T; titre: string; aide?: string; icone?: NomIcone }>; valeur: T; choisir(v: T): void }) {
   const s = useSTheme(); const c = useCouleurs();
   return <View accessibilityRole="radiogroup" accessibilityLabel={libelle} style={s.groupeNav}>
     {options.map((o, i) => { const actif = o.id === valeur;
       return <Pressable key={o.id} accessibilityRole="radio" accessibilityState={{ checked: actif }} accessibilityLabel={o.aide ? o.titre + '. ' + o.aide : o.titre} onPress={() => choisir(o.id)}
         android_ripple={{ color: c.actionTeinte }} style={({ pressed }) => [s.ligneReglage, i > 0 && { borderTopWidth: 1, borderTopColor: c.bordure }, actif && { backgroundColor: c.actionTeinte }, pressed && { backgroundColor: c.surfaceAlt }]}>
         <View style={[s.radio, { borderColor: actif ? c.action : c.champBordure }]}>{actif && <View style={[s.radioPoint, { backgroundColor: c.action }]} />}</View>
+        {o.icone && <Icone nom={o.icone} couleur={actif ? c.actionTeinteTexte : c.encre} taille={22} />}
         <View style={{ flex: 1, gap: 2 }}>
           <Texte style={{ fontWeight: '700', fontSize: 16, lineHeight: 22, color: actif ? c.actionTeinteTexte : c.encre }}>{o.titre}</Texte>
           {o.aide ? <Texte style={{ color: actif ? c.actionTeinteTexte : c.secondaire, fontSize: 14, lineHeight: 20 }}>{o.aide}</Texte> : null}
