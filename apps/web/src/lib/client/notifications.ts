@@ -22,9 +22,16 @@ export async function signalerChangementCommande(commandeId: string, statut: str
   if (!commande || typeof commande.client_user_id !== "string") return;
   const utilisateurId = commande.client_user_id as string;
 
+  // Centre de notifications (lot C5b) : l'étape y entre TOUJOURS, même sans alerte. Une ligne qui ne partira pas en push est posée
+  // « remise » (`lue_le`) tout de suite : le Service Worker, qui lit la plus récente non remise, ne la montrera jamais en retard.
+  const remiseSansPush = () => db.from("client_notifications").insert({ utilisateur_id: utilisateurId, order_id: commandeId, type, lue_le: new Date().toISOString() });
+
   // Préférence du client : « Me prévenir quand ma commande avance ». Absente = activée.
   const { data: profil } = await db.from("client_profils").select("notifications_commande").eq("utilisateur_id", utilisateurId).maybeSingle();
-  if (profil && profil.notifications_commande === false) return;
+  if (profil && profil.notifications_commande === false) {
+    await remiseSansPush();
+    return;
+  }
 
   // Application native du client (Firebase) : texte générique par étape, indépendant du push web ci-dessous. Meilleur effort.
   const typeNatif = ({ acceptee: "commande_acceptee", prete: "commande_prete", terminee: "commande_terminee", refusee: "commande_refusee", annulee: "commande_annulee" } as const)[statut as "acceptee"];
@@ -32,7 +39,10 @@ export async function signalerChangementCommande(commandeId: string, statut: str
 
   // Aucun appareil : inutile de garder une notification que personne ne lira.
   const { count } = await db.from("client_push_subscriptions").select("id", { count: "exact", head: true }).eq("utilisateur_id", utilisateurId);
-  if (!count) return;
+  if (!count) {
+    await remiseSansPush();
+    return;
+  }
 
   // Une fois par étape et par commande (index unique) : un deuxième appel est ignoré.
   const { error } = await db.from("client_notifications").insert({ utilisateur_id: utilisateurId, order_id: commandeId, type });
@@ -48,6 +58,8 @@ export async function lireProchaineNotification(utilisateurId: string): Promise<
     .select("id, type, orders(mode, restaurants(nom))")
     .eq("utilisateur_id", utilisateurId)
     .is("lue_le", null)
+    // Les réponses aux réservations (centre de notifications) ne passent jamais par ce push web.
+    .not("order_id", "is", null)
     .order("cree_le", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -60,6 +72,6 @@ export async function lireProchaineNotification(utilisateurId: string): Promise<
   const resto = Array.isArray(commande?.restaurants) ? commande?.restaurants[0] : commande?.restaurants;
 
   // Toutes les notifications en attente sont lues d'un coup : le client ne reçoit qu'UNE alerte, la plus récente.
-  await db.from("client_notifications").update({ lue_le: new Date().toISOString() }).eq("utilisateur_id", utilisateurId).is("lue_le", null);
+  await db.from("client_notifications").update({ lue_le: new Date().toISOString() }).eq("utilisateur_id", utilisateurId).is("lue_le", null).not("order_id", "is", null);
   return contenuNotificationClient(type, resto?.nom ?? "", commande?.mode ?? "retrait");
 }

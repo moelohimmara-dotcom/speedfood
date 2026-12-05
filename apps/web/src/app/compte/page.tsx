@@ -7,6 +7,7 @@ import { emojiAvatar } from "@/lib/client/profil";
 import { assurerProfilClient } from "@/lib/client/profil-serveur";
 import { creerClientServeur } from "@/lib/db/server";
 import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
+import { compterNotificationsNouvelles } from "@/lib/client/centre-notifications";
 import { SuppressionCompte } from "./SuppressionCompte";
 import { FormulaireQuartierClient } from "./FormulaireQuartierClient";
 import { grouperParCommune, lireQuartiersActifs } from "@/lib/geographie/quartiers";
@@ -39,6 +40,7 @@ export default async function ComptePage() {
 
   const estPro = Boolean(membre || roleSysteme);
   const designActif = await nouveauDesignActif();
+  const nbNouvelles = designActif ? await compterNotificationsNouvelles(user.id) : 0;
   if (!profil && !estPro) {
     redirect("/bienvenue");
   }
@@ -103,6 +105,14 @@ export default async function ComptePage() {
                 <span>Mode de commande habituel, notifications de suivi</span>
               </Link>
             </li>
+            {designActif ? (
+              <li>
+                <Link href="/compte/notifications" className="compte-espace-lien">
+                  <strong>Notifications{nbNouvelles > 0 ? `, ${nbNouvelles} ${nbNouvelles > 1 ? "nouvelles" : "nouvelle"}` : ""}</strong>
+                  <span>L&apos;avancée de vos commandes et les réponses à vos demandes de table</span>
+                </Link>
+              </li>
+            ) : null}
             {designActif ? (
               <li>
                 <Link href="/parametres/apparence" className="compte-espace-lien">

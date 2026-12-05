@@ -13,6 +13,7 @@
     "test:echec-livraison": "node scripts/tests/echec-livraison-base.mjs",
     "test:demonstration": "node scripts/tests/demonstration-base.mjs",
     "test:formats-plats": "node scripts/tests/formats-plats-base.mjs",
+    "test:centre-notifications": "node scripts/tests/centre-notifications-base.mjs",
     "test:concurrence": "node ../../supabase/concurrence/concurrence.mjs",
     "test:simulation": "node ../../supabase/concurrence/simulation-journee.mjs",
     "test:sw": "node scripts/tests/sw-hors-ligne.test.mjs",
