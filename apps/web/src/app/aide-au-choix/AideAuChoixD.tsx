@@ -72,6 +72,7 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
   const premierRendu = useRef(true);
   const lancee = useRef(false);
   const caseGpsRef = useRef<HTMLInputElement>(null);
+  const boutonGpsRef = useRef<HTMLButtonElement>(null);
 
   // Le montant exact d'un lien partagé vaut tant que le client garde la tranche qui le contient ; budget passé : aucun plafond.
   const montantDuLien = initial.budget !== null && tranche === trancheInitiale ? initial.budget : null;
@@ -96,6 +97,7 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
 
   function localiser() {
     if (etatGps === "recherche") return; // aria-disabled : le bouton garde le focus, le clic est ignoré
+    setErreurEtape(null);
     if (!("geolocation" in navigator)) {
       setEtatGps("refuse");
       return;
@@ -109,10 +111,14 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
         setErreurEtape(null);
         const proche = zoneLaPlusProche(point, quartiers, 5);
         setLieuGps(proche && proche.km < 1 ? proche.zone.libelle : null);
-        // Le bouton « Trouver ma position » disparaît : le focus revient sur la case « Ma position ».
-        window.setTimeout(() => caseGpsRef.current?.focus(), 0);
+        // Le bouton « Trouver ma position » disparaît : s'il avait le focus (ou personne), le focus revient sur la case « Ma position ».
+        const actif = document.activeElement;
+        if (actif === boutonGpsRef.current || actif === document.body || actif === null) window.setTimeout(() => caseGpsRef.current?.focus(), 0);
       },
-      () => setEtatGps("refuse"),
+      () => {
+        setErreurEtape(null);
+        setEtatGps("refuse");
+      },
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 }
     );
   }
@@ -298,12 +304,12 @@ export function AideAuChoixD({ quartiers, communes, cuisines, connecte, quartier
                       La position n&apos;a pas pu être obtenue. Réessayez ou choisissez votre quartier.
                     </p>
                   ) : null}
-                  <button type="button" className="ti-btn ti-btn--secondaire" onClick={localiser} aria-busy={etatGps === "recherche"} aria-disabled={etatGps === "recherche"}>
+                  <button ref={boutonGpsRef} type="button" className="ti-btn ti-btn--secondaire" onClick={localiser} aria-busy={etatGps === "recherche"} aria-disabled={etatGps === "recherche"}>
                     {etatGps === "refuse" ? "Réessayer" : "Trouver ma position"}
                   </button>
                 </div>
               ) : null}
-              <p className={modeLieu === "gps" && (etatGps === "recherche" || etatGps === "ok") ? "ti-petit ti-doux" : "ti-masque"} role="status">
+              <p className={modeLieu === "gps" && etatGps === "recherche" ? "ti-petit ti-doux" : "ti-masque"} role="status">
                 {modeLieu !== "gps" ? "" : etatGps === "recherche" ? "Recherche de votre position…" : etatGps === "ok" ? (lieuGps ? `Position trouvée, près de ${lieuGps}.` : "Position trouvée.") : ""}
               </p>
               {modeLieu === "quartier" ? (
