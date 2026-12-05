@@ -20,6 +20,8 @@ import { lireTextes } from "@/lib/cms/textes";
 import { promesseDeLaRequete } from "@/components/accueil/lectures";
 import { lireAccueil } from "@/lib/site/accueil";
 import { lireHierarchieZones, resoudreZone, type ZoneChoisie } from "@/lib/site/zones";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
+import { AccueilSpeedfood } from "@/speedfood/accueil-speedfood";
 
 // Rendue à chaque requête (et non figée à la construction) : l'accueil lit des données vivantes et le cadre du site lit les interrupteurs
 // de fonctionnalités du super administrateur (voir src/lib/fonctionnalites/lire.ts) ; sinon un changement n'apparaîtrait qu'au prochain déploiement.
@@ -100,7 +102,9 @@ function precharger() {
 
 export default async function AccueilPage({ searchParams }: Props) {
   precharger();
-  const decision = await choisirAffichage(apercuDemande((await searchParams).apercu));
+  // Nouveau design (variante D) : interrupteur allumé, ou aperçu d'un super administrateur. Sinon, l'accueil d'aujourd'hui, inchangé.
+  const [nouveauDesign, decision] = await Promise.all([nouveauDesignActif(), choisirAffichage(apercuDemande((await searchParams).apercu))]);
+  if (nouveauDesign) return <AccueilSpeedfood donnees={await lireAccueil()} />;
 
   if (decision.mode === "repli") {
     // Zone demandée par l'adresse, validée contre les zones enregistrées : une valeur inconnue n'a aucun effet.

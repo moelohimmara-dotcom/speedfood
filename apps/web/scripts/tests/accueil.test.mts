@@ -143,7 +143,7 @@ verifier("page « / » : décision par `decider`, interrupteur et page publiée 
   /Trouvez le plat qui vous fait envie, partout en Guinée/.test(pageRacine),
 ], [true, true, true, true, true, true]);
 verifier("page « / » : lectures des sections préchargées avant l'attente de l'interrupteur et de la page (pas de cascade)", [
-  /precharger\(\);\s+const decision = await choisirAffichage/.test(pageRacine),
+  /precharger\(\);\s+(?:\/\/[^\n]*\s+)?const (?:decision = await|\[nouveauDesign, decision\] = await Promise\.all\(\[nouveauDesignActif\(\),) choisirAffichage/.test(pageRacine),
   /lireAccueil\(\), lireTextes\(\), promesseDeLaRequete\(\)/.test(pageRacine),
 ], [true, true]);
 verifier("page « / » : l'aperçu exige la permission d'équipe (peutVoirApercu) et reste hors index", [/peutVoirApercu\(\)/.test(pageRacine), /robots: \{ index: false/.test(pageRacine)], [true, true]);
