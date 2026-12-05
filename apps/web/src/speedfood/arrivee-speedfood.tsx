@@ -188,7 +188,7 @@ export function ArriveeSpeedfood({ options, positionPermise, etapeInitiale, suit
           <MapPin size={20} aria-hidden="true" /> Utiliser ma position
         </button>
       ) : null}
-      {/* Région vivante présente dès le départ : le message de la localisation est lu même s'il arrive avec le changement d'étape. */}
+      {/* Message de la localisation : il arrive avec le changement d'étape ; le focus va sur le titre, le message se lit juste après. */}
       <div aria-live="polite">
         {position === "trop-large" ? <Alerte type="info" titre={`Vous êtes dans la zone de ${zoneLarge}. Choisissez votre quartier dans la liste.`} /> : null}
         {position !== "repos" && position !== "recherche" && position !== "trop-large" ? <Alerte type="attention" titre={MESSAGES_POSITION[position]} /> : null}
