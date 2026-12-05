@@ -318,6 +318,8 @@ console.log("--- Zones de livraison");
   verifier("zones : le calcul des frais reste éteint (aucun changement pour les clients)", r.frais_actifs === false, JSON.stringify(r));
   const desordre = await serveur("update parametres_livraison set zone2_jusqu_km = 1 where id");
   verifier("zones : limites non croissantes refusées", desordre.erreur !== null, desordre.erreur ?? "accepté");
+  const desordre4 = await serveur("update parametres_livraison set zone4_jusqu_km = 7 where id");
+  verifier("zones : zone 4 pas au-delà de la zone 3 refusée", desordre4.erreur !== null, desordre4.erreur ?? "accepté");
 }
 
 // ---------------------------------------------------------------- 6. blocage 24 h des versements

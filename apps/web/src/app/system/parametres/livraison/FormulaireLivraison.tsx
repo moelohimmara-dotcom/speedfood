@@ -18,7 +18,7 @@ function Aide({ children }: { children: React.ReactNode }) {
 
 /** Exemples chiffrés avec les réglages ENREGISTRÉS : ce que paierait un client à 1, 3 et 6 km, pour une commande de 40 000 GNF. */
 function Exemples({ reglages }: { reglages: ReglagesLivraisonAffiches["reglages"] }) {
-  const lignes = [1, 3, 6].map((km) => {
+  const lignes = [1, 3, 6, 9].map((km) => {
     const r = calculerFraisLivraison(km, 40000, reglages);
     return { km, texte: r.ok ? `${r.fraisGnf.toLocaleString("fr-FR")} GNF` : "refusée (hors rayon)" };
   });

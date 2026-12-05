@@ -88,7 +88,7 @@ export function distanceRouteEstimeeKm(a: Point, b: Point): number {
 }
 
 export type ResultatFrais =
-  | { ok: true; fraisGnf: number; distanceKm: number; gratuite: boolean; /** Numéro de zone (1, 2, 3), en tarif par zone. */ zone?: number }
+  | { ok: true; fraisGnf: number; distanceKm: number; gratuite: boolean; /** Numéro de zone (à partir de 1), en tarif par zone. */ zone?: number }
   | { ok: false; raison: "hors_rayon"; distanceKm: number; rayonMaxKm: number }
   | { ok: false; raison: "reglages_invalides" };
 
