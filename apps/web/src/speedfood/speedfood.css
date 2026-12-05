@@ -151,10 +151,15 @@
   --shadow-sm: none; --shadow-md: var(--ti-ombre);
   font-family: var(--ti-police-texte), sans-serif; color: var(--ti-sur-page);
 }
+/* Habillage posé par un layout (M1) : il reprend la grille du cadre, où vit aussi la nouvelle fiche ; min-width 0, sinon une rangée qui défile à l'horizontale élargit la page. */
+.sf-contenu > .sf-habillage { display: grid; align-content: start; gap: 24px; min-width: 0; }
+.sf-contenu > .sf-habillage > * { min-width: 0; }
 /* Nuit (L6) : la flamme sert de fond aux boutons, pas de couleur de texte sur fond sombre (4,4:1) ; les liens prennent l'action claire. */
 :root[data-theme="sombre"] .sf-habillage { --rouge: var(--ti-action-texte); --rouge-fonce: var(--ti-action-texte); }
 :root[data-theme="sombre"] .sf-habillage .btn-primary { color: var(--ti-sur-action); }
-.sf-habillage :is(h1, h2, .commande-titre) { font-family: var(--ti-police-titre), sans-serif; line-height: 1.2; }
+/* theme.css force une encre foncée sur ces pastilles jaunes ; habillées, leur fond (--mangue) devient sombre : texte clair. */
+:root[data-theme="sombre"] .sf-habillage :is(.chip-n, .offre-etiquette) { --encre: var(--ti-sur-page); --creme: var(--ti-page); color: var(--ti-sur-page); }
+.sf-habillage :is(h1, h2, .commande-titre):not(.ti-t1, .ti-t2, .ti-t3) { font-family: var(--ti-police-titre), sans-serif; line-height: 1.2; }
 .sf-habillage .commande-page { padding: 0; max-width: none; }
 .sf-habillage .suivi-page { padding: 0; max-width: none; }
 .sf-habillage .suivi-titre { font-family: var(--ti-police-titre), sans-serif; line-height: 1.2; }
