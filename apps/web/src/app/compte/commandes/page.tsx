@@ -160,7 +160,7 @@ function LigneCommande({ commande: c, details: d }: { commande: Commande; detail
       <div className="sf-commande__actions">
         <form action={ouvrirSuiviCommandeAction.bind(null, c.id, "suivi")}>
           <button type="submit" className={statut.enCours ? "ti-btn ti-btn--principal ti-btn--compact" : "ti-btn ti-btn--secondaire ti-btn--compact"}>
-            {statut.enCours ? "Suivre" : "Détail"}<span className="ti-masque"> de {id}</span>
+            {statut.enCours ? <>Suivre<span className="ti-masque"> {id}</span></> : <>Détail<span className="ti-masque"> de {id}</span></>}
           </button>
         </form>
         {c.paiementStatut === "recu" ? (
