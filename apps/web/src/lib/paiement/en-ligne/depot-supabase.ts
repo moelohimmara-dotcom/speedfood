@@ -262,7 +262,10 @@ export function creerDepotSupabase(db: SupabaseClient = creerClientAdmin() as un
       const colonne = b === "restaurant" ? "restaurant_id" : "livreur_id";
       const { data } = await db.from("comptes_versement").select("id, operateur, numero, verifie_le").eq(colonne, proprietaireId).eq("actif", true).maybeSingle();
       if (!data || !estOperateur(data.operateur)) return null;
-      return { id: String(data.id), operateur: data.operateur, numero: String(data.numero), verifie: typeof data.verifie_le === "string" };
+      // Lu à part : avant la migration 20261205180400 la colonne manque, et le versement doit continuer comme avant.
+      const { data: blocage, error: erreurBlocage } = await db.from("comptes_versement").select("versable_des").eq("id", data.id).maybeSingle();
+      const versableDes = !erreurBlocage && typeof blocage?.versable_des === "string" ? blocage.versable_des : null;
+      return { id: String(data.id), operateur: data.operateur, numero: String(data.numero), verifie: typeof data.verifie_le === "string", versableDes };
     },
 
     async creerVersement(v) {

@@ -629,6 +629,7 @@ export type Database = {
           restaurant_id: string | null
           titulaire_nom: string | null
           verifie_le: string | null
+          versable_des: string
         }
         Insert: {
           actif?: boolean
@@ -641,6 +642,7 @@ export type Database = {
           restaurant_id?: string | null
           titulaire_nom?: string | null
           verifie_le?: string | null
+          versable_des?: string
         }
         Update: {
           actif?: boolean
@@ -653,6 +655,7 @@ export type Database = {
           restaurant_id?: string | null
           titulaire_nom?: string | null
           verifie_le?: string | null
+          versable_des?: string
         }
         Relationships: [
           {
@@ -2798,6 +2801,7 @@ export type Database = {
       }
       parametres_paiement: {
         Row: {
+          blocage_changement_compte_heures: number
           commission_reduction_excellent_permille: number
           commission_speedfood_permille: number
           delai_expiration_minutes: number
@@ -2817,6 +2821,7 @@ export type Database = {
           valeurs_validees_le: string | null
         }
         Insert: {
+          blocage_changement_compte_heures?: number
           commission_reduction_excellent_permille?: number
           commission_speedfood_permille?: number
           delai_expiration_minutes?: number
@@ -2836,6 +2841,7 @@ export type Database = {
           valeurs_validees_le?: string | null
         }
         Update: {
+          blocage_changement_compte_heures?: number
           commission_reduction_excellent_permille?: number
           commission_speedfood_permille?: number
           delai_expiration_minutes?: number

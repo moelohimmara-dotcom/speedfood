@@ -320,5 +320,20 @@ console.log("--- Zones de livraison");
   verifier("zones : limites non croissantes refusées", desordre.erreur !== null, desordre.erreur ?? "accepté");
 }
 
+// ---------------------------------------------------------------- 6. blocage 24 h des versements
+console.log("--- Blocage des versements après un changement de numéro");
+{
+  const premier = await serveur(`insert into comptes_versement (proprietaire_type, restaurant_id, operateur, numero) values ('restaurant', '${ID.mk}', 'orange_money', '+224620000001') returning id, versable_des, cree_le`);
+  verifier("premier compte : versable tout de suite", premier.erreur === null && new Date(premier.rows[0].versable_des) <= new Date(), premier.erreur ?? JSON.stringify(premier.rows));
+  await serveur(`update comptes_versement set actif = false where restaurant_id = '${ID.mk}'`);
+  const second = await serveur(`insert into comptes_versement (proprietaire_type, restaurant_id, operateur, numero) values ('restaurant', '${ID.mk}', 'mtn_momo', '+224660000001') returning id, versable_des`);
+  const heures = second.rows[0] ? (new Date(second.rows[0].versable_des).getTime() - Date.now()) / 3_600_000 : -1;
+  verifier("numéro remplacé : versable dans 24 h", second.erreur === null && heures > 23.9 && heures <= 24, second.erreur ?? String(heures));
+  const force = await serveur(`update comptes_versement set versable_des = now() - interval '1 hour' where id = '${second.rows[0]?.id}' returning versable_des`);
+  verifier("le blocage ne se lève pas en réécrivant la date", force.rows[0] && new Date(force.rows[0].versable_des) > new Date(), force.erreur ?? JSON.stringify(force.rows));
+  const p1 = await serveur(`update comptes_versement set numero = '+224620000009' where id = '${premier.rows[0]?.id}' returning versable_des`);
+  verifier("numéro modifié directement : bloqué 24 h aussi", p1.rows[0] && new Date(p1.rows[0].versable_des).getTime() - Date.now() > 23.9 * 3_600_000, p1.erreur ?? JSON.stringify(p1.rows));
+}
+
 console.log(`\n${echecs === 0 ? "LOT C1 VÉRIFIÉ" : "ÉCHECS"} : ${reussis} contrôles réussis, ${echecs} en échec.`);
 process.exit(echecs === 0 ? 0 : 1);

@@ -31,6 +31,7 @@ const LIBELLES_VERSEMENT: Record<string, string> = { a_verser: "À verser", envo
 const LIBELLES_ERREUR: Record<string, string> = {
   compte_absent: "compte de versement absent",
   compte_non_verifie: "compte non vérifié",
+  compte_change_recent: "numéro changé récemment, versement en attente du délai",
   refuse_par_le_prestataire: "refusé par le prestataire",
   reseau: "prestataire injoignable",
   non_configuree: "prestataire non configuré",
