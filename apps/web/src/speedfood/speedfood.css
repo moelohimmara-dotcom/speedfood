@@ -81,7 +81,7 @@
 .sf-etab__image { flex: none; width: 64px; height: 64px; border-radius: 12px; background: var(--ti-creux); display: grid; place-items: center; overflow: hidden; color: var(--ti-flamme); }
 .sf-etab__image img { width: 100%; height: 100%; object-fit: cover; }
 .sf-etab__info { min-width: 0; flex: 1; display: grid; gap: 2px; align-content: center; }
-.sf-etab__nom { font-weight: 700; font-size: 16px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-etab__nom { font-weight: 700; font-size: 16px; line-height: 24px; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .sf-etab__meta { font-size: 14px; line-height: 20px; color: var(--ti-texte-doux); }
 .sf-etab__prix { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; line-height: 20px; color: var(--ti-texte-doux); }
 .sf-etab__prix .ti-prix { font-size: 16px; line-height: 24px; color: var(--ti-sur-surface); }
