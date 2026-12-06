@@ -1,13 +1,13 @@
 /* Nouveau design Speedfood (variante D, 05/12/2026) : écrans du parcours client. Tout est sous .ti (variables du design système) et
    préfixé sf- : rien ne déborde sur les pages actuelles. Grille de 4 px, cibles de 44 px au moins. */
 
-.sf-page { --sf-marge: 16px; min-height: 100dvh; display: flex; flex-direction: column; }
+.sf-page { --sf-entete-h: 61px; --sf-colle: calc(var(--sf-entete-h) + 20px); --sf-marge: 16px; min-height: 100dvh; display: flex; flex-direction: column; }
 @media (min-width: 600px) { .sf-page { --sf-marge: 24px; } }
 .sf-contenu { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 8px var(--sf-marge) 96px; display: grid; align-content: start; gap: 24px; }
 
 /* En-tête */
 .sf-entete { position: sticky; top: 0; z-index: 10; background: var(--ti-page); border-bottom: 1px solid var(--ti-bordure); }
-.sf-entete__ligne { max-width: 1080px; margin: 0 auto; min-height: 56px; padding: 8px var(--sf-marge); display: flex; align-items: center; gap: 8px; }
+.sf-entete__ligne { max-width: 1080px; margin: 0 auto; min-height: 60px; padding: 8px var(--sf-marge); display: flex; align-items: center; gap: 8px; }
 .sf-entete__logo { margin-right: auto; display: inline-flex; min-height: 44px; align-items: center; }
 .sf-entete__liens { display: none; }
 .sf-icone-lien { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--ti-r-pilule); color: var(--ti-sur-page); }
@@ -101,7 +101,7 @@
   .sf-fiche { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 32px; align-items: start; }
   .sf-fiche-haut, .sf-fiche__id { grid-column: 1 / -1; }
   .sf-fiche > :not(.sf-fiche-haut):not(.sf-fiche__id):not(.sf-fiche__cote) { grid-column: 1; }
-  .sf-fiche__cote { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; grid-column: 2; grid-row: 3 / span 3; position: sticky; top: 81px; }
+  .sf-fiche__cote { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; grid-column: 2; grid-row: 3 / span 3; position: sticky; top: var(--sf-colle); }
 }
 .sf-etiquette { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ti-sur-page); }
 .sf-etiquette[data-ton="succes"] { color: var(--ti-succes-texte); }
@@ -289,7 +289,7 @@
 @media (min-width: 900px) {
   .sf-panier { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 32px; align-items: start; }
   .sf-panier > * { grid-column: 1; }
-  .sf-panier > .sf-panier__cote { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 81px; }
+  .sf-panier > .sf-panier__cote { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: var(--sf-colle); }
   .sf-liste--offres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sf-duo .sf-liste--offres { grid-template-columns: minmax(0, 1fr); }
   .sf-liste--offres > .sf-liste__sous { grid-column: 1 / -1; }
@@ -316,7 +316,7 @@
 @media (min-width: 900px) {
   .sf-menu[data-rubriques] { grid-template-columns: 200px minmax(0, 1fr); column-gap: 24px; row-gap: 0; align-items: start; }
   .sf-menu[data-rubriques] > * { grid-column: 2; margin-bottom: 12px; }
-  .sf-menu[data-rubriques] > .sf-menu-barre { grid-column: 1; grid-row: 1 / span 100; margin-bottom: 0; position: sticky; top: 81px; max-height: calc(100dvh - 97px); overflow-y: auto; }
+  .sf-menu[data-rubriques] > .sf-menu-barre { grid-column: 1; grid-row: 1 / span 100; margin-bottom: 0; position: sticky; top: var(--sf-colle); max-height: calc(100dvh - var(--sf-colle) - 16px); overflow-y: auto; }
   .sf-menu[data-rubriques] .sf-menu-barre .sf-rangee { flex-direction: column; flex-wrap: nowrap; gap: 2px; }
   .sf-menu[data-rubriques] .sf-puce { width: 100%; justify-content: space-between; gap: 8px; min-height: 44px; height: auto; padding: 8px 12px; border: 0; border-radius: 12px; background: transparent; text-align: left; white-space: normal; }
   .sf-menu[data-rubriques] .sf-puce:hover { background: var(--ti-creux); }
@@ -328,7 +328,7 @@
 @media (min-width: 1100px) {
   .sf-resultats:has(> .sf-filtres) { grid-template-columns: 260px minmax(0, 1fr); column-gap: 32px; row-gap: 0; align-items: start; }
   .sf-resultats:has(> .sf-filtres) > * { grid-column: 2; margin-bottom: 12px; }
-  .sf-resultats:has(> .sf-filtres) > .sf-filtres { grid-column: 1; grid-row: 1 / span 100; margin-bottom: 0; position: sticky; top: 81px; align-content: start; gap: 16px; padding: 16px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); }
+  .sf-resultats:has(> .sf-filtres) > .sf-filtres { grid-column: 1; grid-row: 1 / span 100; margin-bottom: 0; position: sticky; top: var(--sf-colle); align-content: start; gap: 16px; padding: 16px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); }
   .sf-filtres .sf-rangee { flex-direction: column; flex-wrap: nowrap; overflow: visible; margin: 0; padding: 0; }
   .sf-filtres .sf-puce, .sf-filtres .sf-tri { justify-content: flex-start; }
   .sf-filtres .sf-tris { flex-direction: column; align-items: stretch; }
@@ -344,7 +344,7 @@
 .sf-compte__corps .page-texte h2 { font-size: 20px; line-height: 28px; }
 @media (min-width: 900px) {
   .sf-contenu > .sf-compte { grid-template-columns: 240px minmax(0, 1fr); column-gap: 32px; align-items: start; }
-  .sf-compte__menu { display: grid; gap: 2px; align-content: start; position: sticky; top: 81px; padding: 8px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); }
+  .sf-compte__menu { display: grid; gap: 2px; align-content: start; position: sticky; top: var(--sf-colle); padding: 8px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); }
   .sf-compte__menu a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 12px; color: var(--ti-sur-page); font-weight: 600; text-decoration: none; }
   .sf-compte__menu a svg { flex: none; }
   .sf-compte__menu a:hover { background: var(--ti-creux); }
