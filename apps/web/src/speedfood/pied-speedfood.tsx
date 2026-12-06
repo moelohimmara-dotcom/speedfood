@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { lirePagesPublieesPourNavigation } from "@/lib/cms/lecture";
+
+/**
+ * Pied de page du nouveau design : trois groupes de liens et une ligne de mentions. Les liens de compte et de panier sont déjà dans
+ * la barre du bas et l'en-tête. Les pages publiées du CMS (Studio) y gardent leur entrée publique ; lecture cachée 60 s, jamais bloquante.
+ */
+export async function PiedSpeedfood() {
+  const pages = await lirePagesPublieesPourNavigation();
+  return (
+    <footer className="sf-pied">
+      <div className="sf-pied__interieur">
+        <nav className="sf-pied__groupe" aria-labelledby="sf-pied-speedfood">
+          <h2 id="sf-pied-speedfood" className="sf-pied__titre">Speedfood</h2>
+          <Link href="/installer" className="sf-pied__appli">Télécharger Speedfood pour Android</Link>
+          <Link href="/comment-ca-marche">Comment ça marche</Link>
+          <Link href="/a-propos">À propos : mission et vision</Link>
+          <Link href="/aide">Aide et questions</Link>
+        </nav>
+        <nav className="sf-pied__groupe" aria-labelledby="sf-pied-restaurateurs">
+          <h2 id="sf-pied-restaurateurs" className="sf-pied__titre">Restaurateurs</h2>
+          <Link href="/restaurateurs">Pour les restaurateurs</Link>
+          <Link href="/inscription">Référencer mon établissement</Link>
+          <Link href="/connexion?role=restaurateur">Espace restaurateur</Link>
+          <Link href="/devenir-partenaire">Devenir partenaire</Link>
+        </nav>
+        <nav className="sf-pied__groupe" aria-labelledby="sf-pied-infos">
+          <h2 id="sf-pied-infos" className="sf-pied__titre">Informations</h2>
+          <Link href="/confidentialite">Confidentialité</Link>
+          <Link href="/conditions">Conditions d&apos;utilisation</Link>
+          <Link href="/credits-photos">Crédits des photos</Link>
+          {pages.map((p) => <Link key={p.slug} href={`/p/${p.slug}`}>{p.titre}</Link>)}
+        </nav>
+      </div>
+      <p className="sf-pied__mentions">Service en phase pilote : chaque restaurant indique s&apos;il prend des commandes et où il livre.</p>
+    </footer>
+  );
+}

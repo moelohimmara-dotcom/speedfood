@@ -8,6 +8,6 @@ export const metadata: Metadata = { title: "Suivi de commande" };
 
 export default async function SuiviLayout({ children }: { children: React.ReactNode }) {
   // Nouveau design (lot L5) : même suivi (paiement, livraison, notation, table), habillé aux couleurs Speedfood dans le nouveau cadre.
-  if (await nouveauDesignActif()) return <CadreSpeedfood actif="commandes"><div className="sf-habillage">{children}</div></CadreSpeedfood>;
+  if (await nouveauDesignActif()) return <CadreSpeedfood actif="commandes" sansPied><div className="sf-habillage">{children}</div></CadreSpeedfood>;
   return <CadreSite focus>{children}</CadreSite>;
 }
