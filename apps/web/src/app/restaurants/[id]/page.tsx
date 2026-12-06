@@ -324,7 +324,7 @@ export default async function FicheRestaurantPage({
       : {}),
   };
 
-  return (
+  const fiche = (
     <main className="fiche">
       <DefilerVersPlat />
       {apercu ? (
@@ -447,4 +447,6 @@ export default async function FicheRestaurantPage({
       <AvisPublics restaurantId={restaurant.id} />
     </main>
   );
+  // L ancienne fiche (aperçu et mode test de l équipe) dans le nouveau cadre : ses styles sont écrits sous .theme-public, que seul l ancien cadre pose.
+  return (await nouveauDesignActif()) ? <div className="theme-public">{fiche}</div> : fiche;
 }
