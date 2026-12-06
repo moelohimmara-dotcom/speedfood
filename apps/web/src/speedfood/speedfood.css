@@ -305,3 +305,16 @@
   .sf-arrivee__corps { padding-top: 0; }
   .sf-arrivee__actions { margin-top: 16px; }
 }
+
+/* Menu de la fiche : enveloppe en grille (même espacement qu'avant). Dès 900 px, avec des rubriques, elles deviennent une liste verticale collée à gauche. */
+.sf-menu { display: grid; gap: 12px; min-width: 0; }
+.sf-menu > * { min-width: 0; }
+@media (min-width: 900px) {
+  .sf-menu[data-rubriques] { grid-template-columns: 200px minmax(0, 1fr); column-gap: 24px; row-gap: 0; align-items: start; }
+  .sf-menu[data-rubriques] > * { grid-column: 2; margin-bottom: 12px; }
+  .sf-menu[data-rubriques] > .sf-menu-barre { grid-column: 1; grid-row: 1 / span 100; margin-bottom: 0; position: sticky; top: 81px; max-height: calc(100dvh - 97px); overflow-y: auto; }
+  .sf-menu[data-rubriques] .sf-menu-barre .sf-rangee { flex-direction: column; flex-wrap: nowrap; gap: 2px; }
+  .sf-menu[data-rubriques] .sf-puce { width: 100%; justify-content: space-between; gap: 8px; min-height: 44px; height: auto; padding: 8px 12px; border: 0; border-radius: 12px; background: transparent; text-align: left; white-space: normal; }
+  .sf-menu[data-rubriques] .sf-puce:hover { background: var(--ti-creux); }
+  .sf-menu[data-rubriques] .sf-puce[data-actif] { background: var(--ti-succes-texte); }
+}
