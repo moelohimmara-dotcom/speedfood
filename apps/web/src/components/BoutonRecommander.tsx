@@ -9,7 +9,7 @@ import { ajouterArticle, changerQuantite, lirePanier, viderPanier } from "@/comp
  * « Commander à nouveau » : remplit le panier du navigateur avec les plats d'une commande passée (prix et disponibilité d'aujourd'hui), puis ouvre
  * le panier. Si le panier contient déjà des plats d'un AUTRE restaurant, on demande avant de le remplacer.
  */
-export function BoutonRecommander({ orderId }: { orderId: string }) {
+export function BoutonRecommander({ orderId, reference }: { orderId: string; reference?: string }) {
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [aConfirmer, setAConfirmer] = useState<(ResultatRecommande & { ok: true }) | null>(null);
@@ -45,7 +45,7 @@ export function BoutonRecommander({ orderId }: { orderId: string }) {
 
   return (
     <>
-      <button type="button" className="btn btn-secondary btn-compact" disabled={enCours} onClick={lancer}>
+      <button type="button" className="btn btn-secondary btn-compact" disabled={enCours} onClick={lancer} aria-label={reference && !enCours ? `Commander à nouveau, commande ${reference}` : undefined}>
         {enCours ? "Préparation…" : "Commander à nouveau"}
       </button>
       {message ? (

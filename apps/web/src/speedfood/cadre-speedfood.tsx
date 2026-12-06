@@ -16,6 +16,7 @@ export function CadreSpeedfood({ actif, sansMain, children }: { actif?: Rubrique
   return (
     <CadreDesign>
       <div className="sf-page">
+        <a href="#sf-contenu" className="sf-evitement">Aller au contenu</a>
         <header className="sf-entete">
           <div className="sf-entete__ligne">
             <Link href="/" className="sf-entete__logo" aria-label="Speedfood, accueil"><LogoSpeedfood hauteur={28} /></Link>
@@ -23,7 +24,7 @@ export function CadreSpeedfood({ actif, sansMain, children }: { actif?: Rubrique
             <LienPanier />
           </div>
         </header>
-        {sansMain ? <div className="sf-contenu">{children}</div> : <main className="sf-contenu">{children}</main>}
+        {sansMain ? <div className="sf-contenu" id="sf-contenu" tabIndex={-1}>{children}</div> : <main className="sf-contenu" id="sf-contenu" tabIndex={-1}>{children}</main>}
         <MessageCourt />
         <nav className="sf-barre-bas" aria-label="Navigation principale"><LiensRubriques actif={actif} barreBas /></nav>
       </div>
