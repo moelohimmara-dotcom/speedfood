@@ -40,7 +40,7 @@ export function PanierSpeedfood() {
       ) : panier.lignes.length === 0 ? (
         <EtatVide titre="Votre panier est vide" texte="Choisissez un établissement et ajoutez ses plats." action={<Link href="/" className="ti-btn ti-btn--principal">Trouver un plat</Link>} />
       ) : (
-        <>
+        <div className="sf-panier">
           <section className="sf-section" aria-label={`Plats de ${panier.restaurantNom ?? "l'établissement"}`}>
             <p className="sf-fiche-sous">Chez <b>{panier.restaurantNom ?? "l'établissement"}</b> · un panier, un seul établissement</p>
             <ul className="sf-plats">
@@ -70,15 +70,17 @@ export function PanierSpeedfood() {
             {panier.restaurantId && <Link href={`/restaurants/${panier.restaurantId}`} className="sf-lien">Ajouter un autre plat</Link>}
           </section>
 
+          <aside className="sf-panier__cote">
           <section className="sf-faits sf-recap" aria-label="Récapitulatif">
             <div><span>Sous-total, {n} article{n > 1 ? "s" : ""}</span><span className="ti-prix">{formaterPrixGnf(sousTotalPanier(panier))}</span></div>
             <p className="ti-petit ti-doux">L&apos;établissement confirme le prix et la disponibilité à réception. Frais de livraison calculés à l&apos;étape suivante.</p>
           </section>
           <Link href="/commande" className="ti-btn ti-btn--principal ti-btn--large">Passer la commande</Link>
+          </aside>
 
           {panier.restaurantId && <ComplementsPanier restaurantId={panier.restaurantId} restaurantNom={panier.restaurantNom} lignes={panier.lignes} />}
           <p className="ti-petit ti-doux">Votre panier est conservé sur cet appareil seulement.</p>
-        </>
+        </div>
       )}
     </>
   );
