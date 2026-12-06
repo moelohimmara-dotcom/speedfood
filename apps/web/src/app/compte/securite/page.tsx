@@ -32,7 +32,7 @@ export default async function SecuriteComptePage({ searchParams }: { searchParam
       <h1 className="u-fs-1-8rem-m-s3-0-s2">Sécurité du compte</h1>
       <p className="u-c-secondaire-mt-0">Connecté en tant que {user.email}.</p>
 
-      <Alert ton={etat.actif ? "succes" : administrateur ? "danger" : "info"} className="u-mb-s5">
+      <Alert ton={etat.actif ? "succes" : "info"} className="u-mb-s5">
         {etat.actif ? (
           <>
             <strong>La double authentification est activée.</strong> À chaque connexion, après votre mot de passe, un code
@@ -40,6 +40,7 @@ export default async function SecuriteComptePage({ searchParams }: { searchParam
           </>
         ) : (
           <>
+            {administrateur && (<><strong>Recommandé pour votre compte d&apos;administration.</strong><br /></>)}
             <strong>Pourquoi l&apos;activer ?</strong> Un mot de passe peut être deviné, volé ou réutilisé ailleurs. Avec la
             double authentification, il ne suffit plus : il faut aussi votre téléphone.{" "}
             {administrateur
