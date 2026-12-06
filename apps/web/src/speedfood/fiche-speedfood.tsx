@@ -3,12 +3,17 @@ import ArrowLeft from "lucide-react/icons/arrow-left";
 import Clock from "lucide-react/icons/clock";
 import MapPin from "lucide-react/icons/map-pin";
 import Wallet from "lucide-react/icons/wallet";
+import Truck from "lucide-react/icons/truck";
+import Banknote from "lucide-react/icons/banknote";
+import Navigation from "lucide-react/icons/navigation";
+import type { ReactNode } from "react";
 import CookingPot from "lucide-react/icons/cooking-pot";
 import { Alerte } from "@/takeit/composants";
 import { formaterPrixGnf } from "@/lib/menu/ouverture";
 import type { OptionPanier } from "@/components/panier/panier";
 import type { CleCategoriePlats } from "@/lib/site/categories-plats";
 import { BarrePanierFiche } from "./ajout-plat";
+import { ActionsFiche } from "./actions-fiche";
 import { MenuFiche, type PlatFiche } from "./menu-fiche";
 
 export type { PlatFiche };
@@ -24,13 +29,22 @@ export interface FicheSpeedfoodProps {
   options: Record<string, OptionPanier[]>;
   /** Fermé ou en pause : adresses ouvertes de la même catégorie de plats (trois au plus), ou `null`. */
   ouvertsAilleurs: { cle: CleCategoriePlats; liste: { id: string; nom: string; lieu: string; image: string | null }[] } | null;
+  /** Texte WhatsApp et lien absolu à copier. */
+  partage: { texte: string; url: string };
+  /** Liens de carte, seulement si la position est affichable. */
+  carte: { voir: string; itineraire: string } | null;
+  /** `null` si la fonction « zones de livraison » est éteinte ; sinon les zones déclarées (peut être vide). */
+  livraison: { libelle: string; detail: string }[] | null;
+  paiement: string;
+  /** Section des avis (serveur), ou rien. */
+  avis?: ReactNode;
 }
 
 /**
  * Fiche d'un établissement (lot L3, écran 7 de la maquette D). Même adresse que l'ancienne fiche (liens partagés et QR codes).
  * Viendront ensuite : favoris, partage, avis, réservation, livraison déclarée, itinéraire et les vues d'aperçu de l'équipe.
  */
-export function FicheSpeedfood({ restaurant, statut, avertissement, commandable, menuConfirme, groupes, options, ouvertsAilleurs }: FicheSpeedfoodProps) {
+export function FicheSpeedfood({ restaurant, statut, avertissement, commandable, menuConfirme, groupes, options, ouvertsAilleurs, partage, carte, livraison, paiement, avis }: FicheSpeedfoodProps) {
   const image = restaurant.photoUrl ?? restaurant.logoUrl;
   return (
     <div className="sf-fiche">
@@ -38,6 +52,7 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
         {/* eslint-disable-next-line @next/next/no-img-element -- photo de couverture fournie par l'établissement */}
         {image ? <img src={image} alt="" className="sf-fiche-haut__image" /> : <CookingPot size={56} aria-hidden="true" />}
         <Link href="/" className="sf-icone-lien sf-fiche-haut__retour" aria-label="Retour à l'accueil"><ArrowLeft size={24} aria-hidden="true" /></Link>
+        <ActionsFiche restaurantId={restaurant.id} texte={partage.texte} url={partage.url} />
       </div>
 
       <section className="sf-section sf-fiche__id">
@@ -52,6 +67,9 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
           {restaurant.consignes && <div><dt><MapPin size={18} aria-hidden="true" />À savoir</dt><dd>{restaurant.consignes}</dd></div>}
           {restaurant.horaires && <div><dt><Clock size={18} aria-hidden="true" />Horaires</dt><dd>{restaurant.horaires}</dd></div>}
           {restaurant.minimumCommande > 0 && <div><dt><Wallet size={18} aria-hidden="true" />Minimum de commande</dt><dd>{formaterPrixGnf(restaurant.minimumCommande)} (plats, hors livraison)</dd></div>}
+          {livraison && <div><dt><Truck size={18} aria-hidden="true" />Livraison et à emporter</dt><dd>{livraison.length > 0 ? (<><span>Zones déclarées par l&apos;établissement. L&apos;option à emporter et les conditions se confirment avec lui.</span><ul className="sf-faits__liste">{livraison.map((l) => <li key={l.libelle}><b>{l.libelle}</b>{l.detail && <> · {l.detail}</>}</li>)}</ul></>) : "Aucune zone de livraison déclarée. À emporter ou livraison : à confirmer avec l'établissement."}</dd></div>}
+          <div><dt><Banknote size={18} aria-hidden="true" />Paiement</dt><dd>{paiement}</dd></div>
+          {carte && <div><dt><Navigation size={18} aria-hidden="true" />Position</dt><dd className="sf-faits__liens"><a href={carte.voir} target="_blank" rel="noopener noreferrer" className="sf-lien">Voir sur la carte<span className="sr-only"> (nouvel onglet)</span></a><a href={carte.itineraire} target="_blank" rel="noopener noreferrer" className="sf-lien">Itinéraire<span className="sr-only"> (nouvel onglet)</span></a></dd></div>}
         </dl>
         <BarrePanierFiche restaurantId={restaurant.id} />
       </aside>
@@ -92,6 +110,7 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
           <MenuFiche restaurant={{ id: restaurant.id, nom: restaurant.nom }} groupes={groupes} options={options} commandable={commandable} />
         )}
       </section>
+      {avis}
     </div>
   );
 }
