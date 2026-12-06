@@ -306,6 +306,8 @@
   .sf-arrivee { max-width: 560px; justify-content: center; }
   .sf-arrivee__corps { padding-top: 0; }
   .sf-arrivee__actions { margin-top: 16px; }
+  /* Étape « quartier » : la liste défile dans l'écran, pour que « Choisissez un quartier » reste visible sans faire défiler la page. */
+  .sf-arrivee__liste { max-height: max(176px, calc(100dvh - 560px)); overflow-y: auto; }
 }
 
 /* Menu de la fiche : enveloppe en grille (même espacement qu'avant). Dès 900 px, avec des rubriques, elles deviennent une liste verticale collée à gauche. */
@@ -367,3 +369,13 @@
 .sf-evitement { position: absolute; left: -9999px; top: 8px; z-index: 30; padding: 10px 16px; border-radius: var(--ti-r-pilule); background: var(--ti-surface); border: 2px solid var(--ti-focus); color: var(--ti-sur-surface); font-weight: 700; text-decoration: none; }
 .sf-evitement:focus { left: 16px; }
 .sf-contenu:focus { outline: none; }
+
+/* /restaurants (ancienne page habillée) : mêmes marges et mêmes polices que le reste du nouveau design. */
+.sf-contenu > .sf-habillage :is(.decouverte-bandeau-interieur, .decouverte-corps) { max-width: none; padding-inline: 0; }
+.sf-contenu > .sf-habillage .decouverte-hero { font-size: 24px; line-height: 32px; }
+.sf-habillage :is(.decouverte-bandeau, .decouverte-corps) :is(.btn, button, input, .barre-filtres-etiquette, .carte-vedette-prix) { font-family: var(--ti-police-texte), sans-serif; }
+
+/* Zones tactiles des anciennes pages habillées : 44 px au moins (lien de retour, nom de l'établissement d'une commande, choix des préférences). */
+.sf-habillage .page-texte > p:first-child > a:only-child, .sf-habillage .espace-commande-tete strong a { display: inline-flex; align-items: center; min-height: 44px; }
+.sf-habillage .compte-choix { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.sf-habillage .compte-choix input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ti-action); }
