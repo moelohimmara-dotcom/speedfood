@@ -231,7 +231,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
         {tri === "distance" && !origine ? <p className="ti-petit ti-doux">Pour trier par distance, choisissez votre quartier : la distance est calculée depuis son centre. Sans quartier, l&apos;ordre de pertinence est gardé.</p> : null}
 
         {resultat && resultat.etat !== "requete_vide" ? (
-          <section aria-labelledby="offres-titre" className="sf-section">
+          <section aria-labelledby="offres-titre" className="sf-section sf-resultats">
             <h1 id="offres-titre" className="ti-t1">{resultat.etat === "ok" ? titreOffres(offres, q) : `Offres pour « ${q} »`}</h1>
             {fourchette ? (
               <p className="sf-fourchette">
@@ -245,7 +245,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
             ) : null}
             {ligneHabituel ? <p className="sf-habituel" data-publie={principal?.medianeGnf != null || undefined}>{ligneHabituel}</p> : null}
             {resultat.etat !== "introuvable" ? (
-              <>
+              <div className="sf-filtres">
                 <nav className="sf-rangee" aria-label="Filtres">
                   {puce("ouvert", "Ouvert maintenant")}
                   {repere ? puce("livre", `Livré à ${repere.nom}`) : null}
@@ -257,7 +257,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
                     <Link key={t} href={lienD({ tri: t === "pertinence" ? undefined : t })} className="sf-tri" aria-current={tri === t ? "true" : undefined}>{t === "pertinence" ? "Pertinence" : t === "prix" ? "Prix" : "Distance"}</Link>
                   ))}
                 </nav>
-              </>
+              </div>
             ) : null}
             {resultat.etat === "introuvable" ? (
               <>
