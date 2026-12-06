@@ -374,6 +374,7 @@
 .sf-contenu > .sf-habillage :is(.decouverte-bandeau-interieur, .decouverte-corps) { max-width: none; padding-inline: 0; }
 .sf-contenu > .sf-habillage .decouverte-hero { font-size: 24px; line-height: 32px; }
 .sf-habillage :is(.decouverte-bandeau, .decouverte-corps) :is(.btn, button, input, .barre-filtres-etiquette, .carte-vedette-prix) { font-family: var(--ti-police-texte), sans-serif; }
+.sf-habillage .barre-filtres-etiquette { font-family: var(--ti-police-texte), sans-serif; }
 
 /* Zones tactiles des anciennes pages habillées : 44 px au moins (lien de retour, nom de l'établissement d'une commande, choix des préférences). */
 .sf-habillage .page-texte > p:first-child > a:only-child, .sf-habillage .espace-commande-tete strong a { display: inline-flex; align-items: center; min-height: 44px; }
