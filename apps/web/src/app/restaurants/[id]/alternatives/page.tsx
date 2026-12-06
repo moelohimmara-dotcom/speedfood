@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import { LienRetour } from "@/components/LienRetour";
 import { Alert } from "@/components/ui";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { estUuid } from "@/lib/commande/commun";
 import { lireCatalogue } from "@/lib/decouverte/recherche";
 import {
@@ -33,12 +34,13 @@ export default async function AlternativesPage({
     notFound();
   }
 
+  const Racine = (await nouveauDesignActif()) ? "div" : "main";
   const catalogue = await lireCatalogue();
   if (catalogue.erreur) {
     return (
-      <main className="u-maxw-960px-m-0-auto-p-s8-s4">
+      <Racine className="u-maxw-960px-m-0-auto-p-s8-s4">
         <Alert ton="danger">Impossible de charger les alternatives pour le moment. Réessayez dans un instant.</Alert>
-      </main>
+      </Racine>
     );
   }
 
@@ -64,7 +66,7 @@ export default async function AlternativesPage({
   const epuise = !platSource.disponible;
 
   return (
-    <main className="u-maxw-960px-m-0-auto-p-s8-s4">
+    <Racine className="u-maxw-960px-m-0-auto-p-s8-s4">
       <LienRetour href={`/restaurants/${id}`}>Retour à {restaurantSource.nom}</LienRetour>
       <h1 className="u-fs-1-8rem-m-s3-0-s2">Trouver ailleurs</h1>
       <p className="u-c-secondaire-m-0-0-s2">
@@ -125,6 +127,6 @@ export default async function AlternativesPage({
           );
         })
       )}
-    </main>
+    </Racine>
   );
 }

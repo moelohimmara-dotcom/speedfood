@@ -324,8 +324,10 @@ export default async function FicheRestaurantPage({
       : {}),
   };
 
+  const nouveauCadre = await nouveauDesignActif();
+  const Racine = nouveauCadre ? "div" : "main";
   const fiche = (
-    <main className="fiche">
+    <Racine className="fiche">
       <DefilerVersPlat />
       {apercu ? (
         <BandeauApercuFiche role={role} restaurantId={restaurant.id} mode={modeTest ? "test" : visiteurSimule ? "visiteur" : "apercu"} publie={restaurant.publie} suspendu={restaurant.suspendu_le !== null} />
@@ -445,8 +447,8 @@ export default async function FicheRestaurantPage({
 
       {/* Les avis viennent APRÈS le menu : on vient ici pour commander, le menu ne doit pas être enterré sous une dizaine d'avis (surtout sur téléphone). */}
       <AvisPublics restaurantId={restaurant.id} />
-    </main>
+    </Racine>
   );
   // L ancienne fiche (aperçu et mode test de l équipe) dans le nouveau cadre : ses styles sont écrits sous .theme-public, que seul l ancien cadre pose.
-  return (await nouveauDesignActif()) ? <div className="theme-public">{fiche}</div> : fiche;
+  return nouveauCadre ? <div className="theme-public">{fiche}</div> : fiche;
 }
