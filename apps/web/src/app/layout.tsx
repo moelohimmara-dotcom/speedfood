@@ -3,6 +3,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { ConsoleProviders } from "@/components/console/ConsoleProviders";
+// Feuille de base du design système (tout est sous .ti) : importée ici, sinon la page 404 du nouveau design (rendue par app/not-found) ne la reçoit pas.
+import "@/takeit/takeit.css";
 import "./utilitaires.css";
 import "./globals.css";
 import "./theme.css";
