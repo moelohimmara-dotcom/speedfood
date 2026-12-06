@@ -333,3 +333,19 @@
   .sf-resultats .sf-liste--offres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sf-resultats .sf-duo .sf-liste--offres { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Espace « Mon compte » : menu à gauche dès 900 px ; les pages (ancien gabarit .page-texte) remplissent la colonne au lieu de se réduire à leur contenu. */
+.sf-compte__menu { display: none; }
+.sf-compte__corps { min-width: 0; }
+.sf-compte__corps :is(.page-texte, .u-maxw-560px-m-0-auto-p-s8-s4) { max-width: 760px !important; margin: 0 !important; padding: 8px 0 0 !important; }
+.sf-compte__corps .page-texte h1 { margin: 12px 0; font-size: 24px; line-height: 32px; }
+.sf-compte__corps .page-texte h2 { font-size: 20px; line-height: 28px; }
+@media (min-width: 900px) {
+  .sf-contenu > .sf-compte { grid-template-columns: 240px minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .sf-compte__menu { display: grid; gap: 2px; align-content: start; position: sticky; top: 81px; padding: 8px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); }
+  .sf-compte__menu a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 12px; color: var(--ti-sur-page); font-weight: 600; text-decoration: none; }
+  .sf-compte__menu a svg { flex: none; }
+  .sf-compte__menu a:hover { background: var(--ti-creux); }
+  .sf-compte__menu a[aria-current="page"] { background: var(--ti-action-douce); color: var(--ti-action-texte); font-weight: 700; }
+}
+.ti .sf-compte__menu a:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }

@@ -11,7 +11,8 @@ export type { Rubrique };
 
 // Cadre des écrans client du nouveau design : en-tête (logo, panier, compte), contenu, barre du bas sur téléphone, liens dans l'en-tête sur ordinateur.
 // Sans `actif`, la rubrique active se déduit de l'adresse (pages de compte).
-export function CadreSpeedfood({ actif, children }: { actif?: Rubrique; children: ReactNode }) {
+/** `sansMain` : la page fournit déjà sa propre balise <main> (pages de compte) ; le contenu est alors dans une <div>, pour ne pas imbriquer deux <main>. */
+export function CadreSpeedfood({ actif, sansMain, children }: { actif?: Rubrique; sansMain?: boolean; children: ReactNode }) {
   return (
     <CadreDesign>
       <div className="sf-page">
@@ -22,7 +23,7 @@ export function CadreSpeedfood({ actif, children }: { actif?: Rubrique; children
             <LienPanier />
           </div>
         </header>
-        <main className="sf-contenu">{children}</main>
+        {sansMain ? <div className="sf-contenu">{children}</div> : <main className="sf-contenu">{children}</main>}
         <MessageCourt />
         <nav className="sf-barre-bas" aria-label="Navigation principale"><LiensRubriques actif={actif} barreBas /></nav>
       </div>
