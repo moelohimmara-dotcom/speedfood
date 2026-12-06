@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Alert } from "@/components/ui";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { LienRetour } from "@/components/LienRetour";
 import { creerClientPublic } from "@/lib/db/public";
 import { creerClientServeur } from "@/lib/db/server";
@@ -36,8 +37,9 @@ export default async function ReserverPage({ params }: { params: Promise<{ id: s
 
   const { data: profil } = await supabase.from("client_profils").select("nom_commande, telephone").eq("utilisateur_id", user.id).maybeSingle();
 
+  const Racine = (await nouveauDesignActif()) ? "div" : "main";
   return (
-    <main className="reservation-page">
+    <Racine className="reservation-page">
       <LienRetour href={retour}>Retour au restaurant</LienRetour>
       <h1>Réserver une table</h1>
       <p className="reservation-intro">{restaurant.nom}</p>
@@ -55,6 +57,6 @@ export default async function ReserverPage({ params }: { params: Promise<{ id: s
           telephoneInitial={profil?.telephone ?? ""}
         />
       )}
-    </main>
+    </Racine>
   );
 }
