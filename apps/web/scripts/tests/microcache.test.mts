@@ -83,6 +83,12 @@ const d = new MicroCache(10, 250, 200);
 d.set("x", entree(130, 5000)); d.set("y", entree(130, 5000));
 verifier("plafond d'octets : la plus ancienne sort", [d.get("x", 0), d.get("y", 0)].map((x) => x !== null), [false, true]);
 
+// Lot C3 : arrivée du nouveau design, mise en cache seule ou avec `etape=quartier`, jamais avec une autre valeur ni avec `suite`.
+verifier("arrivée : mise en cache 60 s", decisionCache(avec({ url: `${H}/arrivee` }))?.ttlMs, 60000);
+verifier("arrivée : ?etape=quartier en cache", decisionCache(avec({ url: `${H}/arrivee?etape=quartier` }))?.ttlMs, 60000);
+verifier("arrivée : autre valeur d'etape, ou etape en double, sans cache", [decisionCache(avec({ url: `${H}/arrivee?etape=n1` })), decisionCache(avec({ url: `${H}/arrivee?etape=quartier&etape=x` }))], [null, null]);
+verifier("arrivée : ?suite= sans cache", decisionCache(avec({ url: `${H}/arrivee?suite=%2Frecherche` })), null);
+
 if (echecs > 0) {
   console.log(`\n${echecs} échec(s).`);
   process.exit(1);

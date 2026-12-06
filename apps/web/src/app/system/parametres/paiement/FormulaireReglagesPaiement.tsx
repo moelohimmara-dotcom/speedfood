@@ -94,6 +94,13 @@ export function FormulaireReglagesPaiement({ reglages: r }: { reglages: Reglages
           <input id="pay-versement" name="fraisVersement" inputMode="numeric" defaultValue={r.fraisVersementGnf} required />
           <Aide>À renseigner quand le prestataire aura communiqué ses frais de transfert. Supportés par Speedfood.</Aide>
         </div>
+        {r.blocageChangementCompteHeures !== null && (
+          <div className="field">
+            <label htmlFor="pay-blocage">Attente après un changement de numéro de versement (heures)</label>
+            <input id="pay-blocage" name="blocageChangementCompte" inputMode="numeric" defaultValue={r.blocageChangementCompteHeures} required />
+            <Aide>Un nouveau numéro de versement ne reçoit rien avant ce délai (24 h décidé le 5 décembre). Le premier numéro d&apos;un bénéficiaire est versable tout de suite.</Aide>
+          </div>
+        )}
       </Panneau>
 
       <Panneau titre="Délais, plafonds et litiges">

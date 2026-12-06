@@ -71,7 +71,7 @@ verifier("machine : un événement valide ne mène jamais à un état inconnu", 
 verifier("machine : argent reçu / libérable", [argentRecu("confirme"), argentRecu("libere"), argentRecu("en_attente"), argentRecu("expire"), peutLiberer("confirme"), peutLiberer("en_litige"), peutLiberer("libere")], [true, true, false, false, true, false, false]);
 
 // ---------------------------------------------------------------- répartition
-const base = (extra: Partial<EntreeRepartition> = {}): EntreeRepartition => ({ repasGnf: 25_000, fraisLivraisonGnf: 0, fraisSpeedfoodGnf: 1_000, tauxFraisMobilePermille: 15, livraisonPar: "aucune", ...extra });
+const base = (extra: Partial<EntreeRepartition> = {}): EntreeRepartition => ({ repasGnf: 25_000, fraisLivraisonGnf: 0, fraisSpeedfoodGnf: 1_000, tauxCommissionPermille: 0, tauxFraisMobilePermille: 15, livraisonPar: "aucune", ...extra });
 const rep = (e: EntreeRepartition) => { const r = calculerRepartition(e); if (!r.ok) throw new Error(r.raison); return r.repartition; };
 
 verifier("frais mobile : arrondi au GNF supérieur", [fraisMobile(25_000, 15), fraisMobile(30_000, 17), fraisMobile(10_001, 15), fraisMobile(1, 15), fraisMobile(0, 15), fraisMobile(1000, 0)], [375, 510, 151, 1, 0, 0]);
@@ -88,6 +88,7 @@ verifier("répartition : livraison par le restaurant → les frais lui reviennen
 verifier("répartition : le frais fixe ne dépasse jamais le repas", (() => { const r = rep(base({ repasGnf: 800, fraisSpeedfoodGnf: 1_000 })); return [r.fraisSpeedfoodAppliqueGnf, r.restaurantGnf, r.speedfoodBrutGnf]; })(), [800, 0, 800]);
 verifier("répartition : un net négatif est signalé comme déficit", (() => { const r = rep(base({ fraisSpeedfoodGnf: 100 })); return [r.speedfoodNetGnf, r.deficit]; })(), [-275, true]);
 verifier("répartition : frais de versement par bénéficiaire payé", (() => { const r = rep(base({ fraisLivraisonGnf: 5_000, livraisonPar: "livreur_independant", fraisVersementGnf: 100 })); return [r.fraisVersementTotalGnf, r.speedfoodNetGnf]; })(), [200, 1_000 - 450 - 200]);
+verifier("répartition : taux de commission absent refusé (aucun repli silencieux)", calculerRepartition({ ...base(), tauxCommissionPermille: undefined as unknown as number }).ok, false);
 verifier("répartition : entrées invalides refusées", [
   calculerRepartition(base({ repasGnf: 0 })).ok,
   calculerRepartition(base({ repasGnf: -5 })).ok,
@@ -100,7 +101,7 @@ verifier("répartition : 3 000 entrées aléatoires, la somme des parts égale t
   let violations = 0;
   for (let i = 0; i < 3_000; i++) {
     const par = (["aucune", "livreur_independant", "restaurant"] as const)[entier(0, 2)];
-    const r = calculerRepartition({ repasGnf: entier(1, 600_000), fraisLivraisonGnf: par === "aucune" ? 0 : entier(0, 40_000), fraisSpeedfoodGnf: entier(0, 20_000), tauxFraisMobilePermille: entier(0, 100), livraisonPar: par, fraisVersementGnf: entier(0, 500) });
+    const r = calculerRepartition({ repasGnf: entier(1, 600_000), fraisLivraisonGnf: par === "aucune" ? 0 : entier(0, 40_000), fraisSpeedfoodGnf: entier(0, 20_000), tauxCommissionPermille: 0, tauxFraisMobilePermille: entier(0, 100), livraisonPar: par, fraisVersementGnf: entier(0, 500) });
     if (!r.ok) { violations++; continue; }
     const x = r.repartition;
     const entiers = [x.totalClientGnf, x.restaurantGnf, x.livreurGnf, x.speedfoodBrutGnf, x.fraisMobileGnf].every((v) => Number.isSafeInteger(v) && v >= 0);
@@ -145,7 +146,7 @@ verifier("écritures : 1 500 cycles aléatoires, toujours équilibrés, dettes s
   let violations = 0;
   for (let i = 0; i < 1_500; i++) {
     const par = (["aucune", "livreur_independant", "restaurant"] as const)[entier(0, 2)];
-    const e: EntreeRepartition = { repasGnf: entier(1, 500_000), fraisLivraisonGnf: par === "aucune" ? 0 : entier(0, 30_000), fraisSpeedfoodGnf: entier(0, 15_000), tauxFraisMobilePermille: entier(0, 40), livraisonPar: par, fraisVersementGnf: entier(0, 300) };
+    const e: EntreeRepartition = { repasGnf: entier(1, 500_000), fraisLivraisonGnf: par === "aucune" ? 0 : entier(0, 30_000), fraisSpeedfoodGnf: entier(0, 15_000), tauxCommissionPermille: 0, tauxFraisMobilePermille: entier(0, 40), livraisonPar: par, fraisVersementGnf: entier(0, 300) };
     const { ecritures, r } = cycleComplet(e);
     const s = soldes(ecritures);
     if (!estEquilibre(ecritures) || s.fonds_a_liberer !== 0 || s.a_verser_restaurant !== 0 || s.a_verser_livreur !== 0 || s.fonds_operateur !== r.speedfoodNetGnf) violations++;
@@ -211,7 +212,7 @@ verifier("simulation : versement et remboursement réussissent sans réseau", [(
 
 // ---------------------------------------------------------------- partie fixe des frais du prestataire (Chap Chap Pay : 200 GNF + 2 %)
 {
-  const base = { repasGnf: 3_000, fraisLivraisonGnf: 0, fraisSpeedfoodGnf: 1_500, tauxFraisMobilePermille: 20, livraisonPar: "aucune" as const, fraisMobileFixeGnf: 200 };
+  const base = { repasGnf: 3_000, fraisLivraisonGnf: 0, fraisSpeedfoodGnf: 1_500, tauxCommissionPermille: 0, tauxFraisMobilePermille: 20, livraisonPar: "aucune" as const, fraisMobileFixeGnf: 200 };
   const mesures = [[3_000, 260], [10_000, 400]] as const;
   const calcules = mesures.map(([repas]) => { const r = calculerRepartition({ ...base, repasGnf: repas }); return r.ok ? r.repartition.fraisMobileGnf : -1; });
   verifier("frais fixes : la formule 200 GNF + 2 % reproduit les deux commissions mesurées chez Chap Chap Pay (260 et 400)", calcules, mesures.map(([, f]) => f));

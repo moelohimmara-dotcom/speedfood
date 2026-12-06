@@ -41,6 +41,8 @@ export interface ParametresAffiches {
   promessePartage: string;
   connexionFacebookActive: boolean;
   connexionGoogleActive: boolean;
+  /** Seuil de reconfirmation des prix (lot C1) ; `null` tant que la migration n'est pas appliquée (champ masqué). */
+  prixFraicheurJours: number | null;
 }
 
 export async function listerParametresApplication(): Promise<ParametresAffiches> {
@@ -53,6 +55,8 @@ export async function listerParametresApplication(): Promise<ParametresAffiches>
     )
     .eq("id", true)
     .single();
+  // Lu à part : avant la migration 20261205180200, la colonne manque et l'écran doit rester utilisable.
+  const { data: prix, error: erreurPrix } = await supabase.from("parametres_application").select("prix_fraicheur_jours").eq("id", true).maybeSingle();
 
   return {
     commandePropositionDelaiMinutes: data?.commande_proposition_delai_minutes ?? 30,
@@ -69,6 +73,7 @@ export async function listerParametresApplication(): Promise<ParametresAffiches>
     promessePartage: data?.promesse_partage ?? "",
     connexionFacebookActive: data?.connexion_facebook_active ?? false,
     connexionGoogleActive: data?.connexion_google_active ?? false,
+    prixFraicheurJours: erreurPrix || !prix ? null : prix.prix_fraicheur_jours,
   };
 }
 
@@ -134,6 +139,13 @@ export async function modifierParametresAction(
     return { erreur: "La durée de conservation du journal d'audit doit être comprise entre 1 et 120 mois." };
   }
 
+  // Champ absent (formulaire d'avant la migration) : la valeur en base ne change pas.
+  const prixFraicheurBrut = formData.get("prix_fraicheur_jours");
+  const prixFraicheur = prixFraicheurBrut === null ? null : Number.parseInt(String(prixFraicheurBrut), 10);
+  if (prixFraicheur !== null && (!Number.isInteger(prixFraicheur) || prixFraicheur < 1 || prixFraicheur > 90)) {
+    return { erreur: "Le délai de reconfirmation des prix doit être compris entre 1 et 90 jours." };
+  }
+
   const contexte = await verifierPermission("parametres.editer");
   const supabase = await creerClientServeur();
 
@@ -143,6 +155,7 @@ export async function modifierParametresAction(
       commande_proposition_delai_minutes: delai,
       prix_plat_max_gnf: prix,
       disponibilite_fraicheur_heures: fraicheur,
+      ...(prixFraicheur !== null ? { prix_fraicheur_jours: prixFraicheur } : {}),
       conservation_coordonnees_jours: conservation,
       conservation_non_cloturee_jours: nonCloturee,
       conservation_audit_mois: auditMois,
@@ -167,7 +180,7 @@ export async function modifierParametresAction(
     action: "parametres.modification",
     cibleType: "parametres_application",
     cibleId: "singleton",
-    motif: `Délai proposition → ${delai} min, plafond prix plat → ${prix} GNF, fraîcheur disponibilité → ${fraicheur} h, conservation coordonnées → ${conservation} j, commande non clôturée → ${nonCloturee} j, audit → ${auditMois} mois, WhatsApp assistance → ${whatsapp === "" ? "désactivé" : "renseigné"}, délai de validation annoncé → ${delaiValidation === null ? "aucun" : delaiValidation + " h"}, position sur carte → ${positionCarteActive ? "active" : "inactive"}, connexion Facebook des clients → ${connexionFacebookActive ? "active" : "inactive"}, textes d'accueil → ${promesseSignature || promesseSousTitre || promessePartage ? "personnalisés" : "par défaut"}`,
+    motif: `Délai proposition → ${delai} min, plafond prix plat → ${prix} GNF, fraîcheur disponibilité → ${fraicheur} h, ${prixFraicheur !== null ? `reconfirmation des prix → ${prixFraicheur} j, ` : ""}conservation coordonnées → ${conservation} j, commande non clôturée → ${nonCloturee} j, audit → ${auditMois} mois, WhatsApp assistance → ${whatsapp === "" ? "désactivé" : "renseigné"}, délai de validation annoncé → ${delaiValidation === null ? "aucun" : delaiValidation + " h"}, position sur carte → ${positionCarteActive ? "active" : "inactive"}, connexion Facebook des clients → ${connexionFacebookActive ? "active" : "inactive"}, textes d'accueil → ${promesseSignature || promesseSousTitre || promessePartage ? "personnalisés" : "par défaut"}`,
   });
 
   revalidatePath("/system/parametres");

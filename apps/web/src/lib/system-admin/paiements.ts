@@ -214,6 +214,10 @@ export async function enregistrerReglagesPaiementAction(_etat: EtatActionPaiemen
     plafond_remboursement_auto_permille: entier(formulaire.get("plafondRemboursement"), 0, 1000),
     seuil_litige_humain_gnf: entier(formulaire.get("seuilLitige"), 0, 10_000_000),
   };
+  // Délai après un changement de numéro de versement (lot C1) : champ présent seulement une fois la migration appliquée.
+  const blocageBrut = formulaire.get("blocageChangementCompte");
+  const blocage = blocageBrut === null ? undefined : entier(blocageBrut, 0, 720);
+  if (blocage === null) return { erreur: "Le délai après un changement de numéro doit être compris entre 0 et 720 heures." };
   if (Object.values(valeurs).some((v) => v === null)) return { erreur: "Une valeur est vide ou hors limites. Les taux sont en pour-mille (15 = 1,5 %), les montants en GNF entiers." };
 
   if (demo && (process.env.PAIEMENT_SIMULATION_CLE ?? "").length < 16) return { erreur: "La clé de la démonstration (PAIEMENT_SIMULATION_CLE) n'est pas configurée sur le serveur : la démo de paiement ne peut pas être allumée." };
@@ -226,14 +230,14 @@ export async function enregistrerReglagesPaiementAction(_etat: EtatActionPaiemen
   }
   const { error } = await db()
     .from("parametres_paiement")
-    .update({ ...valeurs, fournisseur, paiement_en_ligne_actif: actif, demo_paiement_actif: demo, valeurs_validees_le: valide ? new Date().toISOString() : null, mis_a_jour_le: new Date().toISOString() })
+    .update({ ...valeurs, ...(blocage !== undefined ? { blocage_changement_compte_heures: blocage } : {}), fournisseur, paiement_en_ligne_actif: actif, demo_paiement_actif: demo, valeurs_validees_le: valide ? new Date().toISOString() : null, mis_a_jour_le: new Date().toISOString() })
     .eq("id", true);
   if (error) return { erreur: "Les réglages n'ont pas pu être enregistrés." };
   await journaliserActionSysteme(contexte, {
     action: "paiement.reglages_modifies",
     cibleType: "parametres_paiement",
     cibleId: "global",
-    motif: `interrupteur ${actif ? "allumé" : "éteint"}, démo de paiement ${demo ? "allumée" : "éteinte"}, fournisseur ${fournisseur}, commission ${valeurs.frais_speedfood_commande_gnf} GNF + ${valeurs.commission_speedfood_permille} pour-mille du repas, réduction excellent ${valeurs.commission_reduction_excellent_permille} pour-mille, valeurs ${valide ? "validées" : "de simulation"}`,
+    motif: `interrupteur ${actif ? "allumé" : "éteint"}, démo de paiement ${demo ? "allumée" : "éteinte"}, fournisseur ${fournisseur}, commission ${valeurs.frais_speedfood_commande_gnf} GNF + ${valeurs.commission_speedfood_permille} pour-mille du repas, réduction excellent ${valeurs.commission_reduction_excellent_permille} pour-mille${blocage !== undefined ? `, blocage après changement de numéro ${blocage} h` : ""}, valeurs ${valide ? "validées" : "de simulation"}`,
   });
   revalidatePath("/system/paiements");
   return { succes: "Réglages enregistrés." };
