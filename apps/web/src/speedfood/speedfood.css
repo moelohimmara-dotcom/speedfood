@@ -293,3 +293,15 @@
   .sf-liste--offres > .sf-liste__sous { grid-column: 1 / -1; }
 }
 @media (min-width: 1280px) { .sf-liste--offres { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sf-duo .sf-liste--offres { grid-template-columns: minmax(0, 1fr); } }
+
+/* Bureau, accueil et arrivée : établissements ouverts en grille (plus de rangée qui défile), catégories plus grandes, arrivée centrée dans la page. */
+@media (min-width: 900px) {
+  .sf-rangee:has(> .sf-proche) { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); overflow: visible; margin: 0; padding: 0; }
+  .sf-proche { width: auto; }
+  .sf-categories { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px; }
+  .sf-categorie { font-size: 14px; line-height: 20px; }
+  .sf-categorie > span:first-child { width: 64px; height: 64px; border-radius: 20px; }
+  .sf-arrivee { max-width: 560px; justify-content: center; }
+  .sf-arrivee__corps { padding-top: 0; }
+  .sf-arrivee__actions { margin-top: 16px; }
+}
