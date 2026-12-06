@@ -96,10 +96,10 @@
 .sf-fiche__id { gap: 8px; }
 .sf-fiche__cote { display: contents; }
 @media (min-width: 900px) {
-  .sf-fiche { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 32px; align-items: start; }
+  .sf-fiche { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 32px; align-items: start; }
   .sf-fiche-haut, .sf-fiche__id { grid-column: 1 / -1; }
   .sf-fiche > :not(.sf-fiche-haut):not(.sf-fiche__id):not(.sf-fiche__cote) { grid-column: 1; }
-  .sf-fiche__cote { display: grid; gap: 16px; grid-column: 2; grid-row: 3 / span 3; position: sticky; top: 81px; }
+  .sf-fiche__cote { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; grid-column: 2; grid-row: 3 / span 3; position: sticky; top: 81px; }
 }
 .sf-etiquette { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); font-size: 13px; font-weight: 600; color: var(--ti-sur-page); }
 .sf-etiquette[data-ton="succes"] { color: var(--ti-succes-texte); }
@@ -154,7 +154,7 @@
 
 /* Barre « Voir le panier » au-dessus de la barre du bas */
 .sf-barre-panier { position: fixed; left: var(--sf-marge); right: var(--sf-marge); bottom: 72px; max-width: 480px; margin-inline: auto; z-index: 5; }
-.sf-barre-panier a { width: 100%; justify-content: space-between; gap: 8px; box-shadow: var(--ti-ombre); }
+.sf-barre-panier a { width: 100%; justify-content: space-between; gap: 8px; white-space: normal; box-shadow: var(--ti-ombre); }
 .sf-barre-panier a svg { flex: none; }
 @media (min-width: 900px) { .sf-barre-panier { position: static; max-width: none; margin: 0; } }
 /* Grand écran : colonne centrale élargie (les marges latérales de 420 px à 1920 px étaient perdues). */
@@ -283,7 +283,7 @@
 /* Bureau (dès 900 px) : recherche en grille de cartes, panier en deux colonnes (plats à gauche, récapitulatif et bouton collés à droite). */
 .sf-panier { display: grid; gap: 24px; min-width: 0; }
 .sf-panier > * { min-width: 0; }
-.sf-panier__cote { display: grid; gap: 16px; align-content: start; }
+.sf-panier__cote { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
 @media (min-width: 900px) {
   .sf-panier { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 32px; align-items: start; }
   .sf-panier > * { grid-column: 1; }
