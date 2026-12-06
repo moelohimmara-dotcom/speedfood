@@ -42,7 +42,7 @@ export function MenuFiche({ restaurant, groupes, options, commandable }: Props) 
   const total = visibles.reduce((n, g) => n + g.plats.length, 0);
 
   return (
-    <>
+    <div className="sf-menu" data-rubriques={decision.barreRubriques || undefined}>
       {decision.recherche && (
         <div className="ti-champ">
           <label htmlFor={idRecherche} className="ti-masque">Chercher un plat dans le menu</label>
@@ -97,6 +97,6 @@ export function MenuFiche({ restaurant, groupes, options, commandable }: Props) 
           </ul>
         </div>
       ))}
-    </>
+    </div>
   );
 }
