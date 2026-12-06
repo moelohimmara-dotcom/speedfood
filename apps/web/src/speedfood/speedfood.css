@@ -222,3 +222,62 @@
 .sf-pay-etapes { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
 .sf-pay-etapes li::marker { font-weight: 800; }
 @media (max-width: 360px) { .sf-pay-operateurs { grid-template-columns: 1fr; } }
+
+/* Lot C3 : arrivée (maquette D écrans 27 à 29) et zone choisie sur l'accueil. */
+.sf-arrivee { width: 100%; max-width: 480px; min-height: 100dvh; margin: 0 auto; padding: 24px 16px 32px; display: flex; flex-direction: column; gap: 16px; }
+.sf-arrivee__corps { display: grid; gap: 12px; padding-top: 24px; }
+.sf-arrivee__titre { margin: 0; }
+.sf-arrivee__titre em { font-style: normal; color: var(--ti-flamme); }
+.sf-arrivee__points { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.sf-lien-texte { color: var(--ti-action-texte); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.sf-arrivee__continuer { white-space: normal; text-align: center; }
+.sf-arrivee__titre:focus { outline: none; }
+.sf-arrivee__titre:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 4px; }
+.sf-arrivee__icone { display: inline-flex; width: 64px; height: 64px; align-items: center; justify-content: center; border-radius: var(--ti-r-pilule); background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-flamme); }
+.sf-arrivee__actions { margin-top: auto; display: grid; gap: 12px; }
+.sf-arrivee__recherche { display: grid; gap: 8px; }
+.sf-arrivee__liste { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+.sf-arrivee__option { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; min-height: 56px; padding: 8px 16px; border-radius: var(--ti-r-l); border: 1px solid var(--ti-bordure); background: var(--ti-surface); cursor: pointer; }
+.sf-arrivee__option input { grid-row: span 2; width: 20px; height: 20px; accent-color: var(--ti-action); }
+.sf-arrivee__option-nom { font-weight: 700; color: var(--ti-sur-page); }
+.sf-arrivee__option:has(input:checked) { border-color: var(--ti-action); box-shadow: inset 0 0 0 1px var(--ti-action); }
+.sf-arrivee__option:has(input:focus-visible) { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+.sf-arrivee .ti-btn svg { flex: none; }
+.sf-zone-ligne { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ti-texte-doux); }
+.sf-zone-ligne b { color: var(--ti-sur-page); }
+.sf-zone-ligne .sf-lien { margin-left: auto; }
+.sf-zone-ligne > svg:first-child + .sf-lien { margin-left: 0; }
+/* Lot C4 : recherche et comparateur (maquette D écrans 2 et 3), sans signaux de prix tant que les formats de plats manquent. */
+.sf-carte-q label.ti-t2 em { font-style: normal; color: var(--ti-flamme); }
+.sf-carte-q form.sf-recherche-form { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.sf-recherche-repere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sf-fourchette { margin: 0; font-size: 15px; line-height: 22px; color: var(--ti-texte-doux); }
+.sf-fourchette b { color: var(--ti-sur-page); }
+.sf-tris { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sf-tri { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--ti-r-pilule); border: 1px solid var(--ti-bordure); color: var(--ti-sur-page); font-size: 14px; font-weight: 600; text-decoration: none; }
+.sf-tri[aria-current="true"] { background: var(--ti-sur-page); border-color: var(--ti-sur-page); color: var(--ti-page); }
+.sf-duo { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 900px) { .sf-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sf-liste--offres { grid-template-columns: minmax(0, 1fr); align-content: start; }
+.sf-liste__sous { padding-top: 8px; }
+.sf-offre { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-sur-surface); text-decoration: none; }
+.sf-offre:hover { box-shadow: var(--ti-ombre); }
+.sf-offre[data-ferme] { background: transparent; }
+.sf-offre[data-ferme] .sf-offre__image { opacity: .6; }
+.sf-offre__image { width: 64px; height: 64px; border-radius: var(--ti-r-m, 12px); overflow: hidden; display: grid; place-items: center; background: var(--ti-creux); color: var(--ti-texte-doux); }
+.sf-offre__image img { width: 100%; height: 100%; object-fit: cover; }
+.sf-offre__info { display: grid; gap: 2px; min-width: 0; }
+.sf-offre__resto { font-weight: 700; font-size: 16px; line-height: 22px; }
+.sf-offre__plat { font-size: 14px; line-height: 20px; }
+.sf-offre__meta { font-size: 13px; line-height: 18px; color: var(--ti-texte-doux); }
+.sf-offre__prix { font-size: 16px; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.sf-offre__format { color: var(--ti-texte-doux); }
+/* Signaux de prix (lot C4b) : icône + mots, la couleur ne porte jamais le sens seule. */
+.sf-signal { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ti-texte-doux); }
+.sf-signal[data-signal="bon_prix"] { color: var(--ti-succes-texte); }
+.sf-habituel { margin: 0; font-size: 15px; line-height: 22px; color: var(--ti-texte-doux); }
+.sf-habituel b { color: var(--ti-sur-page); }
+.sf-offre__etiquettes { display: flex; flex-wrap: wrap; gap: 4px; }
+.sf-offre__etiquette { font-size: 12px; line-height: 16px; padding: 2px 8px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); color: var(--ti-sur-page); font-weight: 600; }
+@media (max-width: 420px) { .sf-offre { grid-template-columns: 64px minmax(0, 1fr); } .sf-offre__prix { grid-column: 2; justify-self: end; } }
+.ti :is(.sf-offre, .sf-tri):focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }

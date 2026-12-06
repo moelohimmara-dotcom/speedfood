@@ -239,6 +239,20 @@ async function ouvrirEtPayer(b: ReturnType<typeof banc>, orderId = "cmd-1", oper
   verifier("cycle complet : le livre est équilibré", estEquilibre(b.etat.ecritures), true);
 }
 {
+  // Règle du 05/12/2026 : numéro de versement changé il y a moins de 24 h, le versement attend.
+  const b = banc();
+  const { p } = await ouvrirEtPayer(b);
+  const dansUneHeure = new Date(Date.now() + 3_600_000).toISOString();
+  b.etat.comptes.set("restaurant|resto-1", { id: "cv-r", operateur: "orange_money", numero: "+224620000001", verifie: true, versableDes: dansUneHeure });
+  b.etat.comptes.set("livreur|liv-1", { id: "cv-l", operateur: "mtn_momo", numero: "+224660000001", verifie: true, versableDes: null });
+  await b.service.libererPaiement(p.id);
+  const parBeneficiaire = Object.fromEntries([...b.etat.versements.values()].map((v) => [v.beneficiaire, [v.etat, (v as { erreur?: string | null }).erreur]]));
+  verifier("numéro changé il y a moins de 24 h : le restaurant attend, le livreur est versé", [b.appels.verser, parBeneficiaire.restaurant, parBeneficiaire.livreur?.[0]], [1, ["a_verser", "compte_change_recent"], "confirme"]);
+  b.etat.comptes.set("restaurant|resto-1", { id: "cv-r", operateur: "orange_money", numero: "+224620000001", verifie: true, versableDes: new Date(Date.now() - 1000).toISOString() });
+  await b.service.reprendreVersements(p.id);
+  verifier("délai écoulé : la reprise verse le restaurant", b.appels.verser, 2);
+}
+{
   const b = banc();
   b.ajouterComptes();
   const { p } = await ouvrirEtPayer(b);

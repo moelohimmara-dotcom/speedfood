@@ -132,6 +132,8 @@ export interface CompteVersement {
   /** Numéro complet : ne sort jamais du serveur, jamais journalisé. */
   numero: string;
   verifie: boolean;
+  /** Fin du blocage après un changement de numéro (règle des 24 h du 05/12/2026) ; `null` ou absent = versable. */
+  versableDes?: string | null;
 }
 
 export interface EvenementRecu {
@@ -509,6 +511,8 @@ export function creerServicePaiement(deps: DependancesService) {
     const compte = proprietaire ? await depot.lireCompteVersement(v.beneficiaire, proprietaire) : null;
     if (!compte) return void (await depot.majVersement(v.id, { etat: "a_verser", erreurCode: "compte_absent" }));
     if (!compte.verifie) return void (await depot.majVersement(v.id, { etat: "a_verser", erreurCode: "compte_non_verifie" }));
+    // Numéro de versement changé il y a moins de 24 h : on attend, la reprise planifiée le versera ensuite.
+    if (compte.versableDes && Date.parse(compte.versableDes) > maintenant().getTime()) return void (await depot.majVersement(v.id, { etat: "a_verser", erreurCode: "compte_change_recent" }));
     // La passerelle ne verse pas (service non activé) : versement MANUEL, visible à l'exploitation, jamais tenté ni compté comme échec.
     if (passerelle.capacites?.versement === false) return void (await depot.majVersement(v.id, { etat: "a_verser", erreurCode: "versement_manuel_requis" }));
     // Un seul traitement à la fois par versement : celui qui ne réussit pas à le « prendre » s'arrête là.

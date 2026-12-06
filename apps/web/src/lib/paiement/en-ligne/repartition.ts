@@ -7,7 +7,7 @@ import { estMontantGnf } from "./types";
  *  - frais de paiement mobile : supportés par Speedfood (décision de Malika), arrondis au GNF SUPÉRIEUR ;
  *  - restaurant : repas − commission Speedfood (+ frais de livraison si c'est le restaurant qui livre) ;
  *  - livreur indépendant : frais de livraison ;
- *  - Speedfood brut : commission mixte par commande (un fixe plus un pourcentage du repas, plafonnée au repas) ; net : brut − frais mobile − frais de versement (peut être négatif : déficit signalé).
+ *  - Speedfood brut : commission par commande, 10 % du repas depuis le 05/12/2026 (un fixe éventuel, à 0 par décision, plus un pourcentage du repas, plafonnée au repas) ; net : brut − frais mobile − frais de versement (peut être négatif : déficit signalé).
  *
  * Invariant (testé) : restaurant + livreur + Speedfood brut = total client.
  */
@@ -17,10 +17,10 @@ export type LivraisonPar = "aucune" | "livreur_independant" | "restaurant";
 export interface EntreeRepartition {
   repasGnf: number;
   fraisLivraisonGnf: number;
-  /** Frais fixe de Speedfood par commande, prélevé sur la part du restaurant. */
+  /** Frais fixe de Speedfood par commande, prélevé sur la part du restaurant (0 depuis la décision du 05/12/2026). */
   fraisSpeedfoodGnf: number;
-  /** Pourcentage de commission Speedfood sur le repas, en pour-mille (20 = 2 %). Absent ou 0 : commission fixe seulement, comme avant. */
-  tauxCommissionPermille?: number;
+  /** Pourcentage de commission Speedfood sur le repas, en pour-mille (20 = 2 %). Obligatoire : aucun repli silencieux ici, l'appelant passe la valeur lue en base (repli partagé : 100 pour mille). */
+  tauxCommissionPermille: number;
   /** Réduction de la commission totale pour le palier « excellent » du score qualité, en pour-mille de la commission (500 = moitié). Absent ou 0 : aucune réduction. */
   commissionReductionPermille?: number;
   /** Taux des frais de paiement mobile en pour-mille (15 = 1,5 %). */
@@ -64,7 +64,7 @@ export function fraisMobile(totalGnf: number, tauxPermille: number): number {
 export function calculerRepartition(e: EntreeRepartition): ResultatRepartition {
   const fraisVersement = e.fraisVersementGnf ?? 0;
   const fraisMobileFixe = e.fraisMobileFixeGnf ?? 0;
-  const tauxCommission = e.tauxCommissionPermille ?? 0;
+  const tauxCommission = e.tauxCommissionPermille;
   const reductionCommission = e.commissionReductionPermille ?? 0;
   for (const [nom, v] of [
     ["repas", e.repasGnf],

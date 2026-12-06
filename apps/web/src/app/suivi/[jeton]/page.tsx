@@ -149,7 +149,7 @@ export async function renderSuiviPage(jeton: string, session = false) {
   }
 
   // Nouveau design (lot L5) : numéro court du jour dans le titre. Lecture à part et tolérante (colonne ajoutée par la migration
-  // 20261205150000) : sans elle, le titre d'avant s'affiche et le suivi reste intact.
+  // 20261205161308) : sans elle, le titre d'avant s'affiche et le suivi reste intact.
   let numeroCourt: number | null = null;
   const design = await nouveauDesignActif();
   if (design) {

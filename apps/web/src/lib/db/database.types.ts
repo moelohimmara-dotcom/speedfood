@@ -525,6 +525,35 @@ export type Database = {
         }
         Relationships: []
       }
+      codes_etablissement: {
+        Row: {
+          attribue_le: string
+          code: string
+          restaurant_id: string | null
+          retire_le: string | null
+        }
+        Insert: {
+          attribue_le?: string
+          code: string
+          restaurant_id?: string | null
+          retire_le?: string | null
+        }
+        Update: {
+          attribue_le?: string
+          code?: string
+          restaurant_id?: string | null
+          retire_le?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "codes_etablissement_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       communes: {
         Row: {
           actif: boolean
@@ -600,6 +629,7 @@ export type Database = {
           restaurant_id: string | null
           titulaire_nom: string | null
           verifie_le: string | null
+          versable_des: string
         }
         Insert: {
           actif?: boolean
@@ -612,6 +642,7 @@ export type Database = {
           restaurant_id?: string | null
           titulaire_nom?: string | null
           verifie_le?: string | null
+          versable_des?: string
         }
         Update: {
           actif?: boolean
@@ -624,6 +655,7 @@ export type Database = {
           restaurant_id?: string | null
           titulaire_nom?: string | null
           verifie_le?: string | null
+          versable_des?: string
         }
         Relationships: [
           {
@@ -1824,6 +1856,8 @@ export type Database = {
           archive_le: string | null
           cree_le: string
           description: string
+          format: string | null
+          format_quantite: number | null
           disponibilite_confirmee_le: string | null
           disponible: boolean
           id: string
@@ -1832,6 +1866,7 @@ export type Database = {
           nom: string
           photo_url: string | null
           prix: number
+          prix_confirme_le: string | null
           prix_promo: number | null
           restaurant_id: string
           section_id: string | null
@@ -1842,6 +1877,8 @@ export type Database = {
           archive_le?: string | null
           cree_le?: string
           description?: string
+          format?: string | null
+          format_quantite?: number | null
           disponibilite_confirmee_le?: string | null
           disponible?: boolean
           id?: string
@@ -1850,6 +1887,7 @@ export type Database = {
           nom: string
           photo_url?: string | null
           prix: number
+          prix_confirme_le?: string | null
           prix_promo?: number | null
           restaurant_id: string
           section_id?: string | null
@@ -1860,6 +1898,8 @@ export type Database = {
           archive_le?: string | null
           cree_le?: string
           description?: string
+          format?: string | null
+          format_quantite?: number | null
           disponibilite_confirmee_le?: string | null
           disponible?: boolean
           id?: string
@@ -1868,6 +1908,7 @@ export type Database = {
           nom?: string
           photo_url?: string | null
           prix?: number
+          prix_confirme_le?: string | null
           prix_promo?: number | null
           restaurant_id?: string
           section_id?: string | null
@@ -2206,6 +2247,7 @@ export type Database = {
           paiement_reference: string | null
           paiement_statut: string
           reference: string
+          reference_globale: string
           restaurant_id: string
           saisie_par: string | null
           session_id: string | null
@@ -2240,6 +2282,7 @@ export type Database = {
           paiement_reference?: string | null
           paiement_statut?: string
           reference: string
+          reference_globale?: string
           restaurant_id: string
           saisie_par?: string | null
           session_id?: string | null
@@ -2274,6 +2317,7 @@ export type Database = {
           paiement_reference?: string | null
           paiement_statut?: string
           reference?: string
+          reference_globale?: string
           restaurant_id?: string
           saisie_par?: string | null
           session_id?: string | null
@@ -2592,6 +2636,9 @@ export type Database = {
       }
       parametres_application: {
         Row: {
+          comparateur_ecart_permille: number
+          comparateur_min_adresses: number
+          comparateur_min_prix: number
           commande_proposition_delai_minutes: number
           connexion_facebook_active: boolean
           connexion_google_active: boolean
@@ -2604,6 +2651,7 @@ export type Database = {
           mis_a_jour_le: string
           mis_a_jour_par: string | null
           position_carte_active: boolean
+          prix_fraicheur_jours: number
           prix_plat_max_gnf: number
           promesse_partage: string | null
           promesse_signature: string | null
@@ -2611,6 +2659,9 @@ export type Database = {
           whatsapp_assistance: string | null
         }
         Insert: {
+          comparateur_ecart_permille?: number
+          comparateur_min_adresses?: number
+          comparateur_min_prix?: number
           commande_proposition_delai_minutes?: number
           connexion_facebook_active?: boolean
           connexion_google_active?: boolean
@@ -2623,6 +2674,7 @@ export type Database = {
           mis_a_jour_le?: string
           mis_a_jour_par?: string | null
           position_carte_active?: boolean
+          prix_fraicheur_jours?: number
           prix_plat_max_gnf?: number
           promesse_partage?: string | null
           promesse_signature?: string | null
@@ -2630,6 +2682,9 @@ export type Database = {
           whatsapp_assistance?: string | null
         }
         Update: {
+          comparateur_ecart_permille?: number
+          comparateur_min_adresses?: number
+          comparateur_min_prix?: number
           commande_proposition_delai_minutes?: number
           connexion_facebook_active?: boolean
           connexion_google_active?: boolean
@@ -2642,6 +2697,7 @@ export type Database = {
           mis_a_jour_le?: string
           mis_a_jour_par?: string | null
           position_carte_active?: boolean
+          prix_fraicheur_jours?: number
           prix_plat_max_gnf?: number
           promesse_partage?: string | null
           promesse_signature?: string | null
@@ -2697,7 +2753,16 @@ export type Database = {
           mis_a_jour_par: string | null
           prix_km_gnf: number
           rayon_max_km: number
+          tarif_mode: string
           vitesse_moyenne_kmh: number
+          zone1_gnf: number
+          zone1_jusqu_km: number
+          zone2_gnf: number
+          zone2_jusqu_km: number
+          zone3_gnf: number
+          zone3_jusqu_km: number
+          zone4_gnf: number
+          zone4_jusqu_km: number
         }
         Insert: {
           arrondi_gnf?: number
@@ -2715,7 +2780,16 @@ export type Database = {
           mis_a_jour_par?: string | null
           prix_km_gnf?: number
           rayon_max_km?: number
+          tarif_mode?: string
           vitesse_moyenne_kmh?: number
+          zone1_gnf?: number
+          zone1_jusqu_km?: number
+          zone2_gnf?: number
+          zone2_jusqu_km?: number
+          zone3_gnf?: number
+          zone3_jusqu_km?: number
+          zone4_gnf?: number
+          zone4_jusqu_km?: number
         }
         Update: {
           arrondi_gnf?: number
@@ -2733,12 +2807,22 @@ export type Database = {
           mis_a_jour_par?: string | null
           prix_km_gnf?: number
           rayon_max_km?: number
+          tarif_mode?: string
           vitesse_moyenne_kmh?: number
+          zone1_gnf?: number
+          zone1_jusqu_km?: number
+          zone2_gnf?: number
+          zone2_jusqu_km?: number
+          zone3_gnf?: number
+          zone3_jusqu_km?: number
+          zone4_gnf?: number
+          zone4_jusqu_km?: number
         }
         Relationships: []
       }
       parametres_paiement: {
         Row: {
+          blocage_changement_compte_heures: number
           commission_reduction_excellent_permille: number
           commission_speedfood_permille: number
           delai_expiration_minutes: number
@@ -2758,6 +2842,7 @@ export type Database = {
           valeurs_validees_le: string | null
         }
         Insert: {
+          blocage_changement_compte_heures?: number
           commission_reduction_excellent_permille?: number
           commission_speedfood_permille?: number
           delai_expiration_minutes?: number
@@ -2777,6 +2862,7 @@ export type Database = {
           valeurs_validees_le?: string | null
         }
         Update: {
+          blocage_changement_compte_heures?: number
           commission_reduction_excellent_permille?: number
           commission_speedfood_permille?: number
           delai_expiration_minutes?: number
@@ -3673,6 +3759,7 @@ export type Database = {
           avis_total: number
           categorie_id: string
           code_court: string
+          code_etablissement: string
           consignes: string | null
           correction_demandee: boolean | null
           couleur_accent: string | null
@@ -3715,6 +3802,7 @@ export type Database = {
           avis_total?: number
           categorie_id: string
           code_court?: string
+          code_etablissement?: string
           consignes?: string | null
           correction_demandee?: boolean | null
           couleur_accent?: string | null
@@ -3757,6 +3845,7 @@ export type Database = {
           avis_total?: number
           categorie_id?: string
           code_court?: string
+          code_etablissement?: string
           consignes?: string | null
           correction_demandee?: boolean | null
           couleur_accent?: string | null
