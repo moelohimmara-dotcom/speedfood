@@ -103,6 +103,11 @@
 .sf-menu-barre { position: sticky; top: 57px; z-index: 5; background: var(--ti-page); padding: 4px 0; }
 .sf-puce__n { margin-left: 6px; font-weight: 400; color: var(--ti-texte-doux); }
 .sf-puce[data-actif] .sf-puce__n { color: inherit; }
+/* Bureau : toutes les rubriques sont visibles (retour à la ligne), la barre ne reste plus collée (elle prendrait trop de hauteur). */
+@media (min-width: 900px) {
+  .sf-menu-barre { position: static; }
+  .sf-menu-barre .sf-rangee { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+}
 .sf-rubrique { display: grid; gap: 8px; }
 .sf-plats { list-style: none; margin: 0; padding: 0; display: grid; }
 .sf-plat { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--ti-bordure); scroll-margin-top: 72px; }
