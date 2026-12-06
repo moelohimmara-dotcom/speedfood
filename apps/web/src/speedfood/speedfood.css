@@ -72,6 +72,8 @@
 .sf-compte b { color: var(--ti-sur-page); }
 .sf-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 @media (min-width: 900px) { .sf-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* La colonne centrale plafonne à 1200 px dès 1280 px : trois colonnes de cartes y tiennent (environ 376 px chacune). */
+@media (min-width: 1280px) { .sf-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sf-etab { display: flex; gap: 12px; padding: 12px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-sur-surface); text-decoration: none; }
 .sf-etab:hover { box-shadow: var(--ti-ombre); }
 .sf-etab[data-ferme] { background: transparent; }
