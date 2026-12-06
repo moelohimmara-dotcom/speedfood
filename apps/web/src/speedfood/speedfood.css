@@ -320,3 +320,16 @@
   .sf-menu[data-rubriques] .sf-puce:hover { background: var(--ti-creux); }
   .sf-menu[data-rubriques] .sf-puce[data-actif] { background: var(--ti-succes-texte); }
 }
+
+/* Recherche, bureau (dès 1100 px) : filtres et tri en colonne à gauche, collée au défilement ; les offres en deux colonnes de cartes à droite. */
+.sf-filtres { display: grid; gap: 12px; }
+@media (min-width: 1100px) {
+  .sf-resultats:has(> .sf-filtres) { grid-template-columns: 260px minmax(0, 1fr); column-gap: 32px; row-gap: 0; align-items: start; }
+  .sf-resultats:has(> .sf-filtres) > * { grid-column: 2; margin-bottom: 12px; }
+  .sf-resultats:has(> .sf-filtres) > .sf-filtres { grid-column: 1; grid-row: 1 / span 100; margin-bottom: 0; position: sticky; top: 81px; align-content: start; gap: 16px; padding: 16px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); }
+  .sf-filtres .sf-rangee { flex-direction: column; flex-wrap: nowrap; overflow: visible; margin: 0; padding: 0; }
+  .sf-filtres .sf-puce, .sf-filtres .sf-tri { justify-content: flex-start; }
+  .sf-filtres .sf-tris { flex-direction: column; align-items: stretch; }
+  .sf-resultats .sf-liste--offres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sf-resultats .sf-duo .sf-liste--offres { grid-template-columns: minmax(0, 1fr); }
+}
