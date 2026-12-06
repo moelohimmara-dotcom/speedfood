@@ -25,6 +25,7 @@
 }
 .recherche-offres-raccourcis, .recherche-offres-tris, .recherche-offres-filtres, .recherche-offres-budgets { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .recherche-offres-repere { display: inline-flex; gap: var(--space-2); align-items: center; font-size: .95rem; color: var(--encre); }
+.recherche-offres-repere > span:first-child { white-space: nowrap; flex-shrink: 0; }
 .recherche-offres-repere select { min-height: 40px; max-width: 60vw; border-radius: 999px; border: 1.5px solid var(--bordure); background: var(--surface); padding: 0 12px; }
 .recherche-offres-budget > summary { list-style: none; cursor: pointer; }
 .recherche-offres-budget > summary::-webkit-details-marker { display: none; }
