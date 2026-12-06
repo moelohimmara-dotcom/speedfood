@@ -349,3 +349,16 @@
   .sf-compte__menu a[aria-current="page"] { background: var(--ti-action-douce); color: var(--ti-action-texte); font-weight: 700; }
 }
 .ti .sf-compte__menu a:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+
+/* Cartes de commande (C) : restaurant, puis montant en évidence, puis détails, puis actions ; deux colonnes dès 1280 px (titres sur toute la largeur). */
+.sf-compte__corps .page-commandes { display: grid; gap: 16px; align-content: start; }
+.page-commandes > :not(.carte-commande) { grid-column: 1 / -1; margin: 0; }
+.carte-commande { margin: 0; align-content: start; gap: 8px; }
+.carte-commande .espace-commande-tete { order: 1; align-items: flex-start; }
+.carte-commande__montant { order: 2; margin: 0; font-size: 20px; line-height: 28px; }
+.carte-commande__montant .espace-secondaire { font-size: 14px; }
+.carte-commande > .espace-secondaire { order: 3; }
+.carte-commande .espace-commande-actions { order: 4; margin-top: 4px; }
+@media (min-width: 1280px) {
+  .sf-compte__corps .page-commandes { max-width: none !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

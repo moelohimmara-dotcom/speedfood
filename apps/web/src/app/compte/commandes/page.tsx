@@ -27,7 +27,7 @@ export default async function MesCommandesPage() {
   const passees = commandes.filter((c) => !libelleStatutCommandeClient(c.statut, c.mode).enCours);
 
   return (
-    <main className="page-texte">
+    <main className="page-texte page-commandes">
       <p>
         <Link href="/compte">← Mon compte</Link>
       </p>
@@ -64,7 +64,7 @@ function CarteCommande({ commande: c }: { commande: Awaited<ReturnType<typeof li
   const statut = libelleStatutCommandeClient(c.statut, c.mode);
   const paiement = libellePaiementClient(c.paiementStatut, c.paiementMode);
   return (
-    <Card className="espace-commande">
+    <Card className="espace-commande carte-commande">
       <div className="espace-commande-tete">
         <strong>
           <Link href={`/restaurants/${c.restaurantId}`}>{c.restaurantNom}</Link>
@@ -76,7 +76,7 @@ function CarteCommande({ commande: c }: { commande: Awaited<ReturnType<typeof li
       <p className="espace-secondaire">
         Commande {c.reference} · {formaterDateCommande(c.creeLe)} · {libelleModeClient(c.mode)}
       </p>
-      <p>
+      <p className="carte-commande__montant">
         <strong>{formaterMontantClient(c.totalGnf)}</strong>
         {paiement ? <span className="espace-secondaire"> · {paiement}</span> : null}
       </p>
