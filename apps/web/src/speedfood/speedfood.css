@@ -92,6 +92,25 @@
 @media (min-width: 900px) { .sf-fiche-haut { margin: 0; border-radius: var(--ti-r-l); height: 260px; } }
 .sf-fiche-haut__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sf-fiche-haut__retour { position: absolute; top: 12px; left: 12px; background: var(--ti-surface); box-shadow: var(--ti-ombre); }
+.sf-fiche-haut__actions { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 8px; }
+.sf-fiche-haut__actions .sf-icone-lien { background: var(--ti-surface); box-shadow: var(--ti-ombre); border: 0; cursor: pointer; }
+.sf-fiche-haut__menu { position: absolute; top: 52px; right: 0; z-index: 2; display: grid; min-width: 220px; padding: 4px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); box-shadow: var(--ti-ombre); }
+.sf-fiche-haut__menu :is(a, button) { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; background: none; border-radius: var(--ti-r-m, 8px); font: 600 14px/20px var(--ti-police-texte), sans-serif; color: var(--ti-sur-surface); text-align: left; text-decoration: none; cursor: pointer; }
+.sf-fiche-haut__menu :is(a, button):hover { background: var(--ti-creux); }
+.sf-fiche-haut__message { position: absolute; top: 52px; right: 0; margin: 0; padding: 4px 10px; border-radius: var(--ti-r-pilule); background: var(--ti-surface); box-shadow: var(--ti-ombre); font: 600 14px/20px var(--ti-police-texte), sans-serif; color: var(--ti-sur-surface); }
+.sf-fiche-haut__message:empty { display: none; }
+.sf-faits__liste { margin: 4px 0 0; padding-left: 16px; }
+.sf-faits__liens { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.sf-faits__liens .sf-lien { display: inline-flex; align-items: center; min-height: 44px; }
+.sf-avis { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.sf-avis__item { display: grid; gap: 8px; padding: 12px 16px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); }
+.sf-avis__item p { margin: 0; }
+.sf-avis__entete { font-size: 14px; line-height: 20px; }
+.sf-avis .notation-lien-signaler { justify-self: start; min-height: 44px; padding: 0 4px; font-size: 14px; line-height: 20px; }
+.sf-etoiles { color: var(--ti-sur-surface); letter-spacing: 1px; }
+.sf-etoiles span { color: var(--ti-bordure-champ); }
+.sf-avis__etiquettes { display: flex; flex-wrap: wrap; gap: 8px; }
+.sf-avis__reponse { padding: 8px 12px; border-radius: var(--ti-r-m, 8px); background: var(--ti-creux); font-size: 14px; line-height: 20px; }
 /* Fiche : sur téléphone et tablette une seule colonne (le bloc d'infos garde sa place après le nom) ; dès 900 px menu à gauche, infos pratiques et panier collés à droite. */
 .sf-fiche { display: grid; gap: 24px; min-width: 0; }
 .sf-fiche > * { min-width: 0; }

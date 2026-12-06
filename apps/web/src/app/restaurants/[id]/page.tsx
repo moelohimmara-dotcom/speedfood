@@ -33,6 +33,7 @@ import { BlocReservation } from "./BlocReservation";
 import { RetourResultats } from "@/components/recherche/RetourResultats";
 import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { FicheSpeedfood } from "@/speedfood/fiche-speedfood";
+import { AvisFiche } from "@/speedfood/avis-fiche";
 import { categorieDePlats, listeDeCategorie } from "@/lib/site/categories-plats";
 import { lireAccueil } from "@/lib/site/accueil";
 import {
@@ -298,6 +299,11 @@ export default async function FicheRestaurantPage({
         }))}
         options={Object.fromEntries(optionsParPlat)}
         ouvertsAilleurs={cleCategorie && ouvertsAilleurs.length > 0 ? { cle: cleCategorie, liste: ouvertsAilleurs } : null}
+        partage={{ texte: texteRestaurant(restaurant.nom, urlRestaurant), url: urlRestaurant }}
+        carte={carte}
+        livraison={livraisonActive ? lignesLivraison : null}
+        paiement={`${libellesMoyensPaiement(restaurant.moyens_paiement).join(", ") || "À convenir avec l'établissement"}. Speedfood n'encaisse rien.`}
+        avis={<AvisFiche restaurantId={restaurant.id} />}
       />
     );
   }
