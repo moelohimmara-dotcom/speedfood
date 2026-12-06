@@ -274,8 +274,8 @@ export default async function FicheRestaurantPage({
   );
   const menuConfirme = plusRecente ? `Menu confirmé ${ancienneteLisible(plusRecente, maintenant)}` : null;
 
-  // Nouveau design (lot L3) : visiteurs seulement ; l'équipe garde l'ancienne fiche et ses trois vues d'aperçu pour l'instant.
-  if (!apercu && (await nouveauDesignActif())) {
+  // Nouveau design (lot L3) : visiteurs, et l équipe en « vue visiteur » (?vue=visiteur) pour valider le rendu client avant la bascule ; l aperçu et le mode test gardent l ancienne fiche.
+  if ((!apercu || visiteurSimule) && (await nouveauDesignActif())) {
     // Fermé ou en pause (lot L7) : jusqu'à trois adresses ouvertes de la même catégorie de plats.
     const cleCategorie = categorieDePlats(categorie);
     const ouvertsAilleurs = cleCategorie && (etatResto === "ferme" || etatResto === "pause")
