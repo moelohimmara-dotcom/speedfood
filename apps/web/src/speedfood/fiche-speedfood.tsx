@@ -8,17 +8,10 @@ import { Alerte } from "@/takeit/composants";
 import { formaterPrixGnf } from "@/lib/menu/ouverture";
 import type { OptionPanier } from "@/components/panier/panier";
 import type { CleCategoriePlats } from "@/lib/site/categories-plats";
-import { AjoutPlat, BarrePanierFiche } from "./ajout-plat";
+import { BarrePanierFiche } from "./ajout-plat";
+import { MenuFiche, type PlatFiche } from "./menu-fiche";
 
-export interface PlatFiche {
-  id: string;
-  nom: string;
-  description: string | null;
-  prix: number;
-  prixPromo: number | null;
-  photoUrl: string | null;
-  epuise: boolean;
-}
+export type { PlatFiche };
 
 export interface FicheSpeedfoodProps {
   restaurant: { id: string; nom: string; photoUrl: string | null; logoUrl: string | null; categorie: string; lieu: string; horaires: string; consignes: string | null; minimumCommande: number };
@@ -39,7 +32,6 @@ export interface FicheSpeedfoodProps {
  */
 export function FicheSpeedfood({ restaurant, statut, avertissement, commandable, menuConfirme, groupes, options, ouvertsAilleurs }: FicheSpeedfoodProps) {
   const image = restaurant.photoUrl ?? restaurant.logoUrl;
-  const avecTitres = groupes.length > 1;
   return (
     <>
       <div className="sf-fiche-haut">
@@ -93,37 +85,7 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
         {groupes.every((g) => g.plats.length === 0) ? (
           <p className="ti-petit ti-doux">Cet établissement n&apos;a pas encore publié son menu.</p>
         ) : (
-          groupes.map((g) => (
-            <div key={g.id} className="sf-rubrique">
-              {avecTitres && g.nom && <h3 className="ti-t3">{g.nom}</h3>}
-              <ul className="sf-plats">
-                {g.plats.map((p) => (
-                  <li key={p.id} id={`plat-${p.id}`} className="sf-plat" data-epuise={p.epuise || undefined}>
-                    <span className="sf-plat__image">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- vignette de 56 px, chargée à la demande */}
-                      {p.photoUrl ? <img src={p.photoUrl} alt="" loading="lazy" /> : <CookingPot size={22} aria-hidden="true" />}
-                    </span>
-                    <span className="sf-plat__info">
-                      <span className="sf-plat__nom">{p.nom}</span>
-                      {p.description && <span className="sf-plat__desc">{p.description}</span>}
-                      <span className="sf-plat__prix">
-                        <span className="ti-prix">{formaterPrixGnf(p.prixPromo ?? p.prix)}</span>
-                        {p.prixPromo !== null && <s className="ti-doux"><span className="ti-masque">au lieu de </span>{formaterPrixGnf(p.prix)}</s>}
-                        {p.epuise && <span className="sf-plat__epuise">Épuisé</span>}
-                      </span>
-                    </span>
-                    {commandable && !p.epuise && (
-                      <AjoutPlat
-                        restaurant={{ id: restaurant.id, nom: restaurant.nom }}
-                        plat={{ id: p.id, nom: p.nom, prix: p.prixPromo ?? p.prix, description: p.description, photoUrl: p.photoUrl }}
-                        options={options[p.id] ?? []}
-                      />
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
+          <MenuFiche restaurant={{ id: restaurant.id, nom: restaurant.nom }} groupes={groupes} options={options} commandable={commandable} />
         )}
       </section>
       <BarrePanierFiche restaurantId={restaurant.id} />
