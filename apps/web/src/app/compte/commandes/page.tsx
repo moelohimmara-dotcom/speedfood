@@ -82,18 +82,18 @@ function CarteCommande({ commande: c }: { commande: Awaited<ReturnType<typeof li
       </p>
       <div className="espace-commande-actions">
         <form action={ouvrirSuiviCommandeAction.bind(null, c.id, "suivi")}>
-          <button type="submit" className={statut.enCours ? "btn btn-primary btn-compact" : "btn btn-secondary btn-compact"}>
+          <button type="submit" className={statut.enCours ? "btn btn-primary btn-compact" : "btn btn-secondary btn-compact"} aria-label={`${statut.enCours ? "Suivre ma commande" : "Voir le détail"}, commande ${c.reference}`}>
             {statut.enCours ? "Suivre ma commande" : "Voir le détail"}
           </button>
         </form>
         {c.paiementStatut === "recu" ? (
           <form action={ouvrirSuiviCommandeAction.bind(null, c.id, "recu")}>
-            <button type="submit" className="btn btn-secondary btn-compact">
+            <button type="submit" className="btn btn-secondary btn-compact" aria-label={`Mon reçu, commande ${c.reference}`}>
               Mon reçu
             </button>
           </form>
         ) : null}
-        <BoutonRecommander orderId={c.id} />
+        <BoutonRecommander orderId={c.id} reference={c.reference} />
       </div>
     </Card>
   );

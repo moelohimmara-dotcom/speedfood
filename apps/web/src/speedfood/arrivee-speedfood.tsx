@@ -205,7 +205,7 @@ export function ArriveeSpeedfood({ options, positionPermise, etapeInitiale, suit
           liste.map((o) => (
             <label key={`${o.niveau}-${o.id}`} className="sf-arrivee__option">
               <input type="radio" name="sf-zone" checked={choisie?.id === o.id && choisie.niveau === o.niveau} onChange={() => setChoisie(o)} />
-              <span className="sf-arrivee__option-nom">{o.nom}</span>
+              <span className="sf-arrivee__option-nom">{o.nom}</span>{" "}
               <span className="ti-petit ti-doux">{o.niveau === "commune" ? `Commune, ${o.contexte}` : o.contexte}</span>
             </label>
           ))

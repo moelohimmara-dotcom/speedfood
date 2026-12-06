@@ -4,6 +4,9 @@ import { CadreSite } from "@/components/CadreSite";
 import { VecteurIntrouvable } from "@/components/site/vecteurs/VecteurIntrouvable";
 import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { CadreSpeedfood } from "@/speedfood/cadre-speedfood";
+// Importés ici aussi : sur cette page, la feuille de base du design système n'était pas chargée (boutons et polices bruts).
+import "@/takeit/takeit.css";
+import "@/speedfood/speedfood.css";
 
 export const metadata: Metadata = { title: "Page introuvable" };
 
