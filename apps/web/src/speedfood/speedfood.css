@@ -14,8 +14,8 @@
 .sf-icone-lien:hover { background: var(--ti-creux); }
 
 /* Barre du bas (téléphone) */
-.sf-barre-bas { position: fixed; inset: auto 0 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--ti-surface); border-top: 1px solid var(--ti-bordure); padding: 4px 4px env(safe-area-inset-bottom, 0); }
-.sf-barre-bas a { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 60px; color: var(--ti-texte-doux); font: 600 12px/16px var(--ti-police-texte), sans-serif; text-decoration: none; }
+.sf-barre-bas { position: fixed; inset: auto 0 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, minmax(auto, 1fr)); background: var(--ti-surface); border-top: 1px solid var(--ti-bordure); padding: 4px 4px env(safe-area-inset-bottom, 0); }
+.sf-barre-bas a { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 60px; padding-inline: 4px; color: var(--ti-texte-doux); font: 600 12px/16px var(--ti-police-texte), sans-serif; text-decoration: none; }
 .sf-barre-bas a > span:first-child { display: grid; place-items: center; width: 48px; height: 28px; border-radius: 12px; }
 .sf-barre-bas a[aria-current="page"] { color: var(--ti-action-texte); font-weight: 700; }
 .sf-barre-bas a[aria-current="page"] > span:first-child { background: var(--ti-action-douce); }
@@ -82,9 +82,9 @@
 .sf-etab__image img { width: 100%; height: 100%; object-fit: cover; }
 .sf-etab__info { min-width: 0; flex: 1; display: grid; gap: 2px; align-content: center; }
 .sf-etab__nom { font-weight: 700; font-size: 16px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sf-etab__meta { font-size: 13px; line-height: 18px; color: var(--ti-texte-doux); }
-.sf-etab__prix { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: var(--ti-texte-doux); }
-.sf-etab__prix .ti-prix { font-size: 15px; color: var(--ti-sur-surface); }
+.sf-etab__meta { font-size: 14px; line-height: 20px; color: var(--ti-texte-doux); }
+.sf-etab__prix { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; line-height: 20px; color: var(--ti-texte-doux); }
+.sf-etab__prix .ti-prix { font-size: 16px; line-height: 24px; color: var(--ti-sur-surface); }
 .ti .sf-etab:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
 
 /* Fiche d'un établissement (lot L3) */
@@ -103,7 +103,7 @@
   .sf-fiche > :not(.sf-fiche-haut):not(.sf-fiche__id):not(.sf-fiche__cote) { grid-column: 1; }
   .sf-fiche__cote { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; grid-column: 2; grid-row: 3 / span 3; position: sticky; top: 81px; }
 }
-.sf-etiquette { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); font-size: 13px; font-weight: 600; color: var(--ti-sur-page); }
+.sf-etiquette { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ti-sur-page); }
 .sf-etiquette[data-ton="succes"] { color: var(--ti-succes-texte); }
 .sf-etiquette[data-ton="danger"] { color: var(--ti-action-texte); }
 .sf-fiche-sous { color: var(--ti-texte-doux); }
@@ -130,7 +130,7 @@
 .sf-plat__image img { width: 100%; height: 100%; object-fit: cover; }
 .sf-plat__info { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .sf-plat__nom { font-weight: 700; }
-.sf-plat__desc { font-size: 13px; line-height: 18px; color: var(--ti-texte-doux); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sf-plat__desc { font-size: 14px; line-height: 20px; color: var(--ti-texte-doux); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sf-plat__prix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 14px; }
 .sf-plat__epuise { font-size: 12px; font-weight: 600; color: var(--ti-texte-doux); }
 .sf-ajout { flex: none; width: 44px; height: 44px; border-radius: var(--ti-r-pilule); border: 0; display: grid; place-items: center; background: var(--ti-action); color: var(--ti-sur-action); cursor: pointer; }
@@ -165,7 +165,7 @@
 
 /* Panier (lot L4) */
 .sf-lien-panier { position: relative; }
-.sf-pastille { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--ti-r-pilule); background: var(--ti-action); color: var(--ti-sur-action); font: 700 11px/18px var(--ti-police-texte), sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
+.sf-pastille { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--ti-r-pilule); background: var(--ti-action); color: var(--ti-sur-action); font: 700 12px/18px var(--ti-police-texte), sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
 .sf-recap > div { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; }
 .sf-recap > p { padding-bottom: 12px; }
 .sf-plat .sf-quantite { flex: none; }
@@ -187,8 +187,8 @@
 /* theme.css force une encre foncée sur ces pastilles jaunes ; habillées, leur fond (--mangue) devient sombre : texte clair. */
 :root[data-theme="sombre"] .sf-habillage :is(.chip-n, .offre-etiquette) { --encre: var(--ti-sur-page); --creme: var(--ti-page); color: var(--ti-sur-page); }
 .sf-habillage :is(h1, h2, .commande-titre):not(.ti-t1, .ti-t2, .ti-t3) { font-family: var(--ti-police-titre), sans-serif; line-height: 1.2; }
-.sf-habillage .commande-page { padding: 0; max-width: none; }
-.sf-habillage .suivi-page { padding: 0; max-width: none; }
+.sf-habillage .commande-page { margin: 0; padding: 0; max-width: none; }
+.sf-habillage .suivi-page { margin: 0; padding: 0; max-width: none; }
 .sf-habillage .suivi-titre { font-family: var(--ti-police-titre), sans-serif; line-height: 1.2; }
 /* Frise du suivi (maquette D, écran 10) : étapes faites et en cours en vert, étape à venir cerclée de brun. */
 .sf-habillage { --mangue: var(--ti-action-douce); }
@@ -204,15 +204,15 @@
 /* Paramètres, Apparence (lot L6) */
 .sf-apercus { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .sf-apercu { display: grid; gap: 12px; padding: 10px 12px; border: 1px solid; border-radius: var(--ti-r-l); }
-.sf-apercu b { font-family: var(--ti-police-titre), sans-serif; font-size: 13px; font-weight: 600; }
+.sf-apercu b { font-family: var(--ti-police-titre), sans-serif; font-size: 14px; line-height: 20px; font-weight: 600; }
 .sf-apercu__bouton { display: block; padding: 4px 0; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 800; }
-.sf-apercu__legende { margin: 4px 0 0; text-align: center; font-size: 13px; color: var(--ti-texte-doux); }
+.sf-apercu__legende { margin: 4px 0 0; text-align: center; font-size: 12px; line-height: 16px; color: var(--ti-texte-doux); }
 .sf-choix { display: grid; }
 .sf-choix legend { float: left; width: 100%; padding: 12px 0 4px; }
 .sf-choix__option { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 4px 0; border-bottom: 1px solid var(--ti-bordure); cursor: pointer; }
 .sf-choix__option:last-child { border-bottom: 0; }
 .sf-choix__libelle { display: block; font-weight: 600; }
-.sf-choix__option small { display: block; color: var(--ti-texte-doux); font-size: 13px; }
+.sf-choix__option small { display: block; color: var(--ti-texte-doux); font-size: 14px; line-height: 20px; }
 .sf-choix__option input { width: 22px; height: 22px; accent-color: var(--ti-action); }
 .sf-choix__option input:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
 
@@ -251,7 +251,7 @@
 .sf-carte-q label.ti-t2 em { font-style: normal; color: var(--ti-flamme); }
 .sf-carte-q form.sf-recherche-form { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 .sf-recherche-repere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.sf-fourchette { margin: 0; font-size: 15px; line-height: 22px; color: var(--ti-texte-doux); }
+.sf-fourchette { margin: 0; font-size: 16px; line-height: 24px; color: var(--ti-texte-doux); }
 .sf-fourchette b { color: var(--ti-sur-page); }
 .sf-tris { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sf-tri { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--ti-r-pilule); border: 1px solid var(--ti-bordure); color: var(--ti-sur-page); font-size: 14px; font-weight: 600; text-decoration: none; }
@@ -269,13 +269,13 @@
 .sf-offre__info { display: grid; gap: 2px; min-width: 0; }
 .sf-offre__resto { font-weight: 700; font-size: 16px; line-height: 22px; }
 .sf-offre__plat { font-size: 14px; line-height: 20px; }
-.sf-offre__meta { font-size: 13px; line-height: 18px; color: var(--ti-texte-doux); }
+.sf-offre__meta { font-size: 14px; line-height: 20px; color: var(--ti-texte-doux); }
 .sf-offre__prix { font-size: 16px; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .sf-offre__format { color: var(--ti-texte-doux); }
 /* Signaux de prix (lot C4b) : icône + mots, la couleur ne porte jamais le sens seule. */
-.sf-signal { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ti-texte-doux); }
+.sf-signal { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ti-texte-doux); }
 .sf-signal[data-signal="bon_prix"] { color: var(--ti-succes-texte); }
-.sf-habituel { margin: 0; font-size: 15px; line-height: 22px; color: var(--ti-texte-doux); }
+.sf-habituel { margin: 0; font-size: 14px; line-height: 20px; color: var(--ti-texte-doux); }
 .sf-habituel b { color: var(--ti-sur-page); }
 .sf-offre__etiquettes { display: flex; flex-wrap: wrap; gap: 4px; }
 .sf-offre__etiquette { font-size: 12px; line-height: 16px; padding: 2px 8px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); color: var(--ti-sur-page); font-weight: 600; }
@@ -380,3 +380,30 @@
 .sf-habillage .page-texte > p:first-child > a:only-child, .sf-habillage .espace-commande-tete strong a { display: inline-flex; align-items: center; min-height: 44px; }
 .sf-habillage .compte-choix { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .sf-habillage .compte-choix input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--ti-action); }
+
+/* Échelle typographique du design système : 12, 14, 16, 20, 24 et 32 px (interlignes 16, 20, 24, 28 et 32). Les anciens composants habillés, écrits en rem, y sont ramenés. */
+.sf-habillage .btn { font-size: 16px; line-height: 24px; }
+.sf-habillage .btn-compact { font-size: 14px; line-height: 20px; }
+.sf-habillage :is(.alerte, .lien-retour, .aide-champ, .espace-secondaire, .etiquette-champ, .compte-espace-lien span, .questions-aide) { font-size: 14px; line-height: 20px; }
+.sf-habillage .compte-choix { font-size: 16px; line-height: 24px; }
+.sf-habillage .compte-avatar { font-size: 32px; }
+.sf-habillage .compte-pseudo { font-size: 20px; line-height: 28px; }
+.sf-habillage .u-fs-1-8rem-m-s3-0-s2 { font-size: 24px !important; line-height: 32px; }
+.sf-habillage .u-fs-1-1rem-m-s6-0-s2 { font-size: 20px !important; line-height: 28px; }
+.ti .recherche-offres-repere { font-size: 14px; line-height: 20px; }
+.sf-habillage :is(.decouverte-surtitre, .carte-vedette-resto, .barre-filtres-etiquette, .mention-illustrative-repere) { font-size: 12px; line-height: 16px; }
+.sf-habillage :is(.chip, .notation-tri-titre, .stamp-fraicheur-titre, .carte-restaurant-meta, .notation-resume-valeur, .notation-resume-neutre, .accueil-preuve-direct, .barre-filtres-total, .field label) { font-size: 14px; line-height: 20px; }
+.sf-habillage .u-c-secondaire-fs-0-9rem-pl-1-2rem-m-0 { font-size: 14px !important; line-height: 20px; }
+.sf-habillage .carte-vedette-prix { font-size: 20px; line-height: 28px; }
+.sf-habillage .carte-restaurant-corps .u-fs-1-2rem-mb-6px { font-size: 16px !important; line-height: 24px; }
+.sf-habillage :is(.choix-texte small, .commande-recap-options, .bloc-reglement-detail, .commande-note, .commande-livraison-aide, .commande-prefill, .consentement, .consentement span) { font-size: 14px; line-height: 20px; }
+
+/* Panier et menu : aucun mot coupé ; à 320 px, le sélecteur de quantité passe sous le texte (la colonne de texte n'aurait que 95 px). */
+.sf-plat__nom, .sf-plat__desc { overflow-wrap: anywhere; }
+@media (max-width: 359px) {
+  .sf-plat:has(> .sf-quantite) { flex-wrap: wrap; }
+  .sf-plat:has(> .sf-quantite) > .sf-plat__info { flex-basis: calc(100% - 68px); }
+  .sf-plat > .sf-quantite { margin-left: 68px; }
+}
+/* Barre du bas à 320 px : les libellés (« Commandes » : 69 px) ne rentrent pas dans cinq cases égales de 62 px ; les colonnes ne descendent plus sous leur texte. */
+@media (max-width: 359px) { .sf-barre-bas { padding-inline: 0; } }
