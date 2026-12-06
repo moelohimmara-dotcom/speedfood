@@ -423,3 +423,13 @@
 @media (min-width: 720px) { .sf-pied__interieur { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; } }
 @media (min-width: 900px) { .sf-pied { padding-bottom: 32px; } }
 @media (min-width: 1280px) { .sf-pied__interieur, .sf-pied__mentions { max-width: 1200px; } }
+/* Aperçu de l'équipe : l'ancienne fiche vit dans le nouveau cadre. Bandeau sur une colonne, police et échelle du nouveau design ; étoiles vides lisibles (3:1). */
+.sf-habillage .apercu-fiche { grid-template-columns: minmax(0, 1fr); align-items: start; }
+.sf-habillage .apercu-fiche-kicker { font-size: 12px; line-height: 16px; }
+.sf-habillage .apercu-fiche-titre { font-size: 16px; line-height: 24px; }
+.sf-habillage .apercu-fiche-etat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; line-height: 20px; }
+.sf-habillage .apercu-fiche-pastille { padding: 4px 10px; font-size: 12px; line-height: 16px; }
+.sf-habillage .apercu-fiche .btn { font-family: var(--ti-police-texte), sans-serif; }
+.sf-habillage :is(.fiche-paiement, .fiche-livraison-texte) { font-size: 14px; line-height: 20px; }
+.sf-habillage .notation-avis-etoiles-vides { color: var(--ti-bordure-champ); }
+.sf-habillage .fiche { width: 100%; }

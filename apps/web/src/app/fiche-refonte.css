@@ -130,6 +130,10 @@
   color: var(--rouge-fonce);
 }
 .theme-public .fh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
   margin-top: var(--space-4);
 }
 @media (min-width: 900px) {
