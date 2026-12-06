@@ -33,24 +33,28 @@ export interface FicheSpeedfoodProps {
 export function FicheSpeedfood({ restaurant, statut, avertissement, commandable, menuConfirme, groupes, options, ouvertsAilleurs }: FicheSpeedfoodProps) {
   const image = restaurant.photoUrl ?? restaurant.logoUrl;
   return (
-    <>
+    <div className="sf-fiche">
       <div className="sf-fiche-haut">
         {/* eslint-disable-next-line @next/next/no-img-element -- photo de couverture fournie par l'établissement */}
         {image ? <img src={image} alt="" className="sf-fiche-haut__image" /> : <CookingPot size={56} aria-hidden="true" />}
         <Link href="/" className="sf-icone-lien sf-fiche-haut__retour" aria-label="Retour à l'accueil"><ArrowLeft size={24} aria-hidden="true" /></Link>
       </div>
 
-      <section className="sf-section">
+      <section className="sf-section sf-fiche__id">
         <p><span className="sf-etiquette" data-ton={statut.ton}><Clock size={14} aria-hidden="true" />{statut.texte}</span></p>
         <h1 className="ti-t1">{restaurant.nom}</h1>
         <p className="sf-fiche-sous">{[restaurant.categorie, restaurant.lieu].filter(Boolean).join(" · ")}</p>
+        {avertissement && <Alerte type="info" titre={avertissement}>Vous pouvez consulter le menu{ouvertsAilleurs ? " ou choisir une adresse ouverte" : ""}.</Alerte>}
+      </section>
+
+      <aside className="sf-fiche__cote" aria-label="Informations pratiques">
         <dl className="sf-faits">
           {restaurant.consignes && <div><dt><MapPin size={18} aria-hidden="true" />À savoir</dt><dd>{restaurant.consignes}</dd></div>}
           {restaurant.horaires && <div><dt><Clock size={18} aria-hidden="true" />Horaires</dt><dd>{restaurant.horaires}</dd></div>}
           {restaurant.minimumCommande > 0 && <div><dt><Wallet size={18} aria-hidden="true" />Minimum de commande</dt><dd>{formaterPrixGnf(restaurant.minimumCommande)} (plats, hors livraison)</dd></div>}
         </dl>
-        {avertissement && <Alerte type="info" titre={avertissement}>Vous pouvez consulter le menu{ouvertsAilleurs ? " ou choisir une adresse ouverte" : ""}.</Alerte>}
-      </section>
+        <BarrePanierFiche restaurantId={restaurant.id} />
+      </aside>
 
       {ouvertsAilleurs && (
         <section className="sf-section" aria-labelledby="sf-ailleurs">
@@ -88,7 +92,6 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
           <MenuFiche restaurant={{ id: restaurant.id, nom: restaurant.nom }} groupes={groupes} options={options} commandable={commandable} />
         )}
       </section>
-      <BarrePanierFiche restaurantId={restaurant.id} />
-    </>
+    </div>
   );
 }
