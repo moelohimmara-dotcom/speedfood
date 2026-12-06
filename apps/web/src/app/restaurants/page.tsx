@@ -19,6 +19,7 @@ import { lireChiffresEnDirect } from "@/lib/decouverte/chiffres";
 import { origineDuSite } from "@/lib/partage/origine";
 import { lireTout } from "@/lib/db/lecture-complete";
 import { fonctionnaliteActive } from "@/lib/fonctionnalites/lire";
+import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { MentionIllustrative } from "@/components/MentionIllustrative";
 import { estImageIllustrative } from "@/lib/menu/image-illustrative";
 import { libellesLivraisonCatalogue } from "@/lib/site/livraison-lecture";
@@ -141,8 +142,10 @@ export default async function CataloguePage({
   const effacerFiltres = categorie || quartier ? lien(etat, { categorie: undefined, quartier: undefined }) : null;
   const nbConfirmes = vedettes.filter((v) => v.etat.type === "disponible").length;
 
+  // Nouveau design : le cadre Speedfood fournit déjà la balise <main>.
+  const Racine = (await nouveauDesignActif()) ? "div" : "main";
   return (
-    <main className="decouverte">
+    <Racine className="decouverte">
       {params.compte === "supprime" ? (
         <p className="accueil-confirmation" role="status">
           Votre compte a été supprimé. Vous pouvez toujours parcourir les restaurants ; pour commander, il faudra vous connecter ou créer un compte.
@@ -335,7 +338,7 @@ export default async function CataloguePage({
       )}
         </div>
       </div>
-    </main>
+    </Racine>
   );
 }
 
