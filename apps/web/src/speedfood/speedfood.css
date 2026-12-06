@@ -1,12 +1,13 @@
 /* Nouveau design Speedfood (variante D, 05/12/2026) : écrans du parcours client. Tout est sous .ti (variables du design système) et
    préfixé sf- : rien ne déborde sur les pages actuelles. Grille de 4 px, cibles de 44 px au moins. */
 
-.sf-page { min-height: 100dvh; display: flex; flex-direction: column; }
-.sf-contenu { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 8px 16px 96px; display: grid; align-content: start; gap: 24px; }
+.sf-page { --sf-marge: 16px; min-height: 100dvh; display: flex; flex-direction: column; }
+@media (min-width: 600px) { .sf-page { --sf-marge: 24px; } }
+.sf-contenu { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 8px var(--sf-marge) 96px; display: grid; align-content: start; gap: 24px; }
 
 /* En-tête */
 .sf-entete { position: sticky; top: 0; z-index: 10; background: var(--ti-page); border-bottom: 1px solid var(--ti-bordure); }
-.sf-entete__ligne { max-width: 1080px; margin: 0 auto; min-height: 56px; padding: 8px 16px; display: flex; align-items: center; gap: 8px; }
+.sf-entete__ligne { max-width: 1080px; margin: 0 auto; min-height: 56px; padding: 8px var(--sf-marge); display: flex; align-items: center; gap: 8px; }
 .sf-entete__logo { margin-right: auto; display: inline-flex; min-height: 44px; align-items: center; }
 .sf-entete__liens { display: none; }
 .sf-icone-lien { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--ti-r-pilule); color: var(--ti-sur-page); }
@@ -35,7 +36,7 @@
 @media (min-width: 600px) { .sf-carte-q form { grid-template-columns: 1fr auto; } }
 
 /* Rangées qui défilent sur le côté */
-.sf-rangee { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 4px; }
+.sf-rangee { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--sf-marge)); padding: 0 var(--sf-marge) 4px; }
 .sf-rangee::-webkit-scrollbar { display: none; }
 .sf-puce { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--ti-r-pilule); border: 1px solid var(--ti-bordure); background: var(--ti-page); color: var(--ti-sur-page); font-size: 14px; font-weight: 600; text-decoration: none; }
 .sf-puce:hover { border-color: var(--ti-bordure-champ); }
@@ -85,10 +86,21 @@
 .ti .sf-etab:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
 
 /* Fiche d'un établissement (lot L3) */
-.sf-fiche-haut { position: relative; margin: -8px -16px 0; height: 200px; display: grid; place-items: center; background: var(--ti-creux); color: var(--ti-flamme); overflow: hidden; }
+.sf-fiche-haut { position: relative; margin: -8px calc(-1 * var(--sf-marge)) 0; height: 200px; display: grid; place-items: center; background: var(--ti-creux); color: var(--ti-flamme); overflow: hidden; }
 @media (min-width: 900px) { .sf-fiche-haut { margin: 0; border-radius: var(--ti-r-l); height: 260px; } }
 .sf-fiche-haut__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sf-fiche-haut__retour { position: absolute; top: 12px; left: 12px; background: var(--ti-surface); box-shadow: var(--ti-ombre); }
+/* Fiche : sur téléphone et tablette une seule colonne (le bloc d'infos garde sa place après le nom) ; dès 900 px menu à gauche, infos pratiques et panier collés à droite. */
+.sf-fiche { display: grid; gap: 24px; min-width: 0; }
+.sf-fiche > * { min-width: 0; }
+.sf-fiche__id { gap: 8px; }
+.sf-fiche__cote { display: contents; }
+@media (min-width: 900px) {
+  .sf-fiche { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 32px; align-items: start; }
+  .sf-fiche-haut, .sf-fiche__id { grid-column: 1 / -1; }
+  .sf-fiche > :not(.sf-fiche-haut):not(.sf-fiche__id):not(.sf-fiche__cote) { grid-column: 1; }
+  .sf-fiche__cote { display: grid; gap: 16px; grid-column: 2; grid-row: 3 / span 3; position: sticky; top: 81px; }
+}
 .sf-etiquette { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); font-size: 13px; font-weight: 600; color: var(--ti-sur-page); }
 .sf-etiquette[data-ton="succes"] { color: var(--ti-succes-texte); }
 .sf-etiquette[data-ton="danger"] { color: var(--ti-action-texte); }
@@ -141,10 +153,12 @@
 .sf-quantite output { min-width: 24px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Barre « Voir le panier » au-dessus de la barre du bas */
-.sf-barre-panier { position: sticky; bottom: 72px; z-index: 5; }
+.sf-barre-panier { position: fixed; left: var(--sf-marge); right: var(--sf-marge); bottom: 72px; max-width: 480px; margin-inline: auto; z-index: 5; }
 .sf-barre-panier a { width: 100%; justify-content: space-between; gap: 8px; box-shadow: var(--ti-ombre); }
 .sf-barre-panier a svg { flex: none; }
-@media (min-width: 900px) { .sf-barre-panier { bottom: 16px; max-width: 480px; margin-left: auto; } }
+@media (min-width: 900px) { .sf-barre-panier { position: static; max-width: none; margin: 0; } }
+/* Grand écran : colonne centrale élargie (les marges latérales de 420 px à 1920 px étaient perdues). */
+@media (min-width: 1280px) { .sf-contenu, .sf-entete__ligne { max-width: 1200px; } }
 .ti :is(.sf-ajout, .sf-quantite button, .sf-option input):focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
 
 /* Panier (lot L4) */
