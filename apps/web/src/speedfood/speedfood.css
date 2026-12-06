@@ -41,6 +41,8 @@
 .sf-puce:hover { border-color: var(--ti-bordure-champ); }
 
 .sf-section { display: grid; gap: 12px; }
+/* Sans cela, une rangée de pastilles qui défile élargit la colonne de la grille (jusqu'à plus de 2 000 px) et pousse le « + » des plats hors de l'écran. */
+.sf-section > * { min-width: 0; }
 .sf-section__titre { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sf-lien { display: inline-flex; align-items: center; min-height: 44px; color: var(--ti-action-texte); font-weight: 600; text-decoration: none; }
 
