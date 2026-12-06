@@ -275,6 +275,26 @@ export default async function FicheRestaurantPage({
   );
   const menuConfirme = plusRecente ? `Menu confirmé ${ancienneteLisible(plusRecente, maintenant)}` : null;
 
+  // Données structurées pour les moteurs de recherche : uniquement des faits connus (nom, catégorie, quartier, photo).
+  // Pas de note, pas de fourchette de prix ni de délai : rien qui ne soit calculé ou déclaré par le restaurateur.
+  const donneesStructurees = {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: restaurant.nom,
+    url: urlRestaurant,
+    ...(categorie ? { servesCuisine: categorie } : {}),
+    ...(restaurant.photo_url ? { image: restaurant.photo_url } : {}),
+    address: {
+      "@type": "PostalAddress",
+      ...(lieuRestaurant ? { addressLocality: lieuRestaurant } : {}),
+      ...(regionRestaurant ? { addressRegion: regionRestaurant } : {}),
+      addressCountry: "GN",
+    },
+    ...(carte && restaurant.latitude !== null && restaurant.longitude !== null
+      ? { geo: { "@type": "GeoCoordinates", latitude: restaurant.latitude, longitude: restaurant.longitude } }
+      : {}),
+  };
+
   // Nouveau design (lot L3) : visiteurs, et l équipe en « vue visiteur » (?vue=visiteur) pour valider le rendu client avant la bascule ; l aperçu et le mode test gardent l ancienne fiche.
   if ((!apercu || visiteurSimule) && (await nouveauDesignActif())) {
     // Fermé ou en pause (lot L7) : jusqu'à trois adresses ouvertes de la même catégorie de plats.
@@ -284,6 +304,8 @@ export default async function FicheRestaurantPage({
         .map((r) => ({ id: r.id, nom: r.nom, lieu: r.lieu, image: r.photoUrl ?? r.logoUrl }))
       : [];
     return (
+      <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(donneesStructurees).replace(/</g, "\\u003c") }} />
       <FicheSpeedfood
         restaurant={{
           id: restaurant.id, nom: restaurant.nom, photoUrl: restaurant.photo_url, logoUrl: restaurant.logo_url, categorie, lieu: lieuRestaurant,
@@ -305,30 +327,11 @@ export default async function FicheRestaurantPage({
         paiement={`${libellesMoyensPaiement(restaurant.moyens_paiement).join(", ") || "À convenir avec l'établissement"}. Speedfood n'encaisse rien.`}
         avis={<AvisFiche restaurantId={restaurant.id} />}
       />
+      </>
     );
   }
   const moyens = libellesMoyensPaiement(restaurant.moyens_paiement);
   const textePaiement = `Paiement : ${moyens.length > 0 ? `${moyens.join(", ")} (déclaré par le restaurant)` : "à convenir avec le restaurant"}. Speedfood n'encaisse rien.`;
-
-  // Données structurées pour les moteurs de recherche : uniquement des faits connus (nom, catégorie, quartier, photo).
-  // Pas de note, pas de fourchette de prix ni de délai : rien qui ne soit calculé ou déclaré par le restaurateur.
-  const donneesStructurees = {
-    "@context": "https://schema.org",
-    "@type": "Restaurant",
-    name: restaurant.nom,
-    url: urlRestaurant,
-    ...(categorie ? { servesCuisine: categorie } : {}),
-    ...(restaurant.photo_url ? { image: restaurant.photo_url } : {}),
-    address: {
-      "@type": "PostalAddress",
-      ...(lieuRestaurant ? { addressLocality: lieuRestaurant } : {}),
-      ...(regionRestaurant ? { addressRegion: regionRestaurant } : {}),
-      addressCountry: "GN",
-    },
-    ...(carte && restaurant.latitude !== null && restaurant.longitude !== null
-      ? { geo: { "@type": "GeoCoordinates", latitude: restaurant.latitude, longitude: restaurant.longitude } }
-      : {}),
-  };
 
   const nouveauCadre = await nouveauDesignActif();
   const Racine = nouveauCadre ? "div" : "main";
