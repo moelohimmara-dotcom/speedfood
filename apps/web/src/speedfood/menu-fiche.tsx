@@ -5,6 +5,7 @@ import type { OptionPanier } from "@/components/panier/panier";
 import { correspondRecherche, decisionMenu } from "@/lib/menu/affichage";
 import { formaterPrixGnf } from "@/lib/menu/ouverture";
 import { AjoutPlat } from "./ajout-plat";
+import { adresseVignette } from "@/lib/menu/vignette-photo";
 
 export interface PlatFiche {
   id: string;
@@ -74,7 +75,7 @@ export function MenuFiche({ restaurant, groupes, options, commandable }: Props) 
               <li key={p.id} id={`plat-${p.id}`} className="sf-plat" data-epuise={p.epuise || undefined}>
                 <span className="sf-plat__image">
                   {/* eslint-disable-next-line @next/next/no-img-element -- vignette de 56 px, chargée à la demande */}
-                  {p.photoUrl ? <img src={p.photoUrl} alt="" loading="lazy" /> : <CookingPot size={22} aria-hidden="true" />}
+                  {p.photoUrl ? <img src={adresseVignette(p.photoUrl)} alt="" loading="lazy" decoding="async" /> : <CookingPot size={22} aria-hidden="true" />}
                 </span>
                 <span className="sf-plat__info">
                   <span className="sf-plat__nom">{p.nom}</span>
