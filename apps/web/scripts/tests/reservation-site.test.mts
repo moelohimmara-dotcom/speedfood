@@ -9,6 +9,7 @@ import {
   construireReglage, construireDecision, jourSuivant, jourPrecedent, libelleAction, libelleCapacite, ordonnerActions, tonStatutReservation,
 } from "../../src/lib/reservation/console";
 import { classerMesReservations, peutAnnulerReservation } from "../../src/lib/reservation/liste";
+import { libellePlaces, placesSuffisantes } from "../../src/lib/reservation/places-libelle";
 
 // Réservation de table sur le site (lot M4b) : jours et créneaux en UTC, validation du formulaire, aides de la console. Fonctions pures, sans réseau ni base.
 let ko = 0;
@@ -200,6 +201,17 @@ verifier("classement : la liste d'origine n'est pas modifiée", (() => { const l
 for (const f of ["src/lib/reservation/creneaux.ts", "src/lib/reservation/formulaire.ts", "src/lib/reservation/console.ts", "src/lib/reservation/liste.ts"]) {
   verifier(`aucune mention d'espèces : ${f}`, /esp[eè]ces|\bcash\b/i.test(readFileSync(join(racine, f), "utf8")), false);
 }
+
+// Places libres affichées (7 décembre 2026) : on ne révèle jamais la capacité au-delà de 6 places.
+verifier("places : 0 libre = Complet", libellePlaces(0), "Complet");
+verifier("places : négatif = Complet", libellePlaces(-3), "Complet");
+verifier("places : 1 libre, singulier", libellePlaces(1), "Plus que 1 place");
+verifier("places : 4 libres", libellePlaces(4), "Plus que 4 places");
+verifier("places : 6 libres, dernier seuil", libellePlaces(6), "Plus que 6 places");
+verifier("places : 7 libres, rien n'est affiché", libellePlaces(7), null);
+verifier("places : 40 libres, rien n'est affiché", libellePlaces(40), null);
+verifier("places : groupe de 4 pour 3 libres refusé", placesSuffisantes(3, 4), false);
+verifier("places : groupe de 4 pour 4 libres accepté", placesSuffisantes(4, 4), true);
 
 if (ko > 0) {
   console.log(`\n${ko} échec(s).`);

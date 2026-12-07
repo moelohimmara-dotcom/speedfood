@@ -1,4 +1,4 @@
--- 7 décembre 2026 : la capacité d'une réservation de table se compte sur la DURÉE du repas, plus sur le seul créneau exact. Fichier seul : jamais appliqué sans le feu vert de Malika.
+-- 7 décembre 2026 : la capacité d'une réservation de table se compte sur la DURÉE du repas, plus sur le seul créneau exact. Appliquée en production le 7 décembre 2026, avec le feu vert de Malika.
 -- Dépend de 20261127090000_reservations_table.sql et 20261127091000_reservation_creation_atomique.sql.
 --
 -- Pourquoi : jusqu'ici, 20 couverts à 19:00 et 20 couverts à 19:15 passaient ensemble pour une capacité de 20, alors que la première table occupe encore la salle à 19:15.

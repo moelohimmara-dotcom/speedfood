@@ -252,6 +252,7 @@ copier("src/lib/reservation/creneaux.ts");
 copier("src/lib/reservation/formulaire.ts");
 copier("src/lib/reservation/console.ts");
 copier("src/lib/reservation/liste.ts");
+copier("src/lib/reservation/places-libelle.ts");
 copier("src/lib/reservation/api-regles.ts");
 copier("scripts/tests/reservation-site.test.mts");
 copier("scripts/tests/reservation-api.test.mts");

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { Alert, Button } from "@/components/ui";
-import { creerReservationAction, type EtatReservation } from "@/lib/reservation/actions";
+import { creerReservationAction, placesDuJourAction, type EtatReservation } from "@/lib/reservation/actions";
 import { creneauxDuJour, joursReservables } from "@/lib/reservation/creneaux";
+import { libellePlaces, placesSuffisantes } from "@/lib/reservation/places-libelle";
 import { nombrePersonnesMaximum, recapitulatifReservation, validerFormulaireReservation, type ChampReservation } from "@/lib/reservation/formulaire";
 
 const etatInitial: EtatReservation = {};
@@ -40,6 +41,14 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
   const [etat, action, enCours] = useActionState(creerReservationAction, etatInitial);
 
   const heures = useMemo(() => creneauxDuJour(jour, maintenant), [jour, maintenant]);
+  // Couverts libres par créneau du jour choisi ; vide tant que la lecture n'est pas revenue ou si le restaurant n'a pas fixé de capacité.
+  const [places, setPlaces] = useState<{ jour: string; libres: Record<string, number> }>({ jour: "", libres: {} });
+  useEffect(() => {
+    let actif = true;
+    placesDuJourAction(restaurantId, jour).then((libres) => actif && setPlaces({ jour, libres })).catch(() => {});
+    return () => { actif = false; };
+  }, [restaurantId, jour]);
+  const libresDuJour = places.jour === jour ? places.libres : {};
   const verdict = validerFormulaireReservation({ restaurantId, jour, heure, nbPersonnes, nom, telephone, note }, maintenant, max);
 
   function continuer() {
@@ -120,11 +129,15 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
           <label htmlFor="reservation-heure">Heure</label>
           <select id="reservation-heure" value={heure} onChange={(e) => setHeure(e.target.value)} aria-describedby="reservation-heure-aide">
             <option value="">Choisir…</option>
-            {heures.map((h) => (
-              <option key={h} value={h}>
-                {h}
-              </option>
-            ))}
+            {heures.map((h) => {
+              const libres = libresDuJour[h];
+              const libelle = libres === undefined ? null : libellePlaces(libres);
+              return (
+                <option key={h} value={h} disabled={libres !== undefined && !placesSuffisantes(libres, Number(nbPersonnes))}>
+                  {libelle ? `${h} · ${libelle}` : h}
+                </option>
+              );
+            })}
           </select>
           {erreurs.heure ? <span className="field-error">{erreurs.heure}</span> : null}
         </div>
