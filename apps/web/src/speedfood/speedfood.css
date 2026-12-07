@@ -145,6 +145,14 @@
 .sf-menu-barre { position: sticky; top: 57px; z-index: 5; background: var(--ti-page); padding: 4px 0; }
 .sf-puce__n { margin-left: 6px; font-weight: 400; color: var(--ti-texte-doux); }
 .sf-puce[data-actif] .sf-puce__n { color: inherit; }
+.sf-menu { scroll-margin-top: 57px; }
+.sf-puce-toutes { gap: 6px; }
+@media (max-width: 899px) {
+  .sf-menu-barre[data-ouvert] .sf-rangee { flex-direction: column; gap: 4px; max-height: calc(100dvh - 180px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0; scroll-margin-top: 61px; }
+  .sf-menu-barre[data-ouvert] .sf-puce { justify-content: space-between; }
+  .sf-menu-barre[data-ouvert] .sf-puce-toutes { justify-content: center; }
+}
+@media (min-width: 900px) { .sf-menu-barre .sf-puce-toutes { display: none; } }
 /* Bureau : toutes les rubriques sont visibles (retour à la ligne), la barre ne reste plus collée (elle prendrait trop de hauteur). */
 @media (min-width: 900px) {
   .sf-menu-barre { position: static; }
