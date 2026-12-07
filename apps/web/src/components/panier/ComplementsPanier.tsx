@@ -5,6 +5,7 @@ import { ajouterArticle, type LignePanier } from "@/components/panier/panier";
 import type { Suggestion } from "@/lib/panier/complements";
 import { initialePlat } from "@/lib/design/tuile";
 import { Button } from "@/components/ui";
+import { adresseVignette } from "@/lib/menu/vignette-photo";
 
 /**
  * Bloc « à。或许 vous plaît aussi » du panier.
@@ -85,7 +86,7 @@ export function ComplementsPanier({
               <div className="panier-ligne-media" aria-hidden="true">
                 {plat.photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- URL Supabase Storage dynamique, déjà visible sur la page du restaurant.
-                  <img src={plat.photoUrl} alt="" />
+                  <img src={adresseVignette(plat.photoUrl)} alt="" decoding="async" />
                 ) : (
                   <span className="tuile tuile-neutre u-fs-1-4rem">
                     {initialePlat(plat.nom)}

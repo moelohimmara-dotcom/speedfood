@@ -7,6 +7,7 @@ import { CATEGORIES_PLATS, listeDeCategorie, type CleCategoriePlats } from "@/li
 import { formaterPrixGnf } from "@/lib/menu/ouverture";
 import type { DonneesAccueil } from "@/lib/site/accueil";
 import { CadreSpeedfood } from "./cadre-speedfood";
+import { adresseVignette } from "@/lib/menu/vignette-photo";
 
 /**
  * Liste d'une catégorie de plats (lot L2, écran 3 de la maquette D). Sans familles de plats ni prix suivis dans le temps, la carte
@@ -48,7 +49,7 @@ export function CategorieSpeedfood({ donnees, cle, seulementOuverts }: { donnees
                     <Link href={`/restaurants/${r.id}`} className="sf-etab" data-ferme={!ouvert || undefined}>
                       <span className="sf-etab__image">
                         {/* eslint-disable-next-line @next/next/no-img-element -- vignette de 64 px, chargée à la demande */}
-                        {image ? <img src={image} alt="" loading="lazy" /> : <CookingPot size={28} aria-hidden="true" />}
+                        {image ? <img src={adresseVignette(image)} alt="" loading="lazy" decoding="async" /> : <CookingPot size={28} aria-hidden="true" />}
                       </span>
                       <span className="sf-etab__info">
                         <span className="sf-etab__nom">{r.nom}</span>
