@@ -298,8 +298,8 @@ export default async function FicheRestaurantPage({
       : {}),
   };
 
-  // Nouveau design (lot L3) : visiteurs, et l équipe en « vue visiteur » (?vue=visiteur) pour valider le rendu client avant la bascule ; l aperçu et le mode test gardent l ancienne fiche.
-  if ((!apercu || visiteurSimule) && (await nouveauDesignActif())) {
+  // Nouveau design (lot L3) : tout le monde voit la même fiche. L'équipe et les administrateurs ont en plus le bandeau d'aperçu (et, en « vue visiteur », une page figée).
+  if (await nouveauDesignActif()) {
     // Fermé ou en pause (lot L7) : jusqu'à trois adresses ouvertes de la même catégorie de plats.
     const cleCategorie = categorieDePlats(categorie);
     const ouvertsAilleurs = cleCategorie && (etatResto === "ferme" || etatResto === "pause")
@@ -323,6 +323,12 @@ export default async function FicheRestaurantPage({
     return (
       <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(donneesStructurees).replace(/</g, "\\u003c") }} />
+      {apercu ? (
+        <div className="theme-public">
+          <BandeauApercuFiche role={role} restaurantId={restaurant.id} mode={modeTest ? "test" : visiteurSimule ? "visiteur" : "apercu"} publie={restaurant.publie} suspendu={restaurant.suspendu_le !== null} />
+        </div>
+      ) : null}
+      <div inert={visiteurSimule || undefined}>
       <FicheSpeedfood
         restaurant={{
           id: restaurant.id, nom: restaurant.nom, photoUrl: restaurant.photo_url, logoUrl: restaurant.logo_url, categorie, lieu: lieuRestaurant,
@@ -345,6 +351,7 @@ export default async function FicheRestaurantPage({
         reservation={reservationFiche}
         avis={<AvisFiche restaurantId={restaurant.id} />}
       />
+      </div>
       </>
     );
   }
