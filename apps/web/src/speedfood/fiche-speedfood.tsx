@@ -36,6 +36,8 @@ export interface FicheSpeedfoodProps {
   /** `null` si la fonction « zones de livraison » est éteinte ; sinon les zones déclarées (peut être vide). */
   livraison: { libelle: string; detail: string }[] | null;
   paiement: string;
+  /** Réservation de table ouverte : jour affiché et premiers créneaux avec places (vide si aucune capacité fixée ou plus de place). `null` : pas de réservation. */
+  reservation?: { jour: string; creneaux: { heure: string; libelle: string | null }[] } | null;
   /** Section des avis (serveur), ou rien. */
   avis?: ReactNode;
 }
@@ -44,7 +46,7 @@ export interface FicheSpeedfoodProps {
  * Fiche d'un établissement (lot L3, écran 7 de la maquette D). Même adresse que l'ancienne fiche (liens partagés et QR codes).
  * Viendront ensuite : favoris, partage, avis, réservation, livraison déclarée, itinéraire et les vues d'aperçu de l'équipe.
  */
-export function FicheSpeedfood({ restaurant, statut, avertissement, commandable, menuConfirme, groupes, options, ouvertsAilleurs, partage, carte, livraison, paiement, avis }: FicheSpeedfoodProps) {
+export function FicheSpeedfood({ restaurant, statut, avertissement, commandable, menuConfirme, groupes, options, ouvertsAilleurs, partage, carte, livraison, paiement, reservation, avis }: FicheSpeedfoodProps) {
   const image = restaurant.photoUrl ?? restaurant.logoUrl;
   return (
     <div className="sf-fiche">
@@ -96,6 +98,27 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {reservation && (
+        <section className="sf-section" aria-labelledby="sf-resa">
+          <div className="sf-section__titre">
+            <h2 id="sf-resa" className="ti-t2">Réserver une table</h2>
+            <Link href={`/restaurants/${restaurant.id}/reserver`} className="sf-lien">Tous les créneaux</Link>
+          </div>
+          {reservation.creneaux.length > 0 ? (
+            <>
+              <p className="ti-petit ti-doux">{reservation.jour}. Le restaurant confirme votre demande, aucun paiement.</p>
+              <ul className="sf-creneaux">
+                {reservation.creneaux.map((c) => (
+                  <li key={c.heure}><Link href={`/restaurants/${restaurant.id}/reserver`} className="sf-puce">{c.heure}{c.libelle && <span className="sf-puce__n">{c.libelle}</span>}</Link></li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="ti-petit ti-doux">Choisissez un jour et une heure : le restaurant confirme votre demande, aucun paiement.</p>
+          )}
         </section>
       )}
 

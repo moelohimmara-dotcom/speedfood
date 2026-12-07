@@ -34,6 +34,9 @@ import { RetourResultats } from "@/components/recherche/RetourResultats";
 import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { FicheSpeedfood } from "@/speedfood/fiche-speedfood";
 import { AvisFiche } from "@/speedfood/avis-fiche";
+import { lirePlacesLibres } from "@/lib/reservation/places";
+import { libellePlaces } from "@/lib/reservation/places-libelle";
+import { creneauxDuJour, formaterJour } from "@/lib/reservation/creneaux";
 import { categorieDePlats, listeDeCategorie } from "@/lib/site/categories-plats";
 import { lireAccueil } from "@/lib/site/accueil";
 import {
@@ -303,6 +306,20 @@ export default async function FicheRestaurantPage({
       ? listeDeCategorie((await lireAccueil()).restaurants, cleCategorie, true).liste.filter((r) => r.id !== restaurant.id).slice(0, 3)
         .map((r) => ({ id: r.id, nom: r.nom, lieu: r.lieu, image: r.photoUrl ?? r.logoUrl }))
       : [];
+    // Réservation de table : les premiers créneaux de la journée (ou du lendemain) où il reste de la place. Rien à afficher si le restaurant n'a pas fixé de capacité.
+    let reservationFiche: { jour: string; creneaux: { heure: string; libelle: string | null }[] } | null = null;
+    if (reservationOuverte) {
+      reservationFiche = { jour: "", creneaux: [] };
+      for (let i = 0; i < 2 && reservationFiche.creneaux.length === 0; i++) {
+        const jourIso = new Date(maintenant.getTime() + i * 86_400_000).toISOString().slice(0, 10);
+        const libres = await lirePlacesLibres(restaurant.id, jourIso);
+        const creneaux = creneauxDuJour(jourIso, maintenant)
+          .filter((h) => (libres[h] ?? 0) > 0)
+          .slice(0, 4)
+          .map((h) => ({ heure: h, libelle: libellePlaces(libres[h]) }));
+        if (creneaux.length > 0) reservationFiche = { jour: i === 0 ? "Aujourd'hui" : formaterJour(jourIso), creneaux };
+      }
+    }
     return (
       <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(donneesStructurees).replace(/</g, "\\u003c") }} />
@@ -325,6 +342,7 @@ export default async function FicheRestaurantPage({
         carte={carte}
         livraison={livraisonActive ? lignesLivraison : null}
         paiement={`${libellesMoyensPaiement(restaurant.moyens_paiement).join(", ") || "À convenir avec l'établissement"}. Speedfood n'encaisse rien.`}
+        reservation={reservationFiche}
         avis={<AvisFiche restaurantId={restaurant.id} />}
       />
       </>
