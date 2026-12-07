@@ -47,9 +47,9 @@ export default function Layout() { const c = useCouleurs();
       router.replace('/');
     }
   }, [chemin]);
-  // Android : DM Sans et Bricolage sont des familles natives déclarées dans app.json (une graisse par fichier). Le chargement à l'exécution
+  // Android : Figtree et Unbounded sont des familles natives déclarées dans app.json (une graisse par fichier). Le chargement à l'exécution
   // ne sert qu'au web, où il ne connaît qu'une graisse par nom ; sur Android il écraserait la famille native.
-  const [chargees, erreur] = useFonts(Platform.OS === 'web' ? { DMSans: require('../../assets/fonts/dmsans_400.ttf'), Bricolage: require('../../assets/fonts/bricolage_700.ttf') } : {});
+  const [chargees, erreur] = useFonts(Platform.OS === 'web' ? { Figtree: require('../../assets/fonts/figtree_400.ttf'), Unbounded: require('../../assets/fonts/unbounded_700.ttf') } : {});
   const [introTerminee, setIntroTerminee] = useState(false);
   // Garde-fou : si les polices ne se chargent jamais, l'écran natif ne reste pas affiché plus de 4 s.
   useEffect(() => { const m = setTimeout(() => { void SplashScreen.hideAsync().catch(() => undefined); }, 4000); return () => clearTimeout(m); }, []);

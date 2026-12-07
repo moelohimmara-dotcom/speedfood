@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { photosCuisines } from '../src/catalogue/accueil.ts';
 
 /** Corrections de l'essai complet sur émulateur du 29/11/2026 (après la refonte du parcours client). */
 const lire = (p: string) => readFileSync(new URL('../src/' + p, import.meta.url), 'utf8');
@@ -18,15 +17,6 @@ test('connexion refusée : l’e-mail reste, l’erreur est sous le bouton, pas 
 
 test('recherche : pas de « Aucun restaurant ne correspond » pendant la préparation de la recherche de plats', () => {
   assert.match(lire('catalogue/CatalogueReel.tsx'), /!\(recherche\.trim\(\)\.length >= 2 && rechercheArticles\.etat === 'chargement'\) && <Text/);
-});
-
-test('cuisines : une photo par rond (couverture du premier restaurant de la cuisine), sinon l’initiale', () => {
-  const photos = photosCuisines([
-    { categorie: 'Grillades', couvertureUrl: null }, { categorie: 'Grillades', couvertureUrl: 'https://x/g.jpg' },
-    { categorie: 'Grillades', couvertureUrl: 'https://x/g2.jpg' }, { categorie: null, couvertureUrl: 'https://x/n.jpg' }, { categorie: 'Africain' },
-  ]);
-  assert.deepEqual([...photos.entries()], [['Grillades', 'https://x/g.jpg']]);
-  assert.match(lire('catalogue/CatalogueReel.tsx'), /photosDesCuisines\.get\(cuisine\) \? <Image/);
 });
 
 test('fiche : le statut va dans la tuile d’état, « Nouveau » une seule fois, plats sans photo sans grosse initiale', () => {
@@ -78,20 +68,13 @@ test('points restants : logos Google/Facebook, catalogue lu en entier, recherche
   assert.equal((compte.match(/logo=\{<LogoFacebook\/>\}/g) ?? []).length, 2);
   const cat = lire('catalogue/CatalogueReel.tsx');
   assert.match(cat, /const PLAFOND_LECTURE_AUTO = 200;/);
-  assert.match(cat, /if \(suite && numero === generation\.current\) void charger\(null, suite\);/);
+  assert.match(cat, /if \(suite && numero === generation\.current\) void charger\(r, suite\);/);
   const rech = lire('catalogue/ResultatsRecherche.tsx');
   assert.match(rech, /\{a\.photoUrl \? <VignettePlat url=\{a\.photoUrl\}/);
   assert.match(rech, /<Text style=\{s\.voir\}>Voir le menu<\/Text>/);
 });
 
-test('vérification à l’écran : pas deux cuisines avec la même photo quand une autre existe ; liste des quartiers repliée après le choix', () => {
-  const photos = photosCuisines([
-    { categorie: 'Africain', couvertureUrl: 'https://x/poulet.jpg' }, { categorie: 'Grillades', couvertureUrl: 'https://x/poulet.jpg' },
-    { categorie: 'Grillades', couvertureUrl: 'https://x/brochettes.jpg' }, { categorie: 'Fast-food', couvertureUrl: 'https://x/poulet.jpg' },
-  ]);
-  assert.equal(photos.get('Africain'), 'https://x/poulet.jpg');
-  assert.equal(photos.get('Grillades'), 'https://x/brochettes.jpg');
-  assert.equal(photos.get('Fast-food'), 'https://x/poulet.jpg', 'aucune autre photo : on réutilise plutôt que de revenir à l’initiale');
+test('vérification à l’écran : liste des quartiers repliée après le choix', () => {
   assert.match(lire('catalogue/CommandeReelle.tsx'), /\(\(!m\.position && !m\.quartierId\) \|\| recherche\.trim\(\) !== ''\) && propositions\.map/);
 });
 

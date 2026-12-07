@@ -1,23 +1,21 @@
-// Reprise des tokens verrouillés du site et de l'application Kotlin, pas de nouvelle palette.
+// Charte Speedfood « Deep Flame » (variante D) : valeurs claires, les mêmes que apparence.ts, pour les écrans à couleurs fixes.
 export const couleurs = {
-  rouge: '#D9362B', action: '#B82A20', orange: '#FF7A1A', mangue: '#FFC247',
-  fond: '#FFF8E7', surface: '#FFFEFC', encre: '#2B211D', secondaire: '#75695F',
-  bordure: '#E9DCD2', surfaceAlt: '#FFFAF3', succes: '#2E7D32', succesFond: '#E7F4E8',
-  avertissementFond: '#FDF0DE', avertissement: '#8A4B00',
-  danger: '#C62828', dangerFond: '#FBEAEA', desactiveFond: '#E9DCD2', desactiveTexte: '#4A4039',
-  // Boutons à cinq niveaux (refonte du 16 novembre 2026) : le teinté et le contour sont des nuances de la même famille, pas de nouvelle palette.
-  actionTeinte: '#FBE6E2', actionTeinteTexte: '#8E1F17', contour: '#CDBFB3',
-  // Contour des champs de saisie et des cases : 4,51:1 sur surface, 4,25:1 sur fond (la bordure décorative ne fait que 1,33:1).
-  champBordure: '#80746A',
+  rouge: '#9B1315', action: '#9B1315', orange: '#DB5716', mangue: '#E4A518',
+  fond: '#F7F1DF', surface: '#FFFDF7', encre: '#3D1F07', secondaire: '#6B4A2E',
+  bordure: '#E6D9B8', surfaceAlt: '#EFE5CC', succes: '#136B4B', succesFond: '#E3F0E2',
+  avertissementFond: '#FBEBC8', avertissement: '#7A4300',
+  danger: '#9E3414', dangerFond: '#FBE5DA', desactiveFond: '#E6D9B8', desactiveTexte: '#5A3E26',
+  // Boutons à cinq niveaux : le teinté et le contour sont des nuances de la même famille.
+  actionTeinte: '#F6E2C6', actionTeinteTexte: '#7A0F11', contour: '#CDBB92',
+  // Contour des champs de saisie et des cases : 3:1 au moins.
+  champBordure: '#8C6B4A',
 };
 /**
- * Direction typographique du 29/11/2026, la même que le site : Bricolage Grotesque 700 pour les titres, DM Sans pour tout le reste
- * (700 : plats, prix, boutons ; 600 : navigation, filtres, libellés ; 400 : descriptions, aide).
- * Sur Android, ce sont des FAMILLES natives à graisses fixes (plugin expo-font, `app.json`) : `fontWeight` choisit vraiment le fichier
- * 400, 600 ou 700. Une graisse absente prend la plus proche (800 → 700). Tailles : titres 26 à 30, texte 16, boutons 15 à 16 ; l'agrandissement
- * système s'applique.
+ * Typographie du nouveau design, la même que le site : Unbounded pour les titres (large : titres courts), Figtree pour tout le reste.
+ * Sur Android, ce sont des FAMILLES natives à graisses fixes (plugin expo-font, `app.json`) : `fontWeight` choisit le fichier.
+ * Une graisse absente prend la plus proche (800 → 700). L'agrandissement système s'applique.
  */
-export const polices = { titre: 'Bricolage', texte: 'DMSans' };
+export const polices = { titre: 'Unbounded', texte: 'Figtree' };
 
 /** Échelles alignées sur le site (globals.css) — refonte 2026-11-09, phase 2. */
 export const espacements = { x1: 4, x2: 8, x3: 12, x4: 16, x5: 20, x6: 24, x8: 32 };

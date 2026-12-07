@@ -13,13 +13,13 @@ test('apparence : les 8 palettes (clair/sombre × 4 accents) atteignent les cont
   }
 });
 
-test('apparence : quatre modes, Système suit Android, Personnalisé garde base et accent ; Clair reste la palette historique', () => {
+test('apparence : quatre modes, Système suit Android, Personnalisé garde base et accent ; Clair est la charte Deep Flame', () => {
   assert.deepEqual([...MODES], ['clair', 'sombre', 'systeme', 'personnalise']);
   assert.deepEqual(resoudre({ mode: 'systeme', base: 'clair', accent: 'lagune' }, true), { base: 'sombre', accent: 'rouge' });
   assert.deepEqual(resoudre({ mode: 'systeme', base: 'clair', accent: 'rouge' }, null), { base: 'clair', accent: 'rouge' }, 'inconnu = clair');
   assert.deepEqual(resoudre({ mode: 'personnalise', base: 'sombre', accent: 'feuille' }, false), { base: 'sombre', accent: 'feuille' });
   const clair = paletteDe(PREFERENCE_PAR_DEFAUT, null);
-  assert.equal(clair.action, '#B82A20'); assert.equal(clair.fond, '#FFF6ED'); assert.equal(clair.surAction, '#FFFEFC');
+  assert.equal(clair.action, '#9B1315'); assert.equal(clair.fond, '#F7F1DF'); assert.equal(clair.surAction, '#FFF8E7');
   assert.ok(!clair.sombre && palette('sombre', 'rouge').sombre);
 });
 

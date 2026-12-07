@@ -48,8 +48,8 @@ function substitutionsTnum(fichier: string) {
   return n;
 }
 
-test('jetons : Bricolage pour les titres, DM Sans pour le reste ; plus de Manrope', () => {
-  assert.match(lire('src/design/tokens.ts'), /export const polices = \{ titre: 'Bricolage', texte: 'DMSans' \};/);
+test('jetons : Unbounded pour les titres, Figtree pour le reste ; plus de Manrope', () => {
+  assert.match(lire('src/design/tokens.ts'), /export const polices = \{ titre: 'Unbounded', texte: 'Figtree' \};/);
   const tout = fichiers(join(racine, 'src')).concat(fichiers(join(racine, 'controle-livreur')), fichiers(join(racine, 'controle-reservation'))).map(f => readFileSync(f, 'utf8')).join('\n');
   assert.doesNotMatch(tout, /Manrope|manrope\.ttf/);
   assert.doesNotMatch(tout, /fontWeight: ?'800'/, 'aucune graisse 800 : la plus forte embarquée est 700');
@@ -60,14 +60,13 @@ test('Android : familles natives déclarées avec une graisse par fichier, fichi
   const plug = config.expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-font');
   assert.ok(plug, 'plugin expo-font déclaré');
   const familles = Object.fromEntries(plug[1].android.fonts.map((f: { fontFamily: string; fontDefinitions: { path: string; weight: number }[] }) => [f.fontFamily, f.fontDefinitions]));
-  assert.deepEqual(familles.DMSans.map((d: { weight: number }) => d.weight), [400, 600, 700]);
-  assert.deepEqual(familles.Bricolage.map((d: { weight: number }) => d.weight), [700]);
-  for (const d of [...familles.DMSans, ...familles.Bricolage]) assert.ok(existsSync(join(racine, d.path)), d.path);
-  assert.ok(existsSync(join(racine, 'assets/fonts/OFL-dm-sans.txt')) && existsSync(join(racine, 'assets/fonts/OFL-bricolage-grotesque.txt')));
-  // Les fichiers DM Sans viennent des auteurs (googlefonts/dm-fonts) : ils contiennent les chiffres à largeur fixe (tnum), que demandent les montants du panier.
-  for (const d of familles.DMSans) assert.ok(fonctionnalites(join(racine, d.path)).has('tnum'), `${d.path} : chiffres à largeur fixe (tnum) absents`);
-  // Copie corrigée : tnum ne touche que les 10 chiffres. D'origine, il élargit aussi espace, point, virgule, deux-points et point-virgule (« Sous-total  : 33 500  GNF »).
-  for (const d of familles.DMSans) assert.equal(substitutionsTnum(join(racine, d.path)), 10, `${d.path} : tnum doit ne changer que les chiffres`);
+  assert.deepEqual(familles.Figtree.map((d: { weight: number }) => d.weight), [400, 500, 600, 700]);
+  assert.deepEqual(familles.Unbounded.map((d: { weight: number }) => d.weight), [500, 700]);
+  for (const d of [...familles.Figtree, ...familles.Unbounded]) assert.ok(existsSync(join(racine, d.path)), d.path);
+  assert.ok(existsSync(join(racine, 'assets/fonts/OFL-figtree.txt')) && existsSync(join(racine, 'assets/fonts/OFL-unbounded.txt')));
+  // Les montants du panier demandent des chiffres à largeur fixe (tnum), qui ne doivent changer que les 10 chiffres.
+  for (const d of familles.Figtree) assert.ok(fonctionnalites(join(racine, d.path)).has('tnum'), `${d.path} : chiffres à largeur fixe (tnum) absents`);
+  for (const d of familles.Figtree) assert.equal(substitutionsTnum(join(racine, d.path)), 10, `${d.path} : tnum doit ne changer que les chiffres`);
   // Sur Android, un chargement à l'exécution écraserait la famille native par une seule graisse.
   assert.match(lire('src/app/_layout.tsx'), /useFonts\(Platform\.OS === 'web' \? \{[^}]*\} : \{\}\)/);
 });

@@ -36,7 +36,7 @@
       "blockedPermissions": ["android.permission.READ_EXTERNAL_STORAGE"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/speedfood.png",
-        "backgroundColor": "#FFF6ED"
+        "backgroundColor": "#F7F1DF"
       }
     },
     "web": {
@@ -47,7 +47,7 @@
       "expo-secure-store",
       ["expo-local-authentication", { "faceIDPermission": "Speedfood utilise la reconnaissance faciale pour verrouiller vos espaces professionnels." }],
       "expo-router",
-      ["expo-notifications", { "color": "#B82A20" }],
+      ["expo-notifications", { "color": "#9B1315" }],
       ["expo-location", { "locationWhenInUsePermission": "Speedfood utilise votre position quand vous le demandez : pour vous situer sur la carte de votre livraison, ou pour indiquer où livrer votre commande (elle est alors envoyée avec la commande)." }],
       [
         "expo-image-picker",
@@ -88,7 +88,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFF6ED",
+          "backgroundColor": "#F7F1DF",
           "image": "./assets/images/demarrage-logo.png",
           "imageWidth": 288
         }
