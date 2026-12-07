@@ -54,7 +54,7 @@ export function depsEssai(surcharge: Partial<Deps> = {}): Deps {
     appareils: { limiter: async () => {}, enregistrer: ECHEC, retirer: ECHEC },
     livreur: { limiter: async () => {}, lireFiche: ECHEC, lireEtat: ECHEC, basculer: ECHEC, avancerOffres: ECHEC, repondreOffre: ECHEC, avancerCourse: ECHEC },
     reservations: { creer: ECHEC, lister: ECHEC, lire: ECHEC, annuler: ECHEC, disponibilite: ECHEC },
-    reservationsRestaurant: { lister: ECHEC, decider: ECHEC, lireReglage: ECHEC, ecrireReglage: ECHEC },
+    reservationsRestaurant: { lister: ECHEC, decider: ECHEC, lireReglage: ECHEC, ecrireReglage: ECHEC, lireDuree: ECHEC, ecrireDuree: ECHEC },
     commandes: { valider: () => { throw new Error("ECHEC : dépendance non prévue dans ce test"); }, creer: ECHEC, lister: ECHEC },
     ...surcharge,
   };

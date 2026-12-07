@@ -3,10 +3,10 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { ACTIONS_RESERVATION_RESTAURANT, NB_PERSONNES_MAX, type ActionReservationRestaurant } from "@/lib/contracts/reservation";
-import { construireDecision, construireReglage } from "./console";
+import { construireDecision, construireDuree, construireReglage } from "./console";
 import { validerFormulaireReservation, type ChampReservation } from "./formulaire";
 import { lirePlacesLibres } from "./places";
-import { annulerMaReservation, creerReservation, deciderReservation, ecrireReglageReservation } from "./api-serveur";
+import { annulerMaReservation, creerReservation, deciderReservation, ecrireDureeReservation, ecrireReglageReservation } from "./api-serveur";
 
 /**
  * Actions serveur de la réservation de table sur le site (lot M4b). Chacune revalide tout avec l'horloge du serveur et passe par `api-serveur.ts` : le jeton de la session
@@ -87,6 +87,19 @@ export async function deciderReservationAction(_precedent: EtatReservation, donn
 /** Couverts libres par créneau d'un jour, pour le formulaire (lecture publique, aucune donnée personnelle). Objet vide : rien à afficher. */
 export async function placesDuJourAction(restaurantId: string, jour: string): Promise<Record<string, number>> {
   return lirePlacesLibres(restaurantId, jour);
+}
+
+/** Durée du repas : temps pendant lequel une table réservée occupe la salle. */
+export async function ecrireDureeReservationAction(_precedent: EtatReservation, donnees: FormData): Promise<EtatReservation> {
+  const duree = construireDuree(texte(donnees, "duree"));
+  if (!duree.ok) return { erreur: duree.message };
+  const r = await ecrireDureeReservation(duree.corps);
+  if (r.ok) {
+    revalidatePath("/restaurant/reservations");
+    return { succes: "La durée du repas est enregistrée." };
+  }
+  if (r.genre === "connexion") redirect("/connexion?suite=/restaurant/reservations");
+  return { erreur: r.message, incertain: r.genre === "incertain" };
 }
 
 /** Réglages du restaurant : accepter les réservations, capacité par créneau. */

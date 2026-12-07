@@ -72,6 +72,7 @@ function lireErreurApi(brut: unknown): { code: string; message: unknown } | null
 
 export const CHEMIN_MES_RESERVATIONS = "/api/v1/reservations";
 export const CHEMIN_REGLAGE = "/api/v1/restaurant/reservation-reglage";
+export const CHEMIN_DUREE = "/api/v1/restaurant/reservation-duree";
 
 function uuid(id: string): string | null {
   return typeof id === "string" && REGEX_UUID.test(id) ? id.toLowerCase() : null;

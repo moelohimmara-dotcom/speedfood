@@ -3,12 +3,12 @@ import { cookies, headers } from "next/headers";
 import { creerClientServeur } from "@/lib/db/server";
 import { ipVisiteurDepuisEntetes } from "@/lib/api/relais-regles";
 import {
-  lireReponseCreationReservation, lireReponseDecisionReservation, lireReponseDisponibiliteReservation, lireReponseListeReservations, lireReponseReglageReservation,
-  lireReponseReservationClient, lireReponseReservationsRestaurant, type DecisionReservation, type DemandeReservation, type DisponibiliteReservation, type ReglageReservation,
+  lireReponseCreationReservation, lireReponseDecisionReservation, lireReponseDisponibiliteReservation, lireReponseDureeReservation, lireReponseListeReservations, lireReponseReglageReservation,
+  lireReponseReservationClient, lireReponseReservationsRestaurant, type DecisionReservation, type DemandeReservation, type DisponibiliteReservation, type ReglageDureeReservation, type ReglageReservation,
   type ReservationClient, type ReservationRestaurant, type ValeursReglageReservation,
 } from "@/lib/contracts/reservation";
 import {
-  CHEMIN_MES_RESERVATIONS, CHEMIN_REGLAGE, DELAI_ECRITURE_MS, MESSAGE_RESULTAT_INCERTAIN, MESSAGE_SERVICE_INDISPONIBLE, appelerApi, cheminDecision, cheminDisponibilite, cheminListeRestaurant, cheminReservation,
+  CHEMIN_DUREE, CHEMIN_MES_RESERVATIONS, CHEMIN_REGLAGE, DELAI_ECRITURE_MS, MESSAGE_RESULTAT_INCERTAIN, MESSAGE_SERVICE_INDISPONIBLE, appelerApi, cheminDecision, cheminDisponibilite, cheminListeRestaurant, cheminReservation,
   corpsCreation, decisionServiceReservation, type OptionsAppel, type ResultatApi,
 } from "./api-regles";
 
@@ -94,6 +94,14 @@ export function deciderReservation(id: string, decision: DecisionReservation): P
   if (chemin === null) return Promise.resolve(INTROUVABLE);
   // Deux champs, un par un : jamais un objet recopié en bloc.
   return appeler({ methode: "POST", chemin, corps: { action: decision.action, ...(decision.motif === null ? {} : { motif: decision.motif }) }, lire: lireReponseDecisionReservation, delaiMs: DELAI_ECRITURE_MS });
+}
+
+export function lireDureeReservation(): Promise<ResultatApi<ReglageDureeReservation>> {
+  return appeler({ methode: "GET", chemin: CHEMIN_DUREE, lire: lireReponseDureeReservation });
+}
+
+export function ecrireDureeReservation(valeurs: ReglageDureeReservation): Promise<ResultatApi<ReglageDureeReservation>> {
+  return appeler({ methode: "PUT", chemin: CHEMIN_DUREE, corps: { dureeRepasMinutes: valeurs.dureeRepasMinutes }, lire: lireReponseDureeReservation, delaiMs: DELAI_ECRITURE_MS });
 }
 
 export function lireReglageReservation(): Promise<ResultatApi<ReglageReservation>> {

@@ -5,10 +5,13 @@ import {
   construireReponseDisponibiliteReservation,
   lireCorpsCreationReservation,
   lireCorpsDecisionReservation,
+  lireCorpsDureeReservation,
   lireCorpsReglageReservation,
   lireReglageReservation,
+  lireReponseDureeReservation,
   projeterReservationClient,
   projeterReservationRestaurant,
+  type ReglageDureeReservation,
   type ReglageReservation,
 } from "@speedfood/shared/contracts/reservation";
 import { identifier, limiterParCompte, type Variables } from "../controles/chaine.ts";
@@ -152,6 +155,33 @@ export function routeReservationReglage(deps: Pick<Deps, "verificateurs" | "rest
     const corps = lireCorpsReglageReservation(lu.corps);
     if (!corps.ok) return reponseErreur(c, { code: "VALIDATION", message: corps.message });
     const r = await deps.reservationsRestaurant.ecrireReglage(ctx, corps.valeurs);
+    if (!r.ok) return reponseErreur(c, r.erreur);
+    return repondre(c, sortie(r));
+  });
+
+  return route;
+}
+
+/** Durée du repas (`/api/v1/restaurant/reservation-duree`) : minutes pendant lesquelles une table réservée occupe la salle. Même règle d'accès que le réglage de réservation. */
+export function routeReservationDuree(deps: Pick<Deps, "verificateurs" | "restaurant" | "reservationsRestaurant">) {
+  const route = new Hono<{ Variables: Variables }>();
+  const identite = identifier(deps.verificateurs.strict, "Connectez-vous avec votre compte restaurateur.");
+  const sortie = (r: ReglageDureeReservation) => ({ ok: true, ...lireReponseDureeReservation({ ok: true, dureeRepasMinutes: r.dureeRepasMinutes }) });
+
+  route.get("/", identite, async (c) => {
+    const ctx = await contexteRestaurant(deps, c);
+    const r = await deps.reservationsRestaurant.lireDuree(ctx);
+    if (!r.ok) return reponseErreur(c, r.erreur);
+    return repondre(c, sortie(r));
+  });
+
+  route.put("/", identite, async (c) => {
+    const ctx = await contexteRestaurant(deps, c);
+    const lu = await lireCorpsJson(c);
+    if (!lu.ok) return lu.reponse;
+    const corps = lireCorpsDureeReservation(lu.corps);
+    if (!corps.ok) return reponseErreur(c, { code: "VALIDATION", message: corps.message });
+    const r = await deps.reservationsRestaurant.ecrireDuree(ctx, corps.valeurs);
     if (!r.ok) return reponseErreur(c, r.erreur);
     return repondre(c, sortie(r));
   });

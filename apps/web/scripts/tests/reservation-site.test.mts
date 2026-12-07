@@ -6,7 +6,7 @@ import {
 import { MESSAGE_CRENEAU_HORS_PLAGE, PREMIER_CRENEAU_HEURE, DERNIER_CRENEAU_HEURE, heuresDeLaPlage } from "../../src/lib/contracts/reservation";
 import { recapitulatifReservation, validerFormulaireReservation, type BrutReservation } from "../../src/lib/reservation/formulaire";
 import {
-  construireReglage, construireDecision, jourSuivant, jourPrecedent, libelleAction, libelleCapacite, ordonnerActions, tonStatutReservation,
+  construireDuree, libelleDuree, construireReglage, construireDecision, jourSuivant, jourPrecedent, libelleAction, libelleCapacite, ordonnerActions, tonStatutReservation,
 } from "../../src/lib/reservation/console";
 import { classerMesReservations, peutAnnulerReservation } from "../../src/lib/reservation/liste";
 import { libellePlaces, placesSuffisantes } from "../../src/lib/reservation/places-libelle";
@@ -177,6 +177,11 @@ verifier("réglage : capacité vide = sans plafond", construireReglage(true, "")
 verifier("réglage : capacité de 40", construireReglage(false, " 40 "), { ok: true, corps: { accepteReservation: false, capaciteCouverts: 40 } });
 verifier("réglage : bornes 1 et 500", [construireReglage(true, "1").ok, construireReglage(true, "500").ok, construireReglage(true, "0").ok, construireReglage(true, "501").ok], [true, true, false, false]);
 verifier("réglage : texte ou décimal refusé", [construireReglage(true, "beaucoup").ok, construireReglage(true, "2,5").ok, construireReglage(true, "-3").ok], [false, false, false]);
+verifier("durée : 90 minutes", construireDuree(" 90 "), { ok: true, corps: { dureeRepasMinutes: 90 } });
+verifier("durée : bornes 30 et 240", [construireDuree("30").ok, construireDuree("240").ok, construireDuree("29").ok, construireDuree("241").ok], [true, true, false, false]);
+verifier("durée : vide, texte ou décimal refusé", [construireDuree("").ok, construireDuree("longue").ok, construireDuree("90,5").ok, construireDuree("-90").ok], [false, false, false, false]);
+verifier("durée : message", (() => { const r = construireDuree("500"); return r.ok ? "ok" : r.message; })(), "La durée du repas doit être comprise entre 30 et 240 minutes.");
+verifier("durée : libellés", [libelleDuree(45), libelleDuree(60), libelleDuree(90), libelleDuree(135)], ["45 min", "1 h", "1 h 30", "2 h 15"]);
 verifier("réglage : message de capacité", (() => { const r = construireReglage(true, "900"); return r.ok ? "ok" : r.message; })(), "La capacité doit être comprise entre 1 et 500 couverts.");
 verifier("capacité affichée", [libelleCapacite(null), libelleCapacite(1), libelleCapacite(40)], ["Sans plafond", "1 couvert par créneau", "40 couverts par créneau"]);
 

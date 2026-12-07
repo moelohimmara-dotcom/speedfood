@@ -63,6 +63,10 @@ export const MOTIF_RESERVATION_MIN = 3;
 export const MOTIF_RESERVATION_MAX = 200;
 export const CAPACITE_COUVERTS_MIN = 1;
 export const CAPACITE_COUVERTS_MAX = 500;
+/** Durée pendant laquelle une table réservée occupe la salle (minutes) : la base impose 30 à 240, 90 par défaut. */
+export const DUREE_REPAS_MIN = 30;
+export const DUREE_REPAS_MAX = 240;
+export const DUREE_REPAS_DEFAUT = 90;
 /** Réservations actives (demandée ou confirmée, créneau à venir) qu'un compte peut avoir en même temps, tous restaurants confondus. */
 export const MAX_RESERVATIONS_ACTIVES_PAR_COMPTE = 3;
 
@@ -131,6 +135,10 @@ export interface ReglageReservation {
   accepteReservation: boolean;
   /** Couverts (personnes) acceptés par créneau ; `null` = pas de plafond. */
   capaciteCouverts: number | null;
+}
+
+export interface ReglageDureeReservation {
+  dureeRepasMinutes: number;
 }
 
 export interface DemandeReservation {
@@ -266,6 +274,16 @@ export function lireCorpsReglageReservation(v: unknown): LectureCorps<ValeursReg
     valeurs.capaciteCouverts = c as number | null;
   }
   return { ok: true, valeurs };
+}
+
+const dureeValide = (d: unknown): d is number => typeof d === "number" && Number.isInteger(d) && d >= DUREE_REPAS_MIN && d <= DUREE_REPAS_MAX;
+
+/** Corps de `PUT /restaurant/reservation-duree` : `dureeRepasMinutes`, entier de 30 à 240 ; rien d'autre. */
+export function lireCorpsDureeReservation(v: unknown): LectureCorps<ReglageDureeReservation> {
+  const o = objetPlat(v);
+  if (!o || Object.keys(o).length !== 1 || !Object.hasOwn(o, "dureeRepasMinutes")) return { ok: false, message: "Réglage invalide." };
+  if (!dureeValide(o.dureeRepasMinutes)) return { ok: false, message: `La durée du repas doit être comprise entre ${DUREE_REPAS_MIN} et ${DUREE_REPAS_MAX} minutes.` };
+  return { ok: true, valeurs: { dureeRepasMinutes: o.dureeRepasMinutes } };
 }
 
 // ---------- lecture STRICTE des réponses ----------
@@ -438,4 +456,11 @@ export function lireReponseReglageReservation(v: unknown): ReglageReservation {
   const o = objetExact(v, ["ok", "accepteReservation", "capaciteCouverts"]);
   if (o.ok !== true) return illisible();
   return lireReglageReservation({ accepteReservation: o.accepteReservation, capaciteCouverts: o.capaciteCouverts });
+}
+
+/** Réponse de `GET` et `PUT /restaurant/reservation-duree`. */
+export function lireReponseDureeReservation(v: unknown): ReglageDureeReservation {
+  const o = objetExact(v, ["ok", "dureeRepasMinutes"]);
+  if (o.ok !== true || !dureeValide(o.dureeRepasMinutes)) return illisible();
+  return { dureeRepasMinutes: o.dureeRepasMinutes };
 }

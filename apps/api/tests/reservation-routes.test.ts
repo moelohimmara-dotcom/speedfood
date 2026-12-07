@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { creerApp } from "../src/app.ts";
 import { depsEssai } from "./deps-essai.ts";
 import { ErreurMetier } from "@speedfood/shared/contracts/erreurs";
-import { lireReponseCreationReservation, lireReponseDisponibiliteReservation, lireReponseDecisionReservation, lireReponseListeReservations, lireReponseReglageReservation, lireReponseReservationClient, lireReponseReservationsRestaurant } from "@speedfood/shared/contracts/reservation";
+import { lireReponseCreationReservation, lireReponseDisponibiliteReservation, lireReponseDecisionReservation, lireReponseListeReservations, lireReponseDureeReservation, lireReponseReglageReservation, lireReponseReservationClient, lireReponseReservationsRestaurant } from "@speedfood/shared/contracts/reservation";
 import type { Deps, ResultatReservation } from "../src/types.ts";
 
 /**
@@ -51,6 +51,8 @@ function banc(options: { client?: Partial<Reservations>; restaurateur?: Partial<
       lister: async (ctx, jour) => { noter("r-lister", ctx, jour); return options.restaurateur?.lister ? options.restaurateur.lister(ctx, jour) : ok({ jour: jour ?? "2026-11-10", reservations: [resResto() as never] }); },
       decider: async (ctx, id, d) => { noter("r-decider", ctx, id, d); return options.restaurateur?.decider ? options.restaurateur.decider(ctx, id, d) : ok({ reservation: resResto({ statut: "confirmee", actionsPossibles: ["annuler"] }) as never }); },
       lireReglage: async (ctx) => { noter("r-lire-reglage", ctx); return options.restaurateur?.lireReglage ? options.restaurateur.lireReglage(ctx) : ok({ accepteReservation: true, capaciteCouverts: 30 }); },
+      lireDuree: async (ctx) => { noter("r-lire-duree", ctx); return options.restaurateur?.lireDuree ? options.restaurateur.lireDuree(ctx) : ok({ dureeRepasMinutes: 90 }); },
+      ecrireDuree: async (ctx, v) => { noter("r-ecrire-duree", ctx, v); return options.restaurateur?.ecrireDuree ? options.restaurateur.ecrireDuree(ctx, v) : ok({ dureeRepasMinutes: v.dureeRepasMinutes }); },
       ecrireReglage: async (ctx, v) => { noter("r-ecrire-reglage", ctx, v); return options.restaurateur?.ecrireReglage ? options.restaurateur.ecrireReglage(ctx, v) : ok({ accepteReservation: v.accepteReservation ?? true, capaciteCouverts: v.capaciteCouverts === undefined ? 30 : v.capaciteCouverts }); },
     },
   });
@@ -486,6 +488,31 @@ test("M3 route PUT /restaurant/reservation-reglage : corps invalide (capacité 0
     assert.equal(b.vus["r-ecrire-reglage"], undefined);
     assert.deepEqual(b.appels, ["strict", "contexte:" + UID]);
   }
+});
+
+test("route GET et PUT /restaurant/reservation-duree : contexte avant tout, corps strict, réponse au contrat", async () => {
+  const b = banc();
+  const lu = await b.app.request("/api/v1/restaurant/reservation-duree", { headers: AUTH });
+  assert.equal(lu.status, 200);
+  assert.deepEqual(lireReponseDureeReservation(await lu.json()), { dureeRepasMinutes: 90 });
+  const maj = await b.app.request("/api/v1/restaurant/reservation-duree", avec("PUT", { dureeRepasMinutes: 120 }));
+  assert.equal(maj.status, 200);
+  assert.deepEqual(lireReponseDureeReservation(await maj.json()), { dureeRepasMinutes: 120 });
+  assert.deepEqual((b.vus["r-ecrire-duree"][0] as unknown[]).slice(1), [{ dureeRepasMinutes: 120 }]);
+  assert.deepEqual(b.appels, ["strict", "contexte:" + UID, "r-lire-duree", "strict", "contexte:" + UID, "r-ecrire-duree"]);
+});
+
+test("route PUT /restaurant/reservation-duree : durée hors 30 à 240, non entière, clé inconnue ou vide = 400, service non appelé", async () => {
+  for (const corps of [{}, { dureeRepasMinutes: 29 }, { dureeRepasMinutes: 241 }, { dureeRepasMinutes: 90.5 }, { dureeRepasMinutes: "90" }, { dureeRepasMinutes: 90, restaurantId: RESTO }, []]) {
+    const b = banc();
+    const r = await b.app.request("/api/v1/restaurant/reservation-duree", avec("PUT", corps));
+    assert.equal(r.status, 400, JSON.stringify(corps));
+    assert.equal(b.vus["r-ecrire-duree"], undefined);
+    assert.deepEqual(b.appels, ["strict", "contexte:" + UID]);
+  }
+  const sans = banc();
+  assert.equal((await sans.app.request("/api/v1/restaurant/reservation-duree", { headers: {} })).status, 401);
+  assert.deepEqual(serviceAppele(sans.appels), []);
 });
 
 test("M3 routes restaurateur : méthode inconnue = 404 « Route inconnue. » sans appeler l'authentification", async () => {
