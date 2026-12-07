@@ -92,7 +92,7 @@ function SceneCommande() {
     <Couche x={0} y={64} l={L} h={52} style={monte(e2)}>{etape('✓', 'Confirmée par le restaurant', c.succes)}</Couche>
     <Couche x={0} y={124} l={L} h={92} style={monte(e3)}>
       {etape('3', 'Vous réglez', c.mangue, c.encre)}
-      <Text style={st.exemples}>Par exemple Orange Money, MTN MoMo ou espèces, selon le restaurant</Text>
+      <Text style={st.exemples}>Par exemple Orange Money ou MTN MoMo, selon le restaurant</Text>
     </Couche>
   </>;
 }
