@@ -1,6 +1,8 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import CookingPot from "lucide-react/icons/cooking-pot";
+import List from "lucide-react/icons/list";
+import X from "lucide-react/icons/x";
 import type { OptionPanier } from "@/components/panier/panier";
 import { correspondRecherche, decisionMenu } from "@/lib/menu/affichage";
 import { formaterPrixGnf } from "@/lib/menu/ouverture";
@@ -32,6 +34,15 @@ export function MenuFiche({ restaurant, groupes, options, commandable }: Props) 
   const [actif, setActif] = useState("tout");
   const [recherche, setRecherche] = useState("");
   const idRecherche = useId();
+  // Téléphone : la rangée de rubriques peut s'ouvrir en liste complète ; un choix la referme et ramène au début du menu.
+  const [toutes, setToutes] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const choisir = (id: string) => {
+    setActif(id);
+    if (!toutes) return;
+    setToutes(false);
+    requestAnimationFrame(() => menuRef.current?.scrollIntoView({ block: "start" }));
+  };
   const decision = decisionMenu(groupes.map((g) => ({ id: g.id, nom: g.nom, plats: g.plats.length })));
   const avecTitres = groupes.length > 1;
   const enCours = recherche.trim().length > 0;
@@ -43,7 +54,7 @@ export function MenuFiche({ restaurant, groupes, options, commandable }: Props) 
   const total = visibles.reduce((n, g) => n + g.plats.length, 0);
 
   return (
-    <div className="sf-menu" data-rubriques={decision.barreRubriques || undefined}>
+    <div ref={menuRef} className="sf-menu" data-rubriques={decision.barreRubriques || undefined}>
       {decision.recherche && (
         <div className="ti-champ">
           <label htmlFor={idRecherche} className="ti-masque">Chercher un plat dans le menu</label>
@@ -51,13 +62,21 @@ export function MenuFiche({ restaurant, groupes, options, commandable }: Props) 
         </div>
       )}
       {decision.barreRubriques && (
-        <div className="sf-menu-barre">
+        <div className="sf-menu-barre" data-ouvert={toutes || undefined} onKeyDown={(e) => { if (e.key === "Escape") setToutes(false); }}>
           <div className="sf-rangee" role="group" aria-label="Rubriques du menu">
-            <button type="button" className="sf-puce" data-actif={actif === "tout" || undefined} aria-pressed={actif === "tout"} onClick={() => setActif("tout")}>
+            <button type="button" className="sf-puce sf-puce-toutes" aria-expanded={toutes} onClick={(e) => {
+              const rangee = e.currentTarget.parentElement;
+              setToutes(!toutes);
+              if (!toutes) requestAnimationFrame(() => rangee?.scrollIntoView({ block: "start" }));
+            }}>
+              {toutes ? <X size={16} aria-hidden="true" /> : <List size={16} aria-hidden="true" />}
+              {toutes ? "Fermer la liste" : "Toutes les rubriques"}
+            </button>
+            <button type="button" className="sf-puce" data-actif={actif === "tout" || undefined} aria-pressed={actif === "tout"} onClick={() => choisir("tout")}>
               Tout le menu <span className="sf-puce__n">{decision.nombrePlats}</span>
             </button>
             {decision.rubriques.map((r) => (
-              <button key={r.id} type="button" className="sf-puce" data-actif={actif === r.id || undefined} aria-pressed={actif === r.id} onClick={() => setActif(r.id)}>
+              <button key={r.id} type="button" className="sf-puce" data-actif={actif === r.id || undefined} aria-pressed={actif === r.id} onClick={() => choisir(r.id)}>
                 {r.nom} <span className="sf-puce__n">{r.plats}</span>
               </button>
             ))}
