@@ -51,9 +51,10 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
   const image = restaurant.photoUrl ?? restaurant.logoUrl;
   return (
     <div className="sf-fiche">
-      <div className="sf-fiche-haut">
+      {/* Sans photo, le bandeau ne garde que la hauteur de ses boutons : le menu remonte. */}
+      <div className="sf-fiche-haut" data-vide={image ? undefined : ""}>
         {/* eslint-disable-next-line @next/next/no-img-element -- photo de couverture fournie par l'établissement */}
-        {image ? <img src={adresseVignette(image)} alt="" className="sf-fiche-haut__image" /> : <CookingPot size={56} aria-hidden="true" />}
+        {image ? <img src={adresseVignette(image)} alt="" className="sf-fiche-haut__image" /> : <CookingPot size={40} aria-hidden="true" />}
         <Link href="/" className="sf-icone-lien sf-fiche-haut__retour" aria-label="Retour à l'accueil"><ArrowLeft size={24} aria-hidden="true" /></Link>
         <ActionsFiche restaurantId={restaurant.id} texte={partage.texte} url={partage.url} />
       </div>
@@ -62,14 +63,21 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
         <p><span className="sf-etiquette" data-ton={statut.ton}><Clock size={14} aria-hidden="true" />{statut.texte}</span></p>
         <h1 className="ti-t1">{restaurant.nom}</h1>
         <p className="sf-fiche-sous">{[restaurant.categorie, restaurant.lieu].filter(Boolean).join(" · ")}</p>
+        {/* Téléphone : l'essentiel ici, le reste des informations pratiques après le menu. */}
+        {(restaurant.horaires || restaurant.minimumCommande > 0) && (
+          <p className="sf-fiche__bref">
+            {restaurant.horaires && <span><span className="ti-masque">Horaires : </span>{restaurant.horaires}</span>}
+            {restaurant.minimumCommande > 0 && <span>Minimum {formaterPrixGnf(restaurant.minimumCommande)} (plats)</span>}
+          </p>
+        )}
         {avertissement && <Alerte type="info" titre={avertissement}>Vous pouvez consulter le menu{ouvertsAilleurs ? " ou choisir une adresse ouverte" : ""}.</Alerte>}
       </section>
 
       <aside className="sf-fiche__cote" aria-label="Informations pratiques">
         <dl className="sf-faits">
           {restaurant.consignes && <div><dt><MapPin size={18} aria-hidden="true" />À savoir</dt><dd>{restaurant.consignes}</dd></div>}
-          {restaurant.horaires && <div><dt><Clock size={18} aria-hidden="true" />Horaires</dt><dd>{restaurant.horaires}</dd></div>}
-          {restaurant.minimumCommande > 0 && <div><dt><Wallet size={18} aria-hidden="true" />Minimum de commande</dt><dd>{formaterPrixGnf(restaurant.minimumCommande)} (plats, hors livraison)</dd></div>}
+          {restaurant.horaires && <div className="sf-faits__haut"><dt><Clock size={18} aria-hidden="true" />Horaires</dt><dd>{restaurant.horaires}</dd></div>}
+          {restaurant.minimumCommande > 0 && <div className="sf-faits__haut"><dt><Wallet size={18} aria-hidden="true" />Minimum de commande</dt><dd>{formaterPrixGnf(restaurant.minimumCommande)} (plats, hors livraison)</dd></div>}
           {livraison && <div><dt><Truck size={18} aria-hidden="true" />Livraison et à emporter</dt><dd>{livraison.length > 0 ? (<><span>Zones déclarées par l&apos;établissement. L&apos;option à emporter et les conditions se confirment avec lui.</span><ul className="sf-faits__liste">{livraison.map((l) => <li key={l.libelle}><b>{l.libelle}</b>{l.detail && <> · {l.detail}</>}</li>)}</ul></>) : "Aucune zone de livraison déclarée. À emporter ou livraison : à confirmer avec l'établissement."}</dd></div>}
           <div><dt><Banknote size={18} aria-hidden="true" />Paiement</dt><dd>{paiement}</dd></div>
           {carte && <div><dt><Navigation size={18} aria-hidden="true" />Position</dt><dd className="sf-faits__liens"><a href={carte.voir} target="_blank" rel="noopener noreferrer" className="sf-lien">Voir sur la carte<span className="sr-only"> (nouvel onglet)</span></a><a href={carte.itineraire} target="_blank" rel="noopener noreferrer" className="sf-lien">Itinéraire<span className="sr-only"> (nouvel onglet)</span></a></dd></div>}
