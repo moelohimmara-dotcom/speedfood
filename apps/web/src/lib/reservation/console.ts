@@ -1,6 +1,6 @@
 import {
-  ACTIONS_RESERVATION_RESTAURANT, CAPACITE_COUVERTS_MAX, CAPACITE_COUVERTS_MIN, actionExigeMotif, lireCorpsDecisionReservation, lireCorpsReglageReservation, lireJourReservation,
-  type ActionReservationRestaurant, type DecisionReservation, type ValeursReglageReservation,
+  ACTIONS_RESERVATION_RESTAURANT, CAPACITE_COUVERTS_MAX, CAPACITE_COUVERTS_MIN, DUREE_REPAS_MAX, DUREE_REPAS_MIN, actionExigeMotif, lireCorpsDecisionReservation, lireCorpsDureeReservation, lireCorpsReglageReservation, lireJourReservation,
+  type ActionReservationRestaurant, type DecisionReservation, type ReglageDureeReservation, type ValeursReglageReservation,
 } from "../contracts/reservation";
 import type { StatutReservation } from "./statuts";
 
@@ -42,6 +42,19 @@ export function construireReglage(accepteReservation: boolean, capaciteTexte: st
   const lu = lireCorpsReglageReservation({ accepteReservation, capaciteCouverts: texte === "" ? null : Number(texte) });
   if (!lu.ok) return refus;
   return { ok: true, corps: { accepteReservation: lu.valeurs.accepteReservation as boolean, capaciteCouverts: lu.valeurs.capaciteCouverts ?? null } };
+}
+
+/** Corps de la durée du repas : minutes entières, de 30 à 240. */
+export function construireDuree(texte: string): PreparationEnvoi<ReglageDureeReservation> {
+  const t = texte.trim();
+  const lu = lireCorpsDureeReservation({ dureeRepasMinutes: /^\d{1,4}$/.test(t) ? Number(t) : Number.NaN });
+  return lu.ok ? { ok: true, corps: lu.valeurs } : { ok: false, message: `La durée du repas doit être comprise entre ${DUREE_REPAS_MIN} et ${DUREE_REPAS_MAX} minutes.` };
+}
+
+export function libelleDuree(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`;
 }
 
 export function libelleCapacite(capacite: number | null): string {

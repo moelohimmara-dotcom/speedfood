@@ -166,6 +166,7 @@ test("M3 source : les routes sont montées dans app.ts (sans CORS) et câblées 
   assert.match(app, /app\.route\("\/api\/v1\/reservations", routeReservations\(deps\)\)/);
   assert.match(app, /app\.route\("\/api\/v1\/restaurant\/reservations", routeReservationsRestaurant\(deps\)\)/);
   assert.match(app, /app\.route\("\/api\/v1\/restaurant\/reservation-reglage", routeReservationReglage\(deps\)\)/);
+  assert.match(app, /app\.route\("\/api\/v1\/restaurant\/reservation-duree", routeReservationDuree\(deps\)\)/);
   assert.doesNotMatch(app, /Access-Control-Allow-Origin[^\n]*reservation|'\/api\/v1\/reservations'/, "aucun CORS sur la réservation");
   const worker = sansCommentaires(lire("../src/worker.ts"));
   assert.match(worker, /reservations: serviceReservations,/);

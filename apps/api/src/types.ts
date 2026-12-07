@@ -6,7 +6,7 @@ import type { ActionMenuApp, ReglagesAEcrire, ReponseMenuRestaurant, ReponseRegl
 import type { ActionRestaurantApp, DecisionPaiementApp, ReponseCommandesRestaurant } from "@speedfood/shared/contracts/restaurant-commandes";
 import type { ActionLivraisonApp, MotifEchecApp } from "@speedfood/shared/contracts/restaurant-livraison";
 import type { Planifier } from "@/lib/commande/creation-coeur";
-import type { DecisionReservation, DemandeReservation, ReglageReservation, ReservationClient, ReservationRestaurant, ValeursReglageReservation } from "@speedfood/shared/contracts/reservation";
+import type { DecisionReservation, DemandeReservation, ReglageDureeReservation, ReglageReservation, ReservationClient, ReservationRestaurant, ValeursReglageReservation } from "@speedfood/shared/contracts/reservation";
 import type { VerificateurJeton } from "./identite/jeton.ts";
 
 /** Lecture d'une ressource du restaurateur : la valeur, ou l'erreur au contrat uniforme. */
@@ -166,6 +166,8 @@ export interface Deps {
     decider(ctx: ContexteRestaurant, id: string, decision: DecisionReservation, apres?: Planifier, environnement?: unknown): Promise<ResultatReservation<{ reservation: ReservationRestaurant }>>;
     lireReglage(ctx: ContexteRestaurant): Promise<ResultatReservation<ReglageReservation>>;
     ecrireReglage(ctx: ContexteRestaurant, valeurs: ValeursReglageReservation): Promise<ResultatReservation<ReglageReservation>>;
+    lireDuree(ctx: ContexteRestaurant): Promise<ResultatReservation<ReglageDureeReservation>>;
+    ecrireDuree(ctx: ContexteRestaurant, valeurs: ReglageDureeReservation): Promise<ResultatReservation<ReglageDureeReservation>>;
   };
   commandes: {
     valider(corps: unknown): { ok: true; valeurs: CreationCommandePayload } | { ok: false; erreur: ErreurApi };

@@ -12,7 +12,7 @@ import { routeCommandes } from "./routes/commandes.ts";
 import { routeEstimation } from "./routes/estimation.ts";
 import { routeFournisseurs } from "./routes/fournisseurs.ts";
 import { routeRestaurant } from "./routes/restaurant.ts";
-import { routeReservationReglage, routeReservations, routeReservationsRestaurant } from "./routes/reservation.ts";
+import { routeReservationDuree, routeReservationReglage, routeReservations, routeReservationsRestaurant } from "./routes/reservation.ts";
 import { routeMesures } from "./routes/mesures.ts";
 import { routeMoi } from "./routes/moi.ts";
 import { routeLivreur } from "./routes/livreur.ts";
@@ -85,6 +85,7 @@ export function creerApp(deps: Deps) {
   app.route("/api/v1/reservations", routeReservations(deps));
   app.route("/api/v1/restaurant/reservations", routeReservationsRestaurant(deps));
   app.route("/api/v1/restaurant/reservation-reglage", routeReservationReglage(deps));
+  app.route("/api/v1/restaurant/reservation-duree", routeReservationDuree(deps));
 
   app.notFound((c) => reponseErreur(c, { code: "INTROUVABLE", message: "Route inconnue." }));
   app.onError((erreur, c) => {

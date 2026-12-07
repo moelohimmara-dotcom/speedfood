@@ -4,13 +4,13 @@ import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
 import { EtatVide, PageHeader } from "@/components/admin/blocs";
 import { OngletsSalle } from "@/components/restaurant/OngletsSalle";
 import { Alert, Badge, Card } from "@/components/ui";
-import { lireReglageReservation, listerReservationsRestaurant } from "@/lib/reservation/api-serveur";
+import { lireDureeReservation, lireReglageReservation, listerReservationsRestaurant } from "@/lib/reservation/api-serveur";
 import { formaterCreneau, formaterHeure, formaterJour } from "@/lib/reservation/creneaux";
 import { jourPrecedent, jourSuivant, libelleCapacite, tonStatutReservation } from "@/lib/reservation/console";
 import { lireJourReservation, type ReservationRestaurant } from "@/lib/contracts/reservation";
 import { libelleStatutReservation } from "@/lib/reservation/statuts";
 import { ActionsReservation } from "./ActionsReservation";
-import { ReglageReservation } from "./ReglageReservation";
+import { ReglageDuree, ReglageReservation } from "./ReglageReservation";
 
 export const metadata: Metadata = { title: "Réservations" };
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
   const { jour } = await searchParams;
   const jourDemande = lireJourReservation(jour);
 
-  const [liste, reglage] = await Promise.all([listerReservationsRestaurant(jourDemande), lireReglageReservation()]);
+  const [liste, reglage, duree] = await Promise.all([listerReservationsRestaurant(jourDemande), lireReglageReservation(), lireDureeReservation()]);
   const jourAffiche = liste.ok ? liste.donnees.jour : jourDemande;
   const precedent = jourAffiche ? jourPrecedent(jourAffiche) : null;
   const suivant = jourAffiche ? jourSuivant(jourAffiche) : null;
@@ -53,6 +53,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
             ) : (
               <Alert ton="info">{reglage.message}</Alert>
             )}
+            {duree.ok ? <ReglageDuree key={duree.donnees.dureeRepasMinutes} minutes={duree.donnees.dureeRepasMinutes} /> : null}
           </section>
 
           <section aria-labelledby="console-reservation-titre-jour">

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { projeterReservationClient, type ReglageReservation, type ReservationClient, type ValeursReglageReservation } from "@speedfood/shared/contracts/reservation";
+import { projeterReservationClient, type ReglageDureeReservation, type ReglageReservation, type ReservationClient, type ValeursReglageReservation } from "@speedfood/shared/contracts/reservation";
 import type { StatutReservation } from "@speedfood/shared/reservation/statuts";
 import type { PortsReservationClient, ResultatCreationAtomique, ResultatEcriture } from "./client.ts";
 import { estCodeRefusCreation } from "./regles.ts";
@@ -21,6 +21,7 @@ export const COLONNES_RESERVATION_CLIENT = "id, reference, restaurant_id, nom_cl
 export const COLONNES_RESERVATION_RESTAURANT = "id, reference, nom_client, telephone, nb_personnes, creneau, note, statut, motif_refus, cree_le";
 export const COLONNES_DISPONIBILITE_RESERVATION = "publie, suspendu_le, accepte_reservation";
 export const COLONNES_REGLAGE_RESERVATION = "accepte_reservation, reservation_capacite_couverts";
+const COLONNE_DUREE_REPAS = "reservation_duree_minutes";
 const TABLE = "reservations_table";
 const STATUTS_ACTIFS = ["demandee", "confirmee"];
 /** Garde-fous de taille des lectures (le Worker a un budget de CPU limité). */
@@ -194,7 +195,22 @@ export function creerAccesReservationRestaurant(): Omit<PortsReservationRestaura
       const lignes = (data ?? []) as unknown as Ligne[];
       return lignes.length === 0 ? { ok: false, genre: "aucune_ligne" } : { ok: true, ligne: versReglage(lignes[0]) };
     },
+    async lireDuree(client, restaurantId) {
+      const { data, error } = await db(client).from("restaurants").select(COLONNE_DUREE_REPAS).eq("id", restaurantId).maybeSingle();
+      return error || !data ? null : versDuree(data as unknown as Ligne);
+    },
+    async ecrireDuree(client, restaurantId, valeurs: ReglageDureeReservation): Promise<ResultatEcriture<ReglageDureeReservation>> {
+      const { data, error } = await db(client).from("restaurants").update({ reservation_duree_minutes: valeurs.dureeRepasMinutes }).eq("id", restaurantId).select(COLONNE_DUREE_REPAS);
+      if (error) return { ok: false, genre: "base", erreur: { code: error.code, message: error.message } };
+      const lignes = (data ?? []) as unknown as Ligne[];
+      return lignes.length === 0 ? { ok: false, genre: "aucune_ligne" } : { ok: true, ligne: versDuree(lignes[0]) };
+    },
   };
+}
+
+function versDuree(l: Ligne): ReglageDureeReservation {
+  const d = l.reservation_duree_minutes;
+  return { dureeRepasMinutes: typeof d === "number" ? d : 90 };
 }
 
 function versReglage(l: Ligne): ReglageReservation {

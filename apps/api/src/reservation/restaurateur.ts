@@ -3,6 +3,7 @@ import {
   STATUT_APRES_ACTION,
   bornesDuJour,
   lireJourReservation,
+  type ReglageDureeReservation,
   type ReglageReservation,
   type ReservationRestaurant,
   type ValeursReglageReservation,
@@ -38,6 +39,8 @@ export interface PortsReservationRestaurant {
   prevenirClient?(reservationId: string, statut: StatutReponseReservation, environnement: unknown): Promise<void>;
   lireReglage(client: unknown, restaurantId: string): Promise<ReglageReservation | null>;
   ecrireReglage(client: unknown, restaurantId: string, valeurs: ValeursReglageReservation): Promise<ResultatEcriture<ReglageReservation>>;
+  lireDuree(client: unknown, restaurantId: string): Promise<ReglageDureeReservation | null>;
+  ecrireDuree(client: unknown, restaurantId: string, valeurs: ReglageDureeReservation): Promise<ResultatEcriture<ReglageDureeReservation>>;
 }
 
 const INTROUVABLE_RESERVATION: ErreurApi = { code: "INTROUVABLE", message: "Réservation introuvable." };
@@ -90,6 +93,18 @@ export function creerServiceReservationRestaurant(p: PortsReservationRestaurant)
 
     async ecrireReglage(ctx, valeurs) {
       const r = await p.ecrireReglage(ctx.supabase, ctx.restaurantId, valeurs);
+      if (r.ok) return { ok: true as const, ...r.ligne };
+      if (r.genre === "base") return refus(traduireErreurBase(r.erreur));
+      return refus({ code: "ERREUR_SERVEUR", message: MESSAGE_BASE_INDISPONIBLE });
+    },
+
+    async lireDuree(ctx) {
+      const duree = await p.lireDuree(ctx.supabase, ctx.restaurantId);
+      return duree ? { ok: true as const, ...duree } : refus({ code: "ERREUR_SERVEUR", message: "La durée du repas n'a pas pu être chargée. Réessayez dans un instant." });
+    },
+
+    async ecrireDuree(ctx, valeurs) {
+      const r = await p.ecrireDuree(ctx.supabase, ctx.restaurantId, valeurs);
       if (r.ok) return { ok: true as const, ...r.ligne };
       if (r.genre === "base") return refus(traduireErreurBase(r.erreur));
       return refus({ code: "ERREUR_SERVEUR", message: MESSAGE_BASE_INDISPONIBLE });
