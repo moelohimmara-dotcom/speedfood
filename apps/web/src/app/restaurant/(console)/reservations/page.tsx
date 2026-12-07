@@ -53,7 +53,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
             ) : (
               <Alert ton="info">{reglage.message}</Alert>
             )}
-            {duree.ok ? <ReglageDuree key={duree.donnees.dureeRepasMinutes} minutes={duree.donnees.dureeRepasMinutes} /> : null}
+            {duree.ok ? <ReglageDuree minutes={duree.donnees.dureeRepasMinutes} /> : null}
           </section>
 
           <section aria-labelledby="console-reservation-titre-jour">
