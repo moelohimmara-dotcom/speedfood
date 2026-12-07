@@ -1,6 +1,6 @@
-import { CadreSite } from "@/components/CadreSite";
+import { CadrePagePublique } from "@/speedfood/cadre-public";
 
 /** Page d'information du site public : même en-tête, même navigation et même pied de page que le reste du site. */
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <CadreSite>{children}</CadreSite>;
+  return <CadrePagePublique>{children}</CadrePagePublique>;
 }
