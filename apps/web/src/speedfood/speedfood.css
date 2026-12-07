@@ -123,6 +123,14 @@
   .sf-fiche > :not(.sf-fiche-haut):not(.sf-fiche__id):not(.sf-fiche__cote) { grid-column: 1; }
   .sf-fiche__cote { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; grid-column: 2; grid-row: 3 / span 3; position: sticky; top: var(--sf-colle); }
 }
+.sf-fiche-haut[data-vide] { height: 88px; overflow: visible; }
+.sf-fiche__bref { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; font-size: 14px; line-height: 20px; color: var(--ti-texte-doux); }
+@media (max-width: 899px) {
+  .sf-faits > .sf-faits__haut { display: none; }
+  .sf-faits { order: 1; }
+  .sf-fiche > #avis { order: 2; }
+}
+@media (min-width: 900px) { .sf-fiche__bref { display: none; } }
 .sf-etiquette { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ti-sur-page); }
 .sf-etiquette[data-ton="succes"] { color: var(--ti-succes-texte); }
 .sf-etiquette[data-ton="danger"] { color: var(--ti-action-texte); }
