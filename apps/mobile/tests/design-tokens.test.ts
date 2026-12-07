@@ -8,11 +8,11 @@ test('design : échelles mobiles alignées sur le site (espacements, rayons, dur
   assert.deepEqual(durees, { rapide: 120, base: 200, interfaceMax: 300, editoriale: 600 });
 });
 
-test('design : couleurs verrouillées inchangées, danger aligné sur le site', () => {
-  assert.equal(couleurs.rouge, '#D9362B');
-  assert.equal(couleurs.secondaire, '#75695F');
-  assert.equal(couleurs.danger, '#C62828');
-  assert.equal(couleurs.dangerFond, '#FBEAEA');
+test('design : charte Deep Flame verrouillée', () => {
+  assert.equal(couleurs.rouge, '#9B1315');
+  assert.equal(couleurs.secondaire, '#6B4A2E');
+  assert.equal(couleurs.danger, '#9E3414');
+  assert.equal(couleurs.dangerFond, '#FBE5DA');
 });
 
 test('design : mouvement réduit = durée zéro, plafond éditorial toujours respecté', () => {

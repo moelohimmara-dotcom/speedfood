@@ -34,28 +34,29 @@ export const LIBELLES_ACCENTS: Record<Accent, string> = { rouge: 'Rouge Speedfoo
 export const ACCENTS: readonly Accent[] = ['rouge', 'mangue', 'feuille', 'lagune'];
 export const MODES: readonly ModeApparence[] = ['clair', 'sombre', 'systeme', 'personnalise'];
 
+// Charte Speedfood « Deep Flame » (variante D), les mêmes valeurs que le site (packages/shared/src/takeit/design.ts).
 const CLAIR = {
-  fond: '#FFF6ED', surface: '#FFFEFC', surfaceAlt: '#FFFAF3', encre: '#2B211D', secondaire: '#75695F', bordure: '#E9DCD2', contour: '#CDBFB3', champBordure: '#80746A',
-  rouge: '#D9362B', orange: '#FF7A1A', mangue: '#FFC247',
-  succes: '#2E7D32', succesFond: '#E7F4E8', avertissement: '#8A4B00', avertissementFond: '#FDF0DE', danger: '#C62828', dangerFond: '#FBEAEA',
-  desactiveFond: '#E9DCD2', desactiveTexte: '#4A4039',
+  fond: '#F7F1DF', surface: '#FFFDF7', surfaceAlt: '#EFE5CC', encre: '#3D1F07', secondaire: '#6B4A2E', bordure: '#E6D9B8', contour: '#CDBB92', champBordure: '#8C6B4A',
+  rouge: '#9B1315', orange: '#DB5716', mangue: '#E4A518',
+  succes: '#136B4B', succesFond: '#E3F0E2', avertissement: '#7A4300', avertissementFond: '#FBEBC8', danger: '#9E3414', dangerFond: '#FBE5DA',
+  desactiveFond: '#E6D9B8', desactiveTexte: '#5A3E26',
 };
 const SOMBRE = {
-  fond: '#17110E', surface: '#221A16', surfaceAlt: '#2A211C', encre: '#F7EFE8', secondaire: '#C2B5AA', bordure: '#3A2F29', contour: '#5C4D44', champBordure: '#A09084',
-  rouge: '#FF7A6E', orange: '#FF9A4D', mangue: '#4D3B14',
-  succes: '#8FD694', succesFond: '#1E3320', avertissement: '#FFC27A', avertissementFond: '#3A2A12', danger: '#FF8A80', dangerFond: '#3D1C1A',
-  desactiveFond: '#3A2F29', desactiveTexte: '#D6CBC2',
+  fond: '#1A0D04', surface: '#2A1609', surfaceAlt: '#3B200D', encre: '#F3E9C4', secondaire: '#CDB58F', bordure: '#4A2C15', contour: '#6A4526', champBordure: '#9C7B58',
+  rouge: '#F08A66', orange: '#DB5716', mangue: '#4D3B14',
+  succes: '#4CC08F', succesFond: '#12301F', avertissement: '#F2C063', avertissementFond: '#3D2A0A', danger: '#F08A66', dangerFond: '#3D1A0E',
+  desactiveFond: '#4A2C14', desactiveTexte: '#CDB58F',
 };
 /** Accent par base : action, texte posé dessus, fond teinté et texte sur ce fond teinté. */
 const ACCENTS_PAR_BASE: Record<BaseApparence, Record<Accent, Pick<Palette, 'action' | 'surAction' | 'actionTeinte' | 'actionTeinteTexte'>>> = {
   clair: {
-    rouge: { action: '#B82A20', surAction: '#FFFEFC', actionTeinte: '#FBE6E2', actionTeinteTexte: '#8E1F17' },
+    rouge: { action: '#9B1315', surAction: '#FFF8E7', actionTeinte: '#F6E2C6', actionTeinteTexte: '#7A0F11' },
     mangue: { action: '#9A4A00', surAction: '#FFFEFC', actionTeinte: '#FCEBD7', actionTeinteTexte: '#7A3A00' },
     feuille: { action: '#2D6A30', surAction: '#FFFEFC', actionTeinte: '#E3F1E3', actionTeinteTexte: '#1F4D22' },
     lagune: { action: '#1F5F8B', surAction: '#FFFEFC', actionTeinte: '#E1EEF7', actionTeinteTexte: '#164A6E' },
   },
   sombre: {
-    rouge: { action: '#FF8A7D', surAction: '#17110E', actionTeinte: '#3D201C', actionTeinteTexte: '#FFB4AA' },
+    rouge: { action: '#E96C2A', surAction: '#1A0D04', actionTeinte: '#3B200D', actionTeinteTexte: '#F5C79A' },
     mangue: { action: '#FFB05C', surAction: '#17110E', actionTeinte: '#3A2812', actionTeinteTexte: '#FFC98F' },
     feuille: { action: '#8FD694', surAction: '#17110E', actionTeinte: '#1E3320', actionTeinteTexte: '#B5E6B8' },
     lagune: { action: '#8CC3F2', surAction: '#17110E', actionTeinte: '#16293A', actionTeinteTexte: '#B8DAF7' },
