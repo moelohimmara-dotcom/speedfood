@@ -1554,8 +1554,8 @@ const etat = (r) => (r.erreur !== null ? "erreur : " + r.erreur : r.rep?.etat ==
   verifier("atomique capacité : 6 + 4 = 10 pile accepté", etat(exact) === "creee", etat(exact));
   const plein = await atom({ resto: ID.resto_b, creneau: cr, nb: 1 });
   verifier("atomique capacité : 10 + 1 refusé", etat(plein) === "refus:CAPACITE", etat(plein));
-  const autreCreneau = await atom({ resto: ID.resto_b, creneau: creneauAu(9, "20:15"), nb: 10 });
-  verifier("atomique capacité : un AUTRE créneau a sa propre capacité", etat(autreCreneau) === "creee", etat(autreCreneau));
+  const autreCreneau = await atom({ resto: ID.resto_b, creneau: creneauAu(9, "21:45"), nb: 10 });
+  verifier("atomique capacité : un créneau APRÈS la fin du repas (20:00 + 90 min) a sa propre capacité", etat(autreCreneau) === "creee", etat(autreCreneau));
   // Les réservations refusées ou annulées libèrent la place.
   await commeServeur(`update reservations_table set statut = 'annulee_client' where id = $1`, [a.rep.reservation.id]);
   const apresAnnulation = await atom({ resto: ID.resto_b, creneau: cr, nb: 3 });
@@ -1668,6 +1668,55 @@ const etat = (r) => (r.erreur !== null ? "erreur : " + r.erreur : r.rep?.etat ==
   verifier("atomique contraintes : créneau nul = erreur", sansCreneau.erreur !== null);
 }
 
+// --- capacité sur la DURÉE du repas (7 décembre 2026, 20261207100000_reservation_capacite_duree.sql)
+console.log("\n--- Capacité sur la durée du repas");
+{
+  const OCC = "public.fn_couverts_occupes_max";
+  const PL = "public.fn_places_libres";
+  const infos = (await db.query(`select p.oid, p.proname, p.prosecdef, p.proconfig from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('fn_couverts_occupes_max', 'fn_places_libres')`)).rows;
+  verifier("durée : deux fonctions créées, SECURITY DEFINER, chemin de recherche fixé", infos.length === 2 && infos.every((f) => f.prosecdef && JSON.stringify(f.proconfig).includes("search_path=public")));
+  for (const f of infos) {
+    const droit = async (role) => (await db.query(`select has_function_privilege('${role}', ${f.oid}, 'EXECUTE') ok`)).rows[0].ok;
+    verifier(`durée ${f.proname} : le rôle de service peut l'exécuter`, (await droit("service_role")) === true);
+    verifier(`durée ${f.proname} : ni \`anon\` ni \`authenticated\``, (await droit("anon")) === false && (await droit("authenticated")) === false);
+  }
+  const RD = ID.resto_a;
+  await db.exec(`update restaurants set accepte_reservation = true, reservation_capacite_couverts = 20, reservation_duree_minutes = 90 where id = ${U(RD)}`);
+  const heureUtc = (h) => creneauAu(20, h);
+  const occ = async (h) => (await db.query(`select ${OCC}(${U(RD)}, ${heureUtc(h)}, 90) as n`)).rows[0].n;
+  const poser = (h, nb) => db.exec(`insert into reservations_table (restaurant_id, jeton_suivi_hash, nom_client, telephone, nb_personnes, creneau) values (${U(RD)}, '${hashNeuf()}', 'Essai durée', '+224620000000', ${nb}, ${heureUtc(h)})`);
+  await db.exec(`delete from reservations_table where restaurant_id = ${U(RD)} and creneau >= ${heureUtc("00:00")} and creneau < ${heureUtc("00:00")} + interval '1 day'`);
+  await poser("19:00", 10);
+  await poser("19:00", 10);
+  verifier("durée : 19:15 est plein quand 19:00 l'est (le bug d'origine)", (await occ("19:15")) === 20);
+  verifier("durée : 20:15 chevauche encore 19:00-20:30", (await occ("20:15")) === 20);
+  verifier("durée : 20:30 est libre (fin exclusive)", (await occ("20:30")) === 0);
+  verifier("durée : 17:30 finit à 19:00, libre", (await occ("17:30")) === 0);
+  verifier("durée : 17:45 finit à 19:15, chevauche 19:00", (await occ("17:45")) === 20);
+  const refus = await atom({ creneau: heureUtc("19:15"), nb: 4 });
+  verifier("durée : 4 personnes à 19:15 refusées : CAPACITE (avant la migration, elles passaient)", etat(refus) === "refus:CAPACITE", etat(refus));
+  const apres = await atom({ creneau: heureUtc("20:30"), nb: 4 });
+  verifier("durée : 4 personnes à 20:30, après la fin du repas de 19:00, acceptées", etat(apres) === "creee", etat(apres));
+  await db.exec(`delete from reservations_table where restaurant_id = ${U(RD)}`);
+  await poser("18:00", 10);
+  await poser("19:30", 10);
+  verifier("durée : deux réservations qui ne se chevauchent pas ne se cumulent pas (18:45 compte 10, pas 20)", (await occ("18:45")) === 10);
+  await commeServeur(`update reservations_table set statut = 'annulee_client' where restaurant_id = ${U(RD)} and creneau = ${heureUtc("18:00")}`);
+  verifier("durée : une réservation annulée ne compte pas", (await occ("18:00")) === 0);
+  const places = (await commeServeur(`select creneau, libres from ${PL}(${U(RD)}, (${heureUtc("00:00")})::date) order by creneau`)).lignes;
+  verifier("places libres : 52 créneaux de 10:00 à 22:45, du plus tôt au plus tard", places.length === 52 && new Date(places[0].creneau).getUTCHours() === 10 && new Date(places[51].creneau).getUTCMinutes() === 45);
+  verifier("places libres : 19:30 occupé par 10 sur 20 → 10 libres, jamais hors bornes", places.find((p) => new Date(p.creneau).getUTCHours() === 19 && new Date(p.creneau).getUTCMinutes() === 30)?.libres === 10 && places.every((p) => p.libres >= 0 && p.libres <= 20));
+  const jourSql = `(${heureUtc("00:00")})::date`;
+  await db.exec(`update restaurants set reservation_capacite_couverts = null where id = ${U(RD)}`);
+  verifier("places libres : sans capacité fixée, aucune ligne (rien à afficher)", (await commeServeur(`select 1 from ${PL}(${U(RD)}, ${jourSql})`)).lignes.length === 0);
+  await db.exec(`update restaurants set reservation_capacite_couverts = 20, accepte_reservation = false where id = ${U(RD)}`);
+  verifier("places libres : réservation fermée, aucune ligne", (await commeServeur(`select 1 from ${PL}(${U(RD)}, ${jourSql})`)).lignes.length === 0);
+  await db.exec(`update restaurants set accepte_reservation = true where id = ${U(RD)}`);
+  const parAnon = await ecrire(null, `select * from ${PL}(${U(RD)}, current_date)`);
+  verifier("places libres : un visiteur anonyme ne peut pas appeler la fonction directement", parAnon.erreur !== null && /permission denied/i.test(parAnon.erreur), parAnon.erreur ?? "aucune erreur");
+  await db.exec(`delete from reservations_table where restaurant_id = ${U(RD)}`);
+}
+
 // --- verrous : réellement pris dans la transaction, distincts par compte et par restaurant+créneau, relâchés à la fin
 {
   const compteL = await compteNeuf();
@@ -1690,10 +1739,10 @@ const etat = (r) => (r.erreur !== null ? "erreur : " + r.erreur : r.rep?.etat ==
   } finally {
     await db.exec("commit");
   }
-  verifier("atomique verrous : un appel prend DEUX verrous (compte, restaurant+créneau) dans la transaction", verrous.apresUn.length === 2, JSON.stringify(verrous.apresUn));
-  verifier("atomique verrous : même compte, autre créneau = un seul verrou de plus (le verrou du compte est partagé)", verrous.memeCompteAutreCreneau.length === 3, JSON.stringify(verrous.memeCompteAutreCreneau));
-  verifier("atomique verrous : même compte et même créneau mais AUTRE restaurant = un verrou de plus (le verrou du créneau est propre au restaurant)", verrous.memeCompteAutreResto.length === 4, JSON.stringify(verrous.memeCompteAutreResto));
-  verifier("atomique verrous : un autre compte sur le MÊME restaurant et créneau partage le verrou du créneau (capacité) mais pas celui du compte", verrous.autreCompteMemeCreneau.length === 5, JSON.stringify(verrous.autreCompteMemeCreneau));
+  verifier("atomique verrous : un appel prend DEUX verrous (compte, restaurant) dans la transaction", verrous.apresUn.length === 2, JSON.stringify(verrous.apresUn));
+  verifier("atomique verrous : même compte, autre créneau = AUCUN verrou de plus (les verrous du compte et du restaurant sont partagés : les durées se chevauchent d'un créneau à l'autre)", verrous.memeCompteAutreCreneau.length === 2, JSON.stringify(verrous.memeCompteAutreCreneau));
+  verifier("atomique verrous : même compte mais AUTRE restaurant = un verrou de plus (le verrou du restaurant lui est propre)", verrous.memeCompteAutreResto.length === 3, JSON.stringify(verrous.memeCompteAutreResto));
+  verifier("atomique verrous : un autre compte sur le MÊME restaurant partage le verrou du restaurant (capacité) mais pas celui du compte", verrous.autreCompteMemeCreneau.length === 4, JSON.stringify(verrous.autreCompteMemeCreneau));
   verifier("atomique verrous : tous relâchés à la fin de la transaction (aucune fuite)", (await cles()).length === 0);
 }
 
