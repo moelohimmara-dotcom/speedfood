@@ -9,6 +9,7 @@ import Link from "next/link";
 import CookingPot from "lucide-react/icons/cooking-pot";
 import MapPin from "lucide-react/icons/map-pin";
 import { dansLaZone, lireZoneCookie, zoneDAbord, type RattachementZone } from "@/lib/site/zone-choisie";
+import { adresseVignette } from "@/lib/menu/vignette-photo";
 
 export interface OuvertAccueil extends RattachementZone {
   id: string;
@@ -62,7 +63,7 @@ export function RangeeOuverts({ ouverts }: { ouverts: OuvertAccueil[] }) {
           <Link key={r.id} href={`/restaurants/${r.id}`} className="sf-proche">
             <span className="sf-proche__image">
               {/* eslint-disable-next-line @next/next/no-img-element -- vignette de 48 px, chargée à la demande */}
-              {r.image ? <img src={r.image} alt="" loading="lazy" /> : <CookingPot size={24} aria-hidden="true" />}
+              {r.image ? <img src={adresseVignette(r.image)} alt="" loading="lazy" decoding="async" /> : <CookingPot size={24} aria-hidden="true" />}
             </span>
             <div>
               <div className="sf-proche__nom">{r.nom}</div>

@@ -10,6 +10,7 @@ import { changerQuantite, nombreArticlesPanier, prixLigne, sousTotalPanier, supp
 import { ComplementsPanier } from "@/components/panier/ComplementsPanier";
 import { Alerte, CarteChargement, EtatVide } from "@/takeit/composants";
 import { formaterPrixGnf } from "@/lib/menu/ouverture";
+import { adresseVignette } from "@/lib/menu/vignette-photo";
 
 /** Icône du panier de l'en-tête, avec le nombre d'articles (rien tant que le panier est vide). */
 export function LienPanier() {
@@ -48,7 +49,7 @@ export function PanierSpeedfood() {
                 <li key={l.cle} className="sf-plat">
                   <span className="sf-plat__image">
                     {/* eslint-disable-next-line @next/next/no-img-element -- miniature déjà affichée sur la fiche */}
-                    {l.photoUrl ? <img src={l.photoUrl} alt="" /> : <CookingPot size={22} aria-hidden="true" />}
+                    {l.photoUrl ? <img src={adresseVignette(l.photoUrl)} alt="" decoding="async" /> : <CookingPot size={22} aria-hidden="true" />}
                   </span>
                   <span className="sf-plat__info">
                     <span className="sf-plat__nom">{l.nom}</span>
