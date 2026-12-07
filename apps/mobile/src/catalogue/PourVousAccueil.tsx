@@ -14,22 +14,18 @@ import { VignettePlat } from './MentionIllustrative';
 const gnf = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' GNF';
 
 /**
- * « Envie de… » (lots 1 et 2 de la recherche, 01/12/2026) : familles de plats en images, dans l'ordre du moment (bouillie le matin, riz sauce à midi,
+ * Plats souvent cherchés (lots 1 et 2 de la recherche, 01/12/2026) : familles de plats en pastilles, dans l'ordre du moment (bouillie le matin, riz sauce à midi,
  * braisés le soir). Toucher une famille lance une vraie recherche ; les plats voisins complètent les résultats.
  */
 export function FamillesAccueil({ catalogue, maintenant, choisir }: { catalogue: CatalogueOffres | null; maintenant: Date; choisir(q: string): void }) { const s = useSTheme();
   const stats = useStatsExploration('familles');
   const familles = useMemo(() => famillesAvecPhotos(catalogue, maintenant, stats), [catalogue, maintenant.getUTCHours(), stats]);
   useAffichageMesure('familles', familles.map(f => f.cle));
-  return <View style={{ gap: 8 }}>
-    <Text accessibilityRole="header" style={s.titre}>Envie de…</Text>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rangee}>
-      {familles.map(f => <Pressable key={f.cle} accessibilityRole="button" accessibilityLabel={`Chercher : ${f.libelle}`} onPress={() => { noterToucher('familles', f.cle); choisir(f.q); }} style={s.famille}>
-        <View style={s.rond}>{f.photo ? <Image source={{ uri: f.photo }} accessible={false} resizeMode="cover" style={s.photoRonde} /> : <Text style={s.initiale}>{f.libelle.charAt(0)}</Text>}</View>
-        <Text style={s.nomFamille} numberOfLines={2}>{f.libelle}</Text>
-      </Pressable>)}
-    </ScrollView>
-  </View>;
+  return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.pastilles}>
+    {familles.map(f => <Pressable key={f.cle} accessibilityRole="button" accessibilityLabel={`Chercher : ${f.libelle}`} onPress={() => { noterToucher('familles', f.cle); choisir(f.q); }} style={s.pastille}>
+      <Text style={s.nomFamille}>{f.libelle}</Text>
+    </Pressable>)}
+  </ScrollView>;
 }
 
 function CarteSuggestion({ s: x, ouvrir, toucher }: { s: Suggestion; ouvrir(restaurantId: string, articleId: string): void; toucher(): void }) { const s = useSTheme();
@@ -68,11 +64,9 @@ const useSTheme = feuille(c => ({
   titreSection: { color: c.encre, fontFamily: polices.titre, fontSize: 22 },
   titre: { color: c.encre, fontFamily: polices.texte, fontSize: 16, fontWeight: '700' },
   rangee: { gap: 12, paddingVertical: 2 },
-  famille: { width: 84, alignItems: 'center', gap: 6, minHeight: 48 },
-  rond: { width: 64, height: 64, borderRadius: 32, overflow: 'hidden', backgroundColor: c.actionTeinte, alignItems: 'center', justifyContent: 'center' },
-  photoRonde: { width: 64, height: 64 },
-  initiale: { color: c.actionTeinteTexte, fontFamily: polices.titre, fontSize: 24 },
-  nomFamille: { color: c.encre, fontFamily: polices.texte, fontSize: 12.5, textAlign: 'center', lineHeight: 16 },
+  pastilles: { gap: 8 },
+  pastille: { minHeight: 40, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 20, backgroundColor: c.surfaceAlt },
+  nomFamille: { color: c.encre, fontFamily: polices.texte, fontSize: 14, fontWeight: '600' },
   carte: { width: 156, gap: 4, padding: 12, borderRadius: 18, backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure },
   sansPhoto: { width: 132, height: 132, borderRadius: 14, backgroundColor: c.actionTeinte },
   plat: { color: c.encre, fontFamily: polices.texte, fontSize: 14.5, fontWeight: '700', lineHeight: 19 },

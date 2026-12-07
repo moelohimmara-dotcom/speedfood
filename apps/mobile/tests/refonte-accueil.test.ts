@@ -28,7 +28,9 @@ test('accueil : en-tête du lieu, plus de grand titre ni de compteur technique, 
   assert.match(cat, /<CarteRestaurantAccueil key=\{'ouvert-' \+ r\.id\}/);
   assert.match(cat, /variante="compacte"/);
   assert.match(cat, /Vous payez après confirmation/);
-  assert.match(cat, /s\.cuisineRond/, 'cuisines en ronds');
+  assert.match(cat, /<RangeeOuverts /, 'rangée « Ouvert maintenant »');
+  assert.match(cat, /<GrilleCategories /, 'catégories de plats');
+  assert.match(cat, /Combien ça /);
 });
 
 test('carte de restaurant : ni délai ni frais inventés (connus seulement à la commande)', () => {

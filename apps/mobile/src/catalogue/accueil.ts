@@ -36,17 +36,6 @@ export const libelleZone = (zone: ZoneLivraison | null): string => `Zone : ${zon
 /** En-tête de l'accueil (« Commander à … ») : le quartier choisi, sinon toute la ville. */
 /** Sans zone choisie, la liste couvre tout le catalogue (Conakry ET les autres villes) : « Toutes les zones », comme dans le choix du quartier. */
 /**
- * Photo de chaque rond de cuisine (essai du 29/11/2026 : une lettre seule ne disait rien) : la couverture du premier restaurant de cette cuisine qui en a une.
- * Pas de photo : le rond garde l'initiale.
- */
-export function photosCuisines(liste: readonly { categorie?: string | null; couvertureUrl?: string | null }[]): Map<string, string> {
-  // Une même photo ne sert pas à deux cuisines tant qu'une autre est disponible (vu à l'écran : Africain et Grillades avec la même image).
-  const photos = new Map<string, string>(); const prises = new Set<string>();
-  for (const r of liste) if (r.categorie && r.couvertureUrl && !photos.has(r.categorie) && !prises.has(r.couvertureUrl)) { photos.set(r.categorie, r.couvertureUrl); prises.add(r.couvertureUrl); }
-  for (const r of liste) if (r.categorie && r.couvertureUrl && !photos.has(r.categorie)) photos.set(r.categorie, r.couvertureUrl);
-  return photos;
-}
-/**
  * Quartier de livraison déduit de la zone choisie à l'accueil (essai du 29/11/2026) : « Kipé » → « Kipé, Ratoma ». Seulement si UN SEUL quartier porte ce nom
  * (accents et majuscules ignorés) ; sinon rien, la personne choisit elle-même.
  */
