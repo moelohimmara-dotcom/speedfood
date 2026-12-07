@@ -15,6 +15,7 @@ import type { CleCategoriePlats } from "@/lib/site/categories-plats";
 import { BarrePanierFiche } from "./ajout-plat";
 import { ActionsFiche } from "./actions-fiche";
 import { MenuFiche, type PlatFiche } from "./menu-fiche";
+import { adresseVignette } from "@/lib/menu/vignette-photo";
 
 export type { PlatFiche };
 
@@ -52,7 +53,7 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
     <div className="sf-fiche">
       <div className="sf-fiche-haut">
         {/* eslint-disable-next-line @next/next/no-img-element -- photo de couverture fournie par l'établissement */}
-        {image ? <img src={image} alt="" className="sf-fiche-haut__image" /> : <CookingPot size={56} aria-hidden="true" />}
+        {image ? <img src={adresseVignette(image)} alt="" className="sf-fiche-haut__image" /> : <CookingPot size={56} aria-hidden="true" />}
         <Link href="/" className="sf-icone-lien sf-fiche-haut__retour" aria-label="Retour à l'accueil"><ArrowLeft size={24} aria-hidden="true" /></Link>
         <ActionsFiche restaurantId={restaurant.id} texte={partage.texte} url={partage.url} />
       </div>
@@ -88,7 +89,7 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
                 <Link href={`/restaurants/${r.id}`} className="sf-etab">
                   <span className="sf-etab__image">
                     {/* eslint-disable-next-line @next/next/no-img-element -- vignette de 64 px, chargée à la demande */}
-                    {r.image ? <img src={r.image} alt="" loading="lazy" /> : <CookingPot size={28} aria-hidden="true" />}
+                    {r.image ? <img src={adresseVignette(r.image)} alt="" loading="lazy" decoding="async" /> : <CookingPot size={28} aria-hidden="true" />}
                   </span>
                   <span className="sf-etab__info">
                     <span className="sf-etab__nom">{r.nom}</span>
