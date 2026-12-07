@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, AppState, BackHandler, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Animated, AppState, BackHandler, Image, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { PageMenu, PlatCataloguePublic, RestaurantIndexPublic, RestaurantPublic } from '../../../../packages/shared/src/contracts/catalogue';
 import { creerLecteurCatalogue, validerPageMenu, validerPageRestaurants } from './client';
 import { creerCacheCatalogue, libelleAgeCache, ouvrirCacheOuVide } from './cache-catalogue';
@@ -32,7 +32,11 @@ import { useViderMesuresEnArrierePlan } from './useMesure';
 import { useRechercheArticles } from './useRechercheArticles';
 import { usePersonnalisation } from './usePersonnalisation';
 import { personnaliser } from './recherche-perso';
-import { CartePlat, EnteteFiche, HeroFiche } from './FicheRestaurant';
+import { CartePlat, EnteteFiche, HeroFiche, InfosPratiques, StatutFiche } from './FicheRestaurant';
+import { ListeRubriques, RubriquesMenu } from './RubriquesMenu';
+import { correspondRecherche, decisionMenu } from '../../../../packages/shared/src/menu/affichage.ts';
+import { categorieDePlats, listeDeCategorie } from '../../../../packages/shared/src/site/categories-plats.ts';
+import { SITE_WEB } from '../connexion/aide';
 import { DetailPlat } from './DetailPlat';
 import { adresseWhatsApp, lireAide } from '../connexion/aide';
 import { grouperMenu } from './menu-groupes';
@@ -112,7 +116,8 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
   const [recherche, setRecherche] = useState('');
   const generation = useRef(0);
   const defilementCatalogue = useRef<ScrollView>(null);
-  const positionsSections = useRef<Record<string, number>>({});
+  /** Position de la rangée de rubriques dans la fiche : au-delà, une copie reste collée en haut. */
+  const yRubriques = useRef(0);
   async function charger(r: RestaurantPublic | null, apres: string | null = null) {
     const numero = ++generation.current;
     setCharge(true); setErreur(null);
@@ -125,6 +130,7 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
         if (numero !== generation.current) return;
         setAgeHorsLigne(res.ageMs);
         const page = res.donnees;
+        if (page.suivant && (apres ? menuRef.current?.plats.length ?? 0 : 0) + page.plats.length < PLAFOND_LECTURE_AUTO) suite = page.suivant;
         setMenu(ancien => ({ ...page, sections: page.sections ?? (apres ? ancien?.sections : undefined), plats: apres && ancien ? [...ancien.plats, ...page.plats.filter(p => !ancien.plats.some(a => a.id === p.id))] : page.plats }));
       } else {
         const res = await cache.lire('restaurants:' + (apres ?? ''), () => lecteur.restaurants(apres), validerPageRestaurants);
@@ -140,11 +146,13 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
     } catch (e) {
       if (numero === generation.current) setErreur(e instanceof Error && e.message === 'CATALOGUE_INTROUVABLE' ? 'Ce restaurant ne figure plus au catalogue public.' : 'Le catalogue est indisponible pour le moment. Réessayez dans un instant.');
     } finally { if (numero === generation.current) setCharge(false); }
-    if (suite && numero === generation.current) void charger(null, suite);
+    if (suite && numero === generation.current) void charger(r, suite);
   }
   useEffect(() => { void charger(null); return () => { generation.current++; }; }, []);
   const restaurantsRef = useRef<RestaurantPublic[]>([]);
   restaurantsRef.current = restaurants;
+  const menuRef = useRef<PageMenu | null>(null);
+  menuRef.current = menu;
   // Premier lancement (revue du 18/11/2026) : le catalogue s'ouvre directement, sans écran « Qui êtes-vous ? » ni visite par-dessus. La visite reste dans l'en-tête et dans « Mon compte » ; restaurateurs et livreurs se connectent depuis « Mon compte ».
   // Liens profonds (A12) : un lien Speedfood connu ouvre la fiche du restaurant ; un lien de commande ouvre « Mon compte » (le suivi s'y lit, connecté).
   // Tout autre lien est ignoré ici et reste sur le site : aucune navigation arbitraire.
@@ -263,8 +271,16 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
     const memo = trouverMemo(memos, reference); if (!memo) return;
     if (panier.panier.lignes.length > 0 && panier.panier.restaurantId !== memo.restaurantId) setRecommandeEnAttente(memo); else void recommander(memo);
   }
-  const [sectionLue, setSectionLue] = useState<string | null>(null);
-  function ouvrir(r: RestaurantPublic) { setSelection(r); setMenu(null); setSectionLue(null); void charger(r); }
+  const [rubrique, setRubrique] = useState<string | null>(null);
+  const [rechercheMenu, setRechercheMenu] = useState('');
+  const [toutesRubriques, setToutesRubriques] = useState(false);
+  const [barreCollee, setBarreCollee] = useState(false);
+  function ouvrir(r: RestaurantPublic) { setSelection(r); setMenu(null); setRubrique(null); setRechercheMenu(''); setBarreCollee(false); void charger(r); }
+  /** Choisir une rubrique filtre le menu et ramène à son début. */
+  function choisirRubrique(titre: string | null) {
+    setRubrique(titre); setToutesRubriques(false);
+    if (barreCollee) requestAnimationFrame(() => defilementCatalogue.current?.scrollTo({ y: yRubriques.current, animated: false }));
+  }
   // Un résultat de la recherche de plats ouvre le restaurant : la fiche connue si elle est déjà chargée, sinon une amorce construite avec l'index (le menu réel la remplace dès qu'il arrive).
   function ouvrirDepuisRecherche(i: RestaurantIndexPublic) { ouvrir(restaurantsRef.current.find(r => r.id === i.id) ?? { id: i.id, nom: i.nom, lieu: i.lieu, categorie: i.categorie, ouvert: i.ouvert, accepteCommandes: i.accepteCommandes, statutMisAJourLe: null }); }
   // Lot 2 (01/12/2026) : la personnalisation se lit aussi sur l'accueil (« Pour vous »), et se relit en revenant du compte ou d'une fiche.
@@ -323,6 +339,20 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
   const accueilListe = repartirAccueil(visibles);
   const titreRestaurant = menu?.restaurant ?? selection;
   const groupesMenu = menu ? grouperMenu(menu.sections, menu.plats) : [];
+  const decision = decisionMenu(groupesMenu.map(g => ({ id: g.titre, nom: g.titre, plats: g.plats.length })));
+  const rubriqueActive = decision.barreRubriques && groupesMenu.some(g => g.titre === rubrique) ? rubrique : null;
+  const groupesVisibles = groupesMenu
+    .filter(g => rubriqueActive === null || g.titre === rubriqueActive)
+    .map(g => ({ ...g, plats: g.plats.filter(p => correspondRecherche(p.nom, rechercheMenu)) }))
+    .filter(g => g.plats.length > 0);
+  // Fermé ou en pause : jusqu'à trois adresses ouvertes de la même catégorie de plats.
+  const categorieFiche = menu && !commandabilite(menu.restaurant).commandable ? categorieDePlats(menu.restaurant.categorie) : null;
+  const ailleurs = categorieFiche ? listeDeCategorie(restaurants, categorieFiche, true).liste.filter(r => r.id !== menu!.restaurant.id).slice(0, 3) : [];
+  function partagerFiche() {
+    if (!selection) return;
+    const lien = `${SITE_WEB}/restaurants/${selection.id}`;
+    void Share.share({ message: `${titreRestaurant?.nom ?? 'Un restaurant'} sur Speedfood : ${lien}`, url: lien }).catch(() => undefined);
+  }
   const entete = enteteAccueil({ maintenant, restaurants: restaurantsDansZone(restaurants, zone), listeComplete: suivant === null });
   const nombreArticles = panier.panier.lignes.reduce((total, ligne) => total + ligne.quantite, 0);
   const sousTotal = panier.menu ? chiffrer(panier.panier, panier.menu.plats).total : null;
@@ -384,11 +414,12 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
       </View>
       <Action titre="Réessayer" secondaire agir={() => { void charger(selection); }} disabled={charge} />
     </View>}
-    {/* Fiche : les catégories restent visibles en haut pendant qu'on fait défiler le menu ; la catégorie lue est mise en avant. */}
-    {surRestaurants && menu && groupesMenu.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.barreCategories} contentContainerStyle={s.barreCategoriesContenu} accessibilityRole="tablist">{groupesMenu.map(g => { const actif = (sectionLue ?? groupesMenu[0].titre) === g.titre; return <Pressable key={'puce-' + g.titre} accessibilityRole="tab" accessibilityState={{ selected: actif }} accessibilityLabel={`Aller à la section ${g.titre}`} onPress={() => { setSectionLue(g.titre); const y = positionsSections.current[g.titre]; if (y !== undefined) defilementCatalogue.current?.scrollTo({ y: Math.max(0, y - 8), animated: true }); }} style={[s.onglet, actif && s.ongletActif]}><Text style={[s.ongletTexte, actif && s.ongletTexteActif]}>{g.titre}</Text></Pressable>; })}</ScrollView>}
-    <ScrollView ref={defilementCatalogue} style={surRestaurants ? { flex: 1 } : { display: 'none' }} contentContainerStyle={s.contenu} keyboardShouldPersistTaps="handled" scrollEventThrottle={64} onScroll={e => { if (!selection) { positionAccueil.current = e.nativeEvent.contentOffset.y; return; } if (!menu) return; const y = e.nativeEvent.contentOffset.y + 24; let lue: string | null = null; for (const g of groupesMenu) { const p = positionsSections.current[g.titre]; if (p !== undefined && p <= y) lue = g.titre; } if (lue !== null && lue !== sectionLue) setSectionLue(lue); }}>
-      {selection && <HeroFiche url={(menu?.restaurant.photoUrl ?? selection.photoUrl) ?? selection.couvertureUrl ?? null} nom={titreRestaurant?.nom ?? selection.nom} retour={retour} />}
+    <View style={surRestaurants ? { flex: 1 } : { display: 'none' }}>
+    <ScrollView ref={defilementCatalogue} style={{ flex: 1 }} contentContainerStyle={s.contenu} keyboardShouldPersistTaps="handled" scrollEventThrottle={64} onScroll={e => { const y = e.nativeEvent.contentOffset.y; if (!selection) { positionAccueil.current = y; return; } const collee = decision.barreRubriques && y > yRubriques.current; if (collee !== barreCollee) setBarreCollee(collee); }}>
+      {selection && <HeroFiche url={(menu?.restaurant.photoUrl ?? selection.photoUrl) ?? selection.couvertureUrl ?? null} nom={titreRestaurant?.nom ?? selection.nom} retour={retour} partager={partagerFiche} />}
+      {selection && menu && <StatutFiche restaurant={menu.restaurant} maintenant={maintenant} />}
       {selection && <View style={s.ligneTitreFiche}><Text accessibilityRole="header" style={[s.titre, { flex: 1 }]}>{titreRestaurant?.nom ?? selection.nom}</Text><FavoriFiche restaurantId={selection.id} nom={titreRestaurant?.nom ?? selection.nom ?? 'ce restaurant'} version={compteOuvert ? 1 : 0} ouvrirCompte={() => setCompteOuvert(true)} /></View>}
+      {selection && menu && <EnteteFiche key={'entete-' + menu.restaurant.id} restaurant={menu.restaurant} />}
       {panier.statut !== '' && panier.statut !== 'Panier enregistré sur cet appareil' && panier.statut !== 'Panier restauré sur cet appareil' && <Text accessibilityLiveRegion="polite" style={s.secondaire}>{panier.statut}</Text>}
       {panier.erreur && <><Text accessibilityRole="alert" style={s.texte}>{panier.erreur}</Text><Action titre="Réessayer l’enregistrement du panier" agir={panier.reessayer} icone="actualiser" secondaire /></>}
       {messagePanier !== '' && <Text accessibilityRole="alert" style={s.texte}>{messagePanier}</Text>}
@@ -431,18 +462,26 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
           : suivant && <Action titre="Charger plus de restaurants" disabled={charge} agir={() => { void charger(null, suivant); }} icone="plus" secondaire />}
       </>}
       {menu && <>
-        <EnteteFiche key={menu.restaurant.id} restaurant={menu.restaurant} maintenant={maintenant} />
+        {ailleurs.length > 0 && <><Text accessibilityRole="header" style={s.titreSection}>Ouvert maintenant</Text>{ailleurs.map(r => <CarteRestaurantAccueil key={'ailleurs-' + r.id} variante="compacte" restaurant={r} maintenant={maintenant} ouvrir={() => ouvrir(r)} />)}</>}
+        <Text accessibilityRole="header" style={s.titreSection}>Menu</Text>
+        {decision.recherche && <View style={s.rechercheBoite}><Icone nom="recherche" taille={20} couleur={c.secondaire} /><TextInput accessibilityLabel="Chercher un plat dans le menu" placeholder="Chercher un plat" placeholderTextColor={c.secondaire} value={rechercheMenu} onChangeText={v => setRechercheMenu(saisieRechercheSure(v))} maxLength={RECHERCHE_LONGUEUR_MAX} returnKeyType="search" style={s.rechercheChamp} /></View>}
+        {decision.barreRubriques && <View onLayout={e => { yRubriques.current = e.nativeEvent.layout.y; }} style={s.rubriques}><RubriquesMenu rubriques={decision.rubriques} total={decision.nombrePlats} active={rubriqueActive} choisir={choisirRubrique} ouvrirListe={() => setToutesRubriques(true)} /></View>}
         {nombreAConfirmer(menu.plats) > 0 && <Text style={s.secondaire}>{LEGENDE_A_CONFIRMER}</Text>}
-        {groupesMenu.map(g => <View key={'section-' + g.titre} onLayout={e => { positionsSections.current[g.titre] = e.nativeEvent.layout.y; }} style={{ gap: 0 }}>
-          <Text accessibilityRole="header" style={s.titreSection}>{g.titre}</Text>
+        {groupesVisibles.map(g => <View key={'section-' + g.titre}>
+          {groupesMenu.length > 1 && <Text accessibilityRole="header" style={s.titreRubrique}>{g.titre}</Text>}
           {ordonnerPlats(g.plats).map(p => <CartePlat key={p.id} plat={p} desactive={!panier.pret} commandable={commandabilite(menu.restaurant).commandable} motif={motifNonCommandable(menu.restaurant, maintenant)} maintenant={maintenant} ajouter={() => demanderAjout(p)} ouvrirDetail={() => setPlatDetail(p)} />)}
         </View>)}
+        {menu.plats.length > 0 && groupesVisibles.length === 0 && <Text accessibilityLiveRegion="polite" style={s.secondaire}>Aucun plat ne correspond à « {rechercheMenu.trim()} ».</Text>}
         {!menu.plats.length && <Text style={s.texte}>Aucun plat publié pour ce restaurant.</Text>}
-        {menu.suivant && <Action titre="Charger la suite du menu" disabled={charge} agir={() => { void charger(selection, menu.suivant); }} icone="plus" secondaire />}
+        {menu.suivant && !charge && <Action titre="Charger la suite du menu" agir={() => { void charger(selection, menu.suivant); }} icone="plus" secondaire />}
+        <InfosPratiques restaurant={menu.restaurant} />
       </>}
       {(selection ? menu?.luLe : lectureLe) && <Text style={s.secondaire}>Mis à jour le {dateLisible((selection ? menu!.luLe : lectureLe)!)}. La disponibilité peut évoluer.</Text>}
       <Action titre={selection ? 'Actualiser le menu' : 'Actualiser les restaurants'} disabled={charge} agir={() => { void charger(selection); }} icone="actualiser" iconeSeule secondaire />
     </ScrollView>
+    {selection && barreCollee && <View style={s.rubriquesCollees}><RubriquesMenu rubriques={decision.rubriques} total={decision.nombrePlats} active={rubriqueActive} choisir={choisirRubrique} ouvrirListe={() => setToutesRubriques(true)} /></View>}
+    </View>
+    <ListeRubriques visible={toutesRubriques && selection !== null} rubriques={decision.rubriques} total={decision.nombrePlats} active={rubriqueActive} choisir={choisirRubrique} fermer={() => setToutesRubriques(false)} />
     {barrePanierVisible && <Animated.View style={[s.barrePanierZone, { transform: [{ scale: echelleBarrePanier }] }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Voir le panier : ${nombreArticles} article${nombreArticles > 1 ? 's' : ''}, ${sousTotal === null ? 'total à vérifier' : `sous-total indicatif ${new Intl.NumberFormat('fr-FR').format(sousTotal)} GNF`}`} onPress={validerCommande} style={s.barrePanier}>
         <View style={s.barrePanierCompte}><Text style={s.barrePanierCompteTexte}>{nombreArticles}</Text></View>
@@ -495,6 +534,6 @@ const useSTheme = feuille(c => ({
   barrePanier: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 28, backgroundColor: c.action, shadowColor: c.encre, shadowOpacity: 0.2, shadowRadius: 10, elevation: 5 },
   barrePanierCompte: { minWidth: 30, height: 30, borderRadius: 15, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: c.actionTeinteTexte }, barrePanierCompteTexte: { color: c.surAction, fontFamily: polices.texte, fontSize: 14, fontWeight: '700' },
   barrePanierTitre: { flex: 1, color: c.surAction, fontFamily: polices.texte, fontSize: 16, fontWeight: '700', textAlign: 'center' }, barrePanierSousTitre: { color: c.surAction, fontFamily: polices.texte, fontSize: 15, fontWeight: '700' },
-  barreCategories: { flexGrow: 0, backgroundColor: c.fond, borderBottomWidth: 1, borderBottomColor: c.bordure }, barreCategoriesContenu: { gap: 8, paddingHorizontal: 16, paddingVertical: 8 },
-  onglet: { minHeight: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderColor: c.contour, backgroundColor: c.surface, justifyContent: 'center' }, ongletActif: { backgroundColor: c.encre, borderColor: c.encre }, ongletTexte: { color: c.encre, fontFamily: polices.texte, fontSize: 14, fontWeight: '600' }, ongletTexteActif: { color: c.surAction, fontWeight: '700' },
+  rubriques: { marginHorizontal: -16 }, rubriquesCollees: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: c.fond, borderBottomWidth: 1, borderBottomColor: c.bordure },
+  titreRubrique: { color: c.encre, fontFamily: polices.titre, fontSize: 16, lineHeight: 24, marginTop: 4 },
 }));

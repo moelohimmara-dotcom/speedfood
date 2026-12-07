@@ -47,14 +47,14 @@ test('entrée : plus de « Qui êtes-vous ? », la visite mène droit aux restau
 test('lot 2 : fiche avec grande photo, catégories fixes qui suivent la lecture, plats photo à droite, barre panier rouge', () => {
   const cat = lire('catalogue/CatalogueReel.tsx');
   assert.match(cat, /<HeroFiche url=/);
-  assert.match(cat, /style=\{s\.barreCategories\}/, 'les catégories sont hors du défilement : toujours visibles');
-  assert.match(cat, /if \(lue !== null && lue !== sectionLue\) setSectionLue\(lue\);/, 'la catégorie lue suit le défilement');
-  assert.match(cat, /accessibilityRole="tab" accessibilityState=\{\{ selected: actif \}\}/);
+  assert.match(cat, /style=\{s\.rubriquesCollees\}/, 'la rangée de rubriques reste collée en haut au défilement');
+  assert.match(cat, /<ListeRubriques /, 'liste complète des rubriques');
+  assert.match(lire('catalogue/RubriquesMenu.tsx'), /Toutes les rubriques/);
   assert.match(cat, /accessibilityLabel=\{`Voir le panier : \$\{nombreArticles\} article/);
   const fiche = lire('catalogue/FicheRestaurant.tsx');
   assert.match(fiche, /accessibilityLabel="Retour aux restaurants"/);
-  assert.match(fiche, /<VignettePlat url=\{p\.photoUrl\} nom=\{p\.nom\} taille=\{104\}/);
-  assert.match(fiche, /s\.tuiles/);
+  assert.match(fiche, /<VignettePlat url=\{p\.photoUrl\} nom=\{p\.nom\} taille=\{64\}/);
+  assert.match(fiche, /export function InfosPratiques/);
   const panier = lire('catalogue/PanierReelVue.tsx');
   assert.match(panier, /`Commander · \$\{gnf\(bilan\.total\)\}`/);
   assert.match(panier, /<VignettePlat url=\{l\.plat\?\.photoUrl\}/);

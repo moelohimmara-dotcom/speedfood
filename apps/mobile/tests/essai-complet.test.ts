@@ -78,7 +78,7 @@ test('points restants : logos Google/Facebook, catalogue lu en entier, recherche
   assert.equal((compte.match(/logo=\{<LogoFacebook\/>\}/g) ?? []).length, 2);
   const cat = lire('catalogue/CatalogueReel.tsx');
   assert.match(cat, /const PLAFOND_LECTURE_AUTO = 200;/);
-  assert.match(cat, /if \(suite && numero === generation\.current\) void charger\(null, suite\);/);
+  assert.match(cat, /if \(suite && numero === generation\.current\) void charger\(r, suite\);/);
   const rech = lire('catalogue/ResultatsRecherche.tsx');
   assert.match(rech, /\{a\.photoUrl \? <VignettePlat url=\{a\.photoUrl\}/);
   assert.match(rech, /<Text style=\{s\.voir\}>Voir le menu<\/Text>/);
