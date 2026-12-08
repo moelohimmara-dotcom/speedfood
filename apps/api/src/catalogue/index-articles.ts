@@ -39,12 +39,12 @@ export async function lireIndexArticles(db: SupabaseClient<Database>, parametres
     if (p === PLAFOND_PAGES - 1) throw new Error('catalogue_trop_volumineux');
   }
   // Zones de livraison déclarées (lecture publique, RLS : restaurants publiés). Échec de lecture : aucune zone, donc « Livraison à confirmer » (jamais une affirmation fausse).
-  const zonesLues = await db.from('restaurant_zones_desservies').select('restaurant_id, commune_id, neighborhood_id, frais_gnf' as string).limit(5000);
+  const zonesLues = await db.from('restaurant_zones_desservies').select('restaurant_id, commune_id, neighborhood_id' as string).limit(5000);
   if (!zonesLues.error && Array.isArray(zonesLues.data)) {
-    for (const z of zonesLues.data as unknown as { restaurant_id: string; commune_id: string | null; neighborhood_id: string | null; frais_gnf: number | null }[]) {
+    for (const z of zonesLues.data as unknown as { restaurant_id: string; commune_id: string | null; neighborhood_id: string | null }[]) {
       const i = rang.get(z.restaurant_id); if (i === undefined) continue;
-      const zone: { c?: string; q?: string; f?: number } = {};
-      if (z.commune_id) zone.c = z.commune_id; if (z.neighborhood_id) zone.q = z.neighborhood_id; if (Number.isSafeInteger(z.frais_gnf) && (z.frais_gnf as number) >= 0) zone.f = z.frais_gnf as number;
+      const zone: { c?: string; q?: string } = {};
+      if (z.commune_id) zone.c = z.commune_id; if (z.neighborhood_id) zone.q = z.neighborhood_id;
       (restaurants[i].zones ??= []).push(zone);
     }
   }

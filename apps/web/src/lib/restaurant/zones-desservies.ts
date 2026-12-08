@@ -24,8 +24,8 @@ function entierFacultatif(brut: FormDataEntryValue | null, min: number, max: num
 }
 
 /**
- * Le restaurateur déclare une zone qu'il dessert (commune entière ou quartier), avec des frais et un délai facultatifs.
- * Redéclarer une zone met à jour ses frais et son délai. La zone est revérifiée ici (active), la ligne reste protégée par la RLS
+ * Le restaurateur déclare une zone qu'il dessert (commune entière ou quartier), avec un délai facultatif.
+ * Redéclarer une zone met à jour son délai. La zone est revérifiée ici (active), la ligne reste protégée par la RLS
  * des membres : un restaurateur ne peut écrire que pour son établissement.
  */
 export async function declarerZoneDesserviePAction(_etat: EtatZoneDesservie, formData: FormData): Promise<EtatZoneDesservie> {
@@ -36,8 +36,6 @@ export async function declarerZoneDesserviePAction(_etat: EtatZoneDesservie, for
   if ((type !== "c" && type !== "q") || !estUuid(id ?? "")) {
     return { erreur: "Choisissez une zone dans la liste." };
   }
-  const frais = entierFacultatif(formData.get("frais_gnf"), 0, 1_000_000, "Frais de livraison");
-  if (frais.erreur) return { erreur: frais.erreur };
   const delai = entierFacultatif(formData.get("delai_minutes"), 5, 480, "Délai");
   if (delai.erreur) return { erreur: delai.erreur };
 
@@ -59,7 +57,7 @@ export async function declarerZoneDesserviePAction(_etat: EtatZoneDesservie, for
     .maybeSingle();
   if (erreurLecture) return { erreur: "Impossible de vérifier vos zones. Réessayez dans un instant." };
 
-  const valeurs = { frais_gnf: frais.valeur, delai_minutes: delai.valeur };
+  const valeurs = { delai_minutes: delai.valeur };
   const { error } = existante
     ? await supabase.from("restaurant_zones_desservies").update(valeurs).eq("id", existante.id).eq("restaurant_id", membership.restaurant_id)
     : await supabase.from("restaurant_zones_desservies").insert({ restaurant_id: membership.restaurant_id, [colonne]: id, ...valeurs });

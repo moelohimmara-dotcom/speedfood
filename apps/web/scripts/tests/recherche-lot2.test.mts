@@ -85,7 +85,7 @@ verifier("interrupteur : enregistré", lire("src/lib/client/actions-espace.ts").
 verifier("interrupteur : respecté à la lecture", lire("src/lib/client/profil-gouts.ts").includes("suggestions_personnalisees === false"), true);
 verifier("profil : ni essais, ni annulées, ni refusées", lire("src/lib/client/profil-gouts.ts").includes('.eq("est_test", false)') && lire("src/lib/client/profil-gouts.ts").includes("(annulee,refusee)"), true);
 verifier("accueil : « Pour vous » sous l'accroche", lire("src/components/accueil/AccueilAccroche.tsx").includes("<PourVous />"), true);
-verifier("confidentialité : suggestions expliquées et désactivables", lire("src/app/confidentialite/page.tsx").includes("Suggestions personnalisées"), true);
+verifier("confidentialité : suggestions expliquées et désactivables", lire("src/app/confidentialite/page.tsx").includes("Propositions selon mes commandes"), true);
 verifier("migration : activé par défaut", lire("../../supabase/migrations/20261201150000_suggestions_personnalisees.sql").includes("suggestions_personnalisees boolean not null default true"), true);
 
 if (ko > 0) { console.log(`\n${ko} échec(s)`); process.exit(1); }

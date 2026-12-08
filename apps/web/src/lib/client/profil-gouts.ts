@@ -1,4 +1,5 @@
 import "server-only";
+import { lireChoix } from "@/lib/suivi/service";
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { creerClientServeur } from "@/lib/db/server";
@@ -36,10 +37,13 @@ export const lireProfilGouts = cache(async (): Promise<ContexteProfil> => {
       .eq("utilisateur_id", user.id)
       .maybeSingle();
     if ((reglage as { suggestions_personnalisees?: boolean } | null)?.suggestions_personnalisees === false) return { connecte: true, profil: null, utilisateurId: user.id };
+    // « Effacer mon historique » : les commandes antérieures ne servent plus.
+    const effaceLe = (await lireChoix(user.id))?.effaceLe ?? "1970-01-01T00:00:00Z";
     const { data } = await creerClientAdmin()
       .from("orders")
       .select("cree_le, restaurant_id, order_items(menu_item_id, nom, quantite)")
       .eq("client_user_id", user.id)
+      .gt("cree_le", effaceLe)
       .eq("est_test", false)
       .not("statut", "in", "(annulee,refusee)")
       .order("cree_le", { ascending: false })

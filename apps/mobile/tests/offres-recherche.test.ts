@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { chercherOffres, heureConfirmation, libelleCommandes, libelleDistance, messageFiltreVide, preparerCatalogueOffres, type ArticleOffre, type RestaurantOffre } from '../../../packages/shared/src/menu/offres-recherche.ts';
 
 /** Recherche globale par article (29/11/2026) : régressions demandées (article éloigné trouvé, exact avant partiel, filtres, états vides). */
-const KIPE = { quartierId: 'q-kipe', communeId: 'c-ratoma', nom: 'Kipé' };
+const KIPE = { quartierId: 'q-kipe', communeId: 'c-ratoma', nom: 'Kipé', fraisVers: (r: { id: string }) => (r.id === 'proche' ? 10000 : 5000) };
 const restos: RestaurantOffre[] = [
-  { id: 'proche', nom: 'Chez Voisin', lieu: 'Kipé', quartierId: 'q-kipe', communeId: 'c-ratoma', ouvert: true, accepteCommandes: true, latitude: 9.60, longitude: -13.65, zones: [{ communeId: 'c-ratoma', quartierId: null, fraisGnf: 10000 }] },
-  { id: 'loin', nom: 'Braise de Kindia', lieu: 'Kindia', quartierId: 'q-kindia', communeId: 'c-kindia', ouvert: false, accepteCommandes: false, horaires: 'Tous les jours, 11h-22h', latitude: 10.05, longitude: -12.86, zones: [{ communeId: 'c-kindia', quartierId: null, fraisGnf: 5000 }] },
+  { id: 'proche', nom: 'Chez Voisin', lieu: 'Kipé', quartierId: 'q-kipe', communeId: 'c-ratoma', ouvert: true, accepteCommandes: true, latitude: 9.60, longitude: -13.65, zones: [{ communeId: 'c-ratoma', quartierId: null }] },
+  { id: 'loin', nom: 'Braise de Kindia', lieu: 'Kindia', quartierId: 'q-kindia', communeId: 'c-kindia', ouvert: false, accepteCommandes: false, horaires: 'Tous les jours, 11h-22h', latitude: 10.05, longitude: -12.86, zones: [{ communeId: 'c-kindia', quartierId: null }] },
   { id: 'sanszone', nom: 'Grill Sans Zone', lieu: 'Kaloum', ouvert: true, accepteCommandes: true },
 ];
 const articles: ArticleOffre[] = [
@@ -45,7 +45,7 @@ test('quatre informations distinctes : plat confirmé, commandes, livraison au r
   assert.equal(sans.libelles.commandes, 'Commandes ouvertes');
   assert.equal(sans.libelles.reception, 'Livraison à confirmer · retrait possible', 'aucune zone déclarée : on n’affirme rien');
   const voisin = r.offres.find(o => o.article.id === 'a1')!;
-  assert.equal(voisin.libelles.reception.replace(/\s/g, ' '), 'Livre à Kipé · 10 000 GNF');
+  assert.equal(voisin.libelles.reception.replace(/\s/g, ' '), 'Livre à Kipé · environ 10 000 GNF');
 });
 
 test('filtre « Livre dans mon quartier » : zéro offre → filtre bloquant identifié, puis toutes les offres sans ce filtre', () => {
@@ -127,4 +127,11 @@ test('à pertinence égale, sans position : l’offre livrée au quartier choisi
     [{ ...restos[1], ouvert: true, accepteCommandes: true }, restos[0]],
   );
   assert.deepEqual(chercherOffres('attieke', r2, { repere: KIPE }).offres.map(o => o.article.id), ['v', 'k']);
+});
+
+test('frais de la recherche : ceux du barème seul ; hors rayon = pas de livraison ; sans barème = aucun montant', async () => {
+  const { livraisonVers } = await import('../../../packages/shared/src/menu/offres-recherche.ts');
+  const r = { id: 'x', nom: 'X', lieu: 'Kipé', ouvert: true, accepteCommandes: true, zones: [{ communeId: 'c-ratoma', quartierId: null }] };
+  assert.deepEqual(livraisonVers(r, { ...KIPE, fraisVers: () => 'hors_rayon' }), { statut: 'ne_livre_pas', fraisGnf: null });
+  assert.deepEqual(livraisonVers(r, { ...KIPE, fraisVers: undefined }), { statut: 'livre', fraisGnf: null });
 });

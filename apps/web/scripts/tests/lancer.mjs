@@ -22,6 +22,7 @@ copier("src/lib/menu/recherche-articles.ts");
 copier("src/lib/menu/classement-personnalise.ts");
 copier("src/lib/menu/allergenes-formulaire.ts");
 copier("src/lib/horaires/horaires.ts");
+copier("src/lib/suivi/regles.ts");
 copier("src/lib/demonstration/horaires.ts");
 copier("scripts/tests/demonstration-horaires.test.mts");
 copier("src/lib/notation/cotation.ts");
@@ -35,6 +36,7 @@ copier("src/lib/auth/redirection.ts");
 copier("scripts/tests/decouverte.test.mts");
 copier("src/components/recherche/retour-resultats.ts");
 copier("scripts/tests/sf-site.test.mts");
+copier("scripts/tests/suivi.test.mts");
 copier("src/lib/menu/equivalences-plats.ts");
 copier("src/lib/menu/offres-recherche.ts");
 copier("scripts/tests/recherche-lot1.test.mts");
@@ -329,6 +331,9 @@ copier("src/lib/site/categories-plats.ts");
 copier("scripts/tests/categories-plats.test.mts");
 copier("src/lib/site/photos-accueil.ts");
 copier("scripts/tests/photos-accueil.test.mts");
+copier("src/lib/menu/prix-confirmation.ts");
+copier("src/lib/site/prix-accueil.ts");
+copier("scripts/tests/prix-accueil.test.mts");
 copier("src/lib/system-admin/incidents-regles.ts");
 copier("scripts/tests/incidents.test.mts");
 copier("src/lib/system-admin/menus-confirmation-regles.ts");
@@ -360,7 +365,7 @@ copier("src/lib/menu/prix-habituel.ts");
 copier("scripts/tests/prix-habituel.test.mts");
 
 let statut = 0;
-for (const fichier of ["fiche-ordre", "lieu-affiche", "retour-application", "marque-recuperation", "reprise-commande", "recherche-offres", "version-android", "adresse-livraison", "bilans", "decouverte", "sf-site", "recherche-lot1", "recherche-lot2", "recherche-lot3", "consoles-adm", "recherche-articles", "classement-personnalise", "allergenes-formulaire", "horaires", "demonstration-horaires", "cotation", "securite", "ip", "alternatives", "partage", "tuile", "alertes", "push", "evenements-file", "score-qualite", "reglages", "menujour", "saisie", "paiement", "documents", "texteriche", "cache", "emplacements", "paliers", "audit", "verifierbase", "studio", "blocs", "apresecriture", "editeur", "accueil", "rangees", "menu-regles", "design", "reprise", "chefia", "complements", "profil", "geographie", "zone-position", "zone-alerte", "livraison", "csv", "geographie-outils", "atraiter", "console", "modeservice", "panier", "hub", "decision", "questions", "livraison-frais", "livraison-dispatch", "livraison-mouvement", "navigation", "livreurs-regles", "notation", "recommandation", "aide-choix", "table", "cle-table", "validation-commande", "microcache", "pagination", "apercu-textes", "profils", "paiement-en-ligne", "paiement-service", "garde-fou-speedfood", "espace-client", "recommander", "notifications-client", "acces", "partenariat", "referencement", "plat-regles", "api-v1", "relais", "gardes-relais", "alerte-interne", "restaurants-equipe", "attente-equipe", "comptes-equipe", "contenus-equipe", "audit-equipe", "menu-plat", "fcm", "version-app", "apk-mobile", "installer-mobile", "annulation-client", "retrait-especes", "paquet-partage", "redis", "estimation", "quarts", "supervision", "remboursement-manuel", "candidature", "motifs-restaurants", "remboursement-decision", "remboursement-decision-service", "remboursement-dossier", "pre-remplissage", "reservation", "reservation-site", "reservation-api", "reservation-notifications", "categories-plats", "photos-accueil", "zone-choisie", "fourchette-prix", "formats-plats", "prix-habituel", "lot-c1-regles"]) {
+for (const fichier of ["suivi", "fiche-ordre", "lieu-affiche", "retour-application", "marque-recuperation", "reprise-commande", "recherche-offres", "version-android", "adresse-livraison", "bilans", "decouverte", "sf-site", "recherche-lot1", "recherche-lot2", "recherche-lot3", "consoles-adm", "recherche-articles", "classement-personnalise", "allergenes-formulaire", "horaires", "demonstration-horaires", "cotation", "securite", "ip", "alternatives", "partage", "tuile", "alertes", "push", "evenements-file", "score-qualite", "reglages", "menujour", "saisie", "paiement", "documents", "texteriche", "cache", "emplacements", "paliers", "audit", "verifierbase", "studio", "blocs", "apresecriture", "editeur", "accueil", "rangees", "menu-regles", "design", "reprise", "chefia", "complements", "profil", "geographie", "zone-position", "zone-alerte", "livraison", "csv", "geographie-outils", "atraiter", "console", "modeservice", "panier", "hub", "decision", "questions", "livraison-frais", "livraison-dispatch", "livraison-mouvement", "navigation", "livreurs-regles", "notation", "recommandation", "aide-choix", "table", "cle-table", "validation-commande", "microcache", "pagination", "apercu-textes", "profils", "paiement-en-ligne", "paiement-service", "garde-fou-speedfood", "espace-client", "recommander", "notifications-client", "acces", "partenariat", "referencement", "plat-regles", "api-v1", "relais", "gardes-relais", "alerte-interne", "restaurants-equipe", "attente-equipe", "comptes-equipe", "contenus-equipe", "audit-equipe", "menu-plat", "fcm", "version-app", "apk-mobile", "installer-mobile", "annulation-client", "retrait-especes", "paquet-partage", "redis", "estimation", "quarts", "supervision", "remboursement-manuel", "candidature", "motifs-restaurants", "remboursement-decision", "remboursement-decision-service", "remboursement-dossier", "pre-remplissage", "reservation", "reservation-site", "reservation-api", "reservation-notifications", "categories-plats", "photos-accueil", "prix-accueil", "zone-choisie", "fourchette-prix", "formats-plats", "prix-habituel", "lot-c1-regles"]) {
   const resultat = spawnSync(process.execPath, [join(tmp, `scripts/tests/${fichier}.test.mts`)], { stdio: "inherit", env: { ...process.env, SPEEDFOOD_RACINE: racine } });
   statut = statut || (resultat.status ?? 1);
 }

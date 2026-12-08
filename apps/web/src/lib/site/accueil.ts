@@ -52,6 +52,8 @@ export interface DonneesAccueil {
   ouverts: RestaurantCatalogue[];
   quartiers: QuartierResume[];
   suggestions: SuggestionEnvie[];
+  maintenant: Date;
+  prixFraicheurJours: number;
 }
 
 const estOuvert = (r: RestaurantCatalogue) => r.ouvert && r.accepteCommandes;
@@ -133,7 +135,7 @@ export const catalogueDeLaRequete = cache(async () => lireCatalogue());
 export const lireAccueil = cache(async (): Promise<DonneesAccueil> => {
   const c = await catalogueDeLaRequete();
   if (c.erreur) {
-    return { erreur: true, restaurants: [], platsParRestaurant: new Map(), ouverts: [], quartiers: [], suggestions: [] };
+    return { erreur: true, restaurants: [], platsParRestaurant: new Map(), ouverts: [], quartiers: [], suggestions: [], maintenant: c.maintenant, prixFraicheurJours: c.prixFraicheurJours };
   }
   return {
     erreur: false,
@@ -142,6 +144,8 @@ export const lireAccueil = cache(async (): Promise<DonneesAccueil> => {
     ouverts: c.restaurants.filter(estOuvert),
     quartiers: resumerQuartiers(c.restaurants),
     suggestions: choisirSuggestions(c.restaurants, c.platsParRestaurant),
+    maintenant: c.maintenant,
+    prixFraicheurJours: c.prixFraicheurJours,
   };
 });
 

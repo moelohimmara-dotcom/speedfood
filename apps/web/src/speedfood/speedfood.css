@@ -55,6 +55,22 @@
 .sf-proche__nom { font-weight: 700; font-size: 14px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-proche__info { font-size: 12px; line-height: 16px; color: var(--ti-texte-doux); }
 .sf-proche > div { min-width: 0; padding: 8px 12px 12px; }
+.sf-prix { flex: none; width: 168px; display: flex; flex-direction: column; border-radius: var(--ti-r-l); overflow: hidden; background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-sur-surface); text-decoration: none; }
+.sf-prix img { width: 100%; height: 104px; object-fit: cover; background: var(--ti-creux); }
+.sf-prix__texte { display: grid; gap: 4px; padding: 8px 12px 12px; }
+.sf-prix__nom { font-weight: 700; font-size: 14px; line-height: 20px; }
+.sf-prix__montant { font-family: var(--ti-police-titre), sans-serif; font-weight: 700; font-size: 12px; line-height: 16px; white-space: nowrap; color: var(--ti-action-texte); }
+.sf-bientot { display: grid; gap: 8px; }
+.sf-bientot__ligne { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-sur-surface); text-decoration: none; }
+.sf-bientot__image { flex: none; width: 72px; height: 72px; border-radius: 12px; overflow: hidden; background: var(--ti-creux); display: grid; place-items: center; color: var(--ti-flamme); }
+.sf-bientot__image img { width: 100%; height: 100%; object-fit: cover; }
+.sf-bientot__ligne > span:last-child { display: grid; min-width: 0; }
+.ti :is(.sf-prix, .sf-bientot__ligne):focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+@media (min-width: 900px) {
+  .sf-rangee--prix { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 0; }
+  .sf-rangee--prix .sf-prix { width: auto; }
+  .sf-bientot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .sf-ouvert { color: var(--ti-succes-texte); font-weight: 600; }
 
 /* Tuiles de catégories */
@@ -183,6 +199,7 @@
 .sf-fenetre::backdrop { background: var(--ti-voile); }
 .sf-fenetre__tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sf-fenetre__desc { margin: 4px 0 12px; font-size: 14px; color: var(--ti-texte-doux); }
+.sf-accord__choix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .sf-options { border: 0; margin: 0 0 12px; padding: 0; }
 .sf-options legend { font-weight: 700; margin-bottom: 4px; }
 .sf-option { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--ti-bordure); cursor: pointer; }
