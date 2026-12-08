@@ -54,6 +54,8 @@ export interface PlatPublic {
   disponible: boolean;
   confirmeLe: string | null;
   photoUrl?: string | null;
+  /** Dernière confirmation du prix (posée par la base). */
+  prixConfirmeLe?: string | null;
   /** Illustration modifiable (console admin), affichée quand il n'y a pas de photo. Déjà validée. */
   illustration?: Illustration | null;
   /** Description du plat : sert aux mots clés de la recherche par article (« mozzarella », « piment »). */

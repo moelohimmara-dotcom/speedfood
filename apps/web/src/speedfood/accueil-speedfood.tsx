@@ -14,7 +14,9 @@ import type { DonneesAccueil } from "@/lib/site/accueil";
 import { photoDePlat, photosDeCategories, vraiePhoto } from "@/lib/site/photos-accueil";
 import { adresseVignette } from "@/lib/menu/vignette-photo";
 import { CadreSpeedfood } from "./cadre-speedfood";
-import { LigneZone, RangeeOuverts, type OuvertAccueil } from "./zone-accueil";
+import { LigneZone, ListeBientot, RangeeOuverts, RangeePrix, type OuvertAccueil } from "./zone-accueil";
+import { ouvrentBientot, prixDeLAccueil } from "@/lib/site/prix-accueil";
+import { momentConakry } from "@/lib/horaires/horaires";
 
 const ICONES: Record<CleCategoriePlats, typeof Flame> = {
   "cuisine-guineenne": CookingPot, grillades: Flame, "fast-food": Sandwich, "petit-dejeuner": Coffee, "cuisines-afrique": Soup,
@@ -29,10 +31,18 @@ export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
   const plats = [...new Set(donnees.suggestions.map((s) => s.platNom))].slice(0, 4);
   // La rangée se range dans le navigateur selon la zone choisie (zone-accueil.tsx) et en montre 10, comme avant. Les 10 premiers
   // APRÈS ce rangement ne sont pas connus ici : on en envoie 30, pour que ceux de la zone aient leur place.
-  const ouverts: OuvertAccueil[] = donnees.ouverts.slice(0, 30).map((r) => ({
+  const carte = (r: (typeof donnees.restaurants)[number]): OuvertAccueil => ({
     id: r.id, nom: r.nom, lieu: r.lieu, image: vraiePhoto(r.photoUrl) ?? photoDePlat(donnees.platsParRestaurant.get(r.id) ?? []) ?? r.logoUrl ?? null,
     quartierId: r.quartierId, communeId: r.communeId, prefectureId: r.prefectureId, regionId: r.regionId,
-  }));
+  });
+  const ouverts = donnees.ouverts.slice(0, 30).map(carte);
+  // Moins de trois adresses ouvertes (la nuit surtout) : on montre aussi celles qui ouvrent ensuite.
+  const bientot = donnees.ouverts.length < 3
+    ? ouvrentBientot(donnees.restaurants, donnees.maintenant).slice(0, 30).map((b) => ({ ...carte(b.restaurant), quand: b.libelle }))
+    : [];
+  const prix = prixDeLAccueil(donnees.restaurants, donnees.platsParRestaurant, donnees.maintenant, donnees.prixFraicheurJours);
+  const toutFerme = donnees.ouverts.length === 0 && bientot.length > 0;
+  const heure = Math.floor(momentConakry(donnees.maintenant).minute / 60);
   const categories = categoriesNonVides(donnees.restaurants);
   const photos = photosDeCategories(categories.map((c) => c.cle), donnees.restaurants, donnees.platsParRestaurant);
 
@@ -40,13 +50,13 @@ export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
     <CadreSpeedfood actif="accueil">
       <section className="sf-carte-q" aria-labelledby="sf-q-titre">
         <h1 id="sf-q-titre" className="ti-t1">Combien ça <em>coûte</em>&nbsp;?</h1>
-        <p className="ti-doux">Comparez le prix d&apos;un plat dans les restaurants près de chez vous.</p>
+        <p className="ti-doux">{toutFerme ? `Il est ${heure} h à Conakry. Comparez les prix maintenant, les cuisines ouvrent bientôt.` : "Comparez le prix d'un plat dans les restaurants près de chez vous."}</p>
         <form action="/recherche" method="get">
           <Recherche name="q" required libelle="Rechercher un plat" indication="Poulet braisé, riz sauce…" />
           <Bouton type="submit">Comparer les prix</Bouton>
         </form>
         <LigneZone />
-        {plats.length > 0 && (
+        {prix.groupes.length === 0 && plats.length > 0 && (
           <nav className="sf-rangee" aria-label="Plats souvent cherchés">
             {plats.map((p) => <Link key={p} href={`/recherche?q=${encodeURIComponent(p)}`} className="sf-puce">{p}</Link>)}
           </nav>
@@ -57,13 +67,27 @@ export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
         <Alerte type="danger" titre="Les établissements n'ont pas pu être chargés">Vérifiez votre connexion puis rechargez la page.</Alerte>
       ) : (
         <>
-          <section className="sf-section" aria-labelledby="sf-ouverts">
-            <div className="sf-section__titre">
-              <h2 id="sf-ouverts" className="ti-t2">Ouvert maintenant</h2>
-              <Link href="/restaurants?ouvert=1&commandes=1" className="sf-lien">Tout voir</Link>
-            </div>
-            <RangeeOuverts ouverts={ouverts} />
-          </section>
+          <RangeePrix prix={prix} />
+
+          {!toutFerme && (
+            <section className="sf-section" aria-labelledby="sf-ouverts">
+              <div className="sf-section__titre">
+                <h2 id="sf-ouverts" className="ti-t2">Ouvert maintenant</h2>
+                <Link href="/restaurants?ouvert=1&commandes=1" className="sf-lien">Tout voir</Link>
+              </div>
+              <RangeeOuverts ouverts={ouverts} />
+            </section>
+          )}
+
+          {bientot.length > 0 && (
+            <section className="sf-section" aria-labelledby="sf-bientot">
+              <div className="sf-section__titre">
+                <h2 id="sf-bientot" className="ti-t2">Ouvrent bientôt</h2>
+                <Link href="/restaurants" className="sf-lien">Tout voir</Link>
+              </div>
+              <ListeBientot adresses={bientot} />
+            </section>
+          )}
 
           {categories.length > 0 && (
             <section className="sf-section" aria-labelledby="sf-categories">
