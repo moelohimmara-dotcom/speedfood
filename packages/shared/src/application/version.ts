@@ -54,13 +54,13 @@ export const VERSION_APPLICATION: VersionApplication = {
   // l'ancienne appli ne peut pas installer cette appli (autre identifiant) et ne lit pas ce bloc. APK hébergée sur R2 (62 Mio > 25 Mio autorisés dans le Worker du site).
   // Plan : docs/plans/2026-11-11-nouvelle-identite-android.md.
   mobile: {
-    code: 134,
-    nom: "3.1.31",
-    notes: "Paramètres rangés en « Général » et « Avancé » : chaque réglage dit s'il concerne votre appareil, votre compte ou votre restaurant. Les messages et le suivi de position des livreurs progressent aussi.",
+    code: 135,
+    nom: "3.1.32",
+    notes: "Nouveau design : un accueil « Combien ça coûte ? » avec les adresses ouvertes et les catégories, et des fiches plus claires avec rubriques et recherche de plats.",
     obligatoire: false,
-    apkSha256: "cb5f99c2aeff681284fb1d5ddb5fe39ccfd495924f37e699be7914c678d8d51d",
-    apkTaille: 40188561,
+    apkSha256: "66ed5f97cc3117ca8b97645019fac0078db4b5c0e9d2f7cc9daee51fa772e9e3",
+    apkTaille: 41467409,
     apkChemin: "/speedfood-mobile.apk",
-    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.31.apk",
+    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.32.apk",
   },
 };
