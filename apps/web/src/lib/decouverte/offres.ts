@@ -5,13 +5,15 @@ import { lireTout } from "@/lib/db/lecture-complete";
 import { etatDisponibilite } from "@/lib/disponibilite/etat";
 import { lireLivraisonDesRestaurants } from "@/lib/site/livraison-lecture";
 import { lireCatalogue } from "./recherche";
+import { lireReglagesLivraison, type ReglagesLivraisonServeur } from "@/lib/livraison/lecture";
+import { calculerFraisLivraison, distanceRouteEstimeeKm } from "@/lib/livraison/frais";
 import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { preparerCatalogueOffres, type CatalogueOffres, type Point, type RepereLivraison } from "@/lib/menu/offres-recherche";
 
 /** Quartier connu du site : repère de livraison et, s'il a des coordonnées, origine des distances (« du centre de Kipé »). */
 export interface QuartierRepere { id: string; nom: string; communeId: string; communeNom: string; centre: Point | null }
 
-export interface CatalogueOffresWeb { catalogue: CatalogueOffres; quartiers: QuartierRepere[]; maintenant: Date; erreur: boolean }
+export interface CatalogueOffresWeb { catalogue: CatalogueOffres; quartiers: QuartierRepere[]; maintenant: Date; erreur: boolean; livraison: ReglagesLivraisonServeur | null }
 
 /**
  * Catalogue de la recherche par article, côté site : TOUT le catalogue publié (jamais filtré par quartier : un quartier n'est qu'un repère),
@@ -20,11 +22,13 @@ export interface CatalogueOffresWeb { catalogue: CatalogueOffres; quartiers: Qua
 export const lireCatalogueOffres = cache(async (): Promise<CatalogueOffresWeb> => {
   const lu = await lireCatalogue({});
   const supabase = creerClientPublic();
-  const [zones, quartiers, formats] = await Promise.all([
+  const [zones, quartiers, formats, livraison] = await Promise.all([
     lireLivraisonDesRestaurants(lu.restaurants.map((r) => r.id)),
-    lireTout((de, a) => supabase.from("neighborhoods").select("id, nom, commune_id, latitude, longitude, actif, generique, communes(nom)").order("ordre").order("id").range(de, a)),
+    lireTout((de, a) => supabase.from("neighborhoods").select("id, nom, commune_id, latitude, longitude, actif, generique, communes(nom, latitude, longitude)").order("ordre").order("id").range(de, a)),
     // Formats lus seulement au nouveau design (seul à afficher prix habituel et signaux) : l'ancien n'a aucune requête de plus.
     nouveauDesignActif().then((design) => (design ? lireFormatsDesPlats(supabase) : new Map<string, { format: string; quantite: number | null }>())),
+    // Barème illisible : aucun montant de livraison annoncé.
+    lireReglagesLivraison().catch(() => null),
   ]);
   const articles = [...lu.platsParRestaurant.entries()].flatMap(([restaurantId, plats]) =>
     plats.map((p) => {
@@ -41,14 +45,14 @@ export const lireCatalogueOffres = cache(async (): Promise<CatalogueOffresWeb> =
   const restaurants = lu.restaurants.map((r) => ({
     id: r.id, nom: r.nom, lieu: r.lieu, quartierId: r.quartierId || null, communeId: r.communeId || null,
     ouvert: r.ouvert, accepteCommandes: r.accepteCommandes, horaires: r.horaires, latitude: r.latitude, longitude: r.longitude,
-    zones: (zones.get(r.id) ?? []).map((z) => ({ communeId: z.communeId, quartierId: z.quartierId, fraisGnf: z.fraisGnf })),
+    zones: (zones.get(r.id) ?? []).map((z) => ({ communeId: z.communeId, quartierId: z.quartierId })),
   }));
   const listeQuartiers: QuartierRepere[] = (quartiers.data ?? [])
     // Les « Centre de … » désignent une commune entière (hors Conakry) : la liste des repères garde les vrais quartiers, triés par nom.
     .filter((q) => q.actif !== false && q.commune_id && !q.generique)
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
-    .map((q) => ({ id: q.id, nom: q.nom, communeId: q.commune_id as string, communeNom: (q.communes as { nom?: string } | null)?.nom ?? "", centre: typeof q.latitude === "number" && typeof q.longitude === "number" ? { latitude: q.latitude, longitude: q.longitude } : null }));
-  return { catalogue: preparerCatalogueOffres(articles, restaurants), quartiers: listeQuartiers, maintenant: lu.maintenant, erreur: lu.erreur || Boolean(quartiers.error) };
+    .map((q) => ({ id: q.id, nom: q.nom, communeId: q.commune_id as string, communeNom: (q.communes as { nom?: string } | null)?.nom ?? "", centre: point(q) ?? point(q.communes as Coordonnees | null) }));
+  return { catalogue: preparerCatalogueOffres(articles, restaurants), quartiers: listeQuartiers, maintenant: lu.maintenant, erreur: lu.erreur || Boolean(quartiers.error), livraison };
 });
 
 /**
@@ -71,6 +75,20 @@ async function lireFormatsDesPlats(supabase: ReturnType<typeof creerClientPublic
   return carte;
 }
 
-export function repereDuQuartier(q: QuartierRepere | undefined): RepereLivraison | null {
-  return q ? { quartierId: q.id, communeId: q.communeId, nom: q.nom } : null;
+type Coordonnees = { latitude: number | null; longitude: number | null };
+const point = (c: Coordonnees | null | undefined): Point | null =>
+  typeof c?.latitude === "number" && typeof c.longitude === "number" ? { latitude: c.latitude, longitude: c.longitude } : null;
+
+export function repereDuQuartier(q: QuartierRepere | undefined, livraison: ReglagesLivraisonServeur | null): RepereLivraison | null {
+  if (!q) return null;
+  const centre = q.centre;
+  const fraisVers: RepereLivraison["fraisVers"] = livraison?.fraisActifs && centre
+    ? (restaurant, sousTotalGnf) => {
+        const depart = point(restaurant as Coordonnees);
+        if (!depart) return null;
+        const f = calculerFraisLivraison(distanceRouteEstimeeKm(depart, centre), sousTotalGnf, livraison.reglages);
+        return f.ok ? f.fraisGnf : f.raison === "hors_rayon" ? "hors_rayon" : null;
+      }
+    : undefined;
+  return { quartierId: q.id, communeId: q.communeId, nom: q.nom, fraisVers };
 }

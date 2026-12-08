@@ -28,7 +28,7 @@ export default async function ZonesPage() {
   const quartierActuelValide = quartiers.some((q) => q.id === restaurant.quartier_id);
   const { data: zonesDesservies } = await supabase
     .from("restaurant_zones_desservies")
-    .select("id, frais_gnf, delai_minutes, communes(nom), neighborhoods(nom, communes(nom))")
+    .select("id, delai_minutes, communes(nom), neighborhoods(nom, communes(nom))")
     .eq("restaurant_id", membership.restaurant_id);
   const zonesPourFormulaire = (zonesDesservies ?? [])
     .map((z) => {
@@ -37,7 +37,6 @@ export default async function ZonesPage() {
       return {
         id: z.id,
         libelle: quartierNom ? `${quartierNom}${communeNom ? ` (${communeNom})` : ""}` : `Toute la commune de ${z.communes?.nom ?? ""}`,
-        fraisGnf: z.frais_gnf,
         delaiMinutes: z.delai_minutes,
       };
     })

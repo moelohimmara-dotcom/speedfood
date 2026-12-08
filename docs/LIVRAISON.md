@@ -70,7 +70,7 @@ Des livreurs **simulés** (`livreurs.simule = true`, `donnees_demo = true`) parc
 
 ## 7. Points à trancher plus tard
 
-- **Frais par zone déclarés par le restaurant** (`restaurant_zones_desservies.frais_gnf`) et **frais calculés** coexistent : tant que le calcul est éteint, rien ne change ; une fois allumé, la commande utilise le calcul, et les frais de zone ne sont plus qu'indicatifs sur les fiches. À unifier (frais de zone comme remplacement du calcul pour cette zone ?) avant d'allumer le calcul avec de vrais restaurants.
+- **Un seul calcul de frais (décision du 08/12/2026)** : la recherche et la commande utilisent le barème Speedfood. Les zones déclarées par le restaurant disent seulement où il livre et en combien de temps ; `restaurant_zones_desservies.frais_gnf` n’est plus saisi, lu ni affiché (colonne conservée). Dans la recherche, le montant est une estimation depuis le centre du quartier ; la commande peut différer avec la position exacte.
 - **Itinéraire réel** (OSRM / OpenRouteService) : la phase 1a estime la route par la distance à vol d'oiseau × 1,3 ; le service d'itinéraires est prévu en phase 2 avec la carte.
 - **Interrupteur** : le calcul est livré **éteint** (`parametres_livraison.frais_actifs = false`) ; il s'allume dans `/system/parametres/livraison`.
 

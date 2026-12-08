@@ -42,12 +42,12 @@ export async function lireLivraisonDesRestaurants(restaurantIds: string[]): Prom
   if (restaurantIds.length === 0) return resultat;
   const { data, error } = await creerClientPublic()
     .from("restaurant_zones_desservies")
-    .select("restaurant_id, commune_id, neighborhood_id, frais_gnf, delai_minutes")
+    .select("restaurant_id, commune_id, neighborhood_id, delai_minutes")
     .in("restaurant_id", restaurantIds);
   if (error || !data) return resultat;
   for (const l of data) {
     const lignes = resultat.get(l.restaurant_id) ?? [];
-    lignes.push({ communeId: l.commune_id, quartierId: l.neighborhood_id, fraisGnf: l.frais_gnf, delaiMinutes: l.delai_minutes });
+    lignes.push({ communeId: l.commune_id, quartierId: l.neighborhood_id, delaiMinutes: l.delai_minutes });
     resultat.set(l.restaurant_id, lignes);
   }
   return resultat;

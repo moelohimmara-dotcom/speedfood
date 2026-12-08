@@ -12,7 +12,6 @@ const etatInitial: EtatZoneDesservie = {};
 export interface ZoneDesserviePourFormulaire {
   id: string;
   libelle: string;
-  fraisGnf: number | null;
   delaiMinutes: number | null;
 }
 
@@ -50,7 +49,7 @@ export function FormulaireZonesDesservies({ groupes, zones }: { groupes: GroupeC
       {zones.length > 0 ? (
         <ul className="zones-desservies-liste">
           {zones.map((z) => {
-            const detail = detailLivraison(z.fraisGnf, z.delaiMinutes);
+            const detail = detailLivraison(z.delaiMinutes);
             return (
               <li key={z.id} className="zones-desservies-ligne">
                 <span>
@@ -78,13 +77,10 @@ export function FormulaireZonesDesservies({ groupes, zones }: { groupes: GroupeC
       )}
 
       <form action={action} className="zones-desservies-formulaire" key={etat.rev ?? 0}>
-        <p className="zones-desservies-sous-titre">Ajouter ou modifier une zone (redéclarer une zone met à jour ses frais et son délai)</p>
+        <p className="zones-desservies-sous-titre">Ajouter ou modifier une zone (redéclarer une zone met à jour son délai)</p>
+        <p className="aide-champ">Les frais de livraison sont calculés par Speedfood selon la distance.</p>
         <SelecteurQuartier nom="zone" groupes={groupes} quartierInitial={null} libelleQuartier="Zone" modeZone />
         <div className="zones-desservies-deux">
-          <div className="field">
-            <label htmlFor="zone-frais">Frais de livraison (GNF, facultatif)</label>
-            <input id="zone-frais" name="frais_gnf" type="text" inputMode="numeric" pattern="[0-9 ]*" placeholder="10 000" maxLength={9} />
-          </div>
           <div className="field">
             <label htmlFor="zone-delai">Délai habituel (minutes, facultatif)</label>
             <input id="zone-delai" name="delai_minutes" type="text" inputMode="numeric" pattern="[0-9]*" placeholder="45" maxLength={3} />

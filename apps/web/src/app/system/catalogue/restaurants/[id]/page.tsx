@@ -73,14 +73,13 @@ export default async function RestaurantDetailSystemePage({
   // Zones où le restaurant livre : l'équipe peut les déclarer, mettre à jour et retirer (ZonesEquipe), comme le restaurateur.
   const { data: zonesBrutes } = await creerClientAdmin()
     .from("restaurant_zones_desservies")
-    .select("id, frais_gnf, delai_minutes, communes(nom), neighborhoods(nom, communes(nom))")
+    .select("id, delai_minutes, communes(nom), neighborhoods(nom, communes(nom))")
     .eq("restaurant_id", id);
   const zonesDesservies = (zonesBrutes ?? [])
     .map((z) => ({
       id: z.id,
       libelle: z.neighborhoods?.nom ? `${z.neighborhoods.nom}${z.neighborhoods.communes?.nom ? ` (${z.neighborhoods.communes.nom})` : ""}` : `Toute la commune de ${z.communes?.nom ?? ""}`,
-      detail: detailLivraison(z.frais_gnf, z.delai_minutes),
-      fraisGnf: z.frais_gnf,
+      detail: detailLivraison(z.delai_minutes),
       delaiMinutes: z.delai_minutes,
     }))
     .sort((a, b) => a.libelle.localeCompare(b.libelle, "fr"));
@@ -261,7 +260,7 @@ export default async function RestaurantDetailSystemePage({
           <ZonesEquipe
             restaurantId={restaurant.id}
             groupes={groupesQuartiers}
-            zones={zonesDesservies.map((z) => ({ id: z.id, libelle: z.libelle, fraisGnf: z.fraisGnf, delaiMinutes: z.delaiMinutes }))}
+            zones={zonesDesservies.map((z) => ({ id: z.id, libelle: z.libelle, delaiMinutes: z.delaiMinutes }))}
           />
         </div>
         {dossier ? (

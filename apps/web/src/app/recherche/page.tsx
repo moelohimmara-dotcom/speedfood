@@ -85,11 +85,11 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
   const budget = BUDGETS.includes(Number(params.budget)) ? Number(params.budget) : null;
   const etat: Params = { q: q || undefined, quartier: params.quartier, tri: tri === "pertinence" ? undefined : tri, ouvert: params.ouvert === "1" ? "1" : undefined, livre: params.livre === "1" ? "1" : undefined, emporter: params.emporter === "1" ? "1" : undefined, budget: budget ? String(budget) : undefined };
 
-  const [{ catalogue, quartiers, maintenant, erreur }, { profil }] = await Promise.all([lireCatalogueOffres(), lireProfilGouts()]);
+  const [{ catalogue, quartiers, maintenant, erreur, livraison }, { profil }] = await Promise.all([lireCatalogueOffres(), lireProfilGouts()]);
   const quartier = quartiers.find((x) => x.id === params.quartier);
   // Quartier du cookie inconnu du site (supprimé, désactivé) : ignoré, et pas recopié dans les liens.
   if (quartierDuCookie && !quartier) etat.quartier = undefined;
-  const repere = repereDuQuartier(quartier);
+  const repere = repereDuQuartier(quartier, livraison);
   // Origine des distances : le centre du quartier choisi, et seulement lui (le site ne demande pas la position). Libellé fidèle : « du centre de Kipé ».
   const origine = quartier?.centre ?? null;
   const origineLibelle = quartier && origine ? ({ type: "quartier", nom: quartier.nom } as const) : null;
