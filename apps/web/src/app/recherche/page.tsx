@@ -46,10 +46,11 @@ import { Alerte, EtatVide } from "@/takeit/composants";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Rechercher un plat", alternates: { canonical: "/recherche" } };
 
-interface Params { q?: string; quartier?: string; tri?: string; ouvert?: string; livre?: string; emporter?: string; budget?: string; tout?: string }
+interface Params { q?: string; quartier?: string; tri?: string; ouvert?: string; livre?: string; emporter?: string; budget?: string; page?: string }
 /** Montants proposés : règle partagée (jamais sous le budget plancher). */
 const BUDGETS: readonly number[] = BUDGETS_PROPOSES_GNF;
-const PREMIERES = 30;
+/** Résultats par page : jamais tout d'un coup (« Voir 1 848 plats de plus » dépassait la limite de calcul du Worker, 08/12/2026). */
+const PAR_PAGE = 30;
 const gnf = (n: number) => `${n.toLocaleString("fr-FR")} GNF`;
 const estTri = (t: string | undefined): t is TriOffres => t === "pertinence" || t === "prix" || t === "distance";
 
@@ -98,13 +99,16 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
   const resultat = q ? chercherOffres(q, catalogue, { tri, filtres, repere, origine, maintenant, profil }) : null;
   const modeBudget = !q && budget !== null;
   const budgetOffres = modeBudget ? offresBudget(catalogue, budget, { repere, origine, maintenant, filtres: { ouvertMaintenant: filtres.ouvertMaintenant, livreDansMonQuartier: filtres.livreDansMonQuartier } }) : [];
-  const tout = params.tout === "1";
   const offres = resultat && (resultat.etat === "ok" || resultat.etat === "filtre_vide") ? resultat.offres : [];
   // Lot 1 (01/12/2026) : le plat demandé partout d'abord ; s'il n'existe que loin, il est mis côte à côte avec la meilleure offre près de vous.
   const duo = resultat && resultat.etat === "ok" ? teteCoteACote(offres, Boolean(repere || origine)) : null;
   const idsDuo = new Set(duo ? [duo.demande.article.id, duo.presDeVous.article.id] : []);
   const liste = offres.filter((o) => !idsDuo.has(o.article.id));
-  const visibles = tout ? liste : liste.slice(0, PREMIERES);
+  const nbPages = Math.max(1, Math.ceil((modeBudget ? budgetOffres.length : liste.length) / PAR_PAGE));
+  const page = Math.min(Math.max(1, Math.floor(Number(params.page)) || 1), nbPages);
+  const tranche = <T,>(t: readonly T[]) => t.slice((page - 1) * PAR_PAGE, page * PAR_PAGE);
+  const visibles = tranche(liste);
+  const pageParam = (p: number) => (p > 1 ? String(p) : undefined);
   const absent = resultat && resultat.etat === "ok" ? messagePlatAbsent(offres, q) : null;
   const distinctions = distinctionsOffres(offres);
   const platsFamilles = [...catalogue.articles.values()].map((a) => ({ nom: a.nom, photo: a.photo ?? null, disponible: a.disponibilite !== "epuise" }));
@@ -118,7 +122,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
     after(() => noterActivite(utilisateurId, { type: "recherche", terme: q, budgetGnf: budget, quartierId: quartier?.id ?? null }));
   }
 
-  const retour = encodeURIComponent(lien(etat, { tout: tout ? "1" : undefined }));
+  const retour = encodeURIComponent(lien(etat, { page: pageParam(page) }));
   const carte = (o: Offre, complement?: string, bras?: string) => {
     const ouvert = o.restaurant.ouvert && o.restaurant.accepteCommandes;
     const distance = libelleDistance(o.distanceKm, origineLibelle);
@@ -147,7 +151,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
 
   const puceFiltre = (cle: keyof Params, libelle: string) => {
     const actif = etat[cle] === "1";
-    return <Link key={cle} href={lien(etat, { [cle]: actif ? undefined : "1", tout: undefined })} className={`chip${actif ? " actif" : ""}`} aria-pressed={actif}>{libelle}</Link>;
+    return <Link key={cle} href={lien(etat, { [cle]: actif ? undefined : "1", page: undefined })} className={`chip${actif ? " actif" : ""}`} aria-pressed={actif}>{libelle}</Link>;
   };
   const filtreVersParam: Record<FiltreOffres, keyof Params> = { ouvertMaintenant: "ouvert", livreDansMonQuartier: "livre", aEmporter: "emporter", budgetMax: "budget" };
 
@@ -156,7 +160,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
     // La fourchette est un constat (du moins cher au plus cher, plat demandé seulement). Lot C4b : prix habituel et signaux, seulement
     // au même format déclaré et dans la zone choisie (quartier, sinon sa commune), avec les seuils réglés en base.
     const lienD = (change: Partial<Params>) => lien(etat, change, true);
-    const retourD = encodeURIComponent(lienD({ tout: tout ? "1" : undefined }));
+    const retourD = encodeURIComponent(lienD({ page: pageParam(page) }));
     // Résultat tronqué : la fourchette ne porte que sur une partie des offres, elle serait fausse ; on ne l'affiche pas.
     const fourchette = resultat && resultat.etat === "ok" && !resultat.tronque ? fourchettePrix(offres) : null;
     const filtresActifs = etat.ouvert === "1" || etat.livre === "1" || etat.emporter === "1" || budget !== null;
@@ -200,7 +204,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
     const puce = (cle: keyof Params, libelle: string) => {
       const actif = etat[cle] === "1";
       return (
-        <Link key={cle} href={lienD({ [cle]: actif ? undefined : "1", tout: undefined })} className="sf-puce" data-actif={actif || undefined} aria-pressed={actif}>
+        <Link key={cle} href={lienD({ [cle]: actif ? undefined : "1", page: undefined })} className="sf-puce" data-actif={actif || undefined} aria-pressed={actif}>
           {actif ? <Check size={16} aria-hidden="true" /> : null}{libelle}{actif ? <span className="ti-masque"> (filtre actif)</span> : null}
         </Link>
       );
@@ -209,7 +213,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
     return (
       <>
         <MemoireResultats />
-        <DefilementRecherche />
+        <DefilementRecherche key={page} />
         <section className="sf-carte-q" aria-label="Rechercher un plat">
           <form action="/recherche" method="GET" role="search" className="sf-recherche-form">
             <label htmlFor="recherche-q" className="ti-t2">Combien ça <em>coûte</em>&nbsp;?</label>
@@ -224,11 +228,11 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
             <Link href={lienD({ tri: "distance" })} className="sf-puce" data-actif={tri === "distance" || undefined}>Près de moi</Link>
             {/* SF-06 (registre du 30/11/2026) : toucher le montant actif le garde ; « Retirer le budget » le retire. */}
             {BUDGETS.map((m) => (
-              <Link key={m} href={lienD({ budget: String(m), tout: undefined })} className="sf-puce" data-actif={budget === m || undefined} aria-current={budget === m ? "true" : undefined}>
+              <Link key={m} href={lienD({ budget: String(m), page: undefined })} className="sf-puce" data-actif={budget === m || undefined} aria-current={budget === m ? "true" : undefined}>
                 {budget === m ? <Check size={16} aria-hidden="true" /> : null}{gnf(m)} max
               </Link>
             ))}
-            {budget ? <Link href={lienD({ budget: undefined, tout: undefined })} className="sf-puce">Retirer le budget</Link> : null}
+            {budget ? <Link href={lienD({ budget: undefined, page: undefined })} className="sf-puce">Retirer le budget</Link> : null}
           </nav>
         </section>
 
@@ -272,7 +276,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
             ) : null}
             {absent ? <p className="ti-doux" role="status">{absent}</p> : null}
             <ZoneMesuree rubrique="recherche" className="sf-section">
-              {duo ? (
+              {duo && page === 1 ? (
                 <div className="sf-duo">
                   <section aria-labelledby="duo-demande" className="sf-section">
                     <h2 id="duo-demande" className="ti-t3">Ce que vous cherchez</h2>
@@ -298,7 +302,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
               ) : null}
             </ZoneMesuree>
             {resultat.tronque ? <p role="status" className="ti-petit ti-doux">Beaucoup de plats portent ce nom : seuls les premiers résultats du catalogue sont affichés. Précisez le nom du plat pour affiner.</p> : null}
-            {liste.length > 0 && !tout && liste.length > PREMIERES ? <Link href={lienD({ tout: "1" })} className="ti-btn ti-btn--secondaire ti-btn--large">Voir {liste.length - PREMIERES} offres de plus</Link> : null}
+            <PagesResultats page={page} nbPages={nbPages} href={(p) => lienD({ page: pageParam(p) })} classe="ti-btn ti-btn--secondaire" />
           </section>
         ) : null}
 
@@ -306,8 +310,8 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
           <section aria-labelledby="budget-titre" className="sf-section">
             <h1 id="budget-titre" className="ti-t1">{budgetOffres.length} plat{budgetOffres.length > 1 ? "s" : ""} à {gnf(budget!)} ou moins</h1>
             <p className="ti-petit ti-doux">{repere ? `Les plats livrés à ${repere.nom} d'abord, puis les autres quartiers.` : "Choisissez votre quartier pour voir d'abord les plats livrés chez vous."} {budget! <= SEUIL_LIVRAISON_INCLUSE_GNF ? ` Jusqu'à ${gnf(SEUIL_LIVRAISON_INCLUSE_GNF)}, la livraison est comptée dans le budget : si elle le fait dépasser, le plat est proposé à retirer sur place.` : " Le budget porte sur le plat ; les frais de livraison sont indiqués quand le restaurant les a déclarés."}</p>
-            {budgetOffres.length === 0 ? <EtatVide titre="Rien dans ce budget pour l'instant" texte="Essayez un montant un peu plus élevé." /> : <ol className="sf-liste sf-liste--offres">{budgetOffres.slice(0, tout ? undefined : PREMIERES).map((o) => ligne(o, phraseBudget(o, budget!, repere)))}</ol>}
-            {!tout && budgetOffres.length > PREMIERES ? <Link href={lienD({ tout: "1" })} className="ti-btn ti-btn--secondaire ti-btn--large">Voir {budgetOffres.length - PREMIERES} plats de plus</Link> : null}
+            {budgetOffres.length === 0 ? <EtatVide titre="Rien dans ce budget pour l'instant" texte="Essayez un montant un peu plus élevé." /> : <ol className="sf-liste sf-liste--offres">{tranche(budgetOffres).map((o) => ligne(o, phraseBudget(o, budget!, repere)))}</ol>}
+            <PagesResultats page={page} nbPages={nbPages} href={(p) => lienD({ page: pageParam(p) })} classe="ti-btn ti-btn--secondaire" />
           </section>
         ) : null}
 
@@ -325,7 +329,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
   return (
     <main className="recherche-offres">
       <MemoireResultats />
-      <DefilementRecherche />
+      <DefilementRecherche key={page} />
       <form action="/recherche" method="GET" role="search" className="recherche-offres-form">
         <label htmlFor="recherche-q" className="recherche-offres-titre">Qu&apos;est-ce que vous cherchez ?</label>
         <ChampRechercheArticle id="recherche-q" defaut={q} />
@@ -337,8 +341,8 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
             <summary className={`chip${budget ? " actif" : ""}`}>{budget ? `${gnf(budget)} max` : "Dans mon budget"}</summary>
             <div className="recherche-offres-budgets">
               {/* SF-06 (registre du 30/11/2026) : toucher le montant actif le garde (il ne retire plus le filtre) ; « Retirer le budget » le retire. */}
-              {BUDGETS.map((m) => <Link key={m} href={lien(etat, { budget: String(m), tout: undefined })} aria-current={budget === m ? "true" : undefined} className={`chip${budget === m ? " actif" : ""}`}>{gnf(m)}</Link>)}
-              {budget ? <Link href={lien(etat, { budget: undefined, tout: undefined })} className="chip chip-retirer">Retirer le budget</Link> : null}
+              {BUDGETS.map((m) => <Link key={m} href={lien(etat, { budget: String(m), page: undefined })} aria-current={budget === m ? "true" : undefined} className={`chip${budget === m ? " actif" : ""}`}>{gnf(m)}</Link>)}
+              {budget ? <Link href={lien(etat, { budget: undefined, page: undefined })} className="chip chip-retirer">Retirer le budget</Link> : null}
             </div>
           </details>
         </div>
@@ -374,7 +378,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
           ) : null}
           {absent ? <p className="recherche-offres-absent" role="status">{absent}</p> : null}
           <ZoneMesuree rubrique="recherche" className="recherche-offres-zone">
-          {duo ? (
+          {duo && page === 1 ? (
             <div className="offres-duo">
               <section aria-labelledby="duo-demande">
                 <h2 id="duo-demande" className="offres-duo-titre">Ce que vous cherchez</h2>
@@ -402,7 +406,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
           ) : null}
           </ZoneMesuree>
           {resultat.tronque ? <p role="status" className="recherche-offres-aide">Beaucoup de plats portent ce nom : seuls les premiers résultats du catalogue sont affichés. Précisez le nom du plat pour affiner.</p> : null}
-          {liste.length > 0 && !tout && liste.length > PREMIERES ? <Link href={lien(etat, { tout: "1" })} className="btn btn-secondary">Voir {liste.length - PREMIERES} offres de plus</Link> : null}
+          <PagesResultats page={page} nbPages={nbPages} href={(p) => lien(etat, { page: pageParam(p) })} classe="btn btn-secondary" />
         </section>
       ) : null}
 
@@ -410,8 +414,8 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
         <section aria-labelledby="budget-titre" className="recherche-offres-resultats">
           <h1 id="budget-titre" className="recherche-offres-h1">{budgetOffres.length} plat{budgetOffres.length > 1 ? "s" : ""} à {gnf(budget!)} ou moins</h1>
           <p className="recherche-offres-aide">{repere ? `Les plats livrés à ${repere.nom} d'abord, puis les autres quartiers.` : "Choisissez votre quartier pour voir d'abord les plats livrés chez vous."} {budget! <= SEUIL_LIVRAISON_INCLUSE_GNF ? ` Jusqu'à ${gnf(SEUIL_LIVRAISON_INCLUSE_GNF)}, la livraison est comptée dans le budget : si elle le fait dépasser, le plat est proposé à retirer sur place.` : " Le budget porte sur le plat ; les frais de livraison sont indiqués quand le restaurant les a déclarés."}</p>
-          <ol className="recherche-offres-liste">{budgetOffres.slice(0, tout ? undefined : PREMIERES).map((o) => carte(o, phraseBudget(o, budget!, repere)))}</ol>
-          {!tout && budgetOffres.length > PREMIERES ? <Link href={lien(etat, { tout: "1" })} className="btn btn-secondary">Voir {budgetOffres.length - PREMIERES} plats de plus</Link> : null}
+          <ol className="recherche-offres-liste">{tranche(budgetOffres).map((o) => carte(o, phraseBudget(o, budget!, repere)))}</ol>
+          <PagesResultats page={page} nbPages={nbPages} href={(p) => lien(etat, { page: pageParam(p) })} classe="btn btn-secondary" />
         </section>
       ) : null}
 
@@ -422,6 +426,17 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
         </>
       ) : null}
     </main>
+  );
+}
+
+function PagesResultats({ page, nbPages, href, classe }: { page: number; nbPages: number; href: (p: number) => string; classe: string }) {
+  if (nbPages < 2) return null;
+  return (
+    <nav className="sf-pagination" data-pages aria-label="Pages de résultats">
+      {page > 1 ? <Link href={href(page - 1)} prefetch={false} className={classe}>Précédent</Link> : <span />}
+      <span>Page {page} sur {nbPages}</span>
+      {page < nbPages ? <Link href={href(page + 1)} prefetch={false} className={classe}>Suivant</Link> : <span />}
+    </nav>
   );
 }
 

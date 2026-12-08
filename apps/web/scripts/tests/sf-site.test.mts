@@ -31,9 +31,9 @@ verifier("SF-05 : sans lieu renseigné, rien ne casse", classerResultats({ terme
 
 // SF-06 : le montant actif garde le filtre ; « Retirer le budget » le retire ; quartier par la liste à saisie.
 const recherche = lire("src/app/recherche/page.tsx");
-verifier("SF-06 : un montant mène toujours à ce montant", /BUDGETS\.map\(\(m\) => <Link key=\{m\} href=\{lien\(etat, \{ budget: String\(m\), tout: undefined \}\)\}/.test(recherche), true);
+verifier("SF-06 : un montant mène toujours à ce montant", /BUDGETS\.map\(\(m\) => <Link key=\{m\} href=\{lien\(etat, \{ budget: String\(m\), page: undefined \}\)\}/.test(recherche), true);
 verifier("SF-06 : montant actif annoncé (aria-current)", recherche.includes('aria-current={budget === m ? "true" : undefined}'), true);
-verifier("SF-06 : « Retirer le budget » quand un budget est choisi", /\{budget \? <Link href=\{lien\(etat, \{ budget: undefined, tout: undefined \}\)\}[^>]*>Retirer le budget<\/Link> : null\}/.test(recherche), true);
+verifier("SF-06 : « Retirer le budget » quand un budget est choisi", /\{budget \? <Link href=\{lien\(etat, \{ budget: undefined, page: undefined \}\)\}[^>]*>Retirer le budget<\/Link> : null\}/.test(recherche), true);
 verifier("SF-06 : plus de liste déroulante native pour le quartier", /<select name="quartier"/.test(recherche), false);
 verifier("SF-06 : liste à saisie du design système", lire("src/app/recherche/ChoixQuartierRecherche.tsx").includes("<ListeChoix"), true);
 

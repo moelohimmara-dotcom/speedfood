@@ -27,12 +27,23 @@ export function DefilementRecherche() {
       if (minuterie) clearTimeout(minuterie);
       minuterie = setTimeout(() => { try { sessionStorage.setItem(cle, String(window.scrollY)); } catch { /* stockage refusé */ } }, 150);
     };
+    // « Suivant » et « Précédent » repartent en haut : la position de la page quittée n'est pas gardée.
+    let changePage = false;
+    const surClic = (e: MouseEvent) => {
+      if (!(e.target as Element | null)?.closest?.("[data-pages] a")) return;
+      changePage = true;
+      if (minuterie) clearTimeout(minuterie);
+      window.removeEventListener("scroll", noter);
+      sessionStorage.removeItem(cle);
+    };
+    document.addEventListener("click", surClic, true);
     window.addEventListener("scroll", noter, { passive: true });
     return () => {
       window.removeEventListener("scroll", noter);
+      document.removeEventListener("click", surClic, true);
       if (minuterie) clearTimeout(minuterie);
       // Départ rapide après un défilement : la dernière position connue est notée avant de partir.
-      try { if (window.scrollY > 0) sessionStorage.setItem(cle, String(window.scrollY)); } catch { /* stockage refusé */ }
+      try { if (!changePage && window.scrollY > 0) sessionStorage.setItem(cle, String(window.scrollY)); } catch { /* stockage refusé */ }
     };
   }, []);
   return null;
