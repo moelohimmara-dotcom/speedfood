@@ -62,8 +62,8 @@ export function RangeeOuverts({ ouverts }: { ouverts: OuvertAccueil[] }) {
         {rangee.map((r) => (
           <Link key={r.id} href={`/restaurants/${r.id}`} className="sf-proche">
             <span className="sf-proche__image">
-              {/* eslint-disable-next-line @next/next/no-img-element -- vignette de 48 px, chargée à la demande */}
-              {r.image ? <img src={adresseVignette(r.image)} alt="" loading="lazy" decoding="async" /> : <CookingPot size={24} aria-hidden="true" />}
+              {/* eslint-disable-next-line @next/next/no-img-element -- vignette chargée à la demande */}
+              {r.image ? <img src={adresseVignette(r.image)} alt="" loading="lazy" decoding="async" /> : <CookingPot size={32} aria-hidden="true" />}
             </span>
             <div>
               <div className="sf-proche__nom">{r.nom}</div>

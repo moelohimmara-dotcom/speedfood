@@ -19,6 +19,8 @@ import { SLUG_ACCUEIL } from "@/lib/studio/registre";
 import { lireTextes } from "@/lib/cms/textes";
 import { promesseDeLaRequete } from "@/components/accueil/lectures";
 import { lireAccueil } from "@/lib/site/accueil";
+import { lirePromesse } from "@/lib/parametres/promesse";
+import { origineDuSite } from "@/lib/partage/origine";
 import { lireHierarchieZones, resoudreZone, type ZoneChoisie } from "@/lib/site/zones";
 import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { AccueilSpeedfood } from "@/speedfood/accueil-speedfood";
@@ -35,7 +37,14 @@ const TITRE = "Trouvez le plat qui vous fait envie, partout en Guinée · Speedf
 
 /** Métadonnées d'aujourd'hui (titre, adresse canonique) ; l'aperçu de l'équipe n'est jamais indexé. */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const base: Metadata = { title: TITRE, alternates: { canonical: "/" } };
+  const origine = await origineDuSite();
+  const { partage: description } = await lirePromesse();
+  const base: Metadata = {
+    title: TITRE,
+    description,
+    alternates: { canonical: "/" },
+    openGraph: { title: TITRE, description, url: origine, type: "website", siteName: "Speedfood", locale: "fr_FR", images: [{ url: `${origine}/logo-speedfood.webp`, width: 1024, height: 1024, alt: "Speedfood" }] },
+  };
   if (!apercuDemande((await searchParams).apercu)) return base;
   return (await peutVoirApercu()) ? { ...base, robots: { index: false, follow: false } } : base;
 }

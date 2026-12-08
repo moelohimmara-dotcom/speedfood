@@ -16,7 +16,7 @@ export const PROMESSE_PAR_DEFAUT: Promesse = {
   signature: "Mangez près de chez vous, en Guinée",
   sousTitre: "Trouvez des restaurants et des plats disponibles en Guinée. Cherchez un plat, puis choisissez la livraison ou le retrait.",
   partage:
-    "Trouvez les restaurants et les plats disponibles dans votre localité : chaque plat affiche l'heure de confirmation du restaurant. En Guinée, règlement au restaurant.",
+    "Trouvez les restaurants et les plats disponibles dans votre localité : chaque plat affiche l'heure de confirmation du restaurant. En Guinée, vous réglez directement le restaurant après son accord.",
 };
 
 /** Remplace chaque texte absent ou vide par sa valeur par défaut. */

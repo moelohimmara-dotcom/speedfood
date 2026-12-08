@@ -11,6 +11,8 @@ import ChefHat from "lucide-react/icons/chef-hat";
 import { Alerte, Bouton, Recherche } from "@/takeit/composants";
 import { categoriesNonVides, type CleCategoriePlats } from "@/lib/site/categories-plats";
 import type { DonneesAccueil } from "@/lib/site/accueil";
+import { photoDePlat, photosDeCategories, vraiePhoto } from "@/lib/site/photos-accueil";
+import { adresseVignette } from "@/lib/menu/vignette-photo";
 import { CadreSpeedfood } from "./cadre-speedfood";
 import { LigneZone, RangeeOuverts, type OuvertAccueil } from "./zone-accueil";
 
@@ -28,15 +30,17 @@ export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
   // La rangée se range dans le navigateur selon la zone choisie (zone-accueil.tsx) et en montre 10, comme avant. Les 10 premiers
   // APRÈS ce rangement ne sont pas connus ici : on en envoie 30, pour que ceux de la zone aient leur place.
   const ouverts: OuvertAccueil[] = donnees.ouverts.slice(0, 30).map((r) => ({
-    id: r.id, nom: r.nom, lieu: r.lieu, image: r.photoUrl ?? r.logoUrl ?? null,
+    id: r.id, nom: r.nom, lieu: r.lieu, image: vraiePhoto(r.photoUrl) ?? photoDePlat(donnees.platsParRestaurant.get(r.id) ?? []) ?? r.logoUrl ?? null,
     quartierId: r.quartierId, communeId: r.communeId, prefectureId: r.prefectureId, regionId: r.regionId,
   }));
   const categories = categoriesNonVides(donnees.restaurants);
+  const photos = photosDeCategories(categories.map((c) => c.cle), donnees.restaurants, donnees.platsParRestaurant);
 
   return (
     <CadreSpeedfood actif="accueil">
       <section className="sf-carte-q" aria-labelledby="sf-q-titre">
         <h1 id="sf-q-titre" className="ti-t1">Combien ça <em>coûte</em>&nbsp;?</h1>
+        <p className="ti-doux">Comparez le prix d&apos;un plat dans les restaurants près de chez vous.</p>
         <form action="/recherche" method="get">
           <Recherche name="q" required libelle="Rechercher un plat" indication="Poulet braisé, riz sauce…" />
           <Bouton type="submit">Comparer les prix</Bouton>
@@ -56,7 +60,7 @@ export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
           <section className="sf-section" aria-labelledby="sf-ouverts">
             <div className="sf-section__titre">
               <h2 id="sf-ouverts" className="ti-t2">Ouvert maintenant</h2>
-              <Link href="/restaurants" className="sf-lien">Tout voir</Link>
+              <Link href="/restaurants?ouvert=1&commandes=1" className="sf-lien">Tout voir</Link>
             </div>
             <RangeeOuverts ouverts={ouverts} />
           </section>
@@ -67,9 +71,14 @@ export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
               <nav className="sf-categories" aria-labelledby="sf-categories">
                 {categories.map((c) => {
                   const Icone = ICONES[c.cle];
+                  const photo = photos.get(c.cle);
                   return (
                     <Link key={c.cle} href={`/categorie/${c.cle}`} className="sf-categorie" aria-label={`${c.libelle}, ${c.nombre} établissement${c.nombre > 1 ? "s" : ""}`}>
-                      <span><Icone size={24} strokeWidth={2} aria-hidden="true" /></span>
+                      <span className="sf-categorie__image">
+                        <Icone size={24} strokeWidth={2} aria-hidden="true" />
+                        {/* eslint-disable-next-line @next/next/no-img-element -- vignette chargée à la demande */}
+                        {photo ? <img src={adresseVignette(photo)} alt="" loading="lazy" decoding="async" /> : null}
+                      </span>
                       {c.court}
                     </Link>
                   );
