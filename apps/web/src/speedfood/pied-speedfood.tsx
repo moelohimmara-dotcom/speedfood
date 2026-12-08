@@ -10,26 +10,32 @@ export async function PiedSpeedfood() {
   return (
     <footer className="sf-pied">
       <div className="sf-pied__interieur">
+        <Link href="/installer" className="sf-pied__appli">Télécharger Speedfood pour Android</Link>
         <nav className="sf-pied__groupe" aria-labelledby="sf-pied-speedfood">
-          <h2 id="sf-pied-speedfood" className="sf-pied__titre">Speedfood</h2>
-          <Link href="/installer" className="sf-pied__appli">Télécharger Speedfood pour Android</Link>
+          <details className="sf-pied__volet">
+          <summary><h2 id="sf-pied-speedfood" className="sf-pied__titre">Speedfood</h2></summary>
           <Link href="/comment-ca-marche">Comment ça marche</Link>
           <Link href="/a-propos">À propos : mission et vision</Link>
           <Link href="/aide">Aide et questions</Link>
+          </details>
         </nav>
         <nav className="sf-pied__groupe" aria-labelledby="sf-pied-restaurateurs">
-          <h2 id="sf-pied-restaurateurs" className="sf-pied__titre">Restaurateurs</h2>
+          <details className="sf-pied__volet">
+          <summary><h2 id="sf-pied-restaurateurs" className="sf-pied__titre">Restaurateurs</h2></summary>
           <Link href="/restaurateurs">Pour les restaurateurs</Link>
           <Link href="/inscription">Référencer mon établissement</Link>
           <Link href="/connexion?role=restaurateur">Espace restaurateur</Link>
           <Link href="/devenir-partenaire">Devenir partenaire</Link>
+          </details>
         </nav>
         <nav className="sf-pied__groupe" aria-labelledby="sf-pied-infos">
-          <h2 id="sf-pied-infos" className="sf-pied__titre">Informations</h2>
+          <details className="sf-pied__volet">
+          <summary><h2 id="sf-pied-infos" className="sf-pied__titre">Informations</h2></summary>
           <Link href="/confidentialite">Confidentialité</Link>
           <Link href="/conditions">Conditions d&apos;utilisation</Link>
           <Link href="/credits-photos">Crédits des photos</Link>
           {pages.map((p) => <Link key={p.slug} href={`/p/${p.slug}`}>{p.titre}</Link>)}
+          </details>
         </nav>
       </div>
       <p className="sf-pied__mentions">Service en phase pilote : chaque restaurant indique s&apos;il prend des commandes et où il livre.</p>
