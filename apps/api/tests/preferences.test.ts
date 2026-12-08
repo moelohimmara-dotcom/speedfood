@@ -91,7 +91,7 @@ test('service : habitudes = compteurs des commandes du compte, sans les commande
     { restaurant_id: 'R2', statut: 'annulee', est_test: false, restaurants: { menu_categories: { nom: 'Français' } }, order_items: [{ nom: 'Crêpe' }] },
     { restaurant_id: 'R3', statut: 'terminee', est_test: true, restaurants: { menu_categories: { nom: 'Français' } }, order_items: [{ nom: 'Crêpe' }] },
   ];
-  const { client, journal } = base(a => (a.chemin.endsWith('/client_profils') ? null : commandes));
+  const { client, journal } = base(a => (a.chemin.endsWith('/client_profils') ? null : a.chemin.endsWith('/consentements_clients') ? [] : commandes));
   const s = creerServicePreferences({ clientDuJeton: (() => { throw new Error('jamais'); }) as never, clientServeur: () => client('serveur') as never, maintenant });
   const h = await s.habitudes('compte-1');
   assert.deepEqual({ ...h, commandesRecentes: undefined }, { restaurants: { R1: 2 }, plats: { 'poulet tikka': 2, 'naan au fromage': 1 }, cuisines: { Indien: 2 }, commandes: 2, commandesRecentes: undefined, suggestionsPersonnalisees: true });
@@ -106,6 +106,13 @@ test('service : habitudes vides quand le client a coupé les suggestions personn
   const s = creerServicePreferences({ clientDuJeton: (() => { throw new Error('jamais'); }) as never, clientServeur: () => client('serveur') as never, maintenant });
   assert.deepEqual(await s.habitudes('compte-1'), { restaurants: {}, plats: {}, cuisines: {}, commandes: 0, commandesRecentes: [], suggestionsPersonnalisees: false });
   assert.equal(journal.some(a => a.chemin.endsWith('/orders')), false);
+});
+
+test('service : après « Effacer mon historique », les commandes antérieures ne comptent plus', async () => {
+  const commandes = ['2026-11-25T12:00:00Z', '2026-11-20T12:00:00Z'].map(cree_le => ({ cree_le, restaurant_id: 'R1', statut: 'terminee', est_test: false, restaurants: null, order_items: [] }));
+  const { client } = base(a => (a.chemin.endsWith('/client_profils') ? null : a.chemin.endsWith('/consentements_clients') ? [{ cree_le: '2026-11-22T00:00:00Z' }] : commandes));
+  const s = creerServicePreferences({ clientDuJeton: (() => { throw new Error('jamais'); }) as never, clientServeur: () => client('serveur') as never, maintenant });
+  assert.equal((await s.habitudes('compte-1')).commandes, 1);
 });
 
 // ---------- Route ----------

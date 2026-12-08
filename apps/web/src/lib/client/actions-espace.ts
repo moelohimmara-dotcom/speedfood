@@ -1,5 +1,6 @@
 "use server";
 
+import { VERSION_ACCORD } from "@/lib/suivi/regles";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -196,12 +197,18 @@ export async function enregistrerPreferencesAction(_prec: EtatEspaceClient, form
   if (!user) return { erreur: "Connectez-vous pour régler vos préférences." };
   const mode = lireModePrefere(formulaire.get("mode_prefere"));
   if (mode === undefined) return { erreur: "Mode de commande inconnu." };
+  const suggestions = formulaire.get("suggestions") === "on";
+  const { data: avant } = await (supabase as unknown as SupabaseClient).from("client_profils").select("suggestions_personnalisees").eq("utilisateur_id", user.id).maybeSingle();
   const { data, error } = await (supabase as unknown as SupabaseClient)
     .from("client_profils")
     .update({ mode_prefere: mode, notifications_commande: formulaire.get("notifications") === "on", suggestions_personnalisees: formulaire.get("suggestions") === "on" })
     .eq("utilisateur_id", user.id)
     .select("utilisateur_id");
   if (error || !data || data.length === 0) return { erreur: "Impossible d'enregistrer vos préférences. Complétez d'abord votre profil." };
+  // Trace du choix (preuve). Un échec ne remet pas en cause le réglage lui-même, déjà enregistré.
+  if (avant && (avant.suggestions_personnalisees !== false) !== suggestions) {
+    await (supabase as unknown as SupabaseClient).from("consentements_clients").insert({ utilisateur_id: user.id, sujet: "gouts", accorde: suggestions, version_texte: VERSION_ACCORD, source: "site" });
+  }
   revalidatePath("/compte/preferences");
   return { succes: "Préférences enregistrées." };
 }
