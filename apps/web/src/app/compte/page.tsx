@@ -57,7 +57,7 @@ export default async function ComptePage() {
             <p className="compte-pseudo">{profil.pseudo}</p>
             <p className="aide-champ">{user.email ?? "Compte connecté"}</p>
           </div>
-          <Link href="/bienvenue?modifier=1" className="btn btn-secondary btn-compact">
+          <Link href="/bienvenue?modifier=1" prefetch={false} className="btn btn-secondary btn-compact">
             Modifier
           </Link>
         </Card>
@@ -68,51 +68,51 @@ export default async function ComptePage() {
           <h2>Mon espace</h2>
           <ul className="compte-espace-liste">
             <li>
-              <Link href="/compte/commandes" className="compte-espace-lien">
+              <Link href="/compte/commandes" prefetch={false} className="compte-espace-lien">
                 <strong>Mes commandes</strong>
                 <span>Suivre une commande, retrouver un reçu, commander à nouveau</span>
               </Link>
             </li>
             <li>
-              <Link href="/compte/reservations" className="compte-espace-lien">
+              <Link href="/compte/reservations" prefetch={false} className="compte-espace-lien">
                 <strong>Mes réservations</strong>
                 <span>Vos demandes de table, leur état, et l&apos;annulation</span>
               </Link>
             </li>
             <li>
-              <Link href="/compte/favoris" className="compte-espace-lien">
+              <Link href="/compte/favoris" prefetch={false} className="compte-espace-lien">
                 <strong>Mes restaurants favoris</strong>
                 <span>Les restaurants que vous aimez, à portée de main</span>
               </Link>
             </li>
             <li>
-              <Link href="/compte/adresses" className="compte-espace-lien">
+              <Link href="/compte/adresses" prefetch={false} className="compte-espace-lien">
                 <strong>Mes adresses</strong>
                 <span>Jusqu&apos;à cinq adresses de livraison, à choisir d&apos;un geste</span>
               </Link>
             </li>
             <li>
-              <Link href="/compte/avis" className="compte-espace-lien">
+              <Link href="/compte/avis" prefetch={false} className="compte-espace-lien">
                 <strong>Mes avis</strong>
                 <span>Ce que vous avez écrit sur les restaurants, et leurs réponses</span>
               </Link>
             </li>
             <li>
-              <Link href="/compte/preferences" className="compte-espace-lien">
+              <Link href="/compte/preferences" prefetch={false} className="compte-espace-lien">
                 <strong>Mes préférences</strong>
                 <span>Mode de commande habituel, notifications de suivi</span>
               </Link>
             </li>
             {designActif ? (
               <li>
-                <Link href="/parametres/apparence" className="compte-espace-lien">
+                <Link href="/parametres/apparence" prefetch={false} className="compte-espace-lien">
                   <strong>Apparence</strong>
                   <span>Clair, sombre ou selon l&apos;appareil</span>
                 </Link>
               </li>
             ) : null}
             <li>
-              <Link href="/compte/securite" className="compte-espace-lien">
+              <Link href="/compte/securite" prefetch={false} className="compte-espace-lien">
                 <strong>Sécurité du compte</strong>
                 <span>Double authentification et questions de sécurité</span>
               </Link>

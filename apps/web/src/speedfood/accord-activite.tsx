@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { accepterActiviteAction, doitDemanderAccordAction } from "@/lib/suivi/actions";
+import { accepterActiviteAction } from "@/lib/suivi/actions";
 
 const CLE = "sf_accord_plus_tard";
 const SEPT_JOURS = 7 * 86_400_000;
@@ -13,8 +13,9 @@ export function AccordActivite() {
   useEffect(() => {
     if (Date.now() - Number(localStorage.getItem(CLE) ?? 0) < SEPT_JOURS || sessionStorage.getItem(CLE)) return;
     let actif = true;
-    doitDemanderAccordAction()
-      .then((demander) => {
+    fetch("/api/activite")
+      .then((r) => r.json())
+      .then(({ demander }: { demander: boolean | null }) => {
         if (!actif) return;
         if (demander === false) sessionStorage.setItem(CLE, "1");
         if (demander) fenetre.current?.showModal();
