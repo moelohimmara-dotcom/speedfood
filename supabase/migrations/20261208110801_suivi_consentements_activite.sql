@@ -40,5 +40,12 @@ create index activite_clients_date on public.activite_clients (cree_le);
 alter table public.activite_clients enable row level security;
 revoke all on public.activite_clients from anon, authenticated;
 
--- Conservation : 90 jours.
-select cron.schedule('speedfood-purge-activite', '25 3 * * *', $$delete from public.activite_clients where cree_le < now() - interval '90 days'$$);
+-- Conservation : 90 jours. Même forme que les autres tâches planifiées (ignorée là où pg_cron n'existe pas, comme le rejeu des tests).
+do $$
+begin
+  if exists (select 1 from pg_available_extensions where name = 'pg_cron') then
+    create extension if not exists pg_cron with schema pg_catalog;
+    perform cron.unschedule(jobid) from cron.job where jobname = 'speedfood-purge-activite';
+    perform cron.schedule('speedfood-purge-activite', '25 3 * * *', 'delete from public.activite_clients where cree_le < now() - interval ''90 days''');
+  end if;
+end $$;
