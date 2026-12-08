@@ -109,6 +109,7 @@ export interface CatalogueLu {
   restaurants: RestaurantCatalogue[];
   platsParRestaurant: Map<string, PlatPublic[]>;
   fraicheurHeures: number;
+  prixFraicheurJours: number;
   maintenant: Date;
   erreur: boolean;
   /** Un plafond de sécurité a été atteint : le catalogue est incomplet (jamais sous les volumes du pilote). */
@@ -126,7 +127,7 @@ export function lireCatalogue(filtres: { categorie?: string; quartier?: string }
 const lireCatalogueMemorise = cache(async (categorie: string, quartier: string): Promise<CatalogueLu> => {
   const supabase = creerClientPublic();
   const maintenant = new Date();
-  const { disponibiliteFraicheurHeures } = await obtenirParametresApplication();
+  const { disponibiliteFraicheurHeures, prixFraicheurJours } = await obtenirParametresApplication();
 
   const [lectureRestaurants, lecturePlats] = await Promise.all([
     lireToutesLesPages((de, a) => {
@@ -146,7 +147,7 @@ const lireCatalogueMemorise = cache(async (categorie: string, quartier: string):
       (de, a) =>
         supabase
           .from("menu_items")
-          .select("id, restaurant_id, nom, description, prix, prix_promo, disponible, disponibilite_confirmee_le, photo_url, illustration")
+          .select("id, restaurant_id, nom, description, prix, prix_promo, disponible, disponibilite_confirmee_le, prix_confirme_le, photo_url, illustration")
           .is("archive_le", null)
           .order("restaurant_id")
           .order("id")
@@ -161,6 +162,8 @@ const lireCatalogueMemorise = cache(async (categorie: string, quartier: string):
       restaurants: [],
       platsParRestaurant: new Map(),
       fraicheurHeures: disponibiliteFraicheurHeures,
+
+      prixFraicheurJours,
       maintenant,
       erreur: true,
     };
@@ -217,13 +220,14 @@ const lireCatalogueMemorise = cache(async (categorie: string, quartier: string):
       disponible: p.disponible,
       confirmeLe: p.disponibilite_confirmee_le,
       photoUrl: p.photo_url,
+      prixConfirmeLe: p.prix_confirme_le,
       illustration: validerIllustration(p.illustration),
       description: p.description,
     });
     platsParRestaurant.set(p.restaurant_id, liste);
   }
 
-  return { restaurants, platsParRestaurant, fraicheurHeures: disponibiliteFraicheurHeures, maintenant, erreur: false, tronque };
+  return { restaurants, platsParRestaurant, fraicheurHeures: disponibiliteFraicheurHeures, prixFraicheurJours, maintenant, erreur: false, tronque };
 });
 
 export async function rechercherCatalogue(recherche: RechercheCatalogue): Promise<ResultatRecherche> {

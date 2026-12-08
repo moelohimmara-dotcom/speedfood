@@ -10,6 +10,7 @@ import CookingPot from "lucide-react/icons/cooking-pot";
 import MapPin from "lucide-react/icons/map-pin";
 import { dansLaZone, lireZoneCookie, zoneDAbord, type RattachementZone } from "@/lib/site/zone-choisie";
 import { adresseVignette } from "@/lib/menu/vignette-photo";
+import { cartesPourZone, type PrixAccueil } from "@/lib/site/prix-accueil";
 
 export interface OuvertAccueil extends RattachementZone {
   id: string;
@@ -45,6 +46,59 @@ export function LigneZone() {
       ) : (
         <Link href={zone === "aucune" ? "/arrivee?etape=quartier" : "/arrivee"} className="sf-lien">Choisir mon quartier</Link>
       )}
+    </div>
+  );
+}
+
+/** « Les prix près de vous » : ceux de la zone choisie s'il y a de quoi comparer, sinon ceux de tout le pays. */
+export function RangeePrix({ prix }: { prix: PrixAccueil }) {
+  const zone = useZone();
+  const choisie = zone && zone !== "aucune" ? zone : null;
+  const { cartes, local } = useMemo(() => cartesPourZone(prix, choisie), [prix, choisie]);
+  if (cartes.length === 0) return null;
+  return (
+    <section className="sf-section" aria-labelledby="sf-prix">
+      <div className="sf-section__titre">
+        <h2 id="sf-prix" className="ti-t2">{local && choisie ? `Les prix à ${choisie.nom}` : "Les prix en Guinée"}</h2>
+        <Link href="/recherche" className="sf-lien">Comparer</Link>
+      </div>
+      {choisie && !local ? <p className="ti-petit ti-doux">Pas encore assez de prix à {choisie.nom} pour comparer.</p> : null}
+      <div className="sf-rangee sf-rangee--prix">
+        {cartes.map((c) => (
+          <Link key={c.nom} href={`/recherche?q=${encodeURIComponent(c.nom)}`} className="sf-prix">
+            {/* eslint-disable-next-line @next/next/no-img-element -- vignette chargée à la demande */}
+            <img src={adresseVignette(c.photo)} alt="" loading="lazy" decoding="async" />
+            <span className="sf-prix__texte">
+              <span className="sf-prix__nom">{c.nom}</span>
+              <span className="sf-prix__montant">dès {c.mini.toLocaleString("fr-FR")} GNF</span>
+              <span className="sf-proche__info">{c.adresses} adresses{c.aConfirmer ? " · prix à confirmer" : ""}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** « Ouvrent bientôt » : affiché quand presque tout est fermé ; la zone choisie d'abord. */
+export function ListeBientot({ adresses }: { adresses: (OuvertAccueil & { quand: string })[] }) {
+  const zone = useZone();
+  const choisie = zone && zone !== "aucune" ? zone : null;
+  const liste = useMemo(() => zoneDAbord(adresses, choisie).slice(0, 3), [adresses, choisie]);
+  return (
+    <div className="sf-bientot">
+      {liste.map((r) => (
+        <Link key={r.id} href={`/restaurants/${r.id}`} className="sf-bientot__ligne">
+          <span className="sf-bientot__image">
+            {/* eslint-disable-next-line @next/next/no-img-element -- vignette chargée à la demande */}
+            {r.image ? <img src={adresseVignette(r.image)} alt="" loading="lazy" decoding="async" /> : <CookingPot size={24} aria-hidden="true" />}
+          </span>
+          <span>
+            <span className="sf-proche__nom">{r.nom}</span>
+            <span className="sf-proche__info">{r.quand} · {r.lieu}</span>
+          </span>
+        </Link>
+      ))}
     </div>
   );
 }

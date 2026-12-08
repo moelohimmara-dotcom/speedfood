@@ -20,19 +20,22 @@ export interface ParametresApplication {
   prixPlatMaxGnf: number;
   /** Au-delà, une disponibilité non reconfirmée s'affiche « à confirmer ». */
   disponibiliteFraicheurHeures: number;
+  /** Au-delà, un prix non reconfirmé s'affiche « à confirmer ». */
+  prixFraicheurJours: number;
 }
 
 const VALEURS_REPLI: ParametresApplication = {
   commandePropositionDelaiMinutes: 30,
   prixPlatMaxGnf: 5_000_000,
   disponibiliteFraicheurHeures: 6,
+  prixFraicheurJours: 7,
 };
 
 export async function obtenirParametresApplication(): Promise<ParametresApplication> {
   const admin = creerClientAdmin();
   const { data, error } = await admin
     .from("parametres_application")
-    .select("commande_proposition_delai_minutes, prix_plat_max_gnf, disponibilite_fraicheur_heures")
+    .select("commande_proposition_delai_minutes, prix_plat_max_gnf, disponibilite_fraicheur_heures, prix_fraicheur_jours")
     .eq("id", true)
     .maybeSingle();
 
@@ -44,5 +47,6 @@ export async function obtenirParametresApplication(): Promise<ParametresApplicat
     commandePropositionDelaiMinutes: data.commande_proposition_delai_minutes,
     prixPlatMaxGnf: data.prix_plat_max_gnf,
     disponibiliteFraicheurHeures: data.disponibilite_fraicheur_heures,
+    prixFraicheurJours: data.prix_fraicheur_jours,
   };
 }
