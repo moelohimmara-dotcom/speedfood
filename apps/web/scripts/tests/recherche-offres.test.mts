@@ -15,7 +15,7 @@ const page = lire("src/app/recherche/page.tsx");
 verifier("le quartier sert de repère (livraison, distance), pas de filtre implicite", /chercherOffres\(q, catalogue, \{ tri, filtres, repere, origine, maintenant(, profil)? \}\)/.test(page), true);
 verifier("« Voir toutes les offres » retire seulement le filtre bloquant", page.includes("[filtreVersParam[resultat.filtresBloquants[0]"), true);
 verifier("une offre ouvre le plat dans le menu", page.includes("?retour=${retour}#plat-${o.article.id}`}") && page.includes("href={`/restaurants/${o.restaurant.id}?retour="), true);
-verifier("la fiche revient aux résultats avec la recherche restaurée", lire("src/app/restaurants/[id]/page.tsx").includes("Retour aux résultats") && page.includes("<DefilementRecherche />"), true);
+verifier("la fiche revient aux résultats avec la recherche restaurée", lire("src/app/restaurants/[id]/page.tsx").includes("Retour aux résultats") && page.includes("<DefilementRecherche key={page} />"), true);
 verifier("la distance dit son origine réelle (centre du quartier), jamais « de vous » sur le site", page.includes('{ type: "quartier", nom: quartier.nom }') && !page.includes('type: "position"'), true);
 verifier("titre et champ demandés", page.includes("Qu&apos;est-ce que vous cherchez ?") && page.includes("<ChampRechercheArticle") && lire("src/components/site/ChampRechercheArticle.tsx").includes('placeholder="Un plat, une boisson, un produit…"'), true);
 const fiche = lire("src/app/restaurants/[id]/page.tsx");
