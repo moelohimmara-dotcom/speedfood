@@ -17,7 +17,7 @@ export function LienPanier() {
   const panier = usePanier();
   const n = nombreArticlesPanier(panier);
   return (
-    <Link href="/panier" className="sf-icone-lien sf-lien-panier" aria-label={n > 0 ? `Panier, ${n} article${n > 1 ? "s" : ""}` : "Panier"}>
+    <Link href="/panier" prefetch={false} className="sf-icone-lien sf-lien-panier" aria-label={n > 0 ? `Panier, ${n} article${n > 1 ? "s" : ""}` : "Panier"}>
       <ShoppingBag size={24} strokeWidth={2} aria-hidden="true" />
       {n > 0 && <span className="sf-pastille" aria-hidden="true">{n > 99 ? "99+" : n}</span>}
     </Link>

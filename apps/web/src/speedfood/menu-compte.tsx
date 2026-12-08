@@ -30,7 +30,7 @@ export function MenuCompte() {
       {ENTREES.map(({ href, libelle, Icone, exact }) => {
         const actif = exact ? chemin === href : chemin === href || chemin.startsWith(href + "/");
         return (
-          <Link key={href} href={href} aria-current={actif ? "page" : undefined}>
+          <Link key={href} href={href} prefetch={false} aria-current={actif ? "page" : undefined}>
             <Icone size={20} strokeWidth={2} aria-hidden="true" />{libelle}
           </Link>
         );

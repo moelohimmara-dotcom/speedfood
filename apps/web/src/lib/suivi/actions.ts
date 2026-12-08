@@ -3,8 +3,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { creerClientServeur } from "@/lib/db/server";
-import { VERSION_ACCORD, type Activite, type SujetChoix } from "./regles";
-import { lireChoix, noterActivite, supprimerActivite } from "./service";
+import { VERSION_ACCORD, type SujetChoix } from "./regles";
+import { lireChoix, supprimerActivite } from "./service";
 
 async function session() {
   const supabase = await creerClientServeur();
@@ -18,14 +18,6 @@ async function session() {
 async function ajouterChoix(s: { id: string; db: SupabaseClient }, sujet: SujetChoix, accorde: boolean): Promise<boolean> {
   const { error } = await s.db.from("consentements_clients").insert({ utilisateur_id: s.id, sujet, accorde, version_texte: VERSION_ACCORD, source: "site" });
   return !error;
-}
-
-/** Faut-il poser la question ? `null` : visiteur (on redemandera après sa connexion). */
-export async function doitDemanderAccordAction(): Promise<boolean | null> {
-  const s = await session();
-  if (!s) return null;
-  const choix = await lireChoix(s.id);
-  return choix !== null && choix.activite === null;
 }
 
 export async function accepterActiviteAction(): Promise<boolean> {
@@ -53,9 +45,4 @@ export async function effacerHistoriqueAction(): Promise<EtatDonnees> {
   if (!s) return { erreur: "Connectez-vous pour effacer votre historique." };
   if (!(await supprimerActivite(s.id)) || !(await ajouterChoix(s, "effacement", true))) return { erreur: "L'effacement a échoué. Réessayez dans un instant." };
   return { succes: "Historique effacé." };
-}
-
-export async function noterActiviteAction(activite: Activite): Promise<void> {
-  const s = await session();
-  if (s) await noterActivite(s.id, activite);
 }

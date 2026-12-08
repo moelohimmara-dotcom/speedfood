@@ -9,7 +9,7 @@ import { ajouterArticle, lirePanier, restaurerPanier, usePanier, sousTotalPanier
 import { annoncer } from "./message-court";
 import { useConfirmation } from "@/components/console/ConsoleProviders";
 import { formaterPrixGnf } from "@/lib/menu/ouverture";
-import { noterActiviteAction } from "@/lib/suivi/actions";
+import { envoyerActivite } from "@/lib/suivi/envoyer";
 
 interface PlatAjout { id: string; nom: string; prix: number; description: string | null; photoUrl: string | null }
 
@@ -30,7 +30,7 @@ export function AjoutPlat({ restaurant, plat, options }: { restaurant: Restauran
     setChoisies(new Set());
     setQuantite(1);
     fenetre.current?.showModal();
-    void noterActiviteAction({ type: "plat_vu", restaurantId: restaurant.id, articleId: plat.id }).catch(() => {});
+    envoyerActivite({ type: "plat_vu", restaurantId: restaurant.id, articleId: plat.id });
   }
 
   async function ajouter() {
@@ -52,7 +52,7 @@ export function AjoutPlat({ restaurant, plat, options }: { restaurant: Restauran
     // Le premier ajout est fait ; les suivants s'empilent sur la même ligne (plafond de quantité appliqué par le panier).
     for (let i = 1; i < quantite; i++) ajouterArticle(restaurant, article);
     if (!remplacer) fenetre.current?.close();
-    if (lirePanier() !== avant) void noterActiviteAction({ type: "panier", restaurantId: restaurant.id, articleId: plat.id }).catch(() => {});
+    if (lirePanier() !== avant) envoyerActivite({ type: "panier", restaurantId: restaurant.id, articleId: plat.id });
     if (lirePanier() !== avant) annoncer({ texte: `${plat.nom} ajouté au panier.`, action: { libelle: "Annuler", etiquette: `Annuler l'ajout de ${plat.nom}`, faire: () => restaurerPanier(avant) } });
   }
 

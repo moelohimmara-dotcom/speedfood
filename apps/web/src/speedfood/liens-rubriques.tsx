@@ -32,11 +32,11 @@ export function LiensRubriques({ actif, barreBas }: { actif?: Rubrique; barreBas
   const chemin = usePathname();
   const cleActive = actif ?? rubriqueDe(chemin);
   const courant = (cle: Rubrique) => (cle === cleActive ? ("page" as const) : undefined);
-  if (!barreBas) return <>{RUBRIQUES.map((r) => <Link key={r.cle} href={r.href} aria-current={courant(r.cle)}>{r.libelle}</Link>)}</>;
+  if (!barreBas) return <>{RUBRIQUES.map((r) => <Link key={r.cle} href={r.href} prefetch={false} aria-current={courant(r.cle)}>{r.libelle}</Link>)}</>;
   return (
     <>
       {RUBRIQUES.map(({ cle, libelle, href, Icone }) => (
-        <Link key={cle} href={href} aria-current={courant(cle)}>
+        <Link key={cle} href={href} prefetch={false} aria-current={courant(cle)}>
           <span><Icone size={24} strokeWidth={2} aria-hidden="true" /></span>
           {libelle}
         </Link>
