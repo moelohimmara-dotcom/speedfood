@@ -50,6 +50,9 @@ export function creerServicePreferences(options: { clientDuJeton: FabriqueClient
       if ((reglage.data as { suggestions_personnalisees?: boolean } | null)?.suggestions_personnalisees === false) {
         return { restaurants: {}, plats: {}, cuisines: {}, commandes: 0, commandesRecentes: [], suggestionsPersonnalisees: false };
       }
+      // « Effacer mon historique » (site) : les commandes antérieures ne servent plus. Table absente ou illisible : rien n'est filtré.
+      const effacement = await options.clientServeur().from('consentements_clients' as never).select('cree_le').eq('utilisateur_id', utilisateurId).eq('sujet', 'effacement').order('id', { ascending: false }).limit(1);
+      const effaceLe = (effacement.data as { cree_le?: string }[] | null)?.[0]?.cree_le;
       const { data, error } = await options.clientServeur().from('orders').select('cree_le, restaurant_id, statut, est_test, restaurants(menu_categories(nom)), order_items(menu_item_id, nom, quantite)').eq('client_user_id', utilisateurId).order('cree_le', { ascending: false }).limit(MAX_COMMANDES);
       if (error) throw new Error('habitudes_illisibles');
       const commandesRecentes: NonNullable<HabitudesClientPublic['commandesRecentes']> = [];
@@ -59,6 +62,7 @@ export function creerServicePreferences(options: { clientDuJeton: FabriqueClient
       for (const o of (data ?? []) as unknown as Ligne[]) {
         // Une commande d'essai ou annulée ne dit rien des goûts.
         if (o.est_test || /annul|refus/i.test(o.statut)) continue;
+        if (effaceLe && Date.parse(o.cree_le) <= Date.parse(effaceLe)) continue;
         commandes++;
         // Les 50 plus récentes, datées, 30 lignes au plus chacune : de quoi calculer le profil de goûts sur le téléphone (décroissance de 30 jours).
         if (commandesRecentes.length < COMMANDES_RECENTES) commandesRecentes.push({ creeLe: o.cree_le, restaurantId: o.restaurant_id, lignes: (o.order_items ?? []).slice(0, 30).map(i => ({ menuItemId: i.menu_item_id, nom: i.nom, quantite: i.quantite })) });

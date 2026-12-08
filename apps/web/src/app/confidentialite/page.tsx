@@ -66,6 +66,9 @@ export default async function ConfidentialitePage() {
             <a href="#conf-8">Si vous créez un compte (facultatif)</a>
           </li>
           <li>
+            <a href="#conf-suggestions">Vos goûts et votre activité</a>
+          </li>
+          <li>
             <a href="#conf-9">Paiement</a>
           </li>
           <li>
@@ -164,11 +167,22 @@ export default async function ConfidentialitePage() {
         informations ne sont vues que par vous, et vous pouvez les effacer à tout moment depuis « Mon compte » ; elles sont aussi
         effacées si vous supprimez votre compte. Votre adresse n&apos;est transmise à un restaurant que pour une livraison.
       </p>
+
+      <h2 id="conf-suggestions">Ce que Speedfood apprend pour vous proposer des plats</h2>
+      <ul className="aide-liste">
+        <li><strong>Pour tout le monde, sans vous identifier</strong> : nous comptons en groupe ce qui est affiché et touché, les recherches sans résultat et les plats souvent commandés ensemble.</li>
+        <li><strong>Vos commandes</strong> (avec un compte) : plats, restaurants et dates servent aux suggestions « Pour vous » et à l&apos;ordre des résultats. Activé au départ, désactivable (« Propositions selon mes commandes »).</li>
+        <li><strong>Votre activité</strong> (avec un compte, seulement si vous l&apos;acceptez) : plats consultés, recherches, panier, budget choisi, heure, jour et quartier choisi. Gardée 90 jours.</li>
+        <li><strong>Offres</strong> (seulement si vous l&apos;acceptez) : messages commerciaux. Désactivé au départ.</li>
+      </ul>
       <p>
-        Avec un compte, Speedfood utilise vos commandes passées (plats, restaurants, dates) pour vous proposer des suggestions « Pour vous »
-        et ordonner les résultats de recherche selon vos goûts. Ce calcul se fait à chaque visite à partir de vos commandes ; aucun profil
-        supplémentaire n&apos;est conservé, rien n&apos;est déduit sur votre santé et rien n&apos;est transmis aux restaurants. C&apos;est activé
-        par défaut : vous pouvez le couper à tout moment dans « Mon compte », « Mes préférences », case « Suggestions personnalisées ».
+        Dans « Mon compte », « Mes préférences », chaque réglage se coupe à tout moment. « Effacer mon historique » supprime votre activité enregistrée, et vos
+        commandes antérieures ne servent plus aux suggestions ; elles restent enregistrées comme commandes (voir « Combien de temps »). Nous gardons la trace de
+        vos choix, avec leur date.
+      </p>
+      <p>
+        Nous ne déduisons rien sur votre santé, votre religion ou vos opinions (les allergies ne sont enregistrées que si vous les déclarez vous-même et
+        l&apos;acceptez). Aucun accès à vos contacts ni à vos autres applications, pas d&apos;historique de vos déplacements, le même prix pour tous, aucune vente de vos données.
       </p>
 
       <h2 id="conf-9">Paiement</h2>

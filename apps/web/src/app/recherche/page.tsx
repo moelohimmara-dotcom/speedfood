@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { after } from "next/server";
+import { noterActivite } from "@/lib/suivi/service";
 import { FamillesPlats } from "@/components/recherche/FamillesPlats";
 import { ZoneMesuree } from "@/components/recherche/ZoneMesuree";
 import { noterRechercheSansOffre } from "@/lib/decouverte/journal-recherche";
@@ -85,7 +86,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
   const budget = BUDGETS.includes(Number(params.budget)) ? Number(params.budget) : null;
   const etat: Params = { q: q || undefined, quartier: params.quartier, tri: tri === "pertinence" ? undefined : tri, ouvert: params.ouvert === "1" ? "1" : undefined, livre: params.livre === "1" ? "1" : undefined, emporter: params.emporter === "1" ? "1" : undefined, budget: budget ? String(budget) : undefined };
 
-  const [{ catalogue, quartiers, maintenant, erreur }, { profil }] = await Promise.all([lireCatalogueOffres(), lireProfilGouts()]);
+  const [{ catalogue, quartiers, maintenant, erreur }, { profil, utilisateurId }] = await Promise.all([lireCatalogueOffres(), lireProfilGouts()]);
   const quartier = quartiers.find((x) => x.id === params.quartier);
   // Quartier du cookie inconnu du site (supprimé, désactivé) : ignoré, et pas recopié dans les liens.
   if (quartierDuCookie && !quartier) etat.quartier = undefined;
@@ -111,6 +112,10 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
   // Journal ANONYME des recherches sans offre du plat (terme et quartier, comptés par jour) : après la réponse, sans la ralentir.
   if (q && resultat && (resultat.etat === "introuvable" || (resultat.etat === "ok" && sansOffreDuPlat(offres)))) {
     after(() => noterRechercheSansOffre(q, quartier?.id ?? null));
+  }
+  // Activité du client connecté, seulement avec son accord (vérifié par le service).
+  if (utilisateurId && (q || budget)) {
+    after(() => noterActivite(utilisateurId, { type: "recherche", terme: q, budgetGnf: budget, quartierId: quartier?.id ?? null }));
   }
 
   const retour = encodeURIComponent(lien(etat, { tout: tout ? "1" : undefined }));

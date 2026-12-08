@@ -33,7 +33,7 @@ export function FormulairePreferences({ modePrefere, notifications, suggestions 
 
       <div className="field">
         <label className="compte-choix">
-          <input type="checkbox" name="suggestions" defaultChecked={suggestions} /> Suggestions personnalisées
+          <input type="checkbox" name="suggestions" defaultChecked={suggestions} /> Propositions selon mes commandes
         </label>
         <p className="aide-champ">« Pour vous » à l&apos;accueil et l&apos;ordre des résultats de recherche tiennent compte de vos commandes passées. Décochez pour des suggestions identiques pour tous.</p>
       </div>
