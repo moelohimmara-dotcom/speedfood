@@ -146,12 +146,12 @@ export default async function FicheRestaurantPage({
   const mentionIllustrative = await fonctionnaliteActive("mention_image_illustrative");
   const { data: zonesLivraison } = await supabase
     .from("restaurant_zones_desservies")
-    .select("frais_gnf, delai_minutes, communes(nom), neighborhoods(nom, communes(nom))")
+    .select("delai_minutes, communes(nom), neighborhoods(nom, communes(nom))")
     .eq("restaurant_id", restaurant.id);
   const lignesLivraison = (livraisonActive ? (zonesLivraison ?? []) : [])
     .map((z) => ({
       libelle: z.neighborhoods?.nom ? `${z.neighborhoods.nom}${z.neighborhoods.communes?.nom ? ` (${z.neighborhoods.communes.nom})` : ""}` : `Toute la commune de ${z.communes?.nom ?? ""}`,
-      detail: detailLivraison(z.frais_gnf, z.delai_minutes),
+      detail: detailLivraison(z.delai_minutes),
     }))
     .sort((a, b) => a.libelle.localeCompare(b.libelle, "fr"));
   const { disponibiliteFraicheurHeures } = await obtenirParametresApplication();

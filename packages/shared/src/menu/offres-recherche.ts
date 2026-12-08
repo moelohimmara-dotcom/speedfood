@@ -19,7 +19,7 @@ import { indexerArticle, preparerRequete, rechercherArticles, resoudreRequete, t
 
 export type DisponibiliteOffre = "disponible" | "a_confirmer" | "epuise";
 
-export interface ZoneDesservieOffre { communeId: string | null; quartierId: string | null; fraisGnf: number | null }
+export interface ZoneDesservieOffre { communeId: string | null; quartierId: string | null }
 
 export interface RestaurantOffre {
   id: string;
@@ -57,7 +57,11 @@ export interface ArticleOffre {
 }
 
 /** Repère de livraison : un quartier (et sa commune). Sert aux libellés « Livre à … » et au filtre volontaire « Livre dans mon quartier ». */
-export interface RepereLivraison { quartierId: string | null; communeId: string; nom: string }
+export interface RepereLivraison {
+  quartierId: string | null; communeId: string; nom: string;
+  /** Frais du barème Speedfood vers ce quartier (le même calcul qu'à la commande) ; absent ou `null` : aucun montant annoncé. */
+  fraisVers?: (restaurant: RestaurantOffre, sousTotalGnf: number) => number | "hors_rayon" | null;
+}
 export interface Point { latitude: number; longitude: number }
 
 export type TriOffres = "pertinence" | "prix" | "distance";
@@ -126,11 +130,12 @@ export function distanceKm(a: Point, b: Point): number {
   return 2 * r * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-export function livraisonVers(restaurant: RestaurantOffre, repere: RepereLivraison | null): { statut: LivraisonOffre; fraisGnf: number | null } {
+export function livraisonVers(restaurant: RestaurantOffre, repere: RepereLivraison | null, sousTotalGnf = 0): { statut: LivraisonOffre; fraisGnf: number | null } {
   const zones = restaurant.zones ?? [];
   if (!repere || zones.length === 0) return { statut: "a_confirmer", fraisGnf: null };
   const ligne = (repere.quartierId ? zones.find((z) => z.quartierId === repere.quartierId) : undefined) ?? zones.find((z) => z.communeId === repere.communeId);
-  return ligne ? { statut: "livre", fraisGnf: ligne.fraisGnf } : { statut: "ne_livre_pas", fraisGnf: null };
+  const frais = ligne ? repere.fraisVers?.(restaurant, sousTotalGnf) ?? null : "hors_rayon";
+  return frais === "hors_rayon" ? { statut: "ne_livre_pas", fraisGnf: null } : { statut: "livre", fraisGnf: frais };
 }
 
 /** « 10:42 » à l'heure de Conakry (UTC+0), ou « hier à 18:05 », ou la date courte au-delà. */
@@ -165,7 +170,7 @@ export function libellePlat(a: ArticleOffre, maintenant: Date): string {
 }
 
 export function libelleReception(livraison: LivraisonOffre, repere: RepereLivraison | null, fraisGnf: number | null): string {
-  if (livraison === "livre" && repere) return fraisGnf !== null ? `Livre à ${repere.nom} · ${fraisGnf === 0 ? "livraison gratuite" : `${fraisGnf.toLocaleString("fr-FR")} GNF`}` : `Livre à ${repere.nom}`;
+  if (livraison === "livre" && repere) return fraisGnf !== null ? `Livre à ${repere.nom} · ${fraisGnf === 0 ? "livraison gratuite" : `environ ${fraisGnf.toLocaleString("fr-FR")} GNF`}` : `Livre à ${repere.nom}`;
   if (livraison === "ne_livre_pas") return "À retirer sur place";
   return "Livraison à confirmer · retrait possible";
 }
@@ -201,7 +206,7 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
     const article = catalogue.articles.get(t.article.id);
     const restaurant = article ? catalogue.restaurants.get(article.restaurantId) : undefined;
     if (!article || !restaurant) continue;
-    const livraison = livraisonVers(restaurant, repere);
+    const livraison = livraisonVers(restaurant, repere, article.prixGnf);
     const distance = origine && typeof restaurant.latitude === "number" && typeof restaurant.longitude === "number" ? distanceKm(origine, { latitude: restaurant.latitude, longitude: restaurant.longitude }) : null;
     toutes.push({
       article, restaurant, niveau: t.niveau, score: t.score, ...(t.voisin ? { voisin: true } : {}),
@@ -273,7 +278,7 @@ export function offresBudget(catalogue: CatalogueOffres, budgetMax: number, opti
     if (article.prixGnf > budgetMax || article.disponibilite === "epuise") continue;
     const restaurant = catalogue.restaurants.get(article.restaurantId); if (!restaurant) continue;
     if (f.ouvertMaintenant && !(restaurant.ouvert && restaurant.accepteCommandes)) continue;
-    const livraison = livraisonVers(restaurant, repere);
+    const livraison = livraisonVers(restaurant, repere, article.prixGnf);
     if (f.livreDansMonQuartier && repere && livraison.statut !== "livre") continue;
     const distance = origine && typeof restaurant.latitude === "number" && typeof restaurant.longitude === "number" ? distanceKm(origine, { latitude: restaurant.latitude, longitude: restaurant.longitude }) : null;
     offres.push({ article, restaurant, niveau: "exact", score: 1, commandable: restaurant.ouvert && restaurant.accepteCommandes, livraison: livraison.statut, fraisLivraisonGnf: livraison.fraisGnf, distanceKm: distance,

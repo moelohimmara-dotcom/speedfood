@@ -282,15 +282,13 @@ function entierFacultatifZone(brut: FormDataEntryValue | null, min: number, max:
   return { valeur: n };
 }
 
-/** Zone desservie déclarée par l'équipe pour un restaurant : mêmes règles que la déclaration du restaurateur (zone active, frais et délai facultatifs, redéclaration = mise à jour). */
+/** Zone desservie déclarée par l'équipe pour un restaurant : mêmes règles que la déclaration du restaurateur (zone active, délai facultatif, redéclaration = mise à jour). */
 export async function declarerZoneEquipeAction(_etat: EtatZoneEquipe, formData: FormData): Promise<EtatZoneEquipe> {
   const restaurantId = String(formData.get("restaurant_id") ?? "");
   if (!estUuid(restaurantId)) return { erreur: "Restaurant introuvable." };
   const zone = String(formData.get("zone") ?? "");
   const [type, id] = zone.split(":");
   if ((type !== "c" && type !== "q") || !estUuid(id ?? "")) return { erreur: "Choisissez une zone dans la liste." };
-  const frais = entierFacultatifZone(formData.get("frais_gnf"), 0, 1_000_000, "Frais de livraison");
-  if (frais.erreur) return { erreur: frais.erreur };
   const delai = entierFacultatifZone(formData.get("delai_minutes"), 5, 480, "Délai");
   if (delai.erreur) return { erreur: delai.erreur };
 
@@ -306,7 +304,7 @@ export async function declarerZoneEquipeAction(_etat: EtatZoneEquipe, formData: 
   const colonne = type === "c" ? "commune_id" : "neighborhood_id";
   const { data: existante, error: erreurLecture } = await admin.from("restaurant_zones_desservies").select("id").eq("restaurant_id", restaurantId).eq(colonne, id).maybeSingle();
   if (erreurLecture) return { erreur: "Impossible de vérifier les zones. Réessayez dans un instant." };
-  const valeurs = { frais_gnf: frais.valeur, delai_minutes: delai.valeur };
+  const valeurs = { delai_minutes: delai.valeur };
   const { data: touchees, error } = existante
     ? await admin.from("restaurant_zones_desservies").update(valeurs).eq("id", existante.id).eq("restaurant_id", restaurantId).select("id")
     : await admin.from("restaurant_zones_desservies").insert({ restaurant_id: restaurantId, [colonne]: id, ...valeurs }).select("id");

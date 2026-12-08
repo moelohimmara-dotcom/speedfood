@@ -36,7 +36,7 @@ export function catalogueDepuisIndex(index: IndexRecherche) {
   const base = (p?: string) => (!p ? null : /^https:\/\//.test(p) ? p : d.baseImages ? d.baseImages + p : null);
   return preparerCatalogueOffres(
     d.articles.map(a => ({ id: a.id, restaurantId: d.restaurants[a.r].id, nom: a.nom, description: a.description, prixGnf: a.prixGnf, disponibilite: a.disponibilite, confirmeLe: a.confirmeLe ?? null, photo: base(a.photo), illustratif: a.illustrative === true })),
-    d.restaurants.map(r => ({ id: r.id, nom: r.nom, lieu: r.lieu, quartierId: r.quartierId ?? null, communeId: r.communeId ?? null, ouvert: r.ouvert, accepteCommandes: r.accepteCommandes, horaires: r.horaires ?? null, latitude: r.latitude ?? null, longitude: r.longitude ?? null, zones: r.zones?.map(z => ({ communeId: z.c ?? null, quartierId: z.q ?? null, fraisGnf: z.f ?? null })) })),
+    d.restaurants.map(r => ({ id: r.id, nom: r.nom, lieu: r.lieu, quartierId: r.quartierId ?? null, communeId: r.communeId ?? null, ouvert: r.ouvert, accepteCommandes: r.accepteCommandes, horaires: r.horaires ?? null, latitude: r.latitude ?? null, longitude: r.longitude ?? null, zones: r.zones?.map(z => ({ communeId: z.c ?? null, quartierId: z.q ?? null })) })),
   );
 }
 
