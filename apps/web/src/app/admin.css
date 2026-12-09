@@ -759,6 +759,7 @@ a.ad-tuile-lien:hover {
 }
 
 /* --- Tableau : lignes complètes sur bureau, cartes empilées sur téléphone --- */
+.ad-releve-prix { width: 9rem; max-width: 100%; text-align: right; }
 .ad-table-cadre {
   overflow-x: auto;
   background: var(--surface);
