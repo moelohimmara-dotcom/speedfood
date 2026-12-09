@@ -2,12 +2,13 @@
  * « Les prix du moment » (recherche sans terme, 09/12/2026) : un plat, ses prix d'une adresse à l'autre. Pur, testé (scripts/tests/prix-du-moment.test.mts).
  * Même règle que l'accueil : seulement des plats au NOM IDENTIQUE, jamais boissons ni à-côtés, au moins 3 adresses, un type de plat et une photo une seule fois.
  * Avec un quartier, le total compte la livraison de l'adresse la moins chère livrable ; sans quartier, jamais « livraison comprise ».
+ * Un prix non reconfirmé depuis plus de 7 jours (décision du 05/12/2026) est dit « à confirmer » : on regarde le prix de l'adresse retenue.
  */
 import { estRepas } from "../menu/offres-recherche";
 import { normaliserNom, typeDePlat } from "../menu/types-plats";
 import { vraiePhoto } from "./photos-accueil";
 
-export interface ArticlePrix { nom: string; prixGnf: number; disponible: boolean; photo?: string | null; restaurantId: string }
+export interface ArticlePrix { nom: string; prixGnf: number; disponible: boolean; photo?: string | null; restaurantId: string; aConfirmer?: boolean }
 export interface CartePrixMoment {
   nom: string;
   photo: string | null;
@@ -18,6 +19,8 @@ export interface CartePrixMoment {
   retenuGnf: number;
   /** Lieu de l'adresse retenue. */
   ou: string;
+  /** Le prix de l'adresse retenue n'a pas été reconfirmé à temps. */
+  aConfirmer: boolean;
   /** Avec quartier : livraison de l'adresse retenue et total ; `null` si aucune adresse ne livre ce quartier. */
   fraisGnf: number | null;
   totalGnf: number | null;
@@ -36,33 +39,34 @@ export function prixDuMoment(
   fraisVers: ((restaurantId: string, prixGnf: number) => number | null) | null,
   budgetGnf: number | null,
 ): CartePrixMoment[] {
-  const groupes = new Map<string, { nom: string; photo: string | null; offres: Map<string, number> }>();
+  const groupes = new Map<string, { nom: string; photo: string | null; offres: Map<string, { prix: number; vieux: boolean }> }>();
   for (const a of articles) {
     if (!a.disponible || !Number.isSafeInteger(a.prixGnf) || a.prixGnf <= 0 || !estRepas(a.nom)) continue;
     const cle = normaliserNom(a.nom);
-    const g = groupes.get(cle) ?? { nom: a.nom.trim(), photo: null, offres: new Map<string, number>() };
+    const g = groupes.get(cle) ?? { nom: a.nom.trim(), photo: null, offres: new Map<string, { prix: number; vieux: boolean }>() };
     g.photo ??= vraiePhoto(a.photo);
     const deja = g.offres.get(a.restaurantId);
-    if (deja === undefined || a.prixGnf < deja) g.offres.set(a.restaurantId, a.prixGnf);
+    if (!deja || a.prixGnf < deja.prix) g.offres.set(a.restaurantId, { prix: a.prixGnf, vieux: a.aConfirmer === true });
     groupes.set(cle, g);
   }
   const cartes: CartePrixMoment[] = [];
   for (const g of groupes.values()) {
     if (g.offres.size < MIN_ADRESSES) continue;
-    const prix = [...g.offres.values()];
-    const [idMini] = [...g.offres].reduce((m, o) => (o[1] < m[1] ? o : m));
+    const prix = [...g.offres.values()].map((o) => o.prix);
+    const [idMini] = [...g.offres].reduce((m, o) => (o[1].prix < m[1].prix ? o : m));
     let livrable: { id: string; frais: number; total: number } | null = null;
     if (fraisVers) {
-      for (const [id, p] of g.offres) {
-        const f = fraisVers(id, p);
-        if (f !== null && (!livrable || p + f < livrable.total)) livrable = { id, frais: f, total: p + f };
+      for (const [id, o] of g.offres) {
+        const f = fraisVers(id, o.prix);
+        if (f !== null && (!livrable || o.prix + f < livrable.total)) livrable = { id, frais: f, total: o.prix + f };
       }
     }
     const miniGnf = Math.min(...prix);
     const aComparerGnf = fraisVers ? livrable?.total ?? null : miniGnf;
+    const retenu = livrable?.id ?? idMini;
     cartes.push({
       nom: g.nom, photo: g.photo, adresses: g.offres.size, miniGnf, maxiGnf: Math.max(...prix), retenuGnf: livrable ? livrable.total - livrable.frais : miniGnf,
-      ou: lieuDe(livrable?.id ?? idMini) ?? "", fraisGnf: livrable?.frais ?? null, totalGnf: livrable?.total ?? null,
+      ou: lieuDe(retenu) ?? "", aConfirmer: g.offres.get(retenu)?.vieux ?? false, fraisGnf: livrable?.frais ?? null, totalGnf: livrable?.total ?? null,
       dansBudget: budgetGnf === null ? null : aComparerGnf !== null && aComparerGnf <= budgetGnf, aComparerGnf,
     });
   }
