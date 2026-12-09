@@ -32,6 +32,7 @@ import { estImageIllustrative } from "@/lib/menu/image-illustrative";
 import { ChampRechercheArticle } from "@/components/site/ChampRechercheArticle";
 import { DefilementRecherche } from "./DefilementRecherche";
 import { MemoireBudget } from "@/speedfood/budget-panier";
+import { DernieresRecherches, NoterRecherche } from "@/speedfood/dernieres-recherches";
 import { BUDGETS_PROPOSES_GNF, RECHERCHE_LONGUEUR_MAX } from "@/lib/commande/regles-commande";
 import { cookies } from "next/headers";
 import Check from "lucide-react/icons/check";
@@ -304,6 +305,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
         {resultat && resultat.etat !== "requete_vide" ? (
           <section aria-labelledby="offres-titre" className="sf-section sf-resultats">
             <h1 id="offres-titre" className="ti-t1">{resultat.etat === "ok" ? titreOffres(offres, q) : `Offres pour « ${q} »`}</h1>
+            {resultat.etat === "ok" ? <NoterRecherche terme={q} /> : null}
             {fourchette ? (
               <p className="sf-fourchette">
                 {fourchette.minGnf !== fourchette.maxGnf
@@ -386,6 +388,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
         ) : null}
 
         {!q && !modeBudget ? blocPrixDuMoment() : null}
+        {!q && !modeBudget ? <DernieresRecherches /> : null}
       </>
     );
   }
