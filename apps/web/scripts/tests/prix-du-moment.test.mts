@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { prixDuMoment } from "../../src/lib/site/prix-du-moment";
+
+const a = (restaurantId: string, nom: string, prixGnf: number, photo = `https://x/demo/photos/${encodeURIComponent(nom)}.jpg`) => ({ restaurantId, nom, prixGnf, disponible: true, photo });
+const articles = [
+  a("1", "Riz gras", 20000), a("2", "riz gras", 30000), a("3", "Riz gras", 40000),
+  a("1", "Poulet braisé alloco", 50000), a("2", "Poulet braisé alloco", 45000), a("3", "Poulet braisé alloco", 60000),
+  a("1", "Soda orange", 6000), a("2", "Soda orange", 6000), a("3", "Soda orange", 5000),
+  a("1", "Brochettes", 15000), a("2", "Brochettes", 20000),
+];
+const lieu = (id: string) => ({ "1": "Kipé", "2": "Matam", "3": "Ratoma" })[id] ?? null;
+const sans = prixDuMoment(articles, lieu, null, null);
+assert.deepEqual(sans.map((c) => c.nom), ["Poulet braisé alloco", "Riz gras"], "ni boisson, ni plat à moins de 3 adresses");
+const riz = sans.find((c) => c.nom === "Riz gras")!;
+assert.deepEqual([riz.miniGnf, riz.maxiGnf, riz.adresses, riz.ou, riz.totalGnf, riz.dansBudget], [20000, 40000, 3, "Kipé", null, null]);
+
+const frais = (id: string) => (id === "1" ? 10000 : id === "2" ? 15000 : null);
+const livre = prixDuMoment(articles, lieu, frais, 40000);
+const rizLivre = livre.find((c) => c.nom === "Riz gras")!;
+assert.deepEqual([rizLivre.totalGnf, rizLivre.fraisGnf, rizLivre.dansBudget, rizLivre.retenuGnf], [30000, 10000, true, 20000], "la livraison compte");
+assert.equal(livre.find((c) => c.nom === "Poulet braisé alloco")!.dansBudget, false, "55 000 > 40 000");
+assert.equal(livre[0].nom, "Riz gras", "ce qui tient dans le budget passe en premier");
+
+const rien = prixDuMoment(articles, lieu, () => null, 40000);
+assert.ok(rien.every((c) => c.totalGnf === null && c.dansBudget === false), "aucune adresse ne livre : jamais « dans le budget »");
+const sansQuartier = prixDuMoment(articles, lieu, null, 25000);
+assert.equal(sansQuartier.find((c) => c.nom === "Riz gras")!.dansBudget, true, "sans quartier : prix seul, la page dit « hors livraison »");
+
+const memePhoto = prixDuMoment([...articles.filter((x) => x.nom === "Riz gras"), ...["1", "2", "3"].map((id) => a(id, "Attiéké", 10000, "https://x/demo/photos/Riz%20gras.jpg"))], lieu, null, null);
+assert.equal(memePhoto.length, 1, "une photo ne sert qu'une fois");
+console.log("OK    prix du moment");
