@@ -507,3 +507,33 @@
 .sf-habillage :is(.fiche-paiement, .fiche-livraison-texte) { font-size: 14px; line-height: 20px; }
 .sf-habillage .notation-avis-etoiles-vides { color: var(--ti-bordure-champ); }
 .sf-habillage .fiche { width: 100%; }
+
+/* Recherche sans terme (09/12/2026) : « Envie de… » en grille avec « dès », puis « Les prix du moment ». */
+.sf-habillage .familles-plats-lien { align-content: start; }
+.sf-habillage .familles-plats-lien > span:not(.familles-plats-photo, .familles-plats-prix) { min-height: 2.4em; }
+.familles-plats-prix { font-size: 11px; font-weight: 400; color: var(--ti-action-texte); }
+@media (min-width: 700px) {
+  .sf-habillage .familles-plats ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); overflow: visible; }
+  .sf-habillage .familles-plats-lien { width: auto; }
+}
+.sf-recherche-repere .liste-choix-declencheur { padding: 10px 16px 10px 14px; border-radius: 10px; gap: 12px; }
+.sf-pm-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sf-pm { display: grid; grid-template-columns: 40px minmax(0, 1fr) 132px; column-gap: 12px; align-items: center; min-height: 72px; padding: 10px 14px; border-radius: var(--ti-r-l); border: 1px solid var(--ti-bordure); background: var(--ti-surface); color: var(--ti-sur-surface); text-decoration: none; }
+.sf-pm:hover { border-color: var(--ti-bordure-champ); }
+.sf-pm[data-hors] { color: var(--ti-texte-doux); }
+.sf-pm[data-hors] .sf-pm__image { opacity: .6; }
+.sf-pm__image { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--ti-creux); }
+.sf-pm__image img { width: 100%; height: 100%; object-fit: cover; }
+.sf-pm__info { min-width: 0; display: grid; justify-items: start; }
+.sf-pm__nom { font-size: 15px; line-height: 20px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-pm__meta { font-size: 12px; line-height: 18px; color: var(--ti-texte-doux); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-pm__ok, .sf-pm__ko { margin-top: 3px; padding: 1px 8px; border-radius: 6px; font-size: 12px; line-height: 18px; background: var(--ti-creux); }
+.sf-pm__ok { color: var(--ti-succes-texte); }
+.sf-pm__ko { color: var(--ti-danger); }
+.sf-pm__prix { width: 132px; min-width: 0; text-align: right; }
+.sf-pm__prix b { display: block; font-size: 15px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sf-pm__rail { position: relative; display: block; height: 4px; margin: 7px 0 4px; border-radius: 2px; background: var(--ti-creux); }
+.sf-pm__rail { background: var(--ti-bordure-champ); }
+.sf-pm__rail i { position: absolute; top: -3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--ti-flamme); border: 1.5px solid var(--ti-surface); box-sizing: border-box; }
+.sf-pm__prix small { display: block; font-size: 11px; color: var(--ti-texte-doux); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .sf-pm { grid-template-columns: 36px minmax(0, 1fr) 108px; column-gap: 10px; padding: 10px; } .sf-pm__image { width: 36px; height: 36px; } .sf-pm__prix { width: 108px; } }

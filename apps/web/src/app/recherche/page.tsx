@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { after } from "next/server";
 import { noterActivite } from "@/lib/suivi/service";
 import { FamillesPlats } from "@/components/recherche/FamillesPlats";
+import { prixDuMoment } from "@/lib/site/prix-du-moment";
 import { ZoneMesuree } from "@/components/recherche/ZoneMesuree";
 import { noterRechercheSansOffre } from "@/lib/decouverte/journal-recherche";
 import { lireProfilGouts } from "@/lib/client/profil-gouts";
@@ -116,7 +117,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
   const pageParam = (p: number) => (p > 1 ? String(p) : undefined);
   const absent = resultat && resultat.etat === "ok" ? messagePlatAbsent(offres, q) : null;
   const distinctions = distinctionsOffres(offres);
-  const platsFamilles = [...catalogue.articles.values()].map((a) => ({ nom: a.nom, photo: a.photo ?? null, disponible: a.disponibilite !== "epuise" }));
+  const platsFamilles = [...catalogue.articles.values()].map((a) => ({ nom: a.nom, photo: a.photo ?? null, disponible: a.disponibilite !== "epuise", prixGnf: a.prixGnf }));
   const voisinsPresents = offres.some((o) => o.voisin);
   // Journal ANONYME des recherches sans offre du plat (terme et quartier, comptés par jour) : après la réponse, sans la ralentir.
   if (q && resultat && (resultat.etat === "introuvable" || (resultat.etat === "ok" && sansOffreDuPlat(offres)))) {
@@ -218,6 +219,47 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
       );
     };
 
+    // Les prix du moment : un plat, ses prix d'une adresse à l'autre (calcul léger, une seule passe sur le catalogue déjà chargé).
+    const blocPrixDuMoment = () => {
+      const cartes = prixDuMoment(
+        [...catalogue.articles.values()].map((a) => ({ nom: a.nom, prixGnf: a.prixGnf, disponible: a.disponibilite !== "epuise", photo: a.photo, restaurantId: a.restaurantId })),
+        (id) => catalogue.restaurants.get(id)?.lieu ?? null,
+        repere?.fraisVers ? (id, prix) => { const r = catalogue.restaurants.get(id); const f = r ? repere.fraisVers!(r, prix) : null; return typeof f === "number" ? f : null; } : null,
+        budget,
+      );
+      if (cartes.length === 0) return null;
+      return (
+        <section className="sf-section" aria-labelledby="sf-prix-moment">
+          <h2 id="sf-prix-moment" className="ti-t2">{quartier ? `Les prix à ${quartier.nom}` : "Les prix en Guinée"}</h2>
+          <p className="ti-petit ti-doux">Le même plat, selon l&apos;adresse. La réglette va du prix le plus bas au plus haut, le point marque l&apos;adresse retenue.</p>
+          <ul className="sf-pm-liste">
+            {cartes.map((c) => (
+              <li key={c.nom}>
+                <Link href={lienD({ q: c.nom, page: undefined })} className="sf-pm" data-hors={c.dansBudget === false || undefined}>
+                  <span className="sf-pm__image">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- vignette de 40 px, chargée à la demande */}
+                    {c.photo ? <img src={c.photo} alt="" loading="lazy" /> : <CookingPot size={18} aria-hidden="true" />}
+                  </span>
+                  <span className="sf-pm__info">
+                    <b className="sf-pm__nom">{c.nom}</b>
+                    <span className="sf-pm__meta">{c.adresses} adresses · dès {c.ou}</span>
+                    <span className="sf-pm__meta">{repere ? (c.fraisGnf !== null ? `Livraison ${gnf(c.fraisGnf)} comprise` : `Pas de livraison à ${repere.nom}`) : "Hors livraison"}</span>
+                    {c.dansBudget === true ? <span className="sf-pm__ok">Dans votre budget</span> : null}
+                    {c.dansBudget === false ? <span className="sf-pm__ko">{c.totalGnf !== null ? `Il manque ${gnf(c.totalGnf - budget!)}` : repere ? "Hors de votre budget" : `Il manque ${gnf(c.miniGnf - budget!)}`}</span> : null}
+                  </span>
+                  <span className="sf-pm__prix">
+                    <b className="ti-prix">{gnf(c.totalGnf ?? c.miniGnf)}</b>
+                    <span className="sf-pm__rail" aria-hidden="true"><i style={{ left: `${c.maxiGnf > c.miniGnf ? ((c.retenuGnf - c.miniGnf) / (c.maxiGnf - c.miniGnf)) * 100 : 0}%` }} /></span>
+                    <small>{c.miniGnf.toLocaleString("fr-FR")} à {c.maxiGnf.toLocaleString("fr-FR")}</small>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    };
+
     return (
       <>
         <MemoireResultats />
@@ -234,6 +276,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
             </div>
             <noscript><p className="ti-petit ti-doux">Après avoir choisi un quartier, touchez « Chercher ».</p></noscript>
           </form>
+          <p className="ti-petit ti-doux">Mon budget, en GNF, livraison comprise</p>
           <nav className="sf-rangee" aria-label="Raccourcis">
             <Link href={lienD({ tri: "distance" })} className="sf-puce" data-actif={tri === "distance" || undefined}>Près de moi</Link>
             {/* SF-06 (registre du 30/11/2026) : toucher le montant actif le garde ; « Retirer le budget » le retire. */}
@@ -338,10 +381,11 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
         {!q && !modeBudget ? (
           <section className="sf-section" aria-labelledby="sf-envies">
             <h1 id="sf-envies" className="ti-t2">Envie de…</h1>
-            <p className="ti-petit ti-doux">Tapez un plat, une boisson ou un produit : la recherche couvre tous les établissements, dans tous les quartiers et toutes les villes.</p>
             <div className="sf-habillage"><FamillesPlats plats={platsFamilles} /></div>
           </section>
         ) : null}
+
+        {!q && !modeBudget ? blocPrixDuMoment() : null}
       </>
     );
   }
