@@ -3,31 +3,30 @@
  * Fonctions pures, sans réseau : le serveur reste juge (il les applique à l'envoi), les écrans les montrent avant.
  *
  *  - Budget plancher : aucun budget proposé sous 15 000 GNF (en dessous, pas de repas sérieux : on le dit et on propose le plus petit montant utile).
- *  - Livraison incluse sous 30 000 GNF : le total AVEC livraison doit tenir dans le budget ; sinon l'offre reste proposée « à retirer sur place ».
+ *  - Livraison comprise pour tous les budgets (08/12/2026) : « livré dans le budget » exige que le total AVEC livraison tienne ; sinon l'offre reste proposée à emporter.
  *  - Minimum de commande par restaurant (réglage du restaurateur, 0 = aucun) : en dessous, l'envoi est refusé, avec le montant manquant.
  *  - Livraison (inspirée d'Uber Eats et Deliveroo) : livreurs Speedfood = distance seule (rayon) ; restaurant qui livre lui-même = ses zones déclarées
  *    (quartier ou commune) ; sans zone déclarée pendant le pilote = distance, affichée « Livraison à confirmer ».
  */
 
 export const BUDGET_PLANCHER_GNF = 15_000;
-export const SEUIL_LIVRAISON_INCLUSE_GNF = 30_000;
 /** Plafond d'un minimum de commande saisi par un restaurateur (garde-fou de saisie). */
 export const MINIMUM_COMMANDE_MAX_GNF = 2_000_000;
 /** Montants proposés par « Dans mon budget » : jamais sous le plancher. */
-export const BUDGETS_PROPOSES_GNF = [20_000, 30_000, 50_000, 75_000] as const;
+export const BUDGETS_PROPOSES_GNF = [20_000, 30_000, 50_000, 75_000, 100_000, 150_000] as const;
 /** Saisie de recherche : au-delà, la saisie est coupée (protection de la mémoire et du temps de calcul). */
 export const RECHERCHE_LONGUEUR_MAX = 100;
 
 const gnf = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} GNF`;
 
-export type VerdictBudget = { ok: true; livraisonIncluse: boolean } | { ok: false; message: string; minimumUtile: number };
+export type VerdictBudget = { ok: true } | { ok: false; message: string; minimumUtile: number };
 
 /** Le budget est-il exploitable ? Sous le plancher : message et plus petit montant utile. */
 export function verifierBudget(budgetGnf: number): VerdictBudget {
   if (!Number.isFinite(budgetGnf) || budgetGnf < BUDGET_PLANCHER_GNF) {
     return { ok: false, message: `Budget trop bas pour un repas : choisissez au moins ${gnf(BUDGET_PLANCHER_GNF)}.`, minimumUtile: BUDGET_PLANCHER_GNF };
   }
-  return { ok: true, livraisonIncluse: budgetGnf <= SEUIL_LIVRAISON_INCLUSE_GNF };
+  return { ok: true };
 }
 
 export interface ZoneDeclaree { communeId: string | null; quartierId: string | null }
