@@ -13,7 +13,7 @@
 import { etatDepuisTexte, heureLisible, momentConakry } from "../horaires/horaires.ts";
 import { ecarterPourCouverture } from "./couverture-restaurant.ts";
 import { typeDePlat } from "./types-plats.ts";
-import { SEUIL_LIVRAISON_INCLUSE_GNF, verifierBudget } from "../commande/regles-commande.ts";
+import { verifierBudget } from "../commande/regles-commande.ts";
 import { foisCommande, scorePersonnel, type ProfilGouts } from "./profil-gouts.ts";
 import { indexerArticle, preparerRequete, rechercherArticles, resoudreRequete, type IndexArticles, type NiveauArticle } from "./recherche-articles.ts";
 
@@ -70,7 +70,7 @@ export interface FiltresOffres {
   /** Seulement les offres livrées au repère (exige un repère). */
   livreDansMonQuartier?: boolean;
   aEmporter?: boolean;
-  /** Budget maximal en GNF, prix du plat seul. */
+  /** Budget maximal en GNF : les plats (portions de `personnes` comprises) doivent y tenir ; la livraison est signalée à part. */
   budgetMax?: number | null;
 }
 export type FiltreOffres = keyof FiltresOffres;
@@ -175,6 +175,10 @@ export function libelleReception(livraison: LivraisonOffre, repere: RepereLivrai
   return "Livraison à confirmer · retrait possible";
 }
 
+/** Au-delà de cette distance, « à emporter » n'est plus une solution : avec un budget, ces adresses passent après les autres. */
+const RAYON_EMPORTER_KM = 10;
+const estLoin = (o: Offre) => Number(o.distanceKm !== null && o.distanceKm > RAYON_EMPORTER_KM && o.livraison !== "livre");
+
 const RANG_NIVEAU: Record<NiveauArticle, number> = { exact: 0, proche: 1, similaire: 2 };
 const RANG_DISPO: Record<DisponibiliteOffre, number> = { disponible: 0, a_confirmer: 1, epuise: 2 };
 /** « Pertinence comparable » : deux scores dans la même tranche de 0,05 sont départagés par la disponibilité, la commande et la proximité. */
@@ -188,6 +192,8 @@ export interface OptionsOffres {
   origine?: Point | null;
   maintenant?: Date;
   limite?: number;
+  /** Nombre de portions du même plat (1 par défaut) ; la livraison n'est comptée qu'une fois. */
+  personnes?: number;
   /** Profil de goûts du client connecté (lot 2) : départage les offres de pertinence comparable, jamais au-dessus du plat demandé. */
   profil?: ProfilGouts | null;
 }
@@ -198,6 +204,7 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
   const maintenant = options.maintenant ?? new Date();
   const repere = options.repere ?? null;
   const origine = options.origine ?? null;
+  const personnes = options.personnes ?? 1;
   const trouves = rechercherArticles(resoudreRequete(requete, catalogue.index), catalogue.index, options.limite ?? 400);
   // La recherche rend une ligne de plus que la limite : la présence de cette ligne prouve la troncature, sans faux positif à la borne exacte.
   const tronque = trouves.length > (options.limite ?? 400);
@@ -206,7 +213,7 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
     const article = catalogue.articles.get(t.article.id);
     const restaurant = article ? catalogue.restaurants.get(article.restaurantId) : undefined;
     if (!article || !restaurant) continue;
-    const livraison = livraisonVers(restaurant, repere, article.prixGnf);
+    const livraison = livraisonVers(restaurant, repere, article.prixGnf * personnes);
     const distance = origine && typeof restaurant.latitude === "number" && typeof restaurant.longitude === "number" ? distanceKm(origine, { latitude: restaurant.latitude, longitude: restaurant.longitude }) : null;
     toutes.push({
       article, restaurant, niveau: t.niveau, score: t.score, ...(t.voisin ? { voisin: true } : {}),
@@ -223,7 +230,7 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
   if (f.ouvertMaintenant) tests.push(["ouvertMaintenant", (o) => o.restaurant.ouvert && o.restaurant.accepteCommandes]);
   if (f.livreDansMonQuartier && repere) tests.push(["livreDansMonQuartier", (o) => o.livraison === "livre"]);
   if (f.aEmporter) tests.push(["aEmporter", (o) => o.restaurant.accepteCommandes]);
-  if (typeof f.budgetMax === "number" && f.budgetMax > 0) tests.push(["budgetMax", (o) => o.article.prixGnf <= (f.budgetMax as number)]);
+  if (typeof f.budgetMax === "number" && f.budgetMax > 0) tests.push(["budgetMax", (o) => o.article.prixGnf * personnes <= (f.budgetMax as number)]);
   const gardees = toutes.filter((o) => tests.every(([, t]) => t(o)));
   // Un filtre « bloque » quand il écarte toutes les offres qui répondent vraiment (exactes ou proches), même s'il reste des suggestions larges :
   // la personne doit savoir que l'article existe ailleurs (« Aucune livraison confirmée à Kipé pour cet article » + « Voir toutes les offres »).
@@ -246,6 +253,7 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
     // Les correspondances exactes et proches restent devant les suggestions larges, quel que soit le tri.
     const groupe = Number(a.niveau === "similaire") - Number(b.niveau === "similaire");
     if (groupe !== 0) return groupe;
+    if (tri === "pertinence" && f.budgetMax && estLoin(a) !== estLoin(b)) return estLoin(a) - estLoin(b);
     if (tri === "prix") return a.article.prixGnf - b.article.prixGnf || RANG_NIVEAU[a.niveau] - RANG_NIVEAU[b.niveau] || departage(a, b);
     if (tri === "distance") return (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY) || RANG_NIVEAU[a.niveau] - RANG_NIVEAU[b.niveau] || b.score - a.score;
     return RANG_NIVEAU[a.niveau] - RANG_NIVEAU[b.niveau] || tranche(b.score) - tranche(a.score) || departage(a, b) || b.score - a.score || a.article.prixGnf - b.article.prixGnf;
@@ -255,46 +263,50 @@ export function chercherOffres(saisie: string, catalogue: CatalogueOffres, optio
 }
 
 /**
- * « Dans mon budget » (signature Speedfood) : sans mot tapé, tous les plats à `budgetMax` GNF ou moins. D'abord ceux livrés au repère (ou dans son quartier),
- * puis ceux qu'on peut commander maintenant, plat confirmé, et le plat le plus copieux pour le budget (prix décroissant).
- * Le budget porte sur le PLAT SEUL ; `totalAvecLivraison` est donné quand les frais vers le repère sont connus.
+ * « Dans mon budget » (signature Speedfood) : sans mot tapé, tous les plats dont les portions tiennent dans `budgetMax`. D'abord ceux livrés dans le budget
+ * (livraison comprise), puis ceux dont la livraison est inconnue, puis ceux à emporter ; à rang égal, les repas, ouverts, confirmés, les plus copieux.
  */
 export interface OffreBudget extends Offre {
+  personnes: number;
+  /** Prix des portions, sans la livraison. */
+  sousTotalGnf: number;
   totalAvecLivraison: number | null;
-  /** Sous le seuil de livraison incluse : `retrait` quand la livraison ferait dépasser le budget (ou n'est pas confirmée) ; l'offre reste valable à emporter. */
+  /** `livre` : total livré dans le budget ; `retrait` : la livraison fait dépasser, ou ne dessert pas le repère ; `plat_seul` : livraison inconnue. */
   dansLeBudget: "livre" | "retrait" | "plat_seul";
+}
+
+/** Place une offre par rapport au budget. L'offre doit avoir été calculée avec le même nombre de personnes (frais selon le sous-total). */
+export function versOffreBudget(o: Offre, budgetMax: number, personnes = 1): OffreBudget {
+  const sousTotalGnf = o.article.prixGnf * personnes;
+  const total = o.livraison === "livre" && o.fraisLivraisonGnf !== null ? sousTotalGnf + o.fraisLivraisonGnf : null;
+  const dansLeBudget = total !== null ? (total <= budgetMax ? "livre" : "retrait") : o.livraison === "ne_livre_pas" ? "retrait" : "plat_seul";
+  const libelles = total !== null && total > budgetMax ? { ...o.libelles, reception: "À retirer sur place pour rester dans le budget" } : o.libelles;
+  return { ...o, libelles, personnes, sousTotalGnf, totalAvecLivraison: total, dansLeBudget };
 }
 
 export function offresBudget(catalogue: CatalogueOffres, budgetMax: number, options: Omit<OptionsOffres, "tri"> = {}): OffreBudget[] {
   // Règle du budget plancher : sous 15 000 GNF, aucune offre (l'écran affiche le message de `verifierBudget`).
-  const verdict = verifierBudget(budgetMax);
-  if (!verdict.ok) return [];
+  if (!verifierBudget(budgetMax).ok) return [];
   const maintenant = options.maintenant ?? new Date();
   const repere = options.repere ?? null; const origine = options.origine ?? null;
+  const personnes = options.personnes ?? 1;
   const f = options.filtres ?? {};
   const rang = (o: Offre) => (o.livraison === "livre" || (repere && o.restaurant.quartierId && o.restaurant.quartierId === repere.quartierId) ? 0 : o.livraison === "a_confirmer" ? 1 : 2);
   const offres: OffreBudget[] = [];
   for (const article of catalogue.articles.values()) {
-    if (article.prixGnf > budgetMax || article.disponibilite === "epuise") continue;
+    if (article.prixGnf * personnes > budgetMax || article.disponibilite === "epuise") continue;
     const restaurant = catalogue.restaurants.get(article.restaurantId); if (!restaurant) continue;
     if (f.ouvertMaintenant && !(restaurant.ouvert && restaurant.accepteCommandes)) continue;
-    const livraison = livraisonVers(restaurant, repere, article.prixGnf);
+    const livraison = livraisonVers(restaurant, repere, article.prixGnf * personnes);
     if (f.livreDansMonQuartier && repere && livraison.statut !== "livre") continue;
     const distance = origine && typeof restaurant.latitude === "number" && typeof restaurant.longitude === "number" ? distanceKm(origine, { latitude: restaurant.latitude, longitude: restaurant.longitude }) : null;
-    offres.push({ article, restaurant, niveau: "exact", score: 1, commandable: restaurant.ouvert && restaurant.accepteCommandes, livraison: livraison.statut, fraisLivraisonGnf: livraison.fraisGnf, distanceKm: distance,
-      libelles: { plat: libellePlat(article, maintenant), commandes: libelleCommandes(restaurant, maintenant), reception: libelleReception(livraison.statut, repere, livraison.fraisGnf) },
-      totalAvecLivraison: livraison.statut === "livre" && livraison.fraisGnf !== null ? article.prixGnf + livraison.fraisGnf : null, dansLeBudget: "plat_seul" });
+    offres.push(versOffreBudget({ article, restaurant, niveau: "exact", score: 1, commandable: restaurant.ouvert && restaurant.accepteCommandes, livraison: livraison.statut, fraisLivraisonGnf: livraison.fraisGnf, distanceKm: distance,
+      libelles: { plat: libellePlat(article, maintenant), commandes: libelleCommandes(restaurant, maintenant), reception: libelleReception(livraison.statut, repere, livraison.fraisGnf) } }, budgetMax, personnes));
   }
-  // Livraison incluse sous le seuil (30 000 GNF) : le total AVEC livraison doit tenir ; sinon l'offre est proposée à retirer sur place, et le dit.
-  if (verdict.livraisonIncluse) for (const o of offres) {
-    const tient = o.livraison === "livre" && o.totalAvecLivraison !== null && o.totalAvecLivraison <= budgetMax;
-    o.dansLeBudget = tient ? "livre" : "retrait";
-    if (!tient) o.libelles = { ...o.libelles, reception: "À retirer sur place pour rester dans le budget" };
-  }
-  const rangBudget = (o: OffreBudget) => (o.dansLeBudget === "retrait" ? 1 : 0);
+  const rangBudget = (o: OffreBudget) => (o.dansLeBudget === "livre" ? 0 : o.dansLeBudget === "plat_seul" ? 1 : 2);
   // Un budget sert d'abord à trouver un REPAS : boissons, alcools et desserts passent après les plats (même règle que la photo de couverture).
   const repas = (o: Offre) => (estRepas(o.article.nom) ? 0 : 1);
-  return offres.sort((a, b) => rangBudget(a) - rangBudget(b) || rang(a) - rang(b) || repas(a) - repas(b) || Number(b.commandable) - Number(a.commandable) || RANG_DISPO[a.article.disponibilite] - RANG_DISPO[b.article.disponibilite] || b.article.prixGnf - a.article.prixGnf || (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
+  return offres.sort((a, b) => estLoin(a) - estLoin(b) || rangBudget(a) - rangBudget(b) || rang(a) - rang(b) || repas(a) - repas(b) || Number(b.commandable) - Number(a.commandable) || RANG_DISPO[a.article.disponibilite] - RANG_DISPO[b.article.disponibilite] || b.article.prixGnf - a.article.prixGnf || (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity));
 }
 
 /** Types de plat qui ne font pas un repas : boissons, alcools, desserts, en-cas et accompagnements (reconnus par `typeDePlat`). */
@@ -306,13 +318,29 @@ export function estRepas(nom: string): boolean {
   return !(type && TYPE_NON_REPAS.test(type));
 }
 
-/** « Plat seul » ou « 35 000 GNF avec la livraison à Kipé », et si la livraison fait dépasser le budget. */
+/** Ce que coûte l'offre au regard du budget : total livré et reste, ou ce qui manque et la solution à emporter. Jamais « dans le budget » sans livraison connue. */
 export function phraseBudget(o: OffreBudget, budgetMax: number, repere: RepereLivraison | null): string {
-  if (o.dansLeBudget === "livre" && repere && o.totalAvecLivraison !== null) return `${o.totalAvecLivraison.toLocaleString("fr-FR")} GNF livraison à ${repere.nom} comprise : dans le budget`;
-  if (o.dansLeBudget === "retrait") return budgetMax <= SEUIL_LIVRAISON_INCLUSE_GNF && o.totalAvecLivraison !== null ? `Avec la livraison (${o.totalAvecLivraison.toLocaleString("fr-FR")} GNF), le budget serait dépassé : à retirer sur place` : "À retirer sur place : livraison non confirmée dans ce budget";
-  if (o.totalAvecLivraison === null || !repere) return "Budget : plat seul (frais de livraison à confirmer)";
-  const total = `${o.totalAvecLivraison.toLocaleString("fr-FR")} GNF avec la livraison à ${repere.nom}`;
-  return o.totalAvecLivraison <= budgetMax ? total : `${total} (au-delà du budget)`;
+  const f = (n: number) => `${n.toLocaleString("fr-FR")} GNF`;
+  const pour = o.personnes > 1 ? `Pour ${o.personnes} : ` : "";
+  const emporter = `à emporter ${f(o.sousTotalGnf)}, il vous reste ${f(budgetMax - o.sousTotalGnf)}`;
+  if (o.totalAvecLivraison !== null && repere) {
+    return o.totalAvecLivraison <= budgetMax
+      ? `${pour}${f(o.totalAvecLivraison)} livraison à ${repere.nom} comprise, il vous reste ${f(budgetMax - o.totalAvecLivraison)}`
+      : `${pour}livré ${f(o.totalAvecLivraison)}, il vous manque ${f(o.totalAvecLivraison - budgetMax)}. Ou ${emporter}`;
+  }
+  if (o.dansLeBudget === "retrait" && repere) return `${pour}pas de livraison à ${repere.nom}. ${emporter.charAt(0).toUpperCase()}${emporter.slice(1)}`;
+  return `${pour}${f(o.sousTotalGnf)} sans la livraison (${repere ? "à confirmer" : "choisissez votre quartier"})`;
+}
+
+/** Quand rien n'est livré dans le budget : le moins cher livré et le moins cher à emporter près de chez soi. `null` sans quartier, ou si une offre livrée tient. */
+export function resumeBudget(offres: readonly Offre[], budgetMax: number, personnes: number, repere: RepereLivraison | null): string | null {
+  if (!repere) return null;
+  const toutes = principalesProposees(offres).map((o) => versOffreBudget(o, budgetMax, personnes));
+  if (toutes.length === 0 || toutes.some((o) => o.dansLeBudget === "livre")) return null;
+  const f = (n: number) => `${n.toLocaleString("fr-FR")} GNF`;
+  const livres = toutes.flatMap((o) => (o.totalAvecLivraison !== null ? [o.totalAvecLivraison] : []));
+  const proches = toutes.flatMap((o) => (o.distanceKm !== null && o.distanceKm <= RAYON_EMPORTER_KM ? [o.sousTotalGnf] : []));
+  return `Aucune livraison confirmée à ${repere.nom} dans ${f(budgetMax)}${personnes > 1 ? ` pour ${personnes}` : ""}.${livres.length ? ` Le moins cher livré : ${f(Math.min(...livres))}.` : ""}${proches.length ? ` À emporter près de vous dès ${f(Math.min(...proches))}.` : ""}`;
 }
 
 /** Titre des résultats : les offres qui répondent vraiment (exactes ou proches), les suggestions larges comptées à part. */

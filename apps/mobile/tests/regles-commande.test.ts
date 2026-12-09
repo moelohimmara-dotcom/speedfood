@@ -11,8 +11,8 @@ const lire = (p: string) => readFileSync(new URL(p, racine), 'utf8');
 test('budget : plancher à 15 000 GNF, livraison incluse jusqu’à 30 000 GNF', () => {
   assert.equal(BUDGET_PLANCHER_GNF, 15000);
   const bas = verifierBudget(10000); assert.equal(bas.ok, false); if (!bas.ok) assert.match(bas.message, /Budget trop bas pour un repas/);
-  assert.deepEqual(verifierBudget(30000), { ok: true, livraisonIncluse: true });
-  assert.deepEqual(verifierBudget(50000), { ok: true, livraisonIncluse: false });
+  assert.deepEqual(verifierBudget(30000), { ok: true });
+  assert.deepEqual(verifierBudget(50000), { ok: true });
   assert.equal(verifierBudget(Number.NaN).ok, false);
 });
 

@@ -82,30 +82,36 @@ test('libellés : heure de confirmation à Conakry, distance avec son origine r�
   assert.equal(libelleCommandes({ id: 'x', nom: 'x', lieu: '', ouvert: true, accepteCommandes: false }, MAINTENANT), 'Commandes en pause');
 });
 
-test('Dans mon budget : plats à 30 000 GNF ou moins, livrés à Kipé d’abord, budget = plat seul, total avec livraison connu', async () => {
-  const { offresBudget, phraseBudget } = await import('../../../packages/shared/src/menu/offres-recherche.ts');
-  const r = offresBudget(cat, 30000, { repere: KIPE, maintenant: MAINTENANT });
-  assert.ok(r.every(o => o.article.prixGnf <= 30000));
-  assert.equal(r[0].restaurant.id, 'proche', 'livré à Kipé en premier');
-  assert.equal(r[0].article.id, 'a1', 'le plus copieux pour le budget d’abord');
-  assert.equal(r[0].dansLeBudget, 'livre');
-  assert.equal(phraseBudget(r[0], 30000, KIPE).replace(/\s/g, ' '), '30 000 GNF livraison à Kipé comprise : dans le budget');
-  assert.equal(phraseBudget({ ...r[0], dansLeBudget: 'plat_seul', totalAvecLivraison: null }, 50000, KIPE), 'Budget : plat seul (frais de livraison à confirmer)');
-});
-
-test('règles du budget : plancher 15 000 GNF ; jusqu’à 30 000 GNF la livraison compte, sinon « à retirer sur place »', async () => {
+test('Dans mon budget : livraison comprise pour tous les budgets, reste affiché, jamais « dans le budget » sans livraison connue', async () => {
   const { offresBudget, phraseBudget } = await import('../../../packages/shared/src/menu/offres-recherche.ts');
   const { verifierBudget, BUDGETS_PROPOSES_GNF, BUDGET_PLANCHER_GNF } = await import('../../../packages/shared/src/commande/regles-commande.ts');
+  const dit = (o: Parameters<typeof phraseBudget>[0], b: number, r: typeof KIPE | null) => phraseBudget(o, b, r).replace(/\s/g, ' ');
   assert.ok(BUDGETS_PROPOSES_GNF.every(b => b >= BUDGET_PLANCHER_GNF));
   assert.equal(verifierBudget(10000).ok, false);
   assert.deepEqual(offresBudget(cat, 10000, { repere: KIPE, maintenant: MAINTENANT }), [], 'sous le plancher : aucune offre');
-  const r = offresBudget(cat, 25000, { repere: KIPE, maintenant: MAINTENANT });
-  const sandwich = r.find(o => o.article.id === 'a1')!; // 20 000 + 10 000 de livraison = 30 000 > 25 000
-  assert.equal(sandwich.dansLeBudget, 'retrait');
-  assert.equal(sandwich.libelles.reception, 'À retirer sur place pour rester dans le budget');
-  assert.match(phraseBudget(sandwich, 25000, KIPE), /le budget serait dépassé : à retirer sur place/);
-  assert.ok(r.findIndex(o => o.dansLeBudget === 'retrait') >= r.filter(o => o.dansLeBudget === 'livre').length, 'les offres livrables dans le budget d’abord');
-  assert.ok(offresBudget(cat, 50000, { repere: KIPE }).every(o => o.dansLeBudget === 'plat_seul'), 'au-delà de 30 000 GNF : budget sur le plat seul');
+  const r = offresBudget(cat, 50000, { repere: KIPE, maintenant: MAINTENANT });
+  assert.equal(r[0].article.id, 'a1', 'livré dans le budget en premier');
+  assert.equal(dit(r[0], 50000, KIPE), '30 000 GNF livraison à Kipé comprise, il vous reste 20 000 GNF');
+  const juste = offresBudget(cat, 25000, { repere: KIPE, maintenant: MAINTENANT }).find(o => o.article.id === 'a1')!; // 20 000 + 10 000 > 25 000
+  assert.equal(juste.dansLeBudget, 'retrait');
+  assert.equal(juste.libelles.reception, 'À retirer sur place pour rester dans le budget');
+  assert.equal(dit(juste, 25000, KIPE), 'livré 30 000 GNF, il vous manque 5 000 GNF. Ou à emporter 20 000 GNF, il vous reste 5 000 GNF');
+  const sansQuartier = offresBudget(cat, 50000, { maintenant: MAINTENANT });
+  assert.ok(sansQuartier.every(o => o.dansLeBudget === 'plat_seul'));
+  assert.match(dit(sansQuartier[0], 50000, null), /sans la livraison \(choisissez votre quartier\)$/);
+});
+
+test('budget à plusieurs : les portions multiplient le prix, la livraison compte une fois ; rien de livré : moins cher livré et à emporter', async () => {
+  const { offresBudget, phraseBudget, resumeBudget, chercherOffres } = await import('../../../packages/shared/src/menu/offres-recherche.ts');
+  const deux = offresBudget(cat, 50000, { repere: KIPE, maintenant: MAINTENANT, personnes: 2 });
+  const a1 = deux.find(o => o.article.id === 'a1')!;
+  assert.equal(a1.totalAvecLivraison, 50000);
+  assert.equal(phraseBudget(a1, 50000, KIPE).replace(/\s/g, ' '), 'Pour 2 : 50 000 GNF livraison à Kipé comprise, il vous reste 0 GNF');
+  assert.ok(deux.every(o => o.article.prixGnf * 2 <= 50000));
+  const offres = chercherOffres('sandwich au poulet', cat, { repere: KIPE, origine: { latitude: 9.6, longitude: -13.65 }, maintenant: MAINTENANT }).offres;
+  assert.equal(resumeBudget(offres, 25000, 1, KIPE)!.replace(/\s/g, ' '), 'Aucune livraison confirmée à Kipé dans 25 000 GNF. Le moins cher livré : 30 000 GNF. À emporter près de vous dès 20 000 GNF.');
+  assert.equal(resumeBudget(offres, 50000, 1, KIPE), null);
+  assert.equal(resumeBudget(offres, 25000, 1, null), null);
 });
 
 test('filtre qui écarte toutes les correspondances exactes (il ne reste que des suggestions) : état « filtre vide », pas « pas d’offre exacte »', () => {
@@ -134,4 +140,15 @@ test('frais de la recherche : ceux du barème seul ; hors rayon = pas de livrais
   const r = { id: 'x', nom: 'X', lieu: 'Kipé', ouvert: true, accepteCommandes: true, zones: [{ communeId: 'c-ratoma', quartierId: null }] };
   assert.deepEqual(livraisonVers(r, { ...KIPE, fraisVers: () => 'hors_rayon' }), { statut: 'ne_livre_pas', fraisGnf: null });
   assert.deepEqual(livraisonVers(r, { ...KIPE, fraisVers: undefined }), { statut: 'livre', fraisGnf: null });
+});
+
+test('avec un budget, une adresse à plus de 10 km non livrée passe après les proches', async () => {
+  const { offresBudget, chercherOffres } = await import('../../../packages/shared/src/menu/offres-recherche.ts');
+  const c = preparerCatalogueOffres(
+    [{ id: 'l', restaurantId: 'loin', nom: 'Attiéké', prixGnf: 40000, disponibilite: 'disponible' }, { id: 'p', restaurantId: 'proche', nom: 'Attiéké', prixGnf: 20000, disponibilite: 'disponible' }],
+    [{ ...restos[1], ouvert: true, accepteCommandes: true, zones: [], latitude: 10.05, longitude: -12.86 }, { ...restos[0], zones: [], latitude: 9.6, longitude: -13.65 }],
+  );
+  const origine = { latitude: 9.6, longitude: -13.65 };
+  assert.deepEqual(offresBudget(c, 50000, { origine }).map(o => o.article.id), ['p', 'l']);
+  assert.deepEqual(chercherOffres('attieke', c, { origine, filtres: { budgetMax: 50000 } }).offres.map(o => o.article.id), ['p', 'l']);
 });

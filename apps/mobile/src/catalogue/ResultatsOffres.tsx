@@ -4,7 +4,7 @@ import type { RestaurantIndexPublic } from '../../../../packages/shared/src/cont
 import { chercherOffres, titreOffres, libelleDistance, messageFiltreVide, offresBudget, phraseBudget, preparerCatalogueOffres, teteCoteACote, messagePlatAbsent, distinctionsOffres, type FiltreOffres, type FiltresOffres, type Offre, type Point, type RepereLivraison, type TriOffres } from '../../../../packages/shared/src/menu/offres-recherche.ts';
 import type { ProfilGouts } from '../../../../packages/shared/src/menu/profil-gouts.ts';
 import { Bouton } from '../design/Composants';
-import { BUDGETS_PROPOSES_GNF, SEUIL_LIVRAISON_INCLUSE_GNF } from '../../../../packages/shared/src/commande/regles-commande.ts';
+import { BUDGETS_PROPOSES_GNF } from '../../../../packages/shared/src/commande/regles-commande.ts';
 import { polices } from '../design/tokens';
 import { VignettePlat } from './MentionIllustrative';
 import type { IndexRecherche, ResultatRecherche } from './recherche-appli';
@@ -133,7 +133,7 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, gouts = null,
 }
 
 /**
- * « Dans mon budget », sans mot tapé : les plats à ce prix ou moins, livrés au quartier choisi d'abord, avec ce que couvre le budget (plat seul, ou total avec livraison connue).
+ * « Dans mon budget », sans mot tapé : les plats à ce prix ou moins, livrés au quartier choisi d'abord, avec le total livraison comprise quand elle est connue.
  */
 export function ResultatsBudget({ etatIndex, index, budget, repere, position, ouvrir }: { etatIndex: EtatRecherche; index: IndexRecherche | null; budget: number; repere: RepereLivraison | null; position: Point | null; ouvrir(restaurantId: string, articleId: string): void }) { const s = useSTheme(); const c = useCouleurs();
   const catalogue = useMemo(() => (index ? catalogueDepuisIndex(index) : null), [index]);
@@ -142,7 +142,7 @@ export function ResultatsBudget({ etatIndex, index, budget, repere, position, ou
   const premiers = offres.slice(0, 30);
   return <View style={{ gap: 12 }}>
     <Text accessibilityRole="header" style={s.titre}>{offres.length} plat{offres.length > 1 ? 's' : ''} à {gnf(budget)} ou moins{repere ? ` · repère ${repere.nom}` : ''}</Text>
-    <Text style={s.secondaire}>{repere ? `Les plats livrés à ${repere.nom} d’abord, puis les autres quartiers (à retirer, ou livraison à confirmer).` : 'Choisissez un quartier en haut pour voir d’abord les plats livrés chez vous.'} {budget <= SEUIL_LIVRAISON_INCLUSE_GNF ? ` Jusqu’à ${gnf(SEUIL_LIVRAISON_INCLUSE_GNF)}, la livraison est comptée dans le budget : si elle le fait dépasser, le plat est proposé à retirer sur place.` : ' Le budget porte sur le plat ; les frais de livraison sont indiqués quand le restaurant les a déclarés.'}</Text>
+    <Text style={s.secondaire}>{repere ? `Les plats livrés à ${repere.nom} dans votre budget d’abord. Les frais de livraison sont des estimations.` : 'Choisissez un quartier en haut pour voir le total avec la livraison.'}</Text>
     {offres.length === 0 && <View style={s.vide}><Text style={s.videTitre}>Aucun plat à {gnf(budget)} ou moins pour le moment</Text><Text style={s.secondaire}>Essayez un montant un peu plus haut.</Text></View>}
     {premiers.map(o => <View key={o.article.id} style={{ gap: 4 }}><CarteOffre offre={o} distance={libelleDistance(o.distanceKm, position ? { type: 'position' } : null)} ouvrir={() => ouvrir(o.restaurant.id, o.article.id)} /><Text style={[s.secondaire, { paddingHorizontal: 6 }]}>{phraseBudget(o, budget, repere)}</Text></View>)}
     {offres.length > premiers.length && <Text style={s.secondaire}>{offres.length - premiers.length} autres plats : tapez un mot pour affiner (« riz », « poulet », « jus »…).</Text>}
