@@ -11,6 +11,7 @@ import { ComplementsPanier } from "@/components/panier/ComplementsPanier";
 import { Alerte, CarteChargement, EtatVide } from "@/takeit/composants";
 import { formaterPrixGnf } from "@/lib/menu/ouverture";
 import { adresseVignette } from "@/lib/menu/vignette-photo";
+import { BudgetPanier } from "./budget-panier";
 
 /** Icône du panier de l'en-tête, avec le nombre d'articles (rien tant que le panier est vide). */
 export function LienPanier() {
@@ -72,6 +73,7 @@ export function PanierSpeedfood() {
           </section>
 
           <aside className="sf-panier__cote">
+          <BudgetPanier />
           <section className="sf-faits sf-recap" aria-label="Récapitulatif">
             <div><span>Sous-total, {n} article{n > 1 ? "s" : ""}</span><span className="ti-prix">{formaterPrixGnf(sousTotalPanier(panier))}</span></div>
             <p className="ti-petit ti-doux">L&apos;établissement confirme le prix et la disponibilité à réception. Frais de livraison calculés à l&apos;étape suivante.</p>

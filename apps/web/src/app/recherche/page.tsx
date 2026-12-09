@@ -30,6 +30,7 @@ import {
 import { estImageIllustrative } from "@/lib/menu/image-illustrative";
 import { ChampRechercheArticle } from "@/components/site/ChampRechercheArticle";
 import { DefilementRecherche } from "./DefilementRecherche";
+import { MemoireBudget } from "@/speedfood/budget-panier";
 import { BUDGETS_PROPOSES_GNF, RECHERCHE_LONGUEUR_MAX } from "@/lib/commande/regles-commande";
 import { cookies } from "next/headers";
 import Check from "lucide-react/icons/check";
@@ -221,6 +222,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
       <>
         <MemoireResultats />
         <DefilementRecherche key={page} />
+        {budget ? <MemoireBudget budgetGnf={budget} quartierId={quartier?.id ?? null} quartierNom={quartier?.nom ?? null} /> : null}
         <section className="sf-carte-q" aria-label="Rechercher un plat">
           <form action="/recherche" method="GET" role="search" className="sf-recherche-form">
             <label htmlFor="recherche-q" className="ti-t2">Combien ça <em>coûte</em>&nbsp;?</label>

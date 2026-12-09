@@ -312,6 +312,11 @@
 .sf-fourchette { margin: 0; font-size: 16px; line-height: 24px; color: var(--ti-texte-doux); }
 .sf-fourchette b { color: var(--ti-sur-page); }
 .sf-tris { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sf-budget[data-depasse] { border: 2px solid var(--ti-sur-page); }
+.sf-budget { order: 0; display: grid; gap: 8px; justify-items: start; padding-bottom: 8px; }
+.sf-budget > div { justify-self: stretch; }
+.sf-budget p { margin: 0; padding: 0; }
+.sf-budget button.sf-lien { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-weight: 600; }
 .sf-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
 .sf-tri { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--ti-r-pilule); border: 1px solid var(--ti-bordure); color: var(--ti-sur-page); font-size: 14px; font-weight: 600; text-decoration: none; }
 .sf-tri[aria-current="true"] { background: var(--ti-sur-page); border-color: var(--ti-sur-page); color: var(--ti-page); }
