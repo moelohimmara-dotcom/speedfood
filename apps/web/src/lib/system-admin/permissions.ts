@@ -187,6 +187,7 @@ export const GROUPES_SYSTEME: readonly GroupeSysteme[] = [
         permission: "contenu.mettre_en_avant",
       },
       { href: "/system/catalogue/menus", libelle: "Menus en masse", permission: "restaurant.moderer" },
+      { href: "/system/catalogue/releve-prix", libelle: "Relevé de prix", permission: "restaurant.moderer" },
       { href: "/system/menus-confirmation", libelle: "Confirmation des menus", permission: "restaurant.consulter" },
       { href: "/system/etablissements", libelle: "Fermetures d'établissements", permission: "restaurant.consulter" },
       { href: "/system/contacts", libelle: "Contacts établissements", permission: "restaurant.consulter" },

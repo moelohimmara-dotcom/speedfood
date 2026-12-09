@@ -196,7 +196,7 @@ verifier("nav : super_admin voit les 6 familles", groupesNavPourRole("super_admi
   "Paramètres",
   "Audit",
 ]);
-verifier("nav : super_admin voit les 46 sous-sections (dont Répartition, Référencements, Géographie, Couverture, Liste d'attente, Partenariats, Livraisons, Livreurs, Paiements, Scores qualité, Avis, Aide au choix, Recherche et suggestions et Supervision)", groupesNavPourRole("super_admin").reduce((n, g) => n + g.entrees.length, 0), 46);
+verifier("nav : super_admin voit les 47 sous-sections (dont Répartition, Référencements, Géographie, Couverture, Liste d'attente, Partenariats, Livraisons, Livreurs, Paiements, Scores qualité, Avis, Aide au choix, Recherche et suggestions et Supervision)", groupesNavPourRole("super_admin").reduce((n, g) => n + g.entrees.length, 0), 47);
 verifier("nav : les écrans autrefois orphelins sont au menu du super_admin", groupesNavPourRole("super_admin").flatMap((g) => g.entrees.map((e) => e.href)).filter((h) => ["/system/catalogue/menus", "/system/menus-confirmation", "/system/etablissements", "/system/contacts", "/system/quarts", "/system/parametres/paiement", "/system/parametres/demonstration"].includes(h)), ["/system/catalogue/menus", "/system/menus-confirmation", "/system/etablissements", "/system/contacts", "/system/quarts", "/system/parametres/paiement", "/system/parametres/demonstration"]);
 verifier("nav : operations ne voit ni Commandes ni Paramètres", groupesNavPourRole("operations").map((g) => g.libelle), [
   "Catalogue",
@@ -210,6 +210,7 @@ verifier("nav : operations voit Comptes et la Liste d'attente mais pas Rôles ni
   "Partenariats",
   "Mises en avant",
   "Menus en masse",
+  "Relevé de prix",
   "Confirmation des menus",
   "Fermetures d'établissements",
   "Contacts établissements",
