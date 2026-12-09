@@ -528,6 +528,7 @@
 .sf-pm__info { min-width: 0; display: grid; justify-items: start; }
 .sf-pm__nom { font-size: 15px; line-height: 20px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-pm__meta { font-size: 12px; line-height: 18px; color: var(--ti-texte-doux); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-pm__tag { margin-left: 2px; padding: 1px 6px; border-radius: 6px; font-size: 11px; line-height: 16px; font-weight: 400; vertical-align: 1px; background: var(--ti-creux); color: var(--ti-texte-doux); }
 .sf-pm__ok, .sf-pm__ko { margin-top: 3px; padding: 1px 8px; border-radius: 6px; font-size: 12px; line-height: 18px; background: var(--ti-creux); }
 .sf-pm__ok { color: var(--ti-succes-texte); }
 .sf-pm__ko { color: var(--ti-danger); }

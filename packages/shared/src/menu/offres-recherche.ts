@@ -54,6 +54,8 @@ export interface ArticleOffre {
   formatQuantite?: number | null;
   /** Prix hors promotion quand une promotion s'applique (le prix habituel se calcule sur lui) ; absent sinon. */
   prixNormalGnf?: number | null;
+  /** Prix non reconfirmé à temps (décision du 05/12/2026) ; absent : on n'affirme rien. */
+  prixAConfirmer?: boolean;
 }
 
 /** Repère de livraison : un quartier (et sa commune). Sert aux libellés « Livre à … » et au filtre volontaire « Livre dans mon quartier ». */

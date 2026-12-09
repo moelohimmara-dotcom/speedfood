@@ -3,6 +3,7 @@ import { cache } from "react";
 import { creerClientPublic } from "@/lib/db/public";
 import { lireTout } from "@/lib/db/lecture-complete";
 import { etatDisponibilite } from "@/lib/disponibilite/etat";
+import { prixAConfirmer } from "@/lib/menu/prix-confirmation";
 import { lireLivraisonDesRestaurants } from "@/lib/site/livraison-lecture";
 import { lireCatalogue } from "./recherche";
 import { lireReglagesLivraison, type ReglagesLivraisonServeur } from "@/lib/livraison/lecture";
@@ -37,7 +38,7 @@ export const lireCatalogueOffres = cache(async (): Promise<CatalogueOffresWeb> =
       return {
         id: p.id, restaurantId, nom: p.nom, description: p.description ?? "", prixGnf: prix, prixNormalGnf: prix !== p.prix ? p.prix : null,
         disponibilite: etat.type === "disponible" ? ("disponible" as const) : etat.type === "epuise" ? ("epuise" as const) : ("a_confirmer" as const),
-        confirmeLe: p.confirmeLe, photo: p.photoUrl ?? null,
+        confirmeLe: p.confirmeLe, photo: p.photoUrl ?? null, prixAConfirmer: prixAConfirmer(p.prixConfirmeLe ?? null, lu.maintenant, lu.prixFraicheurJours),
         format: formats.get(p.id)?.format ?? null, formatQuantite: formats.get(p.id)?.quantite ?? null,
       };
     })

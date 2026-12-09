@@ -223,7 +223,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
     // Les prix du moment : un plat, ses prix d'une adresse à l'autre (calcul léger, une seule passe sur le catalogue déjà chargé).
     const blocPrixDuMoment = () => {
       const cartes = prixDuMoment(
-        [...catalogue.articles.values()].map((a) => ({ nom: a.nom, prixGnf: a.prixGnf, disponible: a.disponibilite !== "epuise", photo: a.photo, restaurantId: a.restaurantId })),
+        [...catalogue.articles.values()].map((a) => ({ nom: a.nom, prixGnf: a.prixGnf, disponible: a.disponibilite !== "epuise", photo: a.photo, restaurantId: a.restaurantId, aConfirmer: a.prixAConfirmer })),
         (id) => catalogue.restaurants.get(id)?.lieu ?? null,
         repere?.fraisVers ? (id, prix) => { const r = catalogue.restaurants.get(id); const f = r ? repere.fraisVers!(r, prix) : null; return typeof f === "number" ? f : null; } : null,
         budget,
@@ -242,7 +242,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
                     {c.photo ? <img src={c.photo} alt="" loading="lazy" /> : <CookingPot size={18} aria-hidden="true" />}
                   </span>
                   <span className="sf-pm__info">
-                    <b className="sf-pm__nom">{c.nom}</b>
+                    <b className="sf-pm__nom">{c.nom}{c.aConfirmer ? <>{" "}<span className="sf-pm__tag">à confirmer</span></> : null}</b>
                     <span className="sf-pm__meta">{c.adresses} adresses · dès {c.ou}</span>
                     <span className="sf-pm__meta">{repere ? (c.fraisGnf !== null ? `Livraison ${gnf(c.fraisGnf)} comprise` : `Pas de livraison à ${repere.nom}`) : "Hors livraison"}</span>
                     {c.dansBudget === true ? <span className="sf-pm__ok">Dans votre budget</span> : null}

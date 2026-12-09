@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { prixDuMoment } from "../../src/lib/site/prix-du-moment";
 
-const a = (restaurantId: string, nom: string, prixGnf: number, photo = `https://x/demo/photos/${encodeURIComponent(nom)}.jpg`) => ({ restaurantId, nom, prixGnf, disponible: true, photo });
+const a = (restaurantId: string, nom: string, prixGnf: number, photo = `https://x/demo/photos/${encodeURIComponent(nom)}.jpg`, aConfirmer = false) => ({ restaurantId, nom, prixGnf, disponible: true, photo, aConfirmer });
 const articles = [
   a("1", "Riz gras", 20000), a("2", "riz gras", 30000), a("3", "Riz gras", 40000),
   a("1", "Poulet braisé alloco", 50000), a("2", "Poulet braisé alloco", 45000), a("3", "Poulet braisé alloco", 60000),
@@ -28,4 +28,8 @@ assert.equal(sansQuartier.find((c) => c.nom === "Riz gras")!.dansBudget, true, "
 
 const memePhoto = prixDuMoment([...articles.filter((x) => x.nom === "Riz gras"), ...["1", "2", "3"].map((id) => a(id, "Attiéké", 10000, "https://x/demo/photos/Riz%20gras.jpg"))], lieu, null, null);
 assert.equal(memePhoto.length, 1, "une photo ne sert qu'une fois");
+// « À confirmer » : on regarde le prix de l'adresse retenue, pas celui des autres.
+const vieux = [a("1", "Riz gras", 20000, undefined, true), a("2", "Riz gras", 30000), a("3", "Riz gras", 40000)];
+assert.equal(prixDuMoment(vieux, lieu, null, null)[0].aConfirmer, true, "le moins cher n'a pas été reconfirmé");
+assert.equal(prixDuMoment(vieux, lieu, (id) => (id === "2" ? 5000 : null), null)[0].aConfirmer, false, "l'adresse retenue (livrée) est reconfirmée");
 console.log("OK    prix du moment");
