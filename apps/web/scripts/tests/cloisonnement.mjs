@@ -1490,7 +1490,7 @@ const etat = (r) => (r.erreur !== null ? "erreur : " + r.erreur : r.rep?.etat ==
   const res = r.rep?.reservation ?? {};
   verifier(
     "atomique : la réponse porte exactement les clés attendues par l'API (aucun compte, aucun jeton, aucun horodatage de traitement)",
-    Object.keys(res).sort().join(",") === "cree_le,creneau,id,motif_refus,nb_personnes,nom_client,note,reference,restaurant_id,restaurants,statut,telephone",
+    Object.keys(res).sort().join(",") === "cree_le,creneau,id,motif_refus,nb_personnes,nom_client,note,offre_libelle,reference,restaurant_id,restaurants,statut,telephone",
     Object.keys(res).sort().join(","),
   );
   verifier("atomique : la réservation est « demandée », avec le nom du restaurant et la note", res.statut === "demandee" && res.restaurants?.nom === RESTO_ATOM_NOM && res.note === "Près de la fenêtre");
@@ -1884,6 +1884,88 @@ console.log("\n--- Remboursement : décisions humaines et réglage des espèces 
   await acceptee("(préparation) une décision signée par un compte temporaire", ligne({ order: CMD_RE, paiement: null, litige: null, mode: "code_marchand", reconnu: true, ecart: "sans_regle", avis: "Avis du conseil du 14 novembre", par: AUTEUR }));
   await acceptee("la suppression d'un compte auteur n'est pas bloquée par l'ajout seul", `delete from auth.users where id = '${AUTEUR}'`);
   verifier("la décision survit, auteur effacé", (await q(`select decide_par from remboursement_decisions where order_id = '${CMD_RE}'`))[0]?.decide_par === null);
+}
+
+
+// ---------------------------------------------------------------- 30. offres sur créneau (concept The Fork, lot 1a) et commission par couvert
+console.log("\n--- Offres sur créneau et commission par couvert (lot 1a)");
+{
+  const FO = "public.fn_creer_offre_creneau";
+  const auj = (await db.query(`select (now() at time zone 'UTC')::date::text d`)).rows[0].d;
+  const dans = async (j) => (await db.query(`select ((now() at time zone 'UTC')::date + ${j})::text d`)).rows[0].d;
+  const offre = async (o = {}) => {
+    const d = { type: "remise_pourcentage", libelle: "-20 % sur la carte, hors boissons", pourcentage: 20, portee: "hors_boissons", jours: [1, 2, 3, 4, 5, 6, 7], heure_debut_min: 900, heure_fin_min: 1020, couverts_par_jour: 4, debut_le: auj, fin_le: await dans(30), ...o };
+    const r = await commeServeur(`select ${FO}($1::uuid, null, $2::jsonb) as r`, [o.resto ?? ID.resto_a, JSON.stringify(d)]);
+    return { ...r, rep: r.lignes[0]?.r ?? null };
+  };
+  const etatO = (r) => (r.erreur !== null ? "erreur : " + r.erreur : r.rep?.etat === "refus" ? "refus:" + r.rep.code : r.rep?.etat);
+
+  // Droits
+  for (const [nom, sig] of [["fn_creer_offre_creneau", "(uuid, uuid, jsonb)"], ["fn_offres_du_jour", "(uuid, date)"], ["fn_couverts_offre_du_jour", "(uuid, date)"]]) {
+    const droit = async (role) => (await db.query(`select has_function_privilege('${role}', 'public.${nom}${sig}', 'EXECUTE') ok`)).rows[0].ok;
+    verifier(`offres ${nom} : réservée au rôle de service`, (await droit("service_role")) === true && (await droit("anon")) === false && (await droit("authenticated")) === false);
+  }
+  const droitsTable = (await db.query(`select grantee, privilege_type from information_schema.role_table_grants where table_name in ('offres_creneau', 'offres_creneau_plats') and grantee in ('anon', 'authenticated')`)).rows;
+  verifier("offres : aucun droit direct pour `anon` ni `authenticated`", droitsTable.length === 0, JSON.stringify(droitsTable));
+  const lisibles = (await db.query(`select column_name from information_schema.column_privileges where table_name = 'reservations_table' and grantee = 'authenticated' and privilege_type = 'SELECT'`)).rows.map((c) => c.column_name);
+  verifier("réservations : l'offre est lisible, la commission ne l'est par aucun compte connecté", lisibles.includes("offre_libelle") && !lisibles.includes("commission_gnf") && !lisibles.includes("commission_par_couvert_gnf"), JSON.stringify(lisibles));
+  verifier("offres : interrupteur présent et COUPÉ par défaut", (await db.query(`select active from fonctionnalites where cle = 'offres_creneau'`)).rows[0]?.active === false);
+
+  // Création et règles
+  verifier("offres : remise à 60 % refusée (bornes 10 à 50 %)", etatO(await offre({ pourcentage: 60 })) === "refus:POURCENTAGE_HORS_BORNES");
+  verifier("offres : remise à 5 % refusée (bornes 10 à 50 %)", etatO(await offre({ pourcentage: 5 })) === "refus:POURCENTAGE_HORS_BORNES");
+  verifier("offres : date de début passée refusée", etatO(await offre({ debut_le: await dans(-1) })) === "refus:DATE_PASSEE");
+  const o1 = await offre();
+  verifier("offres : remise à 20 % de 15 h à 17 h créée", etatO(o1) === "creee", etatO(o1));
+  const ID_O1 = o1.rep?.id;
+  verifier("offres : une offre qui chevauche (16 h à 18 h) est refusée", etatO(await offre({ heure_debut_min: 960, heure_fin_min: 1080 })) === "refus:CHEVAUCHEMENT");
+  const o2 = await offre({ type: "article_offert", libelle: "Boisson offerte dès 2 personnes", pourcentage: null, portee: null, article_offert: "Une boisson", heure_debut_min: 1080, heure_fin_min: 1200, personnes_min: 2 });
+  verifier("offres : un article offert de 18 h à 20 h (sans chevauchement) est créé", etatO(o2) === "creee", etatO(o2));
+  verifier("offres : une remise sans pourcentage est refusée par la base", (await offre({ pourcentage: null, heure_debut_min: 600, heure_fin_min: 660 })).erreur !== null);
+  verifier("offres : une plage de plus de 90 jours est refusée par la base", (await offre({ heure_debut_min: 600, heure_fin_min: 660, fin_le: await dans(120) })).erreur !== null);
+
+  // Réservation avec offre
+  const resaOffre = async (o = {}) => {
+    const d = { compte: null, nb: 2, creneau: creneauAu(5, "15:00"), offre: ID_O1, ...o };
+    d.compte ??= await compteNeuf();
+    const r = await commeServeur(`select public.fn_creer_reservation_atomique($1::uuid, $2::uuid, 'Aminata Camara', '+224620000001', $3::int, ${d.creneau}, null, $4::uuid) as r`, [d.compte, ID.resto_a, d.nb, d.offre]);
+    return { ...r, rep: r.lignes[0]?.r ?? null };
+  };
+  const r1 = await resaOffre();
+  verifier("réservation avec offre : créée, avec le libellé de l'offre", etatO(r1) === "creee" && r1.rep?.reservation?.offre_libelle === "-20 % sur la carte, hors boissons", JSON.stringify(r1.rep ?? r1.erreur));
+  const figee = (await db.query(`select offre_id, offre_pourcentage, commission_gnf from reservations_table where id = $1`, [r1.rep?.reservation?.id])).rows[0];
+  verifier("réservation avec offre : offre et pourcentage figés, aucune commission à la création", figee?.offre_id === ID_O1 && figee?.offre_pourcentage === 20 && figee?.commission_gnf === null);
+  verifier("réservation avec offre : hors des heures de l'offre (19 h) → refus", etatO(await resaOffre({ creneau: creneauAu(5, "19:00") })) === "refus:OFFRE_INDISPONIBLE");
+  verifier("réservation avec offre : moins de personnes que le minimum de l'offre → refus", etatO(await resaOffre({ offre: o2.rep?.id, creneau: creneauAu(5, "18:30"), nb: 1 })) === "refus:OFFRE_INDISPONIBLE");
+  verifier("réservation avec offre : places de l'offre dépassées (2 + 3 > 4) → refus", etatO(await resaOffre({ nb: 3, creneau: creneauAu(5, "15:30") })) === "refus:OFFRE_COMPLETE");
+  verifier("réservation avec offre : places de l'offre exactement atteintes (2 + 2 = 4) → créée", etatO(await resaOffre({ nb: 2, creneau: creneauAu(5, "16:00") })) === "creee");
+  const places = (await commeServeur(`select places_restantes from public.fn_offres_du_jour($1::uuid, ((now() at time zone 'UTC')::date + 5)) where id = $2::uuid`, [ID.resto_a, ID_O1])).lignes[0]?.places_restantes;
+  verifier("offres du jour : 0 place restante sur l'offre complète", places === 0, String(places));
+  verifier("réservation avec une offre d'un autre restaurant → refus", etatO(await (async () => {
+    const autre = await offre({ resto: ID.resto_b });
+    return resaOffre({ offre: autre.rep?.id, creneau: creneauAu(6, "15:00") });
+  })()) === "refus:OFFRE_INDISPONIBLE");
+  verifier("réservation sans offre : l'appel à 7 paramètres de l'API actuelle marche toujours", etat(await atom({ creneau: creneauAu(7, "20:00") })) === "creee");
+
+  // Une offre ne se modifie pas ; elle s'arrête une seule fois
+  verifier("offres : modifier une offre est refusé", (await commeServeur(`update offres_creneau set pourcentage = 30 where id = $1`, [ID_O1])).erreur !== null);
+  verifier("offres : arrêter une offre est accepté", (await commeServeur(`update offres_creneau set arretee_le = now() where id = $1`, [ID_O1])).erreur === null);
+  verifier("offres : réarrêter une offre est refusé", (await commeServeur(`update offres_creneau set arretee_le = now() + interval '1 hour' where id = $1`, [ID_O1])).erreur !== null);
+  verifier("réservation avec une offre arrêtée → refus", etatO(await resaOffre({ creneau: creneauAu(8, "15:00"), nb: 1 })) === "refus:OFFRE_INDISPONIBLE");
+  verifier("réservation : l'offre d'une réservation ne se modifie pas", (await commeServeur(`update reservations_table set offre_pourcentage = 50 where id = $1`, [r1.rep?.reservation?.id])).erreur !== null);
+
+  // Commission par couvert, figée au passage à « honorée »
+  await db.exec(`update parametres_application set reservation_commission_par_couvert_gnf = 1500`);
+  const id = await neuve({ dans: "40 minutes", nb: 3 });
+  await commeServeur(`update reservations_table set statut = 'confirmee' where id = $1`, [id]);
+  verifier("commission : rien tant que la réservation n'est pas honorée", (await db.query(`select commission_gnf from reservations_table where id = $1`, [id])).rows[0].commission_gnf === null);
+  verifier("commission : un appel du serveur ne peut pas poser la commission à la main", (await commeServeur(`update reservations_table set commission_gnf = 1 where id = $1`, [id])).erreur === null && (await db.query(`select commission_gnf from reservations_table where id = $1`, [id])).rows[0].commission_gnf === null);
+  const h = await commeServeur(`update reservations_table set statut = 'honoree' where id = $1`, [id]);
+  const c = (await db.query(`select commission_par_couvert_gnf p, commission_gnf t from reservations_table where id = $1`, [id])).rows[0];
+  verifier("commission : honorée → 1 500 GNF par couvert × 3 = 4 500 GNF, figée", h.erreur === null && c.p === 1500 && c.t === 4500, JSON.stringify([h.erreur, c]));
+  await db.exec(`update parametres_application set reservation_commission_par_couvert_gnf = 9999`);
+  verifier("commission : un changement de réglage ensuite ne change pas une commission déjà due", (await db.query(`select commission_gnf from reservations_table where id = $1`, [id])).rows[0].commission_gnf === 4500);
+  await db.exec(`update parametres_application set reservation_commission_par_couvert_gnf = 0`);
 }
 
 console.log(echecs === 0 ? `\nCLOISONNEMENT VÉRIFIÉ : ${reussis} contrôles réussis.` : `\n${echecs} échec(s) sur ${reussis + echecs}.`);
