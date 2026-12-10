@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Alert, Badge, Card } from "@/components/ui";
 import { creerClientServeur } from "@/lib/db/server";
 import { listerMesReservations } from "@/lib/reservation/api-serveur";
+import { libellesOffres } from "@/lib/reservation/offres-site";
 import { formaterCreneau } from "@/lib/reservation/creneaux";
 import { tonStatutReservation } from "@/lib/reservation/console";
 import { classerMesReservations } from "@/lib/reservation/liste";
@@ -26,6 +27,8 @@ export default async function MesReservationsPage() {
   const r = await listerMesReservations();
   if (!r.ok && r.genre === "connexion") redirect("/entrer?suite=/compte/reservations");
   const { aVenir, passees } = r.ok ? classerMesReservations(r.donnees, new Date()) : { aVenir: [], passees: [] };
+  // Lot 1c The Fork : l'offre obtenue, lue à part (les réponses de réservation ne changent pas).
+  const offres = await libellesOffres(r.ok ? r.donnees.map((x) => x.id) : [], "client");
 
   return (
     <main className="page-texte">
@@ -48,18 +51,18 @@ export default async function MesReservationsPage() {
 
       {aVenir.length > 0 ? <h2>À venir</h2> : null}
       {aVenir.map((x) => (
-        <CarteReservation key={x.id} reservation={x} />
+        <CarteReservation key={x.id} reservation={x} offre={offres.get(x.id) ?? null} />
       ))}
 
       {passees.length > 0 ? <h2>Passées et terminées</h2> : null}
       {passees.map((x) => (
-        <CarteReservation key={x.id} reservation={x} />
+        <CarteReservation key={x.id} reservation={x} offre={offres.get(x.id) ?? null} />
       ))}
     </main>
   );
 }
 
-function CarteReservation({ reservation: x }: { reservation: ReservationClient }) {
+function CarteReservation({ reservation: x, offre }: { reservation: ReservationClient; offre: string | null }) {
   return (
     <Card className="reservation-carte">
       <div className="reservation-carte-tete">
@@ -71,6 +74,7 @@ function CarteReservation({ reservation: x }: { reservation: ReservationClient }
       <p>
         <strong>{formaterCreneau(x.creneau)}</strong> · {x.nbPersonnes} {x.nbPersonnes === 1 ? "personne" : "personnes"}
       </p>
+      {offre ? <p className="reservation-offre-mention">Offre : {offre}</p> : null}
       <p className="reservation-secondaire">Réservation {x.reference}</p>
       {x.motif ? <p className="reservation-motif">Message du restaurant : {x.motif}</p> : null}
       <div>

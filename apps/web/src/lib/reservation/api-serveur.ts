@@ -7,9 +7,11 @@ import {
   lireReponseReservationClient, lireReponseReservationsRestaurant, type DecisionReservation, type DemandeReservation, type DisponibiliteReservation, type ReglageDureeReservation, type ReglageReservation,
   type ReservationClient, type ReservationRestaurant, type ValeursReglageReservation,
 } from "@/lib/contracts/reservation";
+import { lireReponseOffreRestaurant, lireReponseOffresDeReservations, lireReponseOffresDuJour, lireReponseOffresRestaurant, type OffreDeReservation, type OffreDuJour, type OffreRestaurant, type ValeursOffre } from "@/lib/contracts/offres-creneau";
 import {
   CHEMIN_DUREE, CHEMIN_MES_RESERVATIONS, CHEMIN_REGLAGE, DELAI_ECRITURE_MS, MESSAGE_RESULTAT_INCERTAIN, MESSAGE_SERVICE_INDISPONIBLE, appelerApi, cheminDecision, cheminDisponibilite, cheminListeRestaurant, cheminReservation,
   corpsCreation, decisionServiceReservation, type OptionsAppel, type ResultatApi,
+  CHEMIN_OFFRES_RESTAURANT, cheminArretOffre, cheminOffresDeReservations, cheminOffresDuJour,
 } from "./api-regles";
 
 /**
@@ -110,4 +112,42 @@ export function lireReglageReservation(): Promise<ResultatApi<ReglageReservation
 
 export function ecrireReglageReservation(valeurs: Required<ValeursReglageReservation>): Promise<ResultatApi<ReglageReservation>> {
   return appeler({ methode: "PUT", chemin: CHEMIN_REGLAGE, corps: { accepteReservation: valeurs.accepteReservation, capaciteCouverts: valeurs.capaciteCouverts }, lire: lireReponseReglageReservation, delaiMs: DELAI_ECRITURE_MS });
+}
+
+// ---------- offres sur créneau (lot 1c The Fork) : l'interrupteur est vérifié par l'appelant ET par l'API ----------
+
+/** Offres valables un jour donné (lecture PUBLIQUE, aucune donnée personnelle). */
+export function lireOffresDuJour(restaurantId: string, jour: string): Promise<ResultatApi<OffreDuJour[]>> {
+  const chemin = cheminOffresDuJour(restaurantId, jour);
+  if (chemin === null) return Promise.resolve(INDISPONIBLE);
+  return appeler({ methode: "GET", chemin, lire: (v) => lireReponseOffresDuJour(v).offres, publique: true });
+}
+
+/** Offres des réservations du compte (seules celles qui en ont une figurent). */
+export function lireOffresDeMesReservations(ids: string[]): Promise<ResultatApi<OffreDeReservation[]>> {
+  const chemin = cheminOffresDeReservations(ids, "client");
+  if (chemin === null) return Promise.resolve({ ok: true, donnees: [] });
+  return appeler({ methode: "GET", chemin, lire: lireReponseOffresDeReservations });
+}
+
+export function lireOffresDeReservationsRestaurant(ids: string[]): Promise<ResultatApi<OffreDeReservation[]>> {
+  const chemin = cheminOffresDeReservations(ids, "restaurant");
+  if (chemin === null) return Promise.resolve({ ok: true, donnees: [] });
+  return appeler({ methode: "GET", chemin, lire: lireReponseOffresDeReservations });
+}
+
+export function listerOffresRestaurant(): Promise<ResultatApi<{ offres: OffreRestaurant[]; remiseMin: number; remiseMax: number }>> {
+  return appeler({ methode: "GET", chemin: CHEMIN_OFFRES_RESTAURANT, lire: lireReponseOffresRestaurant });
+}
+
+export function creerOffre(v: ValeursOffre): Promise<ResultatApi<OffreRestaurant>> {
+  // Champs un par un : jamais d'objet recopié en bloc, aucun restaurant (celui du compte).
+  const corps = { type: v.type, pourcentage: v.pourcentage, portee: v.portee, articleOffert: v.articleOffert, jours: v.jours, heureDebutMin: v.heureDebutMin, heureFinMin: v.heureFinMin, couvertsParJour: v.couvertsParJour, personnesMin: v.personnesMin, debutLe: v.debutLe, finLe: v.finLe };
+  return appeler({ methode: "POST", chemin: CHEMIN_OFFRES_RESTAURANT, corps, lire: lireReponseOffreRestaurant, delaiMs: DELAI_ECRITURE_MS });
+}
+
+export function arreterOffre(id: string): Promise<ResultatApi<OffreRestaurant>> {
+  const chemin = cheminArretOffre(id);
+  if (chemin === null) return Promise.resolve({ ok: false, genre: "refus", code: "INTROUVABLE", message: "Offre introuvable." });
+  return appeler({ methode: "POST", chemin, corps: {}, lire: lireReponseOffreRestaurant, delaiMs: DELAI_ECRITURE_MS });
 }

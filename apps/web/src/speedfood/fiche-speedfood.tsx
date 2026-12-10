@@ -38,7 +38,7 @@ export interface FicheSpeedfoodProps {
   livraison: { libelle: string; detail: string }[] | null;
   paiement: string;
   /** Réservation de table ouverte : jour affiché et premiers créneaux avec places (vide si aucune capacité fixée ou plus de place). `null` : pas de réservation. */
-  reservation?: { jour: string; creneaux: { heure: string; libelle: string | null }[] } | null;
+  reservation?: { jour: string; creneaux: { heure: string; libelle: string | null }[]; offres?: string[] } | null;
   /** Section des avis (serveur), ou rien. */
   avis?: ReactNode;
 }
@@ -116,6 +116,9 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
             <h2 id="sf-resa" className="ti-t2">Réserver une table</h2>
             <Link href={`/restaurants/${restaurant.id}/reserver`} className="sf-lien">Tous les créneaux</Link>
           </div>
+          {reservation.offres?.map((o) => (
+            <p key={o} className="reservation-offre-mention">Offre aujourd&apos;hui : {o}</p>
+          ))}
           {reservation.creneaux.length > 0 ? (
             <>
               <p className="ti-petit ti-doux">{reservation.jour}. Le restaurant confirme votre demande, aucun paiement.</p>

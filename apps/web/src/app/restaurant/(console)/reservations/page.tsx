@@ -4,13 +4,15 @@ import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
 import { EtatVide, PageHeader } from "@/components/admin/blocs";
 import { OngletsSalle } from "@/components/restaurant/OngletsSalle";
 import { Alert, Badge, Card } from "@/components/ui";
-import { lireDureeReservation, lireReglageReservation, listerReservationsRestaurant } from "@/lib/reservation/api-serveur";
+import { lireDureeReservation, lireReglageReservation, listerOffresRestaurant, listerReservationsRestaurant } from "@/lib/reservation/api-serveur";
+import { libellesOffres, offresOuvertes } from "@/lib/reservation/offres-site";
 import { formaterCreneau, formaterHeure, formaterJour } from "@/lib/reservation/creneaux";
 import { jourPrecedent, jourSuivant, libelleCapacite, tonStatutReservation } from "@/lib/reservation/console";
 import { lireJourReservation, type ReservationRestaurant } from "@/lib/contracts/reservation";
 import { libelleStatutReservation } from "@/lib/reservation/statuts";
 import { ActionsReservation } from "./ActionsReservation";
 import { ReglageDuree, ReglageReservation } from "./ReglageReservation";
+import { OffresCreneau } from "./OffresCreneau";
 
 export const metadata: Metadata = { title: "Réservations" };
 export const dynamic = "force-dynamic";
@@ -31,6 +33,9 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
   const suivant = jourAffiche ? jourSuivant(jourAffiche) : null;
   const reservations = liste.ok ? [...liste.donnees.reservations].sort((a, b) => Date.parse(a.creneau) - Date.parse(b.creneau)) : [];
   const enAttente = reservations.filter((r) => r.statut === "demandee").length;
+  // Lot 1c The Fork : offres sur créneau, seulement si l'équipe les a ouvertes (interrupteur coupé : rien n'est lu ni affiché).
+  const [ouvertes, offres] = await Promise.all([offresOuvertes(), libellesOffres(reservations.map((r) => r.id), "restaurant")]);
+  const mesOffres = ouvertes ? await listerOffresRestaurant() : null;
 
   return (
     <div>
@@ -55,6 +60,18 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
             )}
             {duree.ok ? <ReglageDuree minutes={duree.donnees.dureeRepasMinutes} /> : null}
           </section>
+
+          {mesOffres ? (
+            <section aria-labelledby="console-offre-titre">
+              <h2 id="console-offre-titre">Offres sur créneau</h2>
+              <p className="console-reservation-secondaire">Attirez des clients aux heures creuses : une remise ou un article offert, sur réservation. Le client choisit l&apos;offre en réservant ; vous l&apos;appliquez sur place.</p>
+              {mesOffres.ok ? (
+                <OffresCreneau offres={mesOffres.donnees.offres} remiseMin={mesOffres.donnees.remiseMin} remiseMax={mesOffres.donnees.remiseMax} aujourdhui={new Date().toISOString().slice(0, 10)} />
+              ) : (
+                <Alert ton="info">{mesOffres.message}</Alert>
+              )}
+            </section>
+          ) : null}
 
           <section aria-labelledby="console-reservation-titre-jour">
             <h2 id="console-reservation-titre-jour">{jourAffiche ? `Réservations du ${formaterJour(jourAffiche)}` : "Réservations du jour"}</h2>
@@ -92,7 +109,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
                 <ul className="console-reservation-liste">
                   {reservations.map((r) => (
                     <li key={r.id}>
-                      <CarteReservation reservation={r} />
+                      <CarteReservation reservation={r} offre={offres.get(r.id) ?? null} />
                     </li>
                   ))}
                 </ul>
@@ -105,7 +122,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
   );
 }
 
-function CarteReservation({ reservation: r }: { reservation: ReservationRestaurant }) {
+function CarteReservation({ reservation: r, offre }: { reservation: ReservationRestaurant; offre: string | null }) {
   const personnes = `${r.nbPersonnes} ${r.nbPersonnes === 1 ? "personne" : "personnes"}`;
   return (
     <Card className="console-reservation-carte">
@@ -121,6 +138,7 @@ function CarteReservation({ reservation: r }: { reservation: ReservationRestaura
           {r.telephone}
         </a>
       </p>
+      {offre ? <p className="console-offre-badge">Offre choisie : {offre}</p> : null}
       {r.note ? <p className="console-reservation-secondaire">Note du client : {r.note}</p> : null}
       {r.motif ? <p className="console-reservation-secondaire">Motif donné : {r.motif}</p> : null}
       <p className="console-reservation-secondaire">Réservation {r.reference}</p>

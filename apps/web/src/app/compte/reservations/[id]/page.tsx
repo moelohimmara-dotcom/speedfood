@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Alert, Badge, Card } from "@/components/ui";
 import { creerClientServeur } from "@/lib/db/server";
 import { lireMaReservation } from "@/lib/reservation/api-serveur";
+import { libellesOffres } from "@/lib/reservation/offres-site";
 import { formaterCreneau } from "@/lib/reservation/creneaux";
 import { tonStatutReservation } from "@/lib/reservation/console";
 import { peutAnnulerReservation } from "@/lib/reservation/liste";
@@ -26,6 +27,7 @@ export default async function MaReservationPage({ params, searchParams }: { para
   const r = await lireMaReservation(id);
   if (!r.ok && r.genre === "connexion") redirect(`/entrer?suite=${encodeURIComponent(chemin)}`);
   if (!r.ok && r.code === "INTROUVABLE") notFound();
+  const offre = r.ok ? ((await libellesOffres([r.donnees.id], "client")).get(r.donnees.id) ?? null) : null;
 
   return (
     <main className="page-texte">
@@ -51,6 +53,12 @@ export default async function MaReservationPage({ params, searchParams }: { para
               <dd>{formaterCreneau(r.donnees.creneau)} (heure de Conakry)</dd>
               <dt>Personnes</dt>
               <dd>{r.donnees.nbPersonnes}</dd>
+              {offre ? (
+                <>
+                  <dt>Offre</dt>
+                  <dd>{offre} (appliquée sur place par le restaurant)</dd>
+                </>
+              ) : null}
               <dt>Nom</dt>
               <dd>{r.donnees.nom}</dd>
               <dt>Téléphone</dt>

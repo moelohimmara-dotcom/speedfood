@@ -231,3 +231,61 @@
   width: 22px;
   height: 22px;
 }
+
+/* ---- Offres sur créneau (lot 1c The Fork) ---- */
+.reservation-offres {
+  display: grid;
+  gap: var(--space-2);
+  border: 1px solid var(--bordure);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+.reservation-offre {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+.reservation-offre input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+.reservation-offre-detail {
+  display: block;
+  color: var(--secondaire);
+  font-size: 0.9rem;
+}
+.reservation-offre-mention {
+  margin: 0;
+  font-weight: 600;
+}
+.console-offre {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+}
+.console-offre-creation > summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.console-offre-jours,
+.console-offre-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.console-offre-jour {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+}
+.console-offre-badge {
+  margin: 0;
+  font-weight: 700;
+  color: var(--succes);
+}
