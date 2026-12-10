@@ -30,6 +30,8 @@ import { obtenirParametresApplication } from "@/lib/parametres/lire";
 import { fonctionnaliteActive } from "@/lib/fonctionnalites/lire";
 import { lireDisponibiliteReservation } from "@/lib/reservation/api-serveur";
 import { BlocReservation } from "./BlocReservation";
+import { offresDuJourSite } from "@/lib/reservation/offres-site";
+import { resumeOffreDuJour } from "@/lib/reservation/offres-console";
 import { RetourResultats } from "@/components/recherche/RetourResultats";
 import { nouveauDesignActif } from "@/lib/fonctionnalites/design";
 import { FicheSpeedfood } from "@/speedfood/fiche-speedfood";
@@ -157,6 +159,8 @@ export default async function FicheRestaurantPage({
   const { disponibiliteFraicheurHeures } = await obtenirParametresApplication();
   const reservation = reservationPromesse ? await reservationPromesse : null;
   const reservationOuverte = reservation !== null && reservation.ok && reservation.donnees.accepteReservation;
+  // Lot 1c The Fork : offres du jour (interrupteur coupé ou panne : aucune). Celles qui sont complètes ne s'affichent pas.
+  const offresAujourdhui = reservationOuverte ? (await offresDuJourSite(restaurant.id, maintenant.toISOString().slice(0, 10))).filter((o) => o.placesRestantes > 0).map((o) => `${o.libelle}, ${resumeOffreDuJour(o)}`) : [];
   const statutResto = { ouvert: restaurant.ouvert, accepteCommandes: restaurant.accepte_commandes };
   const etatResto = etatRestaurant(statutResto);
   const referencieResto = estReferenceSansCommandes(statutResto);
@@ -307,7 +311,7 @@ export default async function FicheRestaurantPage({
         .map((r) => ({ id: r.id, nom: r.nom, lieu: r.lieu, image: r.photoUrl ?? r.logoUrl }))
       : [];
     // Réservation de table : les premiers créneaux de la journée (ou du lendemain) où il reste de la place. Rien à afficher si le restaurant n'a pas fixé de capacité.
-    let reservationFiche: { jour: string; creneaux: { heure: string; libelle: string | null }[] } | null = null;
+    let reservationFiche: { jour: string; creneaux: { heure: string; libelle: string | null }[]; offres?: string[] } | null = null;
     if (reservationOuverte) {
       reservationFiche = { jour: "", creneaux: [] };
       for (let i = 0; i < 2 && reservationFiche.creneaux.length === 0; i++) {
@@ -319,6 +323,7 @@ export default async function FicheRestaurantPage({
           .map((h) => ({ heure: h, libelle: libellePlaces(libres[h]) }));
         if (creneaux.length > 0) reservationFiche = { jour: i === 0 ? "Aujourd'hui" : formaterJour(jourIso), creneaux };
       }
+      reservationFiche.offres = offresAujourdhui;
     }
     return (
       <>
@@ -434,7 +439,7 @@ export default async function FicheRestaurantPage({
       </section>
       ) : null}
 
-      {reservationOuverte ? <BlocReservation restaurantId={restaurant.id} /> : null}
+      {reservationOuverte ? <BlocReservation restaurantId={restaurant.id} offres={offresAujourdhui} /> : null}
 
       {referencieResto ? (
         <Alert ton="info" className="u-mt-s4">

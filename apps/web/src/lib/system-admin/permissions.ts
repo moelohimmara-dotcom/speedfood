@@ -236,6 +236,7 @@ export const GROUPES_SYSTEME: readonly GroupeSysteme[] = [
       { href: "/system/parametres", libelle: "Paramètres", permission: "parametres.editer" },
       { href: "/system/parametres/paiement", libelle: "Paiement", permission: "parametres.editer" },
       { href: "/system/parametres/livraison", libelle: "Livraison", permission: "parametres.editer" },
+      { href: "/system/parametres/reservation", libelle: "Réservations et offres", permission: "parametres.editer" },
       { href: "/system/parametres/classement", libelle: "Classement", permission: "parametres.editer" },
       { href: "/system/parametres/aide-choix", libelle: "Aide au choix (réglages)", permission: "parametres.editer" },
       { href: "/system/parametres/demonstration", libelle: "Démonstration", permission: "parametres.editer" },

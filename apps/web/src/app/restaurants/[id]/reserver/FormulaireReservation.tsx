@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { Alert, Button } from "@/components/ui";
-import { creerReservationAction, placesDuJourAction, type EtatReservation } from "@/lib/reservation/actions";
+import { creerReservationAction, offresDuJourAction, placesDuJourAction, type EtatReservation } from "@/lib/reservation/actions";
+import { heuresDansOffre, resumeOffreDuJour } from "@/lib/reservation/offres-console";
+import type { OffreDuJour } from "@/lib/contracts/offres-creneau";
 import { creneauxDuJour, joursReservables } from "@/lib/reservation/creneaux";
 import { libellePlaces, placesSuffisantes } from "@/lib/reservation/places-libelle";
 import { nombrePersonnesMaximum, recapitulatifReservation, validerFormulaireReservation, type ChampReservation } from "@/lib/reservation/formulaire";
@@ -49,6 +51,20 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
     return () => { actif = false; };
   }, [restaurantId, jour]);
   const libresDuJour = places.jour === jour ? places.libres : {};
+  // Lot 1c The Fork : offres du jour choisi (liste vide si l'équipe ne les a pas ouvertes). Une offre choisie limite les heures à sa plage.
+  const [offres, setOffres] = useState<{ jour: string; liste: OffreDuJour[] }>({ jour: "", liste: [] });
+  const [offreId, setOffreId] = useState("");
+  useEffect(() => {
+    let actif = true;
+    offresDuJourAction(restaurantId, jour).then((liste) => actif && setOffres({ jour, liste })).catch(() => {});
+    return () => { actif = false; };
+  }, [restaurantId, jour]);
+  const offresDuJour = offres.jour === jour ? offres.liste : [];
+  const offreUtilisable = (o: OffreDuJour) => o.placesRestantes >= Number(nbPersonnes) && Number(nbPersonnes) >= o.personnesMin && heuresDansOffre(heures, o).length > 0;
+  // Une offre devenue inutilisable (groupe changé, plus de place) est retirée d'elle-même : on ne l'envoie jamais.
+  const choisie = offresDuJour.find((o) => o.id === offreId);
+  const offre = choisie && offreUtilisable(choisie) ? choisie : null;
+  const heuresProposees = offre ? heuresDansOffre(heures, offre) : heures;
   const verdict = validerFormulaireReservation({ restaurantId, jour, heure, nbPersonnes, nom, telephone, note }, maintenant, max);
 
   function continuer() {
@@ -75,8 +91,10 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
         <input type="hidden" name="nom" value={nom} />
         <input type="hidden" name="telephone" value={telephone} />
         <input type="hidden" name="note" value={note} />
+        {offre ? <input type="hidden" name="offreId" value={offre.id} /> : null}
         <div className="reservation-recap">
           <p className="reservation-recap-demande">{recap.demande}</p>
+          {offre ? <p className="reservation-recap-demande">Offre : {offre.libelle}</p> : null}
           <p className="reservation-recap-suite">{recap.suite}</p>
           <p className="reservation-recap-note">
             Téléphone : {verdict.demande.telephone}
@@ -115,6 +133,7 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
             onChange={(e) => {
               setJour(e.target.value);
               setHeure("");
+              setOffreId("");
             }}
           >
             {jours.map((j) => (
@@ -129,7 +148,7 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
           <label htmlFor="reservation-heure">Heure</label>
           <select id="reservation-heure" value={heure} onChange={(e) => setHeure(e.target.value)} aria-describedby="reservation-heure-aide">
             <option value="">Choisir…</option>
-            {heures.map((h) => {
+            {heuresProposees.map((h) => {
               const libres = libresDuJour[h];
               const libelle = libres === undefined ? null : libellePlaces(libres);
               return (
@@ -145,6 +164,38 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
       <p id="reservation-heure-aide" className="reservation-aide">
         Heure de Conakry. Créneaux toutes les 15 minutes, au moins 30 minutes à l&apos;avance.
       </p>
+
+      {offresDuJour.length > 0 ? (
+        <fieldset className="field reservation-offres">
+          <legend>Offres de ce jour</legend>
+          <label className="reservation-offre">
+            <input type="radio" name="reservation-offre" checked={offre === null} onChange={() => setOffreId("")} />
+            <span>Sans offre</span>
+          </label>
+          {offresDuJour.map((o) => (
+            <label key={o.id} className="reservation-offre">
+              <input
+                type="radio"
+                name="reservation-offre"
+                checked={offre?.id === o.id}
+                disabled={!offreUtilisable(o)}
+                onChange={() => {
+                  setOffreId(o.id);
+                  if (heure !== "" && !heuresDansOffre([heure], o).length) setHeure("");
+                }}
+              />
+              <span>
+                <strong>{o.libelle}</strong>
+                <span className="reservation-offre-detail">
+                  {resumeOffreDuJour(o)}
+                  {o.personnesMin > 1 ? ` · dès ${o.personnesMin} personnes` : ""}
+                </span>
+              </span>
+            </label>
+          ))}
+          <p className="reservation-aide">L&apos;offre est appliquée sur place par le restaurant, pour une table réservée dans sa plage horaire.</p>
+        </fieldset>
+      ) : null}
 
       <div className={`field${erreurs.nbPersonnes ? " has-error" : ""}`}>
         <label htmlFor="reservation-personnes">Nombre de personnes</label>

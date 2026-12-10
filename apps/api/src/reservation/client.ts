@@ -2,7 +2,7 @@ import type { ErreurApi } from "@speedfood/shared/contracts/erreurs";
 import type { DemandeReservation, ReservationClient } from "@speedfood/shared/contracts/reservation";
 import type { Deps, Planifier } from "../types.ts";
 import { planifier } from "./planification.ts";
-import { traduireErreurBase, traduireRefusCreation, verifierAnnulationClient, verifierPlageCreneau, type CodeRefusCreation } from "./regles.ts";
+import { MESSAGE_OFFRE_INDISPONIBLE, traduireErreurBase, traduireRefusCreation, verifierAnnulationClient, verifierPlageCreneau, type CodeRefusCreation } from "./regles.ts";
 
 /**
  * Service de réservation côté CLIENT (lot M3), sans dépendance à Hono : la base et l'horloge sont des PORTS injectés (câblage : `cablage.ts`, doublures dans les tests).
@@ -34,7 +34,9 @@ export interface PortsReservationClient {
    * Appelle la fonction SQL atomique. Le compte est celui du jeton (jamais du corps). Le statut, la référence et les horodatages sont posés par la base ; aucun jeton de suivi.
    * La même demande rejouée par le même compte renvoie `rejeu` avec la réservation existante (rien n'est écrit).
    */
-  creerAtomique(ligne: { restaurantId: string; clientUserId: string; nom: string; telephone: string; nbPersonnes: number; creneau: string; note: string | null }): Promise<ResultatCreationAtomique>;
+  creerAtomique(ligne: { restaurantId: string; clientUserId: string; nom: string; telephone: string; nbPersonnes: number; creneau: string; note: string | null; offreId?: string }): Promise<ResultatCreationAtomique>;
+  /** Lot 1b The Fork : l'interrupteur « offres_creneau » est-il allumé ? Absent ou en panne : coupé (une offre envoyée est alors refusée). */
+  offresOuvertes?(): Promise<boolean>;
   /** Lot M4-0 : trois colonnes seulement (publié, suspendu, accepte) ; `null` si le restaurant n'existe pas. Ni capacité ni nom. */
   lireDisponibilite(id: string): Promise<DisponibiliteRestaurant | null>;
   lister(utilisateurId: string): Promise<ReservationClient[]>;
@@ -58,7 +60,10 @@ export function creerServiceReservationClient(p: PortsReservationClient): Deps["
       const horsPlage = verifierPlageCreneau(Date.parse(d.creneau));
       if (horsPlage) return refus(horsPlage);
 
-      const r = await p.creerAtomique({ restaurantId: d.restaurantId, clientUserId: utilisateurId, nom: d.nom, telephone: d.telephone, nbPersonnes: d.nbPersonnes, creneau: new Date(Date.parse(d.creneau)).toISOString(), note: d.note });
+      // Une offre n'est acceptée que si l'équipe a allumé les offres ; sinon, même refus qu'une offre invalide, avant tout appel à la base.
+      if (d.offreId !== undefined && !(p.offresOuvertes && (await p.offresOuvertes().catch(() => false)))) return refus({ code: "CONFLIT_ETAT", message: MESSAGE_OFFRE_INDISPONIBLE });
+      const ligne = { restaurantId: d.restaurantId, clientUserId: utilisateurId, nom: d.nom, telephone: d.telephone, nbPersonnes: d.nbPersonnes, creneau: new Date(Date.parse(d.creneau)).toISOString(), note: d.note };
+      const r = await p.creerAtomique(d.offreId === undefined ? ligne : { ...ligne, offreId: d.offreId });
       if (!r.ok) return refus(r.genre === "base" ? traduireErreurBase(r.erreur) : traduireRefusCreation(r.code, d.nbPersonnes));
       // Rejeu idempotent : la même demande du même compte renvoie la réservation existante, sans alerte.
       if (r.etat === "rejeu") return { ok: true as const, reservation: r.reservation, idempotent: true };

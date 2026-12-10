@@ -5,6 +5,9 @@ import { fournirAlerteReservationSite, fournirMessageReservationSite } from "../
 import { creerAccesReservationClient, creerAccesReservationRestaurant } from "./acces.ts";
 import { creerServiceReservationClient } from "./client.ts";
 import { creerServiceReservationRestaurant } from "./restaurateur.ts";
+import { creerAccesOffres, creerServiceOffres } from "./offres.ts";
+
+const accesOffres = creerAccesOffres({ admin: () => creerClientAdmin() as unknown as SupabaseClient });
 
 /**
  * Câblage de PRODUCTION de la réservation de table (lot M3).
@@ -22,7 +25,12 @@ export const serviceReservations: Deps["reservations"] = creerServiceReservation
   ...creerAccesReservationClient({ client: () => creerClientAdmin() as unknown as SupabaseClient }),
   // Lot M4c : l'alerte du restaurant est envoyée PAR LE SITE (secrets FCM sur le site seulement), par la liaison SITE_JETONS lue dans l'environnement de la requête, à l'appel. Absente : silence.
   alerterNouvelleDemande: (restaurantId, environnement) => fournirAlerteReservationSite(() => environnement)(restaurantId),
+  // Lot 1b : une offre n'est acceptée que si l'interrupteur est allumé.
+  offresOuvertes: accesOffres.ouvertes,
 });
+
+/** Lot 1b The Fork : offres sur créneau (clé de service ; le restaurant vient toujours du contexte du membre). */
+export const serviceOffres: Deps["offres"] = creerServiceOffres({ maintenant: () => new Date(), ...accesOffres });
 
 export const serviceReservationsRestaurant: Deps["reservationsRestaurant"] = creerServiceReservationRestaurant({
   maintenant: () => new Date(),

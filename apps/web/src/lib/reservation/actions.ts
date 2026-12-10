@@ -6,7 +6,10 @@ import { ACTIONS_RESERVATION_RESTAURANT, NB_PERSONNES_MAX, type ActionReservatio
 import { construireDecision, construireDuree, construireReglage } from "./console";
 import { validerFormulaireReservation, type ChampReservation } from "./formulaire";
 import { lirePlacesLibres } from "./places";
-import { annulerMaReservation, creerReservation, deciderReservation, ecrireDureeReservation, ecrireReglageReservation } from "./api-serveur";
+import { annulerMaReservation, arreterOffre, creerOffre, creerReservation, deciderReservation, ecrireDureeReservation, ecrireReglageReservation } from "./api-serveur";
+import { construireOffre } from "./offres-console";
+import { offresDuJourSite, offresOuvertes } from "./offres-site";
+import type { OffreDuJour } from "@/lib/contracts/offres-creneau";
 
 /**
  * Actions serveur de la réservation de table sur le site (lot M4b). Chacune revalide tout avec l'horloge du serveur et passe par `api-serveur.ts` : le jeton de la session
@@ -47,7 +50,10 @@ export async function creerReservationAction(_precedent: EtatReservation, donnee
   );
   if (!verdict.ok) return { erreur: verdict.message, erreurs: verdict.erreurs };
 
-  const r = await creerReservation(verdict.demande);
+  // Lot 1c : offre facultative ; l'API vérifie qu'elle est valable pour ce créneau (et refuse si les offres sont coupées).
+  const offreId = texte(donnees, "offreId");
+  if (offreId !== "" && !REGEX_UUID.test(offreId)) return { erreur: "Offre invalide." };
+  const r = await creerReservation(offreId === "" ? verdict.demande : { ...verdict.demande, offreId: offreId.toLowerCase() });
   if (r.ok) redirect(`/compte/reservations/${r.donnees.reservation.id}?envoyee=1`);
   if (r.genre === "connexion") redirect(`/entrer?suite=${encodeURIComponent(`/restaurants/${verdict.demande.restaurantId}/reserver`)}`);
   return { erreur: r.message, incertain: r.genre === "incertain" };
@@ -110,6 +116,41 @@ export async function ecrireReglageReservationAction(_precedent: EtatReservation
   if (r.ok) {
     revalidatePath("/restaurant/reservations");
     return { succes: "Vos réglages sont enregistrés." };
+  }
+  if (r.genre === "connexion") redirect("/connexion?suite=/restaurant/reservations");
+  return { erreur: r.message, incertain: r.genre === "incertain" };
+}
+
+// ---------- offres sur créneau (lot 1c The Fork) ----------
+
+/** Offres valables un jour donné, pour le formulaire du client (lecture publique). Offres coupées ou panne : liste vide. */
+export async function offresDuJourAction(restaurantId: string, jour: string): Promise<OffreDuJour[]> {
+  if (!REGEX_UUID.test(restaurantId)) return [];
+  return offresDuJourSite(restaurantId, jour);
+}
+
+/** Création d'une offre par le restaurateur (restaurant du compte, jamais du formulaire). */
+export async function creerOffreAction(_precedent: EtatReservation, donnees: FormData): Promise<EtatReservation> {
+  if (!(await offresOuvertes())) return { erreur: "Les offres sur créneau ne sont pas encore ouvertes." };
+  const jours = donnees.getAll("jours").filter((j): j is string => typeof j === "string");
+  const offre = construireOffre((nom) => texte(donnees, nom), jours);
+  if (!offre.ok) return { erreur: offre.message };
+  const r = await creerOffre(offre.corps);
+  if (r.ok) {
+    revalidatePath("/restaurant/reservations");
+    return { succes: `Offre créée : ${r.donnees.libelle}.` };
+  }
+  if (r.genre === "connexion") redirect("/connexion?suite=/restaurant/reservations");
+  return { erreur: r.message, incertain: r.genre === "incertain" };
+}
+
+export async function arreterOffreAction(_precedent: EtatReservation, donnees: FormData): Promise<EtatReservation> {
+  const id = texte(donnees, "offreId");
+  if (!REGEX_UUID.test(id)) return { erreur: "Offre introuvable." };
+  const r = await arreterOffre(id);
+  if (r.ok) {
+    revalidatePath("/restaurant/reservations");
+    return { succes: "L'offre est arrêtée : les réservations déjà faites avec elle restent valables." };
   }
   if (r.genre === "connexion") redirect("/connexion?suite=/restaurant/reservations");
   return { erreur: r.message, incertain: r.genre === "incertain" };

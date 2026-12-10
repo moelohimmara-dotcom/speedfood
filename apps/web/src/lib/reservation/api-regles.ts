@@ -99,9 +99,31 @@ export function cheminDecision(reservationId: string): string | null {
   return id === null ? null : `/api/v1/restaurant/reservations/${id}/decision`;
 }
 
-/** Corps de création : les six champs du contrat, un par un. Jamais d'objet recopié en bloc : aucune identité ne peut s'y glisser. */
+/** Corps de création : les champs du contrat, un par un. Jamais d'objet recopié en bloc : aucune identité ne peut s'y glisser. L'offre (lot 1c) n'est envoyée que si le client en a choisi une. */
 export function corpsCreation(d: DemandeReservation) {
-  return { restaurantId: d.restaurantId, creneau: d.creneau, nbPersonnes: d.nbPersonnes, nom: d.nom, telephone: d.telephone, note: d.note };
+  return { restaurantId: d.restaurantId, creneau: d.creneau, nbPersonnes: d.nbPersonnes, nom: d.nom, telephone: d.telephone, note: d.note, ...(d.offreId === undefined ? {} : { offreId: d.offreId }) };
+}
+
+// ---------- offres sur créneau (lot 1c The Fork) ----------
+
+export const CHEMIN_OFFRES_RESTAURANT = "/api/v1/restaurant/offres";
+
+export function cheminOffresDuJour(restaurantId: string, jour: string): string | null {
+  const id = uuid(restaurantId);
+  const valide = lireJourReservation(jour);
+  return id === null || valide === null ? null : `/api/v1/reservations/restaurants/${id}/offres?jour=${valide}`;
+}
+
+export function cheminArretOffre(offreId: string): string | null {
+  const id = uuid(offreId);
+  return id === null ? null : `${CHEMIN_OFFRES_RESTAURANT}/${id}/arreter`;
+}
+
+/** Offres des réservations listées : côté client (`/reservations/offres`) ou restaurateur (`/restaurant/offres/reservations`). 200 identifiants au plus, tous des UUID. */
+export function cheminOffresDeReservations(ids: readonly string[], cote: "client" | "restaurant"): string | null {
+  if (ids.length === 0 || ids.length > 200 || !ids.every((i) => REGEX_UUID.test(i))) return null;
+  const liste = ids.map((i) => i.toLowerCase()).join(",");
+  return cote === "client" ? `/api/v1/reservations/offres?ids=${liste}` : `${CHEMIN_OFFRES_RESTAURANT}/reservations?ids=${liste}`;
 }
 
 // ---------- appel ----------

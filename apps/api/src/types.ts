@@ -7,6 +7,7 @@ import type { ActionRestaurantApp, DecisionPaiementApp, ReponseCommandesRestaura
 import type { ActionLivraisonApp, MotifEchecApp } from "@speedfood/shared/contracts/restaurant-livraison";
 import type { Planifier } from "@/lib/commande/creation-coeur";
 import type { DecisionReservation, DemandeReservation, ReglageDureeReservation, ReglageReservation, ReservationClient, ReservationRestaurant, ValeursReglageReservation } from "@speedfood/shared/contracts/reservation";
+import type { OffreDeReservation, OffreDuJour, OffreRestaurant, ValeursOffre } from "@speedfood/shared/contracts/offres-creneau";
 import type { VerificateurJeton } from "./identite/jeton.ts";
 
 /** Lecture d'une ressource du restaurateur : la valeur, ou l'erreur au contrat uniforme. */
@@ -168,6 +169,18 @@ export interface Deps {
     ecrireReglage(ctx: ContexteRestaurant, valeurs: ValeursReglageReservation): Promise<ResultatReservation<ReglageReservation>>;
     lireDuree(ctx: ContexteRestaurant): Promise<ResultatReservation<ReglageDureeReservation>>;
     ecrireDuree(ctx: ContexteRestaurant, valeurs: ReglageDureeReservation): Promise<ResultatReservation<ReglageDureeReservation>>;
+  };
+  /**
+   * Lot 1b The Fork : offres sur créneau. Derrière l'interrupteur `offres_creneau` (coupé : routes du restaurateur refusées, offres du jour vides). Câblage : `reservation/cablage.ts`.
+   */
+  offres: {
+    /** `jour` : AAAA-MM-JJ ou `null` pour aujourd'hui. Aucune donnée personnelle. */
+    duJour(restaurantId: string, jour: string | null): Promise<ResultatReservation<{ jour: string; offres: OffreDuJour[] }>>;
+    lister(ctx: ContexteRestaurant): Promise<ResultatReservation<{ offres: OffreRestaurant[]; remiseMin: number; remiseMax: number }>>;
+    creer(ctx: ContexteRestaurant, valeurs: ValeursOffre): Promise<ResultatReservation<{ offre: OffreRestaurant }>>;
+    arreter(ctx: ContexteRestaurant, id: string): Promise<ResultatReservation<{ offre: OffreRestaurant }>>;
+    deReservationsClient(utilisateurId: string, ids: string[]): Promise<ResultatReservation<{ offres: OffreDeReservation[] }>>;
+    deReservationsRestaurant(ctx: ContexteRestaurant, ids: string[]): Promise<ResultatReservation<{ offres: OffreDeReservation[] }>>;
   };
   commandes: {
     valider(corps: unknown): { ok: true; valeurs: CreationCommandePayload } | { ok: false; erreur: ErreurApi };

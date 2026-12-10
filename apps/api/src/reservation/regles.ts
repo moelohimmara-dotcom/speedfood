@@ -40,6 +40,8 @@ export function libelleEtat(statut: StatutReservation): string {
 }
 
 const MESSAGE_FENETRE_PROCHE = `Le créneau doit être dans plus de ${DELAI_MIN_MINUTES} minutes. Choisissez un horaire plus tard.`;
+/** Offre absente, arrêtée, d'un autre restaurant, hors de ses jours ou de ses heures, groupe trop petit, ou offres coupées par l'équipe : une seule réponse. */
+export const MESSAGE_OFFRE_INDISPONIBLE = "Cette offre n'est pas valable pour ce créneau. Choisissez un horaire de l'offre ou réservez sans l'offre.";
 const MESSAGE_FENETRE_LOIN = `On ne peut pas réserver plus de ${HORIZON_MAX_JOURS} jours à l'avance.`;
 
 /**
@@ -60,6 +62,8 @@ export function verifierPlageCreneau(creneauMs: number): ErreurApi | null {
 /** Les motifs de refus que la fonction SQL de création peut rendre (`fn_creer_reservation_atomique`). */
 export const CODES_REFUS_CREATION = [
   "HORS_PLAGE", "FENETRE_PROCHE", "FENETRE_LOIN", "RESTAURANT_INTROUVABLE", "RESTAURANT_INDISPONIBLE", "RESERVATION_FERMEE", "PLAFOND", "DOUBLON", "CAPACITE", "REFERENCE_INDISPONIBLE",
+  // Lot 1b The Fork (migration 20261210120000) : rendus seulement quand la demande porte une offre.
+  "OFFRE_INDISPONIBLE", "OFFRE_COMPLETE",
 ] as const;
 export type CodeRefusCreation = (typeof CODES_REFUS_CREATION)[number];
 
@@ -90,6 +94,10 @@ export function traduireRefusCreation(code: CodeRefusCreation, nbPersonnes: numb
       return { code: "CONFLIT_ETAT", message: `Il ne reste pas assez de places à ce créneau pour ${nbPersonnes} ${nbPersonnes === 1 ? "personne" : "personnes"}. Essayez un autre horaire.` };
     case "REFERENCE_INDISPONIBLE":
       return { code: "ERREUR_SERVEUR", message: MESSAGE_BASE_INDISPONIBLE };
+    case "OFFRE_INDISPONIBLE":
+      return { code: "CONFLIT_ETAT", message: MESSAGE_OFFRE_INDISPONIBLE };
+    case "OFFRE_COMPLETE":
+      return { code: "CONFLIT_ETAT", message: "Cette offre est complète pour ce jour. Choisissez un autre jour ou réservez sans l'offre." };
   }
 }
 
