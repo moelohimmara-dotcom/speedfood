@@ -150,6 +150,8 @@ export interface DemandeReservation {
   /** Normalisé : `+224[67]xxxxxxxx`. */
   telephone: string;
   note: string | null;
+  /** Offre sur créneau choisie (lot 1b The Fork), facultative. Absente des demandes de l'application installée ; présente seulement si le client en a choisi une. */
+  offreId?: string;
 }
 
 export interface DecisionReservation {
@@ -194,11 +196,11 @@ export function bornesDuJour(jour: string): { debut: Date; fin: Date } {
 
 export type LectureCorps<T> = { ok: true; valeurs: T } | { ok: false; message: string };
 
-const CLES_CREATION = ["restaurantId", "creneau", "nbPersonnes", "nom", "telephone", "note"];
+const CLES_CREATION = ["restaurantId", "creneau", "nbPersonnes", "nom", "telephone", "note", "offreId"];
 
 /**
  * Corps de `POST /reservations` : clés exactes (`note` facultative) ; restaurant en UUID ; créneau ISO 8601 UTC (suffixe Z) tombant sur un quart d'heure exact, entre 10:00 et 22:45 (heure de Conakry) ;
- * 1 à 12 personnes entières ; nom de 2 à 60 caractères ; téléphone guinéen normalisé par la règle commune ; note de 200 caractères au plus. Aucune clé « compte » :
+ * 1 à 12 personnes entières ; nom de 2 à 60 caractères ; téléphone guinéen normalisé par la règle commune ; note de 200 caractères au plus ; `offreId` (UUID) facultatif. Aucune clé « compte » :
  * le compte est celui du jeton. Les messages ne reprennent jamais la saisie.
  */
 export function lireCorpsCreationReservation(v: unknown): LectureCorps<DemandeReservation> {
@@ -228,7 +230,12 @@ export function lireCorpsCreationReservation(v: unknown): LectureCorps<DemandeRe
     if (propre.length > NOTE_RESERVATION_MAX) return refus(`La note ne peut pas dépasser ${NOTE_RESERVATION_MAX} caractères.`);
     note = propre === "" ? null : propre;
   }
-  return { ok: true, valeurs: { restaurantId: o.restaurantId.toLowerCase(), creneau: new Date(instant).toISOString(), nbPersonnes: o.nbPersonnes, nom, telephone, note } };
+  const valeurs: DemandeReservation = { restaurantId: o.restaurantId.toLowerCase(), creneau: new Date(instant).toISOString(), nbPersonnes: o.nbPersonnes, nom, telephone, note };
+  if (Object.hasOwn(o, "offreId") && o.offreId !== null) {
+    if (typeof o.offreId !== "string" || !REGEX_UUID.test(o.offreId)) return refus("Offre invalide.");
+    valeurs.offreId = o.offreId.toLowerCase();
+  }
+  return { ok: true, valeurs };
 }
 
 /**

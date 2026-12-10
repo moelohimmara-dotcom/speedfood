@@ -29,6 +29,8 @@ test("M5 traduction : chaque refus de la fonction SQL redonne exactement le code
     DOUBLON: ["CONFLIT_ETAT", /^Vous avez déjà une réservation à ce créneau\. Choisissez un autre horaire\.$/],
     CAPACITE: ["CONFLIT_ETAT", /^Il ne reste pas assez de places à ce créneau pour 4 personnes\. Essayez un autre horaire\.$/],
     REFERENCE_INDISPONIBLE: ["ERREUR_SERVEUR", new RegExp(`^${MESSAGE_BASE_INDISPONIBLE.replace(/[.]/g, "\\.")}$`)],
+    OFFRE_INDISPONIBLE: ["CONFLIT_ETAT", /^Cette offre n'est pas valable pour ce créneau\./],
+    OFFRE_COMPLETE: ["CONFLIT_ETAT", /^Cette offre est complète pour ce jour\./],
   };
   assert.deepEqual([...CODES_REFUS_CREATION].sort(), Object.keys(attendu).sort(), "chaque code connu est couvert");
   for (const code of CODES_REFUS_CREATION) {
@@ -99,8 +101,13 @@ test("M5 SQL : mêmes limites que le code partagé (plafond de 3, 30 minutes, 60
   assert.ok(positions.every((p) => p > 0), JSON.stringify(positions));
   assert.deepEqual([...positions].sort((a, b) => a - b), positions, "plage, rejeu, fenêtre, restaurant, plafond, doublon, capacité, insertion : dans cet ordre");
   // Chaque code de refus du SQL est connu de l'API (et inversement).
+  // Lot 1b : la dernière version de la fonction (migration des offres) rend exactement les codes connus de l'API ; la première en rendait un sous-ensemble.
   const codesSql = [...CODE.matchAll(/'etat', 'refus', 'code', '([A-Z_]+)'/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(codesSql)].sort(), [...CODES_REFUS_CREATION].sort());
+  assert.ok(codesSql.every((c) => (CODES_REFUS_CREATION as readonly string[]).includes(c)));
+  const offres = sansCommentaires(readFileSync(fileURLToPath(new URL("../../../supabase/migrations/20261210120000_offres_creneau.sql", import.meta.url)), "utf8").replace(/\r\n/g, "\n"));
+  const fonction = offres.slice(offres.indexOf("create or replace function public.fn_creer_reservation_atomique("), offres.indexOf("create or replace function public.fn_reservation_pour_client"));
+  const codesOffres = [...fonction.matchAll(/'etat', 'refus', 'code', '([A-Z_]+)'/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(codesOffres)].sort(), [...CODES_REFUS_CREATION].sort());
 });
 
 test("M5 SQL : le rejeu ne compte que les réservations ACTIVES et À VENIR du même compte, restaurant, créneau et nombre de personnes", () => {

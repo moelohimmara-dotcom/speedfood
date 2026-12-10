@@ -93,6 +93,8 @@ export function creerAccesReservationClient(d: { client(): SupabaseClient }): Om
         p_nb_personnes: ligne.nbPersonnes,
         p_creneau: ligne.creneau,
         p_note: ligne.note,
+        // Lot 1b : l'offre n'est passée que si la demande en porte une (sinon, appel identique à celui d'avant).
+        ...(ligne.offreId === undefined ? {} : { p_offre_id: ligne.offreId }),
       });
       if (error) return { ok: false as const, genre: "base" as const, erreur: { code: error.code, message: error.message } };
       return lireReponseCreation(data);
