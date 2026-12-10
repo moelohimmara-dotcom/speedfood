@@ -2,6 +2,10 @@ import Link from "next/link";
 import { exigerPermissionPage } from "@/lib/system-admin/contexte";
 import { listerRestaurantsReleve } from "@/lib/system-admin/releve-prix-service";
 import { EtatVide, PageHeader, Panneau, Pastille } from "@/components/admin/blocs";
+import { ImportReleve } from "./ImportReleve";
+
+// Téléchargement (route, pas une page) : un lien ordinaire, pas une navigation de l'appli.
+const LIEN_MODELE = `/system/catalogue/releve-prix/modele?tous=1`;
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Relevé de prix (administration)" };
@@ -15,6 +19,10 @@ export default async function PageRelevePrix() {
         titre="Relevé de prix"
         description="Saisissez les prix relevés sur le terrain, restaurant par restaurant. Un prix saisi est enregistré et reconfirmé. Seuls les restaurants tenus par l'équipe ou de démonstration apparaissent ici."
       />
+      <Panneau titre="Importer un tableau rempli">
+        <p><a href={LIEN_MODELE}>Télécharger le tableau de tous les restaurants</a> (ou celui d&apos;un seul restaurant, depuis sa page). Remplissez seulement la colonne « prix_releve », puis déposez le fichier ici : un aperçu s&apos;affiche avant tout enregistrement.</p>
+        <ImportReleve />
+      </Panneau>
       <Panneau titre="Restaurants" compteur={restaurants.length}>
         {restaurants.length === 0 ? (
           <EtatVide titre="Aucun restaurant à relever" texte="Aucun restaurant n'est tenu par l'équipe ni marqué démonstration." />
