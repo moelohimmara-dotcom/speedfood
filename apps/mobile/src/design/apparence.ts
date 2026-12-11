@@ -32,6 +32,8 @@ export const AIDES_MODES: Record<ModeApparence, string> = {
 };
 export const LIBELLES_ACCENTS: Record<Accent, string> = { rouge: 'Rouge Speedfood', mangue: 'Mangue', feuille: 'Feuille', lagune: 'Lagune' };
 export const ACCENTS: readonly Accent[] = ['rouge', 'mangue', 'feuille', 'lagune'];
+/** Icône de chaque mode, comme le bouton Thème du site : soleil, lune, téléphone (suit Android), palette. */
+export const ICONES_MODES = { clair: 'soleil', sombre: 'lune', systeme: 'telephoneAppareil', personnalise: 'palette' } as const satisfies Record<ModeApparence, string>;
 export const MODES: readonly ModeApparence[] = ['clair', 'sombre', 'systeme', 'personnalise'];
 
 // Charte Speedfood « Deep Flame » (variante D), les mêmes valeurs que le site (packages/shared/src/takeit/design.ts).
