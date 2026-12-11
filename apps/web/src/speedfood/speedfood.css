@@ -281,6 +281,33 @@
 @media (min-width: 900px) { .sf-messages { bottom: 88px; } }
 .sf-squelette-ligne { height: 88px; border-radius: var(--ti-r-l); }
 
+/* Commande (lot C2, maquette D écrans 9 et 30) : récapitulatif, modes en grandes cases, paiement après acceptation, totaux. */
+.sf-commande-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sf-commande-quantite { flex: none; min-width: 32px; height: 32px; padding: 0 8px; border-radius: var(--ti-r-pilule); background: var(--ti-creux); display: grid; place-items: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sf-derniere-etape { padding: 16px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); }
+.sf-modes { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sf-modes legend { padding: 0 0 8px; }
+.sf-modes__cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.sf-mode { position: relative; display: grid; gap: 4px; min-height: 112px; padding: 14px; border: 2px solid var(--ti-bordure-champ); border-radius: var(--ti-r-l); background: var(--ti-surface); cursor: pointer; }
+.sf-mode input { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; accent-color: var(--ti-action); }
+.sf-mode input:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+.sf-mode:has(input:checked) { border-color: var(--ti-action); background: var(--ti-action-douce); color: var(--ti-sur-action-douce); }
+.sf-mode:has(input:checked) :is(small, .sf-mode__icone) { color: inherit; }
+.sf-mode__icone { color: var(--ti-flamme); }
+.sf-mode__libelle { font-weight: 800; }
+.sf-mode small { color: var(--ti-texte-doux); font-size: 13px; }
+.sf-commande-paiement h2 { margin-bottom: 4px; }
+.sf-commande-totaux > div:last-child { font-size: 18px; }
+.sf-hors-zone { display: grid; gap: 8px; justify-items: start; }
+
+/* Paiement sur le suivi (lot C2, maquette D écrans 32 à 36) : paiement après acceptation, mêmes actions qu'avant. */
+.sf-pay { display: grid; gap: 12px; justify-items: stretch; }
+.sf-pay > p { margin: 0; }
+.sf-pay-operateurs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sf-pay-etapes { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.sf-pay-etapes li::marker { font-weight: 800; }
+@media (max-width: 360px) { .sf-pay-operateurs { grid-template-columns: 1fr; } }
+
 /* Lot C3 : arrivée (maquette D écrans 27 à 29) et zone choisie sur l'accueil. */
 .sf-arrivee { width: 100%; max-width: 480px; min-height: 100dvh; margin: 0 auto; padding: 24px 16px 32px; display: flex; flex-direction: column; gap: 16px; }
 .sf-arrivee__corps { display: grid; gap: 12px; padding-top: 24px; }

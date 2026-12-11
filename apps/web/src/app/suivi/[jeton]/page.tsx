@@ -151,7 +151,8 @@ export async function renderSuiviPage(jeton: string, session = false) {
   // Nouveau design (lot L5) : numéro court du jour dans le titre. Lecture à part et tolérante (colonne ajoutée par la migration
   // 20261205161308) : sans elle, le titre d'avant s'affiche et le suivi reste intact.
   let numeroCourt: number | null = null;
-  if (await nouveauDesignActif()) {
+  const design = await nouveauDesignActif();
+  if (design) {
     try {
       const { data } = await clientLivraison().from("orders").select("numero_court").eq("jeton_suivi", jeton).maybeSingle();
       numeroCourt = (data as { numero_court: number | null } | null)?.numero_court ?? null;
@@ -221,7 +222,7 @@ export async function renderSuiviPage(jeton: string, session = false) {
         />
       ) : null}
 
-      <PanneauPaiement jeton={session ? undefined : jeton} session={session} paiement={suivi.paiement} total={totalIndicatif} restaurant={suivi.restaurant.nom} ouvert={paiementOuvert(suivi.statut, suivi.propositionActive !== null)} />
+      <PanneauPaiement jeton={session ? undefined : jeton} session={session} paiement={suivi.paiement} total={totalIndicatif} restaurant={suivi.restaurant.nom} ouvert={paiementOuvert(suivi.statut, suivi.propositionActive !== null)} design={design} />
 
       <Card className="suivi-bloc">
         <p className="suivi-resto-nom">{suivi.restaurant.nom}</p>

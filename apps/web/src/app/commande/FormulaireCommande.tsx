@@ -20,6 +20,7 @@ import type { EstimationPublique } from "@/lib/livraison/actions";
 import { ChoixLivraison, type DestinationChoisie } from "./ChoixLivraison";
 import { EXEMPLE_REPERE, PRECISIONS_MAX, REPERE_MAX, composerAdresse } from "@/lib/commande/adresse-livraison";
 import type { CompteCommande } from "./CommandeClient";
+import { ChoixModeSpeedfood, HorsZoneSpeedfood, PaiementApresAcceptation, PrixModifieSpeedfood, TotauxSpeedfood } from "@/speedfood/commande-speedfood";
 
 /** Délai au-delà duquel on considère que le défi anti-robot ne sechargera pas (voir la sonde plus bas). */
 const DELAI_ANTI_ROBOT_MS = 12000;
@@ -33,6 +34,8 @@ interface Props {
   quartiersLivraison: OptionChoix[];
   /** Convive sans compte (commande à table autorisée par le restaurant) : à table seulement, téléphone facultatif. */
   invite?: boolean;
+  /** Nouveau design Speedfood (interrupteur `design_speedfood`) : mêmes règles, autre affichage (lot C2). */
+  design?: boolean;
 }
 
 /**
@@ -43,7 +46,7 @@ interface Props {
  * La validation serveur fait foi ; celle-ci n'est qu'un confort d'affichage.
  * Aucun montant n'est envoyé : le serveur recalcule tout (ADR-006).
  */
-export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiersLivraison, invite = false }: Props) {
+export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiersLivraison, invite = false, design = false }: Props) {
   const router = useRouter();
   const [nom, setNom] = useState(compte.prefill?.nom ?? "");
   const [telephone, setTelephone] = useState(compte.prefill?.telephone ?? "");
@@ -106,6 +109,8 @@ export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiers
   // serveur a signalé un changement de prix : il affiche alors le nouveau total, que le
   // client confirme explicitement en validant de nouveau.
   const [totalServeur, setTotalServeur] = useState<number | null>(null);
+  // Vrai seulement si la DERNIÈRE réponse du serveur était « prix modifié » : toute autre erreur doit s'afficher.
+  const [dernierRefusPrix, setDernierRefusPrix] = useState(false);
   const sousTotalAffiche = totalServeur ?? sousTotalPanier(panier);
   // Livraison : destination et frais calculés par le serveur (ChoixLivraison). Sans calcul actif, les frais restent à convenir.
   const [livraison, setLivraison] = useState<{ destination: DestinationChoisie | null; estimation: EstimationPublique | null }>({
@@ -113,6 +118,8 @@ export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiers
     estimation: null,
   });
   const fraisCalcules = mode === "livraison" && livraison.estimation?.statut === "ok" ? livraison.estimation.fraisGnf : null;
+  // Nouveau design : adresse non livrable (et non une panne passagère), annoncée une seule fois avec la sortie « À emporter ».
+  const horsZone = design && mode === "livraison" && livraison.estimation?.statut === "erreur" && livraison.estimation.horsZone === true;
   const composee = composerAdresse({ repere, precisions, position: livraison.destination?.latitude !== undefined });
   // Adresse envoyée : l'adresse enregistrée tant qu'elle est utilisée, sinon le repère et les précisions composés (« » si le repère manque).
   const adresseFinale = utiliserCarnet && adresse.trim().length >= 5 ? adresse.trim() : (composee.adresse ?? "");
@@ -185,6 +192,7 @@ export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiers
     };
 
     setErreurGenerale(null);
+    setDernierRefusPrix(false);
     demarrer(async () => {
       const resultat = await creerCommandeAction(payload);
       // Un jeton ne se valide qu'une fois : un jeton neuf est redemandé après chaque envoi.
@@ -208,9 +216,11 @@ export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiers
 
   function appliquerErreur(erreur: ErreurApi) {
     const nouveauTotal = Number(erreur.champs?.sousTotalServeur);
-    if (erreur.code === "CONFLIT_ETAT" && Number.isSafeInteger(nouveauTotal)) {
+    const refusPrix = erreur.code === "CONFLIT_ETAT" && Number.isSafeInteger(nouveauTotal);
+    if (refusPrix) {
       setTotalServeur(nouveauTotal);
     }
+    setDernierRefusPrix(refusPrix);
     // Frais recalculés par le serveur : on redemande l'estimation (nouveau sous-total, donc nouveaux frais éventuels).
     if (erreur.code === "CONFLIT_ETAT" && erreur.champs?.fraisServeur !== undefined) {
       setLivraison((l) => ({ ...l, estimation: null }));
@@ -261,7 +271,15 @@ export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiers
           Vous commandez à table, sans compte. Le serveur validera votre première commande.
         </p>
       ) : null}
-      <fieldset className="choix-groupe" hidden={invite}>
+      {design && !invite ? (
+        <ChoixModeSpeedfood
+          mode={mode}
+          onChange={setMode}
+          avecTable={Boolean(tableScannee)}
+          livraisonTexte={livraison.estimation?.statut === "ok" ? "Frais selon votre zone" : "Frais à confirmer"}
+        />
+      ) : null}
+      <fieldset className="choix-groupe" hidden={invite || design}>
         <legend>Mode de réception</legend>
         {tableScannee ? (
           <label className="choix-carte">
@@ -320,9 +338,13 @@ export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiers
           sousTotalGnf={sousTotalAffiche}
           quartiers={quartiersLivraison}
           onChange={setLivraison}
+          masquerHorsZone={design}
         />
       ) : null}
-      {mode === "livraison" && champs.livraison ? (
+      {horsZone ? (
+        <HorsZoneSpeedfood message={livraison.estimation?.statut === "erreur" ? livraison.estimation.message : ""} onEmporter={() => setMode("retrait")} />
+      ) : null}
+      {mode === "livraison" && champs.livraison && !horsZone ? (
         <p className="field-error commande-erreur-champ">
           {champs.livraison}
         </p>
@@ -385,7 +407,8 @@ export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiers
         </>
       ) : null}
 
-      <div className="bloc-reglement">
+      {design ? <PaiementApresAcceptation /> : null}
+      <div className="bloc-reglement" hidden={design}>
         <p className="bloc-reglement-cle">Vous payez le restaurant directement, pas Speedfood.</p>
         <p className="bloc-reglement-detail">
           Le mode de règlement s&apos;affiche sur votre suivi après son acceptation ; le paiement en ligne via Chap Chap Pay arrive bientôt. La commande n&apos;est confirmée que lorsque le
@@ -453,17 +476,29 @@ export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiers
           {champs.lignes}
         </Alert>
       ) : null}
-      {erreurGenerale ? (
+      {design && totalServeur !== null && totalServeur !== sousTotalPanier(panier) ? (
+        <PrixModifieSpeedfood ancienGnf={sousTotalPanier(panier)} nouveauGnf={totalServeur} />
+      ) : null}
+      {erreurGenerale && !(design && dernierRefusPrix && totalServeur !== null && totalServeur !== sousTotalPanier(panier)) ? (
         <Alert ton="danger" className="commande-alerte">
           {erreurGenerale}
         </Alert>
       ) : null}
 
-      <Button type="submit" pleineLargeur disabled={enCours}>
-        {enCours
-          ? "Envoi de la commande…"
-          : `Confirmer la commande · ${totalAffiche.toLocaleString("fr-FR")} GNF`}
-      </Button>
+      {design ? (
+        <>
+          <TotauxSpeedfood platsGnf={sousTotalAffiche} livraisonGnf={fraisCalcules} livraison={mode === "livraison"} />
+          <button type="submit" className="ti-btn ti-btn--principal ti-btn--large" disabled={enCours}>
+            {enCours ? "Envoi de la commande…" : `Commander, ${totalAffiche.toLocaleString("fr-FR")} GNF`}
+          </button>
+        </>
+      ) : (
+        <Button type="submit" pleineLargeur disabled={enCours}>
+          {enCours
+            ? "Envoi de la commande…"
+            : `Confirmer la commande · ${totalAffiche.toLocaleString("fr-FR")} GNF`}
+        </Button>
+      )}
     </form>
   );
 }

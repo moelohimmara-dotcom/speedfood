@@ -279,6 +279,11 @@ export function creerServicePaiement(deps: DependancesService) {
     // Vrai paiement éteint : seule la démonstration est ouverte, et seulement pour une commande de test.
     const demonstration = !reglages.actif;
     if (demonstration && !commande.estTest) return { ok: false, raison: "desactive" };
+    // La démonstration ne prélève JAMAIS d'argent (décision du 05/12/2026) : seule la passerelle de simulation l'ouvre. Et un vrai paiement
+    // n'est ouvert que par la passerelle des réglages. Ces deux gardes ferment la course où l'interrupteur change entre le choix de la
+    // passerelle par l'appelant et cette relecture des réglages.
+    if (demonstration && passerelle.nom !== "simulation") return { ok: false, raison: "desactive" };
+    if (!demonstration && passerelle.nom !== reglages.fournisseur) return { ok: false, raison: "desactive" };
 
     const livraisonPar: LivraisonPar =
       commande.mode !== "livraison" || commande.livraisonMode === "aucune" ? "aucune" : commande.livraisonMode === "speedfood" ? "livreur_independant" : "restaurant";
@@ -312,8 +317,8 @@ export function creerServicePaiement(deps: DependancesService) {
     const paiement = await depot.creerPaiement({
       orderId: commande.id,
       restaurantId: commande.restaurantId,
-      // En démonstration, le parcours choisi par le client (simulation ou essai Chap Chap) est celui de la passerelle.
-      fournisseur: demonstration ? passerelle.nom : reglages.fournisseur,
+      // Passerelle et réglages concordent ici (gardes ci-dessus) : en démonstration, c'est toujours la simulation.
+      fournisseur: passerelle.nom,
       operateur: entree.operateur,
       livraisonPar,
       repasGnf: commande.sousTotalGnf,
