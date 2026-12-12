@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
 export function InitialiserSessionSuivi() {
-  const router = useRouter();
   const [fragment, setFragment] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -25,7 +23,8 @@ export function InitialiserSessionSuivi() {
       .then((reponse) => {
         if (!reponse.ok) throw new Error("Lien de suivi introuvable.");
         window.history.replaceState(null, "", "/suivi");
-        if (!annule) router.refresh();
+        // Rechargement complet : un simple rafraîchissement garderait l'état de PorteSuivi.
+        if (!annule) window.location.reload();
       })
       .catch((cause: unknown) => {
         if (!annule) setErreur(cause instanceof Error ? cause.message : "Impossible d'ouvrir le suivi.");
@@ -33,7 +32,7 @@ export function InitialiserSessionSuivi() {
     return () => {
       annule = true;
     };
-  }, [fragment, router]);
+  }, [fragment]);
 
   return (
     <main className="suivi-page">
