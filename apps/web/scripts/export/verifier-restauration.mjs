@@ -79,7 +79,14 @@ for (const table of Object.keys(manifeste.tables)) {
 for (const table of Object.keys(manifeste.tables)) {
   const lignes = JSON.parse(fs.readFileSync(path.join(export_, "tables", `${table}.json`), "utf8"));
   if (lignes.length === 0) continue;
-  await db.query(`insert into public.${JSON.stringify(table)} select * from jsonb_populate_recordset(null::public.${JSON.stringify(table)}, $1::jsonb)`, [JSON.stringify(lignes)]);
+  // Les colonnes calculées (« generated ») sont recalculées par la base : on ne les insère pas.
+  // « overriding system value » garde les identifiants des colonnes « generated always as identity ».
+  const { rows: colonnes } = await db.query(
+    "select column_name from information_schema.columns where table_schema = 'public' and table_name = $1 and is_generated = 'NEVER' order by ordinal_position",
+    [table],
+  );
+  const liste = colonnes.map((c) => JSON.stringify(c.column_name)).join(", ");
+  await db.query(`insert into public.${JSON.stringify(table)} (${liste}) overriding system value select ${liste} from jsonb_populate_recordset(null::public.${JSON.stringify(table)}, $1::jsonb)`, [JSON.stringify(lignes)]);
 }
 await db.exec("set session_replication_role = origin");
 
