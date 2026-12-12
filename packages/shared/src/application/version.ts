@@ -50,17 +50,17 @@ export const VERSION_APPLICATION: VersionApplication = {
   obligatoire: false,
   apkSha256: "d44b55a85bc48c0060ec8fd26e894d3823ffd2125bc7f4a3dbaa2b7135070e9c",
   apkTaille: 15733962,
-  // Nouvelle appli Speedfood (Expo, com.speedfood.mobile), signée avec la nouvelle clé (certificat SHA-256 256b6efe…06b5). Fichier DISTINCT de speedfood.apk :
+  // Nouvelle appli Speedfood (Expo, com.speedfood.mobile), signée avec la nouvelle clé (certificat SHA-256 f9284a01…c0eb). Fichier DISTINCT de speedfood.apk :
   // l'ancienne appli ne peut pas installer cette appli (autre identifiant) et ne lit pas ce bloc. APK hébergée sur R2 (62 Mio > 25 Mio autorisés dans le Worker du site).
   // Plan : docs/plans/2026-11-11-nouvelle-identite-android.md.
   mobile: {
-    code: 135,
-    nom: "3.1.32",
-    notes: "Nouveau design : un accueil « Combien ça coûte ? » avec les adresses ouvertes et les catégories, et des fiches plus claires avec rubriques et recherche de plats.",
+    code: 136,
+    nom: "3.1.33",
+    notes: "Nouvelle signature : désinstallez d'abord l'application Speedfood installée sur votre téléphone, puis installez cette version.",
     obligatoire: false,
-    apkSha256: "66ed5f97cc3117ca8b97645019fac0078db4b5c0e9d2f7cc9daee51fa772e9e3",
-    apkTaille: 41467409,
+    apkSha256: "cdadf9c76798a86fa0067d84506c441661876977f73fe8fab25babd641f450c1",
+    apkTaille: 41475601,
     apkChemin: "/speedfood-mobile.apk",
-    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.32.apk",
+    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.33.apk",
   },
 };
