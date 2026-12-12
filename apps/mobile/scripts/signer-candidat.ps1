@@ -1,4 +1,4 @@
-# Signe le candidat Expo avec la NOUVELLE clé Speedfood (créée le 11 novembre 2026, l'ancienne est perdue). À lancer par Malika, jamais par un agent.
+# Signe le candidat Expo avec la NOUVELLE clé Speedfood (créée le 12 décembre 2026, les précédentes sont perdues). À lancer par Malika, jamais par un agent.
 # Le mot de passe est demandé en saisie masquée : il n'est ni affiché, ni écrit dans un fichier, ni passé en argument de commande.
 # Usage : powershell -ExecutionPolicy Bypass -File signer-candidat.ps1 -Apk <APK non signé> -Sortie <APK signé> -Sdk <dossier build-tools Android>
 # -Sdk : dossier des outils Android contenant zipalign.exe et lib\apksigner.jar (build-tools 36.0.0 ou plus récent).
@@ -6,11 +6,11 @@ param(
   [Parameter(Mandatory = $true)][string]$Apk,
   [Parameter(Mandatory = $true)][string]$Sortie,
   [Parameter(Mandatory = $true)][string]$Sdk,
-  [string]$Keystore = 'C:\Users\moelo\speedfood-signature-v2\speedfood-prod.keystore',
+  [string]$Keystore = "$env:USERPROFILE\speedfood-signature-v3\speedfood-prod.keystore",
   [string]$Alias = 'speedfood',
   [string]$Java = '',
   # Empreinte SHA-256 PUBLIQUE de la nouvelle clé (sans les deux-points, en minuscules).
-  [string]$EmpreinteAttendue = '256b6efe37199cb1dd630a634f6c854b6ca4259e5461330febd416edb69806b5'
+  [string]$EmpreinteAttendue = 'f9284a013e62da8d25a34e6243215b0ccfae432382fab8315ad564766368c0eb'
 )
 $ErrorActionPreference = 'Stop'
 $sdk = $Sdk
