@@ -20,7 +20,7 @@ export default async function PageRelevePrix() {
         description="Saisissez les prix relevés sur le terrain, restaurant par restaurant. Un prix saisi est enregistré et reconfirmé. Seuls les restaurants tenus par l'équipe ou de démonstration apparaissent ici."
       />
       <Panneau titre="Importer un tableau rempli">
-        <p><a href={LIEN_MODELE}>Télécharger le tableau de tous les restaurants</a> (ou celui d&apos;un seul restaurant, depuis sa page). Remplissez seulement la colonne « prix_releve », puis déposez le fichier ici : un aperçu s&apos;affiche avant tout enregistrement.</p>
+        <p><a href={LIEN_MODELE} download>Télécharger le tableau de tous les restaurants</a> (ou celui d&apos;un seul restaurant, depuis sa page). Remplissez seulement la colonne « prix_releve », puis déposez le fichier ici : un aperçu s&apos;affiche avant tout enregistrement.</p>
         <ImportReleve />
       </Panneau>
       <Panneau titre="Restaurants" compteur={restaurants.length}>
