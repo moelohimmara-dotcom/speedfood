@@ -121,8 +121,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="fr" className={`${dmSans.variable} ${bricolage.variable} ${unbounded.variable} ${figtree.variable}`} suppressHydrationWarning>
       <head>
-        {/* Thème gardé sur l'appareil, appliqué avant le premier rendu : aucun éclair de thème, aucun remontage. */}
-        <script dangerouslySetInnerHTML={{ __html: "try{var m=localStorage.getItem('speedfood-theme');if(['clair','sombre','systeme','personnalise'].indexOf(m)<0)m='systeme';var a=localStorage.getItem('speedfood-theme-accent')||'';if(['','brique','ocean','foret','prune'].indexOf(a)<0)a='';var s=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=(m==='sombre'||(m==='systeme'&&s))?'sombre':'clair';if(m==='personnalise'&&a)document.documentElement.dataset.accent=a;}catch(e){}" }} />
+        {/* Thème gardé sur l'appareil, appliqué avant le premier rendu : aucun éclair de thème, aucun remontage. Un changement de l'appareil pendant la visite est suivi sur toutes les pages (SF-DM-010). */}
+        <script dangerouslySetInnerHTML={{ __html: "var q=window.matchMedia('(prefers-color-scheme: dark)'),p=function(){try{var m=localStorage.getItem('speedfood-theme');if(['clair','sombre','systeme','personnalise'].indexOf(m)<0)m='systeme';var a=localStorage.getItem('speedfood-theme-accent')||'';if(['','brique','ocean','foret','prune'].indexOf(a)<0)a='';var s=q.matches;document.documentElement.dataset.theme=(m==='sombre'||(m==='systeme'&&s))?'sombre':'clair';if(m==='personnalise'&&a)document.documentElement.dataset.accent=a;}catch(e){}};p();try{q.addEventListener('change',p)}catch(e){}" }} />
       </head>
       <body>
         <StyleJetons css={css} />

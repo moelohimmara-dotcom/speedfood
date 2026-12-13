@@ -244,6 +244,9 @@
 :root[data-theme="sombre"] .sf-habillage .btn-primary { color: var(--ti-sur-action); }
 /* theme.css force une encre foncée sur ces pastilles jaunes ; habillées, leur fond (--mangue) devient sombre : texte clair. */
 :root[data-theme="sombre"] .sf-habillage :is(.chip-n, .offre-etiquette) { --encre: var(--ti-sur-page); --creme: var(--ti-page); color: var(--ti-sur-page); }
+/* SF-DM-003 : même cas pour les autres blocs « jaunes » des pages d'information et de découverte. */
+:root[data-theme="sombre"] .sf-habillage :is(.pub-note-pilote, .apropos-bloc-mission, .pub-bande-pro, .decouverte-bandeau, .pub-etape-onglet[aria-selected="true"], .pub-autocollant:not(.ferme), .pub-rangee-etat:not(.ferme), .pub-panier:not(.actif)) { --encre: var(--ti-sur-page); --secondaire: var(--ti-texte-doux); --creme: var(--ti-page); color: var(--ti-sur-page); }
+:root[data-theme="sombre"] .sf-habillage { --bordure-champ: var(--ti-bordure-champ); }
 .sf-habillage :is(h1, h2, .commande-titre):not(.ti-t1, .ti-t2, .ti-t3) { font-family: var(--ti-police-titre), sans-serif; line-height: 1.2; }
 .sf-habillage .commande-page { margin: 0; padding: 0; max-width: none; }
 .sf-habillage .suivi-page { margin: 0; padding: 0; max-width: none; }
