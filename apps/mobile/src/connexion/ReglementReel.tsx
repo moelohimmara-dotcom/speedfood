@@ -1,15 +1,16 @@
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { actionReglement, declarationVerrouillee, preparerDeclaration, reglementAffichable, type ModeReglement, type VerdictDeclaration } from './reglement';
 import type { ResumeSuivi } from './commandes';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille } from '../design/theme';
 import { Bouton } from '../design/Composants';
 
 /**
  * Bloc « Régler le restaurant » du suivi (lot C). Speedfood ne reçoit pas l'argent : le client règle le restaurant avec son code marchand (ou en espèces), puis le DÉCLARE ;
  * le restaurateur confirme. Rien n'est proposé avant l'acceptation. Aucun paiement en ligne. Le parent fournit `declarer` (un seul essai, relecture du suivi ensuite).
  */
-export function ReglementReel({ suivi, lecture, occupe, declarer }: { suivi: ResumeSuivi; lecture: number; occupe: boolean; declarer(mode: ModeReglement, reference: string | null): Promise<VerdictDeclaration | null> }) {
+export function ReglementReel({ suivi, lecture, occupe, declarer }: { suivi: ResumeSuivi; lecture: number; occupe: boolean; declarer(mode: ModeReglement, reference: string | null): Promise<VerdictDeclaration | null> }) { const s = useSTheme();
   const action = actionReglement({ statutCommande: suivi.statut, propositionActive: suivi.propositionEnAttente, paiement: suivi.paiement });
   const [choix, setChoix] = useState<ModeReglement | null>(null);
   const [reference, setReference] = useState('');
@@ -56,7 +57,7 @@ export function ReglementReel({ suivi, lecture, occupe, declarer }: { suivi: Res
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   carte: { gap: 12, padding: 16, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, backgroundColor: c.surfaceAlt },
   option: { gap: 6, padding: 14, borderWidth: 1, borderColor: c.bordure, borderRadius: 16, backgroundColor: c.surface },
   optionChoisie: { borderColor: c.action, borderWidth: 2 },
@@ -67,4 +68,4 @@ const s = StyleSheet.create({
   bouton: { backgroundColor: c.action, minHeight: 48, padding: 14, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   inactif: { opacity: 0.5 },
   boutonTexte: { color: c.surface, fontFamily: polices.texte, fontWeight: '700' },
-});
+}));

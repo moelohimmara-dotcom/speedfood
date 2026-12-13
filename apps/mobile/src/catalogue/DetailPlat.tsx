@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Alert, Image, Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Modal, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import type { PlatCataloguePublic } from '../../../../packages/shared/src/contracts/catalogue';
 import { Bouton } from '../design/Composants';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 import { Pastille } from './FicheRestaurant';
 import { enPromo, libelleAllergenesPlat } from './menu-groupes';
 import { etatPlat } from './parcours-client';
@@ -17,7 +18,7 @@ const gnf = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' GNF';
  * description entière, prix et promotion, allergènes, suppléments avec prix, disponibilité et ajout au panier.
  * Sans photo, la fiche reste complète et aucun zoom n'est proposé.
  */
-export function DetailPlat({ plat: p, fermer, ajouter, desactive, maintenant = new Date(), commandable = true, restaurant, dejaCommande = false, signalerPhoto }: { plat: PlatCataloguePublic | null; fermer(): void; ajouter(plat: PlatCataloguePublic): void; desactive: boolean; maintenant?: Date; commandable?: boolean; restaurant?: { id: string; nom: string }; dejaCommande?: boolean; signalerPhoto?(plat: PlatCataloguePublic): void }) {
+export function DetailPlat({ plat: p, fermer, ajouter, desactive, maintenant = new Date(), commandable = true, restaurant, dejaCommande = false, signalerPhoto }: { plat: PlatCataloguePublic | null; fermer(): void; ajouter(plat: PlatCataloguePublic): void; desactive: boolean; maintenant?: Date; commandable?: boolean; restaurant?: { id: string; nom: string }; dejaCommande?: boolean; signalerPhoto?(plat: PlatCataloguePublic): void }) { const s = useSTheme(); const c = useCouleurs();
   const [zoom, setZoom] = useState(false);
   const [photoEchouee, setPhotoEchouee] = useState<string | null>(null);
   // À chaque plat, zoom et échec de photo repartent de zéro : rien ne fuit d'une fiche à l'autre.
@@ -76,7 +77,7 @@ export function DetailPlat({ plat: p, fermer, ajouter, desactive, maintenant = n
   );
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   fond: { flex: 1, backgroundColor: 'rgba(43,33,29,0.45)', justifyContent: 'flex-end' },
   feuille: { backgroundColor: c.fond, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '92%' },
   barre: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingTop: 14 },
@@ -95,4 +96,4 @@ const s = StyleSheet.create({
   sousTitre: { color: c.encre, fontFamily: polices.titre, fontSize: 16 },
   ligneOption: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   dejaCommande: { color: c.action, fontFamily: polices.texte, fontSize: 13, fontWeight: '700', lineHeight: 19 },
-});
+}));

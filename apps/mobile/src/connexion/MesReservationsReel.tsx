@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { creerControleListeReservations, type EtatControleListe, type SessionReservationClient } from './controle-reservation-client';
 import { libelleStatutReservation, peutAnnulerReservation, type ReservationClient } from './reservation';
 import { libelleCreneau } from '../domaine/creneaux-reservation';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille } from '../design/theme';
 
 /**
  * « Mes réservations » dans le compte (lot M4a) : la liste se lit sur demande (jamais par minuterie), chaque réservation s'ouvre en détail, et « Annuler la réservation » exige une
  * confirmation explicite. L'annulation n'est proposée que pour une réservation « demandée » ou « confirmée » à venir ; le serveur reste juge. Un seul envoi à la fois, jamais rejoué ;
  * un résultat incertain bloque l'annulation jusqu'à une relecture réussie (voir `controle-reservation-client.ts`).
  */
-export function MesReservationsReel({ session, maintenant = Date.now }: { session: SessionReservationClient; maintenant?: () => number }) {
+export function MesReservationsReel({ session, maintenant = Date.now }: { session: SessionReservationClient; maintenant?: () => number }) { const s = useSTheme();
   const [etat, setEtat] = useState<EtatControleListe | null>(null);
   const controle = useRef<ReturnType<typeof creerControleListeReservations> | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
@@ -65,11 +66,11 @@ export function MesReservationsReel({ session, maintenant = Date.now }: { sessio
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   bloc: { gap: 12 },
   carte: { gap: 8, padding: 16, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, backgroundColor: c.surface },
   titre: { fontFamily: polices.titre, fontSize: 23, color: c.encre },
   nom: { fontFamily: polices.titre, fontSize: 20, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
-});
+}));

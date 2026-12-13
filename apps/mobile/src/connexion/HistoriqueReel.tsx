@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { ErreurConnexion } from './client';
 import { gestion } from './gestion';
@@ -8,7 +8,8 @@ import {
   TAILLE_PAGE_HISTORIQUE, dateHeureHistorique, libelleArticlesHistorique, libelleModeHistorique, libelleStatutHistorique, resumeHistorique,
   type CommandeHistorique, type PageHistorique,
 } from './historique-restaurateur';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 /**
  * Historique des commandes du restaurant (parité Kotlin, lot 2, ligne C8) : commandes terminées, refusées ou annulées, page par page.
@@ -16,7 +17,7 @@ import { couleurs as c, polices } from '../design/tokens';
  * jamais de relance. Une page qui échoue laisse les commandes déjà lues à l'écran. Aucune coordonnée client n'est reçue ni affichée.
  * Les commandes d'essai (TEST) sont exclues par le serveur : l'écran le rappelle, comme l'ancienne appli.
  */
-export function HistoriqueReel() {
+export function HistoriqueReel() { const s = useSTheme(); const c = useCouleurs();
   const [commandes, setCommandes] = useState<CommandeHistorique[] | null>(null);
   const [total, setTotal] = useState(0);
   const [pageSuivante, setPageSuivante] = useState<number | null>(null);
@@ -74,9 +75,9 @@ export function HistoriqueReel() {
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   carte: { gap: 8, padding: 16, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, backgroundColor: c.surface },
   nom: { fontFamily: polices.titre, fontSize: 20, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
-});
+}));

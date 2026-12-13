@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Modal, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Linking, Modal, ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bouton } from '../design/Composants';
 import { adresseAppel, adresseWhatsApp, lireAide } from './aide';
 import { REGLES_LIVREUR, avertissementIdentite, texteIncidentLivreur } from './aide-livreur';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 /**
  * Assistance conducteur (parité Kotlin, lot 3, ligne D8) : les règles de la plateforme, le numéro de l'assistance (le même que l'aide générale,
  * lu sur `/aide`, jamais affiché s'il n'est pas renseigné) et quoi faire d'un incident, selon qu'une course est en cours ou non.
  * Lisible même hors connexion pour les règles ; aucun envoi, aucune coordonnée de client.
  */
-export function AssistanceLivreur({ ouvert, fermer, referenceCourse }: { ouvert: boolean; fermer(): void; referenceCourse: string | null }) {
+export function AssistanceLivreur({ ouvert, fermer, referenceCourse }: { ouvert: boolean; fermer(): void; referenceCourse: string | null }) { const s = useSTheme(); const c = useCouleurs();
   const [numero, setNumero] = useState<string | null>(null);
   const [attente, setAttente] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -44,10 +45,10 @@ export function AssistanceLivreur({ ouvert, fermer, referenceCourse }: { ouvert:
   </ScrollView></SafeAreaView></Modal>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   contenu: { padding: 22, gap: 16, width: '100%', maxWidth: 620, alignSelf: 'center', paddingBottom: 40 },
   titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre },
   nom: { fontFamily: polices.titre, fontSize: 23, color: c.encre, marginTop: 8 },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
-});
+}));

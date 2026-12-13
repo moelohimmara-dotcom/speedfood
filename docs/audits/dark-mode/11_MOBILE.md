@@ -33,3 +33,11 @@ Le menu d'un restaurant (33 plats) a mis plus de 30 secondes à s'afficher sur l
 Espaces connectés (client, restaurateur, livreur, équipe), passage de commande, suivi, panier rempli, lecteur d'écran, grande taille de texte, téléphone réel, iPhone.
 
 Captures hors dépôt : `audit-mode-sombre-captures\mobile`.
+
+## Correction (non vérifiée à l'écran)
+
+36 écrans et composants sont passés des couleurs fixes au thème (`feuille(c => …)`, `useCouleurs()`), ce qui vise SF-DM-M01 à M05. Restent fixes, volontairement : les dessins de marque et les écrans du démonstrateur non montés.
+
+Vérifié : types, 1333 tests (dont `theme-migration`, qui échouait avant), construction du paquet JavaScript Android.
+**Non vérifié** : aucun écran n'a été revu sur appareil après la migration ; il faut une version d'essai (branche `candidat-*`).
+SF-DM-M06 à M09 restent ouvertes. La visite guidée d'arrivée (dessins) n'est pas migrée. Le réglage reste réservé au pilote.

@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Icone } from '../design/Icone';
 import { ErreurConnexion } from './client';
 import { gestion } from './gestion';
 import { ErreurEspaceClient, type FavoriClient } from './espace-client';
 import { etatFavori, libelleFavori } from './favori-fiche';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 /**
  * Bouton « favori » de la fiche restaurant (parité Kotlin, lot 1, ligne B9). L'état est LU sur le serveur avant toute action ; la bascule est faite en un seul essai puis l'état réel est relu
  * (même après un refus ou un résultat incertain) : un favori se bascule, on ne rejoue jamais. `version` change quand l'écran du compte se ferme : la session a pu changer.
  */
-export function FavoriFiche({ restaurantId, nom, version, ouvrirCompte }: { restaurantId: string; nom: string; version: number; ouvrirCompte(): void }) {
+export function FavoriFiche({ restaurantId, nom, version, ouvrirCompte }: { restaurantId: string; nom: string; version: number; ouvrirCompte(): void }) { const s = useSTheme(); const c = useCouleurs();
   const [favoris, setFavoris] = useState<FavoriClient[] | null>(null);
   const [erreurLecture, setErreurLecture] = useState(false);
   const [attente, setAttente] = useState(false); const [message, setMessage] = useState('');
@@ -46,5 +47,5 @@ export function FavoriFiche({ restaurantId, nom, version, ouvrirCompte }: { rest
     {message !== '' && <Text accessibilityLiveRegion="polite" style={s.texte}>{message}</Text>}
   </View>;
 }
-const s = StyleSheet.create({ bloc: { gap: 8 }, texte: { fontFamily: polices.texte, fontSize: 13, lineHeight: 20, color: c.secondaire },
-  coeur: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.bordure, backgroundColor: c.surface }, coeurActif: { borderColor: c.action, borderWidth: 2 } });
+const useSTheme = feuille(c => ({ bloc: { gap: 8 }, texte: { fontFamily: polices.texte, fontSize: 13, lineHeight: 20, color: c.secondaire },
+  coeur: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.bordure, backgroundColor: c.surface }, coeurActif: { borderColor: c.action, borderWidth: 2 } }));

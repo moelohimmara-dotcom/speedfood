@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Image, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
+import type { Palette } from '../design/apparence';
 import { TAILLE_TUILE, composerCarte, type CleRepere, type PointsCarte } from './carte-tuiles';
 /**
  * Carte de la livraison : restaurant, adresse de livraison, livreur (et le client lui-même s'il a choisi de se localiser). Tuiles posées par `composerCarte` (relayées par l'API, fond MapTiler / OpenStreetMap), repères en vues
@@ -8,14 +10,14 @@ import { TAILLE_TUILE, composerCarte, type CleRepere, type PointsCarte } from '.
  * L'attribution « © MapTiler © OpenStreetMap contributors » est exigée par le fournisseur : elle reste affichée sur la carte.
  */
 const HAUTEUR = 220;
-const REPERES: Record<CleRepere, { lettre: string; nom: string; fond: string }> = {
+const reperes = (c: Palette): Record<CleRepere, { lettre: string; nom: string; fond: string }> => ({
   restaurant: { lettre: 'R', nom: 'restaurant', fond: c.encre },
   destination: { lettre: 'A', nom: 'adresse de livraison', fond: c.action },
   livreur: { lettre: 'L', nom: 'livreur', fond: c.succes },
   vous: { lettre: 'V', nom: 'vous', fond: c.orange },
-};
+});
 const ORDRE: readonly CleRepere[] = ['restaurant', 'destination', 'vous', 'livreur'];
-export function CarteLivraison({ points, description }: { points: PointsCarte; description: string }) {
+export function CarteLivraison({ points, description }: { points: PointsCarte; description: string }) { const s = useSTheme(); const REPERES = reperes(useCouleurs());
   const [largeur, setLargeur] = useState(0);
   const vue = largeur > 0 ? composerCarte(points, largeur, HAUTEUR) : null;
   const mesurer = (e: LayoutChangeEvent) => { const l = Math.floor(e.nativeEvent.layout.width); if (l !== largeur) setLargeur(l); };
@@ -31,10 +33,10 @@ export function CarteLivraison({ points, description }: { points: PointsCarte; d
     <Text style={s.legende}>{presents.map(cle => `${REPERES[cle].lettre} ${REPERES[cle].nom}`).join(' · ')}</Text>
   </View>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   cadre: { height: HAUTEUR, overflow: 'hidden', borderRadius: 14, borderWidth: 1, borderColor: c.bordure, backgroundColor: c.surfaceAlt },
   repere: { position: 'absolute', width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: c.surface, alignItems: 'center', justifyContent: 'center' },
   lettre: { fontFamily: polices.texte, fontSize: 13, fontWeight: '700', color: c.surface },
-  attribution: { position: 'absolute', right: 4, bottom: 2, fontFamily: polices.texte, fontSize: 10, color: c.encre, backgroundColor: 'rgba(255,254,252,0.8)', paddingHorizontal: 3 },
+  attribution: { position: 'absolute', right: 4, bottom: 2, fontFamily: polices.texte, fontSize: 10, color: '#3D1F07', backgroundColor: 'rgba(255,254,252,0.8)', paddingHorizontal: 3 },
   legende: { fontFamily: polices.texte, fontSize: 12, color: c.secondaire },
-});
+}));

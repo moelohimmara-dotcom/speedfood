@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Keyboard, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { brancherSuiviLivreur } from './suivi-livreur';
 import { veilleNative } from '../../modules/speedfood-veille/src/index';
 import { ReglagesTelephone } from './ReglagesTelephone';
@@ -10,7 +10,8 @@ import {
   doitDemanderChoix, ecrireChoixSuivi, lireChoixSuivi, type EtatPositionLivreur,
 } from './consentement-position';
 import { AIDE_POSTE_FIXE_LIVREUR, CLE_POSTE_FIXE_LIVREUR, LIBELLE_POSTE_FIXE_LIVREUR, ecranLivreurAllume, ecrirePreference, lireInactifParDefaut } from './preferences-poste';
-import { couleurs as c, dureeMouvement, polices } from '../design/tokens';
+import { dureeMouvement, polices } from '../design/tokens';
+import { feuille } from '../design/theme';
 import { useMouvementReduit } from '../design/mouvement';
 import { GroupeLignes, LigneNavigation, Squelette } from '../design/Composants';
 import { Action } from './BoutonAction';
@@ -31,7 +32,7 @@ import { ErreurLivreur, type CourseLivreur } from './livreur';
  * un résultat incertain verrouille les boutons jusqu'à une relecture réussie, qui affiche la vérité du serveur. Le client (nom, téléphone, adresse) n'est montré que si le
  * serveur le fournit, après la récupération ; le code de remise reste dans le champ le temps de la saisie et est effacé dès l'envoi.
  */
-export function LivreurReel({ session, fermer }: { session: SessionEtatLivreur; fermer: () => void }) {
+export function LivreurReel({ session, fermer }: { session: SessionEtatLivreur; fermer: () => void }) { const s = useSTheme();
   const [affiche, setAffiche] = useState<EtatControleLivreur>({ etat: 'chargement' });
   const controle = useMemo(() => creerControleEtatLivreur(session, setAffiche), [session]);
   const controleRef = useRef(controle); controleRef.current = controle;
@@ -76,7 +77,7 @@ function Etat({ session, etat, ecritureEnCours, lectureEnCours, incertain, messa
   session: SessionEtatLivreur;
   etat: EtatLivreur; ecritureEnCours: boolean; lectureEnCours: boolean; incertain: boolean; message: string | null;
   basculer: (enLigne: boolean) => void; repondre: (reponse: 'acceptee' | 'refusee') => void; avancer: (vers: EtapeCourseLivreur, saisie?: SaisieCourse) => void; actualiser: () => void;
-}) {
+}) { const s = useSTheme();
   const { fiche, offre, course } = etat;
   // Suivi de position (D9, prototype) : branché seulement en ligne ; tout le détail vit dans `suivi-livreur` (permission, service, envoi par la session).
   const enLigne = fiche.statut !== 'hors_ligne';
@@ -242,7 +243,7 @@ function Etat({ session, etat, ecritureEnCours, lectureEnCours, incertain, messa
 }
 
 /** File des courses (D5) : les courses qui viennent après celle en cours (déjà montrée par « Ma course »). Lecture manuelle, un seul essai, par la session injectée. */
-function FileCourses({ session, courseActuelle }: { session: SessionEtatLivreur; courseActuelle: CourseLivreur | null }) {
+function FileCourses({ session, courseActuelle }: { session: SessionEtatLivreur; courseActuelle: CourseLivreur | null }) { const s = useSTheme();
   const [file, setFile] = useState<FileLivreur | null | undefined>(undefined);
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -272,7 +273,7 @@ function FileCourses({ session, courseActuelle }: { session: SessionEtatLivreur;
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   contenu: { padding: 20, gap: 14 },
   titre: { fontFamily: polices.titre, fontSize: 30, color: c.encre },
   carteGlobal: { gap: 14 },
@@ -289,4 +290,4 @@ const s = StyleSheet.create({
   texte: { fontFamily: polices.texte, fontSize: 16, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 14, color: c.secondaire },
   erreur: { fontFamily: polices.texte, fontSize: 16, color: c.avertissement, backgroundColor: c.avertissementFond, borderRadius: 10, padding: 10 },
-});
+}));

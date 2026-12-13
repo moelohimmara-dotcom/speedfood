@@ -1,7 +1,8 @@
-import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Text, View } from 'react-native';
 import { Pastille } from '../catalogue/FicheRestaurant';
 import { Action } from './BoutonAction';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 import { CarteLivraison } from './CarteLivraison';
 import { carteVisible, estLivraisonFinale, etapeCouranteLivraison, etapesLivraison, etiquetteCodeRemise, peutSeSituer, phraseLivraison, texteArrivee, texteFraisLivraison, type LivraisonSuivi } from './livraison-suivi';
 import { MESSAGE_POSITION_INDISPONIBLE, MESSAGE_POSITION_LOCALE, MESSAGE_POSITION_REFUSEE, phraseDistanceLivreur } from './position-client';
@@ -11,7 +12,7 @@ import { usePositionClient } from './usePositionClient';
  * (il n'est montré que pendant la livraison et n'est jamais conservé sur le téléphone). Même information que le site.
  * Le client peut aussi se situer sur la carte (« Me situer sur la carte ») : sa position reste sur son téléphone, elle n'est envoyée à personne.
  */
-export function BlocLivraisonSuivi({ livraison }: { livraison: LivraisonSuivi }) {
+export function BlocLivraisonSuivi({ livraison }: { livraison: LivraisonSuivi }) { const s = useSTheme(); const c = useCouleurs();
   const position = usePositionClient();
   const final = estLivraisonFinale(livraison);
   const etapes = etapesLivraison(livraison);
@@ -60,7 +61,7 @@ export function BlocLivraisonSuivi({ livraison }: { livraison: LivraisonSuivi })
     {frais !== null && <Text style={s.secondaire}>{frais}</Text>}
   </View>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   carte: { gap: 10, padding: 14, borderWidth: 1, borderColor: c.bordure, borderRadius: 16, backgroundColor: c.surface },
   entete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
   titre: { fontFamily: polices.titre, fontSize: 20, color: c.encre },
@@ -76,4 +77,4 @@ const s = StyleSheet.create({
   recherche: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   code: { gap: 6, padding: 12, borderRadius: 14, borderWidth: 1, borderColor: c.action, backgroundColor: c.surfaceAlt, alignItems: 'center' },
   codeValeur: { fontFamily: polices.titre, fontSize: 40, letterSpacing: 10, color: c.action },
-});
+}));

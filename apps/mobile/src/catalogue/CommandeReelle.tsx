@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { libelleModeClient } from '../domaine/libelle-mode';
-import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { QuartierPublic } from '../../../../packages/shared/src/contracts/catalogue';
 import { chiffrer, type PanierReel } from './panier-reel';
@@ -17,7 +17,8 @@ import { manqueMinimumCommande, messageMinimumCommande } from '../../../../packa
 import type { usePanierReel } from './usePanierReel';
 import { gestion } from '../connexion/gestion';
 import { useClavierFormulaire } from '../connexion/useClavierFormulaire';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 import { Bouton, type VarianteBouton } from '../design/Composants';
 import type { NomIcone } from '../design/Icone';
 import { VignettePlat } from './MentionIllustrative';
@@ -28,7 +29,7 @@ const COLLATEUR_FR = new Intl.Collator('fr');
 function Action({ titre, agir, disabled = false, secondaire = false, variante, icone, iconeSeule = false }: { titre: string; agir(): void; disabled?: boolean; secondaire?: boolean; variante?: VarianteBouton; icone?: NomIcone; iconeSeule?: boolean }) {
   return <Bouton titre={titre} onPress={agir} disabled={disabled} secondaire={secondaire} variante={variante} icone={icone} iconeSeule={iconeSeule} />;
 }
-function Choix({ titre, actif, desactive, agir, moitie = false }: { titre: string; actif: boolean; desactive: boolean; agir(): void; moitie?: boolean }) {
+function Choix({ titre, actif, desactive, agir, moitie = false }: { titre: string; actif: boolean; desactive: boolean; agir(): void; moitie?: boolean }) { const s = useSTheme();
   return <Pressable accessibilityRole="radio" accessibilityLabel={titre} accessibilityState={{ checked: actif, disabled: desactive }} disabled={desactive} onPress={agir} style={[s.choix, moitie ? s.choixMoitie : s.choixLigne, actif && s.choixActif, desactive && s.inactif]}><Text style={[s.choixTexte, !moitie && s.choixTexteLigne, actif && s.choixTexteActif]}>{titre}</Text></Pressable>;
 }
 type Quartiers = { etat: 'aucun' | 'chargement' | 'ok' | 'erreur'; liste: QuartierPublic[] };
@@ -45,7 +46,7 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
   ouvrirCompte(): void; verifierCommandes(): void; apresSucces(reference: string, envoye: PanierReel): void;
   /** Signale à l'écran parent quand l'envoi verrouille la fermeture (envoi en cours ou état incertain). */
   surVerrou?(verrouille: boolean): void;
-}) {
+}) { const s = useSTheme(); const c = useCouleurs();
   const [, redessiner] = useReducer((n: number) => n + 1, 0);
   const machine = useRef<EnvoiCommande | null>(null);
   if (!machine.current) { machine.current = new EnvoiCommande({ envoyer: p => gestion.creerCommande(p), estimer: (r, q, t) => gestion.estimerLivraison(r, q, t), livraisonDisponible: LIVRAISON_CLIENT_DISPONIBLE }); machine.current.surChangement = redessiner; }
@@ -217,7 +218,7 @@ export function CommandeReelle({ ouvert, fermer, etat, ouvrirCompte, verifierCom
     </View>}
   </SafeAreaView></Modal>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   page: { flex: 1, backgroundColor: c.fond }, contenu: { padding: 22, gap: 16, width: '100%', maxWidth: 620, alignSelf: 'center' },
   titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre },
   lignePlat: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: c.bordure },
@@ -247,4 +248,4 @@ const s = StyleSheet.create({
   alerte: { padding: 16, gap: 4, backgroundColor: c.avertissementFond, borderRadius: 16 }, alerteTitre: { fontFamily: polices.texte, fontSize: 16, fontWeight: '700', color: c.avertissement }, alerteTexte: { fontFamily: polices.texte, fontSize: 14, lineHeight: 20, color: c.avertissement },
   etape: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' }, etapeNumero: { width: 28, height: 28, borderRadius: 14, backgroundColor: c.mangue, alignItems: 'center', justifyContent: 'center' }, etapeNumeroTexte: { fontFamily: polices.texte, fontWeight: '700', fontSize: 14, color: c.encre },
   etapeTitre: { fontFamily: polices.texte, fontWeight: '700', fontSize: 15, lineHeight: 22, color: c.encre }, etapeTexte: { fontFamily: polices.texte, fontSize: 14, lineHeight: 21, color: c.encre },
-});
+}));

@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { gestion } from './gestion';
 import { MESSAGE_ETAT_ILLISIBLE, messagePublication, type EtatPublication } from './etat-restaurateur';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille } from '../design/theme';
 
 /**
  * Bandeau d'état de publication de l'espace restaurateur (comme celui de la console du site) : « Une correction est demandée avant publication : … », « pas encore visible
  * au catalogue » ou « suspendu ». Rien n'est affiché quand le restaurant est publié et que rien n'est à corriger. Lecture seule, relue à l'ouverture et à la demande.
  * Une lecture qui échoue ne bloque jamais l'écran : elle garde le dernier état connu et le dit, sans jamais inventer un état « tout va bien ».
  */
-export function EtatPublicationReel() {
+export function EtatPublicationReel() { const s = useSTheme();
   const [etat, setEtat] = useState<EtatPublication | null>(null);
   const [erreur, setErreur] = useState(false);
   const [chargement, setChargement] = useState(false);
@@ -36,8 +37,8 @@ export function EtatPublicationReel() {
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   carte: { gap: 8, padding: 16, borderRadius: 18, backgroundColor: c.actionTeinte },
   texte: { fontFamily: polices.texte, fontSize: 16, color: c.actionTeinteTexte },
   erreur: { fontFamily: polices.texte, fontSize: 14, color: c.danger },
-});
+}));

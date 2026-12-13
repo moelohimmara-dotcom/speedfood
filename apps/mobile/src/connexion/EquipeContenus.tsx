@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Linking, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Text, TextInput, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { ErreurConnexion } from './client';
 import { gestion } from './gestion';
 import { ErreurEquipe } from './equipe';
 import { SITE_WEB } from './aide';
 import { ACTIONS_MODERATION_EQUIPE, libelleAlerteAvis, motifModerationRequis, type AvisEquipe, type BanniereEquipe, type ParametresEquipe, type SignalementEquipe } from './contenus-equipe';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 function messageErreur(e: unknown) {
   return e instanceof ErreurEquipe || e instanceof ErreurConnexion ? e.message : 'Impossible de terminer cette opération. Réessayez.';
@@ -32,7 +33,7 @@ function useCharge<T>(lire: () => Promise<T>) {
 const LIBELLES_MODERATION: Record<string, string> = { masquer_commentaire: 'Masquer le commentaire', annuler_note: 'Annuler la note', retablir: 'Rétablir', classer_sans_suite: 'Classer sans suite' };
 
 /** Avis à modérer (E8) : signalements, alertes de qualité, décisions avec motif pour retirer du contenu. */
-export function AvisEquipeReel() {
+export function AvisEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const { donnees, chargement, erreur, setErreur, message, setMessage, relire, actif, enCours } = useCharge<AvisEquipe>(() => gestion.avisEquipe());
   const [motif, setMotif] = useState('');
   const [confirmation, setConfirmation] = useState<{ s: SignalementEquipe; action: string } | null>(null);
@@ -75,7 +76,7 @@ export function AvisEquipeReel() {
   </View>;
 }
 
-function ListeBannieres({ titre, seulementImages }: { titre: string; seulementImages: boolean }) {
+function ListeBannieres({ titre, seulementImages }: { titre: string; seulementImages: boolean }) { const s = useSTheme(); const c = useCouleurs();
   const { donnees, chargement, erreur, relire } = useCharge<{ bannieres: BanniereEquipe[]; tronque: boolean; illisibles: number }>(() => seulementImages ? gestion.mediasEquipe() : gestion.bannieresEquipe());
   return <View style={{ gap: 12 }}>
     <Text accessibilityRole="header" style={s.nom}>{titre}</Text>
@@ -111,7 +112,7 @@ const LIGNES_PARAMETRES: ReadonlyArray<{ libelle: string; lire(p: ParametresEqui
 ];
 
 /** Paramètres globaux (E10) : consultation seulement ; les modifier reste sur le site. */
-export function ParametresEquipeReel() {
+export function ParametresEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const { donnees: p, chargement, erreur, relire } = useCharge<ParametresEquipe>(() => gestion.parametresEquipe());
   return <View style={{ gap: 12 }}>
     <Text accessibilityRole="header" style={s.nom}>Paramètres de l’application</Text>
@@ -128,7 +129,7 @@ export function ParametresEquipeReel() {
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   nom: { fontFamily: polices.titre, fontSize: 23, color: c.encre, marginTop: 8 },
   nomPetit: { fontFamily: polices.titre, fontSize: 17, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
@@ -136,4 +137,4 @@ const s = StyleSheet.create({
   carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, padding: 16, gap: 8 },
   champ: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.champBordure, borderRadius: 16, padding: 14, minHeight: 50, fontFamily: polices.texte, fontSize: 16, color: c.encre },
   image: { width: '100%', height: 140, borderRadius: 12, backgroundColor: c.bordure },
-});
+}));

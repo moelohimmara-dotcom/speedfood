@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { creerControleReservationRestaurateur, type EtatControleRestaurateur, type SessionReservationRestaurateur } from './controle-reservation-restaurateur';
 import { CAPACITE_COUVERTS_MAX, CAPACITE_COUVERTS_MIN, MOTIF_RESERVATION_MAX, libelleStatutReservation, type ActionReservationRestaurant, type ReservationRestaurant } from './reservation';
 import { joursProposes, libelleHeure, libelleJourProche } from '../domaine/creneaux-reservation';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille } from '../design/theme';
 
 /** Le défilement vers le champ actif du parent (clavier ouvert) : même mécanisme que les autres sections de l'espace restaurateur. */
 export interface ClavierEcran { reference(nom: string): (t: TextInput | null) => void; auFocus(nom: string): () => void; auBlur(): void }
@@ -20,7 +21,7 @@ const CONFIRMER_AVEC_MOTIF: Partial<Record<ActionReservationRestaurant, { questi
  * Section « Réservations » de l'espace restaurateur (lot M4a). La lecture est manuelle (ouverture de la section, choix du jour, bouton). Refuser et annuler demandent un motif de 3 à 200 caractères
  * et une confirmation. Le réglage (accepter les réservations, capacité par créneau) est relu après chaque écriture. Aucune règle ici : tout est dans `controle-reservation-restaurateur.ts`.
  */
-export function ReservationsRestaurateurReel({ session, clavier, signalerOccupe }: { session: SessionReservationRestaurateur; clavier: ClavierEcran; signalerOccupe?(occupe: boolean): void }) {
+export function ReservationsRestaurateurReel({ session, clavier, signalerOccupe }: { session: SessionReservationRestaurateur; clavier: ClavierEcran; signalerOccupe?(occupe: boolean): void }) { const s = useSTheme();
   const [etat, setEtat] = useState<EtatControleRestaurateur>({ etat: 'chargement' });
   const controle = useRef<ReturnType<typeof creerControleReservationRestaurateur> | null>(null);
   const [motifPour, setMotifPour] = useState<{ id: string; action: ActionReservationRestaurant } | null>(null);
@@ -108,7 +109,7 @@ export function ReservationsRestaurateurReel({ session, clavier, signalerOccupe 
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   bloc: { gap: 14 },
   carte: { gap: 8, padding: 16, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, backgroundColor: c.surface },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -124,4 +125,4 @@ const s = StyleSheet.create({
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
   erreur: { fontFamily: polices.texte, fontSize: 13, lineHeight: 19, color: c.action, fontWeight: '700' },
-});
+}));

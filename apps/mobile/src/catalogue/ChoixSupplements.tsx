@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { PlatCataloguePublic } from '../../../../packages/shared/src/contracts/catalogue';
 import { Bouton } from '../design/Composants';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille } from '../design/theme';
 import { prixAvecSupplements } from './menu-groupes';
 import { OPTIONS_MAX_PAR_LIGNE } from './panier-reel';
 const gnf = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' GNF';
@@ -11,7 +12,7 @@ const gnf = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' GNF';
  * Choix des suppléments d'un plat avant l'ajout au panier (parité Kotlin, tranche 10.2) : suppléments facultatifs, prix mis à jour au fil des coches.
  * Seuls les suppléments disponibles arrivent ici (le serveur ne transmet pas les autres). Le prix est indicatif : le serveur recalcule à la commande.
  */
-export function ChoixSupplements({ plat, annuler, confirmer, selectionInitiale = [] }: { plat: PlatCataloguePublic | null; annuler(): void; confirmer(optionIds: string[]): void; selectionInitiale?: string[] }) {
+export function ChoixSupplements({ plat, annuler, confirmer, selectionInitiale = [] }: { plat: PlatCataloguePublic | null; annuler(): void; confirmer(optionIds: string[]): void; selectionInitiale?: string[] }) { const s = useSTheme();
   const [choisis, setChoisis] = useState<string[]>(() => selectionInitiale.filter((id) => (plat?.options ?? []).some((o) => o.id === id)));
   const options = plat?.options ?? [];
   const selection = options.filter(o => choisis.includes(o.id));
@@ -35,7 +36,7 @@ export function ChoixSupplements({ plat, annuler, confirmer, selectionInitiale =
 }
 
 /** « Changer de restaurant ? » : une commande concerne un seul restaurant ; la personne choisit de vider le panier ou de le garder. */
-export function ChangerRestaurant({ visible, nomPanier, vider, garder, titreAction = 'Vider et ajouter' }: { visible: boolean; nomPanier: string | null; vider(): void; garder(): void; titreAction?: string }) {
+export function ChangerRestaurant({ visible, nomPanier, vider, garder, titreAction = 'Vider et ajouter' }: { visible: boolean; nomPanier: string | null; vider(): void; garder(): void; titreAction?: string }) { const s = useSTheme();
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={garder}><View style={s.fond}><SafeAreaView style={s.feuille}>
     <Text accessibilityRole="header" style={s.titre}>Changer de restaurant ?</Text>
     <Text style={s.texte}>Votre panier contient des plats de {nomPanier ?? 'un autre restaurant'}. Une commande concerne un seul restaurant : voulez-vous vider le panier et commencer ici ?</Text>
@@ -43,7 +44,7 @@ export function ChangerRestaurant({ visible, nomPanier, vider, garder, titreActi
     <Bouton titre="Garder mon panier" secondaire onPress={garder} />
   </SafeAreaView></View></Modal>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   fond: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
   feuille: { backgroundColor: c.fond, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22, gap: 14, maxHeight: '85%' },
   titre: { fontFamily: polices.titre, fontSize: 24, color: c.encre },
@@ -60,4 +61,4 @@ const s = StyleSheet.create({
   case: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: c.champBordure, alignItems: 'center', justifyContent: 'center' },
   caseActive: { backgroundColor: c.action, borderColor: c.action },
   coche: { color: c.surface, fontWeight: '700' },
-});
+}));

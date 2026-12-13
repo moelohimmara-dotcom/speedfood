@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Modal, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bouton, GroupeLignes, LigneNavigation } from '../design/Composants';
 import type { NomIcone } from '../design/Icone';
@@ -17,7 +17,8 @@ import { CommandesEquipeReel, ExploitationEquipeReel, RepartitionEquipeReel } fr
 import { MenusEquipeReel, PartenariatsEquipeReel, ReferencementsEquipeReel, RestaurantsEquipeReel } from './EquipeCatalogue';
 import { AvisEquipeReel, BannieresEquipeReel, MediasEquipeReel, ParametresEquipeReel } from './EquipeContenus';
 import { AttenteEquipeReel, AuditEquipeReel, ComptesEquipeReel, MisesAJourEquipeReel } from './EquipeAdmin';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 /**
  * Espace équipe (parité Kotlin, lots 5 à 8) : les modules s'ouvrent un par un, chacun relu strictement, chacun refusé proprement
@@ -34,7 +35,7 @@ const MODULES_EQUIPE: ReadonlyArray<{ id: ModuleEquipe; libelle: string; icone: 
   { id: 'finances', libelle: 'Finances', icone: 'document' }, { id: 'paiements', libelle: 'Paiements', icone: 'coche' },
 ];
 
-export function EquipeReel({ ouvert, fermer }: { ouvert: boolean; fermer(): void }) {
+export function EquipeReel({ ouvert, fermer }: { ouvert: boolean; fermer(): void }) { const s = useSTheme(); const c = useCouleurs();
   const [module, setModule] = useState<ModuleEquipe>('tableau');
   const { donnees: acces } = useLectureEquipe<AccesEquipe>(() => gestion.accesEquipe());
   return <Modal visible={ouvert} onRequestClose={fermer} animationType="slide"><SafeAreaView style={{ flex: 1, backgroundColor: c.fond }}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.contenu}>
@@ -88,7 +89,7 @@ function useLectureEquipe<T>(lire: () => Promise<T>) {
   return { donnees, chargement, erreur, relire };
 }
 
-function TableauEquipeReel() {
+function TableauEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const { donnees: t, chargement, erreur, relire } = useLectureEquipe<TableauEquipe>(() => gestion.tableauEquipe());
   return <View style={{ gap: 12 }}>
     <Text accessibilityRole="header" style={s.nom}>Tableau de bord</Text>
@@ -114,7 +115,7 @@ function TableauEquipeReel() {
   </View>;
 }
 
-function PaiementsEquipeReel() {
+function PaiementsEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const { donnees: p, chargement, erreur, relire } = useLectureEquipe<PaiementsEquipe>(() => gestion.paiementsEquipe());
   return <View style={{ gap: 12 }}>
     <Text accessibilityRole="header" style={s.nom}>Paiements en ligne</Text>
@@ -141,7 +142,7 @@ function PaiementsEquipeReel() {
   </View>;
 }
 
-function FinancesEquipeReel() {
+function FinancesEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const [finances, setFinances] = useState<FinancesEquipe | null>(null);
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -182,7 +183,7 @@ function FinancesEquipeReel() {
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   modules: { gap: 8 },
   contenu: { padding: 22, gap: 16, width: '100%', maxWidth: 620, alignSelf: 'center', paddingBottom: 40 },
   titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre },
@@ -191,4 +192,4 @@ const s = StyleSheet.create({
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
   carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, padding: 16, gap: 8 },
-});
+}));
