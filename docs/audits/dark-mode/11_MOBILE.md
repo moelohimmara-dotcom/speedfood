@@ -34,10 +34,19 @@ Espaces connectés (client, restaurateur, livreur, équipe), passage de commande
 
 Captures hors dépôt : `audit-mode-sombre-captures\mobile`.
 
-## Correction (non vérifiée à l'écran)
+## Correction et revérification
 
-36 écrans et composants sont passés des couleurs fixes au thème (`feuille(c => …)`, `useCouleurs()`), ce qui vise SF-DM-M01 à M05. Restent fixes, volontairement : les dessins de marque et les écrans du démonstrateur non montés.
+36 écrans et composants sont passés des couleurs fixes au thème (`feuille(c => …)`, `useCouleurs()`). Les dessins de marque et les écrans du démonstrateur non montés restent fixes, volontairement.
 
-Vérifié : types, 1333 tests (dont `theme-migration`, qui échouait avant), construction du paquet JavaScript Android.
-**Non vérifié** : aucun écran n'a été revu sur appareil après la migration ; il faut une version d'essai (branche `candidat-*`).
-SF-DM-M06 à M09 restent ouvertes. La visite guidée d'arrivée (dessins) n'est pas migrée. Le réglage reste réservé au pilote.
+Vérifié : types, 1333 tests (dont `theme-migration`, qui échouait avant), puis version d'essai construite par GitHub (branche `candidat-theme-sombre`, commit 743587a2) et installée sur l'émulateur, en visiteur.
+
+| Défaut | Après correction |
+|---|---|
+| SF-DM-M01 Mon panier (vide) | Corrigé, vu en sombre et en clair |
+| SF-DM-M02 Commandes de cet appareil | Corrigé, vu en sombre et en clair |
+| SF-DM-M03 Aide et contact, barre d'état | Corrigé, vu en sombre et en clair |
+| SF-DM-M04 Détail d'un plat | Corrigé, vu en sombre |
+| SF-DM-M05 Bouton favori | Corrigé, vu en sombre |
+
+Toujours ouverts : M06 (visite guidée), M07 (« Ajouter au panier » coupé dans l'aperçu, revu), M08 (interrupteur, non revu), M09 (icône d'actualisation coupée, revue en sombre et en clair).
+**Non testé** : espaces connectés, panier rempli, commande, suivi, lecteur d'écran, grand texte, vrai téléphone, iPhone. Le réglage reste réservé au pilote.
