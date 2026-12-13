@@ -9,7 +9,7 @@ export interface IdentiteAttendue { paquet:string; certificat:string; codeMinimu
  */
 export const IDENTITE_NOUVELLE: IdentiteAttendue = {
   paquet:'com.speedfood.mobile',
-  certificat:'f9284a013e62da8d25a34e6243215b0ccfae432382fab8315ad564766368c0eb',
+  certificat:'3d57da97258208d4d00768f0d9fd1b28f1d0fca201c19c7657cdbbcf884cfc26',
   codeMinimum:51,
 };
 /**
