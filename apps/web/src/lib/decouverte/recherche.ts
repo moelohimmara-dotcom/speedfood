@@ -16,6 +16,7 @@ import {
 } from "./classement";
 import { pastilles, scoresRestaurants, type ModeTri, type Pastille, type ScoreRestaurant } from "./recommandation";
 import { moyenneAffichee } from "@/lib/notation/regles";
+import { confirmationPublique } from "@/lib/demonstration/affichage";
 import { cache } from "react";
 import { lireToutesLesPages } from "./pagination";
 
@@ -134,7 +135,7 @@ const lireCatalogueMemorise = cache(async (categorie: string, quartier: string):
       let requete = supabase
         .from("restaurants")
         .select(
-          "id, nom, horaires, ouvert, accepte_commandes, photo_url, logo_url, logo_illustration, couverture_illustration, couleur_accent, categorie_id, latitude, longitude, menu_categories(nom), neighborhoods(id, nom, generique, communes(id, nom, slug, prefectures(id, nom, slug, regions(id, nom, slug))))"
+          "id, nom, donnees_demo, horaires, ouvert, accepte_commandes, photo_url, logo_url, logo_illustration, couverture_illustration, couleur_accent, categorie_id, latitude, longitude, menu_categories(nom), neighborhoods(id, nom, generique, communes(id, nom, slug, prefectures(id, nom, slug, regions(id, nom, slug))))"
         )
         .order("nom")
         .order("id")
@@ -207,6 +208,7 @@ const lireCatalogueMemorise = cache(async (categorie: string, quartier: string):
     lieu: lieuAffiche(r.neighborhoods),
   }));
 
+  const demonstrations = new Set(restaurantsBruts.filter((r) => r.donnees_demo).map((r) => r.id));
   const platsParRestaurant = new Map<string, PlatPublic[]>();
   for (const p of platsBruts) {
     // Un filtre de cuisine ou de quartier ne garde en mémoire que les plats des restaurants retenus.
@@ -218,9 +220,9 @@ const lireCatalogueMemorise = cache(async (categorie: string, quartier: string):
       prix: p.prix,
       prixPromo: p.prix_promo,
       disponible: p.disponible,
-      confirmeLe: p.disponibilite_confirmee_le,
+      confirmeLe: confirmationPublique(demonstrations.has(p.restaurant_id), p.disponibilite_confirmee_le),
       photoUrl: p.photo_url,
-      prixConfirmeLe: p.prix_confirme_le,
+      prixConfirmeLe: confirmationPublique(demonstrations.has(p.restaurant_id), p.prix_confirme_le),
       illustration: validerIllustration(p.illustration),
       description: p.description,
     });

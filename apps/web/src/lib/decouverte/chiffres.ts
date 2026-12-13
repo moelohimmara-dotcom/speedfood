@@ -10,8 +10,7 @@ export const FENETRE_CONFIRMATION_HEURES = 1;
 
 /**
  * Chiffres de la page d'accueil (lot C), calculés à chaque affichage dans la base : jamais saisis à la main.
- * Le contenu de démonstration (`donnees_demo`) compte comme le reste tant qu'il est affiché (23 novembre 2026) : le masquer
- * depuis la console le retire des chiffres comme du catalogue.
+ * Le contenu de démonstration (`donnees_demo`) ne compte pas : on n'y commande pas et ses confirmations sont automatiques.
  * La RLS ne laisse voir que les restaurants publiés et non suspendus. En cas d'erreur, on renvoie `null` et la page
  * n'affiche aucun chiffre plutôt qu'un chiffre faux.
  */
@@ -19,10 +18,12 @@ export async function lireChiffresEnDirect(maintenant: Date = new Date()): Promi
   const supabase = creerClientPublic();
   const depuis = new Date(maintenant.getTime() - FENETRE_CONFIRMATION_HEURES * 3600_000).toISOString();
   const [ouverts, confirmes] = await Promise.all([
-    supabase.from("restaurants").select("id", { count: "exact", head: true }).eq("ouvert", true).eq("accepte_commandes", true),
+    supabase.from("restaurants").select("id", { count: "exact", head: true }).eq("ouvert", true).eq("accepte_commandes", true).eq("donnees_demo", false),
     supabase
       .from("menu_items")
-      .select("id", { count: "exact", head: true })
+      .select("id, restaurants!inner(donnees_demo)", { count: "exact", head: true })
+      // Les confirmations de la démonstration sont renouvelées automatiquement : elles ne comptent pas.
+      .eq("restaurants.donnees_demo", false)
       .eq("disponible", true)
       .is("archive_le", null)
       .gte("disponibilite_confirmee_le", depuis),

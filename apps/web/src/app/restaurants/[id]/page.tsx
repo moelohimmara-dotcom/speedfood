@@ -1,3 +1,4 @@
+import { confirmationPublique } from "@/lib/demonstration/affichage";
 import { detailLivraison } from "@/lib/site/livraison";
 import { lirePairesRestaurant } from "@/lib/decouverte/apprentissage";
 import { SouventEnsemble } from "@/components/recherche/SouventEnsemble";
@@ -109,7 +110,7 @@ export default async function FicheRestaurantPage({
   const { data: restaurant } = await supabase
     .from("restaurants")
     .select(
-      "id, nom, publie, suspendu_le, horaires, consignes, ouvert, accepte_commandes, accepte_sur_place, statut_mis_a_jour_le, photo_url, logo_url, logo_illustration, couverture_illustration, couleur_accent, moyens_paiement, minimum_commande_gnf, latitude, longitude, menu_categories(nom), neighborhoods(nom, generique, communes(nom, villes(nom), prefectures(nom, regions(nom))))"
+      "id, nom, donnees_demo, publie, suspendu_le, horaires, consignes, ouvert, accepte_commandes, accepte_sur_place, statut_mis_a_jour_le, photo_url, logo_url, logo_illustration, couverture_illustration, couleur_accent, moyens_paiement, minimum_commande_gnf, latitude, longitude, menu_categories(nom), neighborhoods(nom, generique, communes(nom, villes(nom), prefectures(nom, regions(nom))))"
     )
     .eq("id", id)
     .maybeSingle();
@@ -196,7 +197,8 @@ export default async function FicheRestaurantPage({
     optionsParPlat.set(option.menu_item_id, liste);
   }
 
-  const menuListe = menu ?? [];
+  const demonstration = restaurantSur.donnees_demo === true;
+  const menuListe = (menu ?? []).map((item) => ({ ...item, disponibilite_confirmee_le: confirmationPublique(demonstration, item.disponibilite_confirmee_le) }));
   const platsParSection = new Map<string | null, typeof menuListe>();
   for (const item of menuListe) {
     const cle = item.section_id;
@@ -208,7 +210,7 @@ export default async function FicheRestaurantPage({
 
   // Aperçu : on ne commande pas. Vue visiteur : même rendu qu'un client, mais figé (`inert`) — on regarde, on ne commande pas. Mode test : parcours réel.
   const apercuSansCommande = apercu && !visiteurSimule && !modeTest;
-  const commandable = !apercuSansCommande && estCommandable({ ouvert: restaurantSur.ouvert, accepteCommandes: restaurantSur.accepte_commandes });
+  const commandable = !demonstration && !apercuSansCommande && estCommandable({ ouvert: restaurantSur.ouvert, accepteCommandes: restaurantSur.accepte_commandes });
   const categorie = restaurantSur.menu_categories?.nom ?? "";
 
   const etatsPlats = menuListe.map((item) =>

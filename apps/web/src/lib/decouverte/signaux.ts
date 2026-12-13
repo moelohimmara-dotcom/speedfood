@@ -3,6 +3,7 @@ import { clientLivraison } from "@/lib/livraison/lecture";
 import { POIDS_PAR_DEFAUT, poidsValides, prixMedian, type EntreeClassement, type PoidsClassement } from "./recommandation";
 import type { PlatPublic } from "./classement";
 import { lireTout } from "@/lib/db/lecture-complete";
+import { notesPubliques } from "@/lib/demonstration/affichage";
 
 /**
  * Signaux du classement « recommandés » (note, prix, fréquentation) — voir docs/NOTATION.md §9.
@@ -46,16 +47,19 @@ export async function lireSignauxClassement(
 
     const [{ data: notes }, { data: frequentation }] = await Promise.all([
       // Tous les restaurants par pages, puis filtre local : un `.in(id, …)` avec des milliers d'identifiants dépasserait la longueur d'une adresse.
-      lireTout((de, a) => supabase.from("restaurants").select("id, avis_somme, avis_total").order("id").range(de, a)),
+      lireTout((de, a) => supabase.from("restaurants").select("id, avis_somme, avis_total, donnees_demo").order("id").range(de, a)),
       supabase.rpc("fn_frequentation_restaurants", { p_jours: fenetre }),
     ]);
     const retenus = new Set(idsRestaurants);
-    for (const n of (notes ?? []) as { id: string; avis_somme: number; avis_total: number }[]) {
+    // Démonstration : ni avis ni fréquentation, pour qu'aucune pastille « Très bien noté » ou « Populaire » ne sorte de données fictives.
+    const demonstrations = new Set<string>();
+    for (const n of (notes ?? []) as { id: string; avis_somme: number; avis_total: number; donnees_demo?: boolean }[]) {
       if (!retenus.has(n.id)) continue;
-      avis.set(n.id, { somme: n.avis_somme ?? 0, total: n.avis_total ?? 0 });
+      if (n.donnees_demo) demonstrations.add(n.id);
+      avis.set(n.id, notesPubliques(Boolean(n.donnees_demo), n.avis_somme ?? 0, n.avis_total ?? 0));
     }
     for (const f of (frequentation ?? []) as { restaurant_id: string; commandes: number }[]) {
-      commandes.set(f.restaurant_id, f.commandes);
+      if (!demonstrations.has(f.restaurant_id)) commandes.set(f.restaurant_id, f.commandes);
     }
   } catch {
     // Signaux indisponibles : classement neutre.
