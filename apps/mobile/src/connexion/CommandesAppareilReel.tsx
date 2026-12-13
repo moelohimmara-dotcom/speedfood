@@ -122,8 +122,8 @@ export function CommandesAppareilReel({ oublier, apresOubli }: { oublier(): Prom
 
 const useSTheme = feuille(c => ({
   bloc: { gap: 12 },
-  ligneTitre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  titre: { fontFamily: polices.titre, fontSize: 20, color: c.encre },
+  ligneTitre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  titre: { flexShrink: 1, fontFamily: polices.titre, fontSize: 20, color: c.encre },
   carte: { gap: 8, padding: 16, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, backgroundColor: c.surface },
   nom: { fontFamily: polices.titre, fontSize: 18, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 16, color: c.encre },

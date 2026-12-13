@@ -50,3 +50,9 @@ Vérifié : types, 1333 tests (dont `theme-migration`, qui échouait avant), pui
 
 Toujours ouverts : M06 (visite guidée), M07 (« Ajouter au panier » coupé dans l'aperçu, revu), M08 (interrupteur, non revu), M09 (icône d'actualisation coupée, revue en sombre et en clair).
 **Non testé** : espaces connectés, panier rempli, commande, suivi, lecteur d'écran, grand texte, vrai téléphone, iPhone. Le réglage reste réservé au pilote.
+
+## M09 corrigé, M07 toujours ouvert
+
+M09 : le titre « Commandes de cet appareil » ne rétrécissait pas et poussait l'icône hors de l'écran (`flexShrink: 1`). Vu corrigé sur la version d'essai (commit 1894a23f), en clair.
+
+M07 : `textBreakStrategy="simple"` essayé puis **retiré** : « Ajouter au » restait coupé et « Appliquer » s'affichait « Applique ». Mesuré : la zone de texte (350 px pour « Ajouter au panier ») est plus étroite que le texte dessiné. Cause non établie ; pistes à vérifier : mesure en graisse normale et dessin en gras, ou rendu du texte propre à Android 15.
