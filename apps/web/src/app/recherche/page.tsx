@@ -251,8 +251,10 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
                   </span>
                   <span className="sf-pm__prix">
                     <b className="ti-prix">{gnf(c.totalGnf ?? c.miniGnf)}</b>
+                    {c.totalGnf !== null ? <small>livraison comprise</small> : null}
                     <span className="sf-pm__rail" aria-hidden="true"><i style={{ left: `${c.maxiGnf > c.miniGnf ? ((c.retenuGnf - c.miniGnf) / (c.maxiGnf - c.miniGnf)) * 100 : 0}%` }} /></span>
                     <small>{c.miniGnf.toLocaleString("fr-FR")} à {c.maxiGnf.toLocaleString("fr-FR")}</small>
+                    {c.totalGnf !== null ? <small>hors livraison</small> : null}
                   </span>
                 </Link>
               </li>
