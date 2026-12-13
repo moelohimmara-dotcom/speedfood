@@ -82,6 +82,12 @@ export function creerAccesReservationClient(d: { client(): SupabaseClient }): Om
       const r = data as unknown as Ligne;
       return { publie: r.publie === true, suspendu: r.suspendu_le !== null && r.suspendu_le !== undefined, accepteReservation: r.accepte_reservation === true };
     },
+    async lireHorairesRestaurant(id) {
+      const { data, error } = await d.client().from("restaurants").select("horaires").eq("id", id).maybeSingle();
+      if (error) throw new Error("RESTAURANT_INDISPONIBLE");
+      const horaires = (data as Ligne | null)?.horaires;
+      return typeof horaires === "string" ? horaires : null;
+    },
     async creerAtomique(ligne): Promise<ResultatCreationAtomique> {
       // UNE fonction SQL (lot M5) : verrous, rejeu, fenêtre, restaurant, plafond, doublon, capacité et insertion dans la même transaction. Arguments nommés, un par un : jamais un objet recopié en bloc.
       // Le compte est celui du jeton (posé par le service) ; le restaurant est relu en base par la fonction. Aucun jeton de suivi.

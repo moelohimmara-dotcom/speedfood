@@ -1,8 +1,9 @@
 import type { ErreurApi } from "@speedfood/shared/contracts/erreurs";
 import type { DemandeReservation, ReservationClient } from "@speedfood/shared/contracts/reservation";
+import { ouvertSelonHoraires } from "@speedfood/shared/horaires/horaires";
 import type { Deps, Planifier } from "../types.ts";
 import { planifier } from "./planification.ts";
-import { MESSAGE_OFFRE_INDISPONIBLE, traduireErreurBase, traduireRefusCreation, verifierAnnulationClient, verifierPlageCreneau, type CodeRefusCreation } from "./regles.ts";
+import { MESSAGE_OFFRE_INDISPONIBLE, MESSAGE_RESTAURANT_FERME, traduireErreurBase, traduireRefusCreation, verifierAnnulationClient, verifierPlageCreneau, type CodeRefusCreation } from "./regles.ts";
 
 /**
  * Service de réservation côté CLIENT (lot M3), sans dépendance à Hono : la base et l'horloge sont des PORTS injectés (câblage : `cablage.ts`, doublures dans les tests).
@@ -39,6 +40,8 @@ export interface PortsReservationClient {
   offresOuvertes?(): Promise<boolean>;
   /** Lot M4-0 : trois colonnes seulement (publié, suspendu, accepte) ; `null` si le restaurant n'existe pas. Ni capacité ni nom. */
   lireDisponibilite(id: string): Promise<DisponibiliteRestaurant | null>;
+  /** Texte libre des horaires du restaurant ; `null` s'il n'y en a pas ou si le restaurant n'existe pas. */
+  lireHorairesRestaurant(id: string): Promise<string | null>;
   lister(utilisateurId: string): Promise<ReservationClient[]>;
   lire(utilisateurId: string, id: string): Promise<ReservationClient | null>;
   /** Passe `annulee_client` si la réservation est celle du compte ET encore demandée ou confirmée (comparaison faite par la base). */
@@ -59,6 +62,8 @@ export function creerServiceReservationClient(p: PortsReservationClient): Deps["
       // Plage horaire : refusée par le SERVEUR avant tout appel (le client peut être modifié). Le reste (rejeu, fenêtre, restaurant, plafond, doublon, capacité) est jugé par la fonction SQL.
       const horsPlage = verifierPlageCreneau(Date.parse(d.creneau));
       if (horsPlage) return refus(horsPlage);
+      // Horaires du restaurant : la fonction SQL ne lit pas ce texte libre, le refus est donc posé ici.
+      if (!ouvertSelonHoraires(await p.lireHorairesRestaurant(d.restaurantId), new Date(d.creneau))) return refus({ code: "VALIDATION", message: MESSAGE_RESTAURANT_FERME });
 
       // Une offre n'est acceptée que si l'équipe a allumé les offres ; sinon, même refus qu'une offre invalide, avant tout appel à la base.
       if (d.offreId !== undefined && !(p.offresOuvertes && (await p.offresOuvertes().catch(() => false)))) return refus({ code: "CONFLIT_ETAT", message: MESSAGE_OFFRE_INDISPONIBLE });

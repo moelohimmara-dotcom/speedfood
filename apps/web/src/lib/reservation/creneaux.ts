@@ -1,4 +1,5 @@
 import { DELAI_MIN_MINUTES, DERNIER_CRENEAU_MINUTES, HORIZON_MAX_JOURS, PAS_CRENEAU_MINUTES, PREMIER_CRENEAU_MINUTES, creneauDansPlage, heureDeMinutes, lireJourReservation } from "../contracts/reservation";
+import { ouvertSelonHoraires } from "../horaires/horaires";
 
 /**
  * Jours et créneaux de la réservation de table (lot M4b). L'heure de Conakry est l'heure UTC (pas de changement d'heure) : tout se calcule et s'affiche
@@ -64,7 +65,7 @@ export function formaterHeure(iso: string): string {
 }
 
 /** Les créneaux (« HH:MM », tous les 15 minutes, de 10:00 à 22:45) d'un jour, ceux qui respectent le délai minimal et l'horizon maximal à partir de `maintenant`. Jour illisible = aucun. */
-export function creneauxDuJour(jour: string, maintenant: Date): string[] {
+export function creneauxDuJour(jour: string, maintenant: Date, horaires?: string | null): string[] {
   const valide = lireJourReservation(jour);
   if (valide === null) return [];
   const debut = Date.parse(`${valide}T00:00:00.000Z`);
@@ -74,13 +75,14 @@ export function creneauxDuJour(jour: string, maintenant: Date): string[] {
   for (let minutes = PREMIER_CRENEAU_MINUTES; minutes <= DERNIER_CRENEAU_MINUTES; minutes += PAS_CRENEAU_MINUTES) {
     const instant = debut + minutes * MINUTE;
     if (instant < plusTot || instant > plusTard) continue;
+    if (!ouvertSelonHoraires(horaires, new Date(instant))) continue;
     liste.push(heureDeMinutes(minutes));
   }
   return liste;
 }
 
 /** Les 14 prochains jours qui offrent au moins un créneau (aujourd'hui disparaît quand il n'en reste plus : à 23 h 50, la liste commence demain). */
-export function joursReservables(maintenant: Date): JourReservable[] {
+export function joursReservables(maintenant: Date, horaires?: string | null): JourReservable[] {
   const jours: JourReservable[] = [];
   const depart = Date.parse(`${jourUtc(maintenant.getTime())}T00:00:00.000Z`);
   for (let i = 0; jours.length < NB_JOURS_RESERVABLES && i < NB_JOURS_RESERVABLES + 2; i++) {
@@ -88,7 +90,8 @@ export function joursReservables(maintenant: Date): JourReservable[] {
     if (creneauxDuJour(valeur, maintenant).length === 0) continue;
     jours.push({ valeur, libelle: formaterJour(valeur) });
   }
-  return jours;
+  // La fenêtre reste celle de 14 jours ; les jours où le restaurant est fermé en sont retirés ensuite.
+  return jours.filter((j) => creneauxDuJour(j.valeur, maintenant, horaires).length > 0);
 }
 
 /** Créneau ISO 8601 UTC (`2026-11-12T19:15:00.000Z`) d'un jour et d'une heure du formulaire, ou `null` si l'un des deux est illisible ou si l'heure n'est pas un quart d'heure. */

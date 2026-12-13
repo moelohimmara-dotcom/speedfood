@@ -107,3 +107,11 @@ export function etatDepuisTexte(texte: string | null | undefined, maintenant: Da
   const planning = lireHoraires(texte);
   return planning ? etatHoraire(planning, maintenant) : null;
 }
+
+/**
+ * Le restaurant est-il ouvert à cet instant, d'après ses horaires ? Sert à la réservation de table. Un texte non compris ou absent ne ferme rien (on ne devine jamais).
+ * L'heure de fermeture n'est plus « ouverte » : « 10h-22h » accepte 21h45, pas 22h.
+ */
+export function ouvertSelonHoraires(texte: string | null | undefined, instant: Date): boolean {
+  return etatDepuisTexte(texte, instant)?.ouvert ?? true;
+}

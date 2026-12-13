@@ -29,7 +29,7 @@ export default async function ReserverPage({ params }: { params: Promise<{ id: s
   } = await supabase.auth.getUser();
   if (!user) redirect(suite);
 
-  const { data: restaurant } = await creerClientPublic().from("restaurants").select("nom").eq("id", id.toLowerCase()).maybeSingle();
+  const { data: restaurant } = await creerClientPublic().from("restaurants").select("nom, horaires").eq("id", id.toLowerCase()).maybeSingle();
   if (!restaurant) notFound();
 
   const dispo = await lireDisponibiliteReservation(id);
@@ -55,6 +55,7 @@ export default async function ReserverPage({ params }: { params: Promise<{ id: s
           maintenantIso={new Date().toISOString()}
           nomInitial={profil?.nom_commande ?? ""}
           telephoneInitial={profil?.telephone ?? ""}
+          horaires={restaurant.horaires}
         />
       )}
     </Racine>

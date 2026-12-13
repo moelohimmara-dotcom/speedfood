@@ -42,6 +42,7 @@ export function libelleEtat(statut: StatutReservation): string {
 const MESSAGE_FENETRE_PROCHE = `Le créneau doit être dans plus de ${DELAI_MIN_MINUTES} minutes. Choisissez un horaire plus tard.`;
 /** Offre absente, arrêtée, d'un autre restaurant, hors de ses jours ou de ses heures, groupe trop petit, ou offres coupées par l'équipe : une seule réponse. */
 export const MESSAGE_OFFRE_INDISPONIBLE = "Cette offre n'est pas valable pour ce créneau. Choisissez un horaire de l'offre ou réservez sans l'offre.";
+export const MESSAGE_RESTAURANT_FERME = "Le restaurant est fermé à ce créneau. Choisissez un horaire pendant ses heures d'ouverture.";
 const MESSAGE_FENETRE_LOIN = `On ne peut pas réserver plus de ${HORIZON_MAX_JOURS} jours à l'avance.`;
 
 /**
