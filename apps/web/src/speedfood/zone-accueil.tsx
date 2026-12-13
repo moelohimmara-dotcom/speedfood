@@ -63,7 +63,7 @@ export function ApercuPrix({ prix }: { prix: PrixAccueil }) {
         <Link href="/recherche" className="sf-lien">Comparer</Link>
       </div>
       {choisie && !local ? <p className="ti-petit ti-doux">Pas encore assez de prix à {choisie.nom} pour comparer.</p> : null}
-      <div className="sf-apercu">
+      <div className="sf-apercu-prix">
         {cartes.slice(0, 3).map((c) => (
           <Link key={c.nom} href={`/recherche?q=${encodeURIComponent(c.nom)}`} className="sf-prix">
             {/* eslint-disable-next-line @next/next/no-img-element -- vignette chargée à la demande */}
