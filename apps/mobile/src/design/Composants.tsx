@@ -1,5 +1,5 @@
-import { useEffect, useRef, type PropsWithChildren, type ReactNode } from 'react';
-import { Animated, Image, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View, type TextProps, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type PropsWithChildren, type ReactNode } from 'react';
+import { Animated, Image, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View, type LayoutChangeEvent, type TextProps, type ViewStyle } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { dureeMouvement, polices } from './tokens';
@@ -29,6 +29,11 @@ function apparence(c: Palette, v: VarianteBouton, disabled: boolean): ApparenceB
 }
 /** `libelle` : texte affiché quand il est plus court que le titre (le nom du plat est déjà au-dessus du bouton) ; le titre complet reste le nom accessible. */
 export function Bouton({ titre, libelle, onPress, secondaire = false, variante, disabled = false, icone, iconeSeule = false, libelleCourt, testID, logo }: { titre: string; libelle?: string; onPress(): void; secondaire?: boolean; variante?: VarianteBouton; disabled?: boolean; icone?: NomIcone; iconeSeule?: boolean; libelleCourt?: string; testID?: string; /** Logo de marque (Google, Facebook) devant le texte, décoratif. */ logo?: ReactNode }) { const s = useSTheme(); const c = useCouleurs();
+  // À certaines densités (440 ppp), Android perd une fraction de pixel sur la largeur mesurée : le dernier mot du libellé passait sur une ligne
+  // invisible (« Ajouter au »). Une fois mesuré, le libellé reçoit 1 à 2 dp de marge.
+  const texteAffiche = libelle ?? titre;
+  const [mesure, setMesure] = useState<{ texte: string; minWidth: number } | null>(null);
+  const mesurerLibelle = (e: LayoutChangeEvent) => { if (mesure?.texte !== texteAffiche) setMesure({ texte: texteAffiche, minWidth: Math.ceil(e.nativeEvent.layout.width) + 1 }); };
   const niveau: VarianteBouton = variante ?? (secondaire ? 'teinte' : 'plein');
   const a = apparence(c, niveau, disabled);
   if (libelleCourt && icone) {
@@ -58,7 +63,7 @@ export function Bouton({ titre, libelle, onPress, secondaire = false, variante, 
     android_ripple={{ color: a.pression }}
     style={({ pressed }) => [s.bouton, { backgroundColor: pressed ? a.pression : a.fond }, a.bordure ? { borderWidth: 1.5, borderColor: a.bordure } : null, niveau === 'texte' && s.boutonTexte, niveau === 'texte' && icone === 'retour' && { alignSelf: 'flex-start' }, pressed && { transform: [{ scale: .985 }] }]}>
     {logo}{icone && <Icone nom={icone} couleur={a.texte} taille={22} />}
-    <Texte style={{ color: a.texte, fontWeight: '700', fontSize: 16, lineHeight: 22, textAlign: 'center', flexShrink: 1 }}>{libelle ?? titre}</Texte>
+    <Texte onLayout={mesurerLibelle} style={[{ color: a.texte, fontWeight: '700', fontSize: 16, lineHeight: 22, textAlign: 'center', flexShrink: 1 }, mesure?.texte === texteAffiche && { minWidth: mesure.minWidth }]}>{libelle ?? titre}</Texte>
   </Pressable>;
 }
 /**
