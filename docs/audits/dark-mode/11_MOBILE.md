@@ -56,3 +56,8 @@ Toujours ouverts : M06 (visite guidée), M07 (« Ajouter au panier » coupé dan
 M09 : le titre « Commandes de cet appareil » ne rétrécissait pas et poussait l'icône hors de l'écran (`flexShrink: 1`). Vu corrigé sur la version d'essai (commit 1894a23f), en clair.
 
 M07 : `textBreakStrategy="simple"` essayé puis **retiré** : « Ajouter au » restait coupé et « Appliquer » s'affichait « Applique ». Mesuré : la zone de texte (350 px pour « Ajouter au panier ») est plus étroite que le texte dessiné. Cause non établie ; pistes à vérifier : mesure en graisse normale et dessin en gras, ou rendu du texte propre à Android 15.
+
+## M07 : cause établie et correctif (à revoir sur version d'essai)
+
+Cause : à 440 ppp, la largeur exacte du libellé (350 px, égale à la police grasse) perd une fraction à l'affichage et le dernier mot passe à la ligne. Vérifié sur l'émulateur avec la même application : coupé à 440 ppp, entier à 400, 420 et 480.
+Correctif : une fois mesuré, le libellé d'un bouton reçoit 1 à 2 dp de marge (`design/Composants.tsx`). Types et 1335 tests verts ; rendu non encore revu.

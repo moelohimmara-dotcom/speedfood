@@ -9,3 +9,9 @@ test('SF-DM-M09 : le titre des commandes de cet appareil laisse sa place à l’
   assert.match(source, /titre: \{ flexShrink: 1,/);
   assert.match(source, /ligneTitre: \{[^}]*gap: 8/);
 });
+
+test('SF-DM-M07 : le libellé d’un bouton reçoit un peu plus que sa largeur mesurée (arrondi Android)', () => {
+  const source = lire('design/Composants.tsx');
+  assert.match(source, /Math\.ceil\(e\.nativeEvent\.layout\.width\) \+ 1/);
+  assert.match(source, /<Texte onLayout=\{mesurerLibelle\}/);
+});
