@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Icone } from '../design/Icone';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 import { ETAPES_SUIVI } from './suivi-affichage';
 /** Frise « Envoyée, Acceptée, Prête, Terminée » (parité Kotlin) : étapes passées pleines et cochées, étape en cours cerclée. Le nom accessible dit « Étape 2 sur 4 : Acceptée ». */
-export function FriseSuivi({ etape }: { etape: number }) {
+export function FriseSuivi({ etape }: { etape: number }) { const s = useSTheme(); const c = useCouleurs();
   return <View accessible accessibilityRole="progressbar" accessibilityLabel={`Étape ${etape + 1} sur ${ETAPES_SUIVI.length} : ${ETAPES_SUIVI[etape].libelle}`} style={s.rangee}>
     {ETAPES_SUIVI.map((e, i) => {
       const faite = i < etape; const courante = i === etape;
@@ -18,7 +19,7 @@ export function FriseSuivi({ etape }: { etape: number }) {
     })}
   </View>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   rangee: { flexDirection: 'row' },
   etape: { flex: 1, alignItems: 'center', gap: 6 },
   ligneZone: { flexDirection: 'row', alignItems: 'center', width: '100%' },
@@ -27,4 +28,4 @@ const s = StyleSheet.create({
   rondCourant: { borderWidth: 4, borderColor: c.mangue, backgroundColor: c.action },
   libelle: { fontFamily: polices.texte, fontSize: 12, color: c.secondaire, textAlign: 'center' },
   libelleCourant: { color: c.encre, fontWeight: '700' },
-});
+}));

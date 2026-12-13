@@ -10,4 +10,4 @@ Espaces parcourus : visiteur, client, restaurateur, livreur, équipe (`/system`,
 Raison : elles demandent un jeton, un identifiant ou un état de compte qui n'a pas été créé pour l'audit.
 
 ## Application mobile
-Écrans **NON TESTÉS** visuellement. Seuls les contrastes des palettes sont vérifiés par les tests automatiques existants.
+Écrans visiteur audités sur émulateur : voir `11_MOBILE.md`. Espaces connectés **NON TESTÉS**.

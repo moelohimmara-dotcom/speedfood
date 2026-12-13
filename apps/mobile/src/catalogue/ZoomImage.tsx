@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Image, Modal, PanResponder, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
 import { LIBELLE_IMAGE_ILLUSTRATIVE, DETAIL_IMAGE_ILLUSTRATIVE } from '../../../../packages/shared/src/menu/image-illustrative.ts';
 
 const ECHELLES = [1, 1.5, 2, 3] as const;

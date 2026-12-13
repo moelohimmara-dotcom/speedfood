@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { creerControleDemandeReservation, type EtatControleDemande, type SessionReservationClient } from './controle-reservation-client';
 import { NOTE_RESERVATION_MAX, NB_PERSONNES_MIN, libelleStatutReservation, preparerCreation } from './reservation';
 import { heuresDuJour, joursProposes, libelleCreneau, libelleHeure, libelleJour, libelleJourProche, quartsDeLHeure } from '../domaine/creneaux-reservation';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 /**
  * « Réserver une table » sur l'écran d'un restaurant (lot M4a). Le bouton n'apparaît que si le serveur dit que ce restaurant accepte les réservations ; si la lecture échoue, rien ne
  * s'affiche et le reste de l'écran n'est pas touché. Jours, heures et quarts d'heure se choisissent par boutons (heure de Conakry, jamais celle du téléphone). Un récapitulatif précède
  * l'envoi, qui est UNIQUE : un résultat incertain verrouille l'envoi jusqu'à la relecture de « Mes réservations » (voir `controle-reservation-client.ts`). Aucune règle n'est dans cet écran.
  */
-export function ReserverTableReel({ session, restaurantId, restaurantNom, relireQuand = '', ouvrirConnexion }: { session: SessionReservationClient; restaurantId: string; restaurantNom: string; relireQuand?: string; ouvrirConnexion?: () => void }) {
+export function ReserverTableReel({ session, restaurantId, restaurantNom, relireQuand = '', ouvrirConnexion }: { session: SessionReservationClient; restaurantId: string; restaurantNom: string; relireQuand?: string; ouvrirConnexion?: () => void }) { const s = useSTheme(); const c = useCouleurs();
   const [etat, setEtat] = useState<EtatControleDemande | null>(null);
   const controle = useRef<ReturnType<typeof creerControleDemandeReservation> | null>(null);
   const [ouvert, setOuvert] = useState(false);
@@ -116,7 +117,7 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   bloc: { gap: 12, padding: 16, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, backgroundColor: c.surface },
   formulaire: { gap: 10 },
   carte: { gap: 6, padding: 12, borderWidth: 1, borderColor: c.bordure, borderRadius: 14, backgroundColor: c.surfaceAlt },
@@ -135,4 +136,4 @@ const s = StyleSheet.create({
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
   erreur: { fontFamily: polices.texte, fontSize: 13, lineHeight: 19, color: c.action, fontWeight: '700' },
-});
+}));

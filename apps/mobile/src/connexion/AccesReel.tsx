@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput } from 'react-native';
+import { ActivityIndicator, Text, TextInput } from 'react-native';
 import { ErreurConnexion } from './client';
 import { gestion } from './gestion';
 import { LONGUEUR_MIN_MOT_DE_PASSE, verifierEmail, verifierInscription } from './auth-publique';
 import { Bouton } from '../design/Composants';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 import { ChampMotDePasse } from './ChampMotDePasse';
 /**
  * Inscription et mot de passe oublié (parité Kotlin, lot 1, lignes A2 et A3). Chaque écran garde son propre état d'attente et d'erreur ; les règles sont vérifiées avant le réseau, un seul essai par appui.
@@ -13,7 +14,7 @@ import { ChampMotDePasse } from './ChampMotDePasse';
 const texteErreur = (e: unknown) => e instanceof ErreurConnexion ? e.message : 'Impossible de terminer cette opération. Réessayez.';
 function useActif() { const actif = useRef(true); useEffect(() => () => { actif.current = false; }, []); return actif; }
 
-export function InscriptionReelle({ emailInitial, retour, sessionOuverte }: { emailInitial: string; retour(email: string): void; sessionOuverte(): void }) {
+export function InscriptionReelle({ emailInitial, retour, sessionOuverte }: { emailInitial: string; retour(email: string): void; sessionOuverte(): void }) { const s = useSTheme(); const c = useCouleurs();
   const [nom, setNom] = useState(''); const [telephone, setTelephone] = useState(''); const [email, setEmail] = useState(emailInitial); const [motDePasse, setMotDePasse] = useState('');
   const [attente, setAttente] = useState(false); const [erreur, setErreur] = useState<string | null>(null); const [envoyee, setEnvoyee] = useState<string | null>(null);
   const actif = useActif(); const enCours = useRef(false);
@@ -49,7 +50,7 @@ export function InscriptionReelle({ emailInitial, retour, sessionOuverte }: { em
   </>;
 }
 
-export function OubliReel({ emailInitial, retour }: { emailInitial: string; retour(email: string): void }) {
+export function OubliReel({ emailInitial, retour }: { emailInitial: string; retour(email: string): void }) { const s = useSTheme(); const c = useCouleurs();
   const [email, setEmail] = useState(emailInitial);
   const [attente, setAttente] = useState(false); const [erreur, setErreur] = useState<string | null>(null); const [envoyee, setEnvoyee] = useState<string | null>(null);
   const actif = useActif(); const enCours = useRef(false);
@@ -76,8 +77,8 @@ export function OubliReel({ emailInitial, retour }: { emailInitial: string; reto
     <Bouton titre="Retour à la connexion" secondaire disabled={attente} onPress={() => retour(email)} />
   </>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   nom: { fontFamily: polices.titre, fontSize: 23, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   champ: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.champBordure, borderRadius: 16, padding: 16, minHeight: 54, fontFamily: polices.texte, fontSize: 16, color: c.encre },
-});
+}));

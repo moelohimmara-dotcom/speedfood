@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { ErreurConnexion } from './client';
 import { ErreurLivreur } from './livreur';
@@ -7,14 +7,15 @@ import { gestion } from './gestion';
 import { formaterGnf } from './restaurateur';
 import { aUneSuite, type CourseLivree, type GainsLivreur, type PageCoursesLivreur } from './gains-livreur';
 import { dateHeureHistorique } from './historique-restaurateur';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 /**
  * Gains et historique des courses du livreur (parité Kotlin, lot 3, lignes D7 et D6). Le montant est le FRAIS de la course, pas une paie :
  * l'écran l'écrit « frais de course ». Lectures seules et manuelles, un seul essai chacune, jamais de relance ; une page qui échoue laisse
  * les courses déjà lues à l'écran. Aucune coordonnée de client n'est reçue ni affichée.
  */
-export function CoursesLivreurReel() {
+export function CoursesLivreurReel() { const s = useSTheme(); const c = useCouleurs();
   const [gains, setGains] = useState<GainsLivreur | null | undefined>(undefined);
   const [historique, setHistorique] = useState<CourseLivree[] | null>(null);
   const [page, setPage] = useState<PageCoursesLivreur | null>(null);
@@ -87,7 +88,7 @@ export function CoursesLivreurReel() {
   </View>;
 }
 
-function Course({ course: r }: { course: CourseLivree }) {
+function Course({ course: r }: { course: CourseLivree }) { const s = useSTheme();
   return <View style={s.carte}>
     <Text style={s.nomPetit}>{r.reference || 'Course'}{r.restaurantNom ? ' · ' + r.restaurantNom : ''}</Text>
     <Text style={s.secondaire}>{r.livreeLe ? dateHeureHistorique(r.livreeLe) : ''}</Text>
@@ -95,10 +96,10 @@ function Course({ course: r }: { course: CourseLivree }) {
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   carte: { gap: 8, padding: 16, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, backgroundColor: c.surface },
   nom: { fontFamily: polices.titre, fontSize: 20, color: c.encre },
   nomPetit: { fontFamily: polices.titre, fontSize: 17, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
-});
+}));

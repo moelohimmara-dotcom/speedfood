@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { gestion } from './gestion';
 import { LIBELLE_PALIER_SCORE, type ScoreRestaurateur } from './score-restaurateur';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille } from '../design/theme';
 
 /**
  * Score qualité mensuel de l'espace restaurateur : score, palier et détail des indicateurs, avec ce qui tire le score vers le bas lu en premier.
  * Avant le premier calcul mensuel, un texte l'explique au lieu d'un faux zéro. Lecture seule, relue à l'ouverture et à la demande ; un échec
  * garde le dernier score connu et le dit.
  */
-export function ScoreRestaurateurReel() {
+export function ScoreRestaurateurReel() { const s = useSTheme();
   const [score, setScore] = useState<ScoreRestaurateur | null | undefined>(undefined);
   const [erreur, setErreur] = useState(false);
   const [chargement, setChargement] = useState(false);
@@ -53,11 +54,11 @@ export function ScoreRestaurateurReel() {
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   carte: { gap: 8, padding: 16, borderRadius: 18, backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure },
   titre: { fontFamily: polices.titre, fontSize: 20, color: c.encre },
   score: { fontFamily: polices.titre, fontSize: 26, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 13, color: c.secondaire },
   erreur: { fontFamily: polices.texte, fontSize: 14, color: c.danger },
-});
+}));

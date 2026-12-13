@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { couleurs as c, polices } from '../design/tokens';
+import { Text, View } from 'react-native';
+import { polices } from '../design/tokens';
+import { feuille } from '../design/theme';
 
 /** Étapes montrées au client, dans l'ordre. Refusée ou annulée : pas de frise (le statut en toutes lettres suffit). */
 export const ETAPES_PROGRESSION = ['Envoyée', 'Acceptée', 'Prête', 'Terminée'] as const;
@@ -19,7 +20,7 @@ export function rangProgression(statut: string): number | null {
  * Frise du suivi (refonte du 29/11/2026), comme dans les applis de livraison : quatre segments, l'étape atteinte en couleur d'action, son nom en gras.
  * TalkBack lit une seule phrase (« Étape 2 sur 4 : Acceptée ») ; les segments sont décoratifs.
  */
-export function ProgressionCommande({ statut }: { statut: string }) {
+export function ProgressionCommande({ statut }: { statut: string }) { const s = useSTheme();
   const rang = rangProgression(statut);
   if (rang === null) return null;
   return <View accessible accessibilityLabel={`Étape ${rang + 1} sur ${ETAPES_PROGRESSION.length} : ${ETAPES_PROGRESSION[rang]}`} style={s.bloc}>
@@ -28,7 +29,7 @@ export function ProgressionCommande({ statut }: { statut: string }) {
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   bloc: { gap: 8 },
   barres: { flexDirection: 'row', gap: 6 },
   barre: { flex: 1, height: 6, borderRadius: 3, backgroundColor: c.bordure },
@@ -37,4 +38,4 @@ const s = StyleSheet.create({
   libelle: { flex: 1, color: c.secondaire, fontFamily: polices.texte, fontSize: 12 },
   libelleFait: { color: c.encre },
   libelleActuel: { fontWeight: '700' },
-});
+}));

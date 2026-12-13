@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { ErreurConnexion } from './client';
 import { gestion } from './gestion';
@@ -9,7 +9,8 @@ import {
   ACTIONS_REPARTITION_EQUIPE, type ActionRepartitionEquipe, type CommandeARepartir, type CommandeEquipe, type CoordonneesEquipe, type ReponseDetailEquipe, type StatutCommandeEquipe,
 } from './commandes-equipe';
 import { ACTIONS_LIVREUR_EQUIPE, MOTIF_ACTIONS_LIVREUR, type ExploitationEquipe, type LivraisonEquipe, type LivreurEquipe } from './exploitation-equipe';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 function messageErreur(e: unknown) {
   return e instanceof ErreurEquipe || e instanceof ErreurConnexion ? e.message : 'Impossible de terminer cette opération. Réessayez.';
@@ -28,7 +29,7 @@ function actionsPour(statut: StatutCommandeEquipe): ActionRepartitionEquipe[] {
 }
 
 /** Poste de répartition : commandes actives des établissements tenus par l'équipe ; chaque action est confirmée, envoyée une fois, puis la liste est relue. */
-export function RepartitionEquipeReel() {
+export function RepartitionEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const actif = useActif();
   const [commandes, setCommandes] = useState<CommandeARepartir[] | null>(null);
   const [illisibles, setIllisibles] = useState(0);
@@ -86,7 +87,7 @@ export function RepartitionEquipeReel() {
 }
 
 /** Recherche et détail support : coordonnées masquées partout, vraies coordonnées seulement après motif, affichées puis oubliées. */
-export function CommandesEquipeReel() {
+export function CommandesEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const actif = useActif();
   const [reference, setReference] = useState('');
   const [jour, setJour] = useState(true);
@@ -204,7 +205,7 @@ type ConfirmationExploitation =
 const LIBELLES_LIVREUR: Record<string, string> = { en_ligne: 'Mettre en ligne', hors_ligne: 'Mettre hors ligne', approuver: 'Approuver', refuser: 'Refuser', suspendre: 'Suspendre', reactiver: 'Réactiver', archiver: 'Archiver' };
 
 /** Exploitation : courses en cours et livreurs. Chaque action est confirmée, envoyée une fois (motif où le serveur l'exige), puis tout est relu. */
-export function ExploitationEquipeReel() {
+export function ExploitationEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const actif = useActif();
   const [donnees, setDonnees] = useState<ExploitationEquipe | null>(null);
   const [motif, setMotif] = useState('');
@@ -283,11 +284,11 @@ export function ExploitationEquipeReel() {
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   nom: { fontFamily: polices.titre, fontSize: 23, color: c.encre, marginTop: 8 },
   nomPetit: { fontFamily: polices.titre, fontSize: 17, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
   carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, padding: 16, gap: 8 },
   champ: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.champBordure, borderRadius: 16, padding: 14, minHeight: 50, fontFamily: polices.texte, fontSize: 16, color: c.encre },
-});
+}));

@@ -1,12 +1,13 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Text, TextInput, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { ErreurConnexion } from './client';
 import { gestion } from './gestion';
 import { ErreurEquipe } from './equipe';
 import { SITE_WEB } from './aide';
 import { nonPrevenues, zoneAMarquerPrevenue, type AuditEquipe, type CompteEquipe, type MisesAJourEquipe, type ZoneAttenteEquipe } from './admin-equipe';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 function messageErreur(e: unknown) {
   return e instanceof ErreurEquipe || e instanceof ErreurConnexion ? e.message : 'Impossible de terminer cette opération. Réessayez.';
@@ -31,7 +32,7 @@ function useCharge<T>(lire: () => Promise<T>, dependances: unknown[] = []) {
 }
 
 /** Annuaire des comptes (E11) : lecture seule ; suppressions et rôles restent sur le site. */
-export function ComptesEquipeReel() {
+export function ComptesEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const [q, setQ] = useState('');
   const [recherche, setRecherche] = useState('');
   const { donnees, chargement, erreur, relire } = useCharge<{ comptes: CompteEquipe[]; tronque: boolean; illisibles: number }>(() => gestion.comptesEquipe({ q: recherche || undefined }), [recherche]);
@@ -54,7 +55,7 @@ export function ComptesEquipeReel() {
 }
 
 /** Journal d'audit (E12) : lecture seule, filtres proposés par le serveur. */
-export function AuditEquipeReel() {
+export function AuditEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const [depuis, setDepuis] = useState<number | undefined>(undefined);
   const { donnees, chargement, erreur, relire } = useCharge<AuditEquipe>(() => gestion.auditEquipe({ depuis }), [depuis]);
   return <View style={{ gap: 12 }}>
@@ -80,7 +81,7 @@ export function AuditEquipeReel() {
 }
 
 /** Liste d'attente (E13) : zones et nombres seulement ; marquer une zone comme prévenue, confirmé puis relu. */
-export function AttenteEquipeReel() {
+export function AttenteEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const { donnees, chargement, erreur, setErreur, message, setMessage, relire, actif, enCours } = useCharge<{ zones: ZoneAttenteEquipe[]; illisibles: number }>(() => gestion.zonesAttenteEquipe());
   const [confirmation, setConfirmation] = useState<ZoneAttenteEquipe | null>(null);
   async function marquer() {
@@ -116,7 +117,7 @@ export function AttenteEquipeReel() {
 }
 
 /** Mises à jour (E14) : état lu seulement ; basculer un interrupteur ou annoncer une version reste sur le site. */
-export function MisesAJourEquipeReel() {
+export function MisesAJourEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const { donnees: m, chargement, erreur, relire } = useCharge<MisesAJourEquipe>(() => gestion.misesAJourEquipe());
   return <View style={{ gap: 12 }}>
     <Text accessibilityRole="header" style={s.nom}>Mises à jour</Text>
@@ -144,11 +145,11 @@ export function MisesAJourEquipeReel() {
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   nom: { fontFamily: polices.titre, fontSize: 23, color: c.encre, marginTop: 8 },
   nomPetit: { fontFamily: polices.titre, fontSize: 17, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
   carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, padding: 16, gap: 8 },
   champ: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.champBordure, borderRadius: 16, padding: 14, minHeight: 50, fontFamily: polices.texte, fontSize: 16, color: c.encre },
-});
+}));

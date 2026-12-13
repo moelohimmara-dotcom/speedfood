@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { gestion } from './gestion';
 import { RELECTURES_APPAREIL_MAX, type VueCommandeAppareil } from './commandes-appareil';
@@ -9,7 +9,8 @@ import { FriseSuivi } from './FriseSuivi';
 import { BlocLivraisonSuivi } from './BlocLivraisonSuivi';
 import { phraseProchaineEtape } from './suivi-acteur';
 import { Pastille } from '../catalogue/FicheRestaurant';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 export const TITRE_COMMANDES_APPAREIL = 'Commandes de cet appareil';
 export const TEXTE_COMMANDES_APPAREIL = 'Elles sont gardées sur ce téléphone pour que vous les retrouviez sans vous connecter. Connectez-vous pour les annuler, répondre au restaurant ou régler.';
@@ -25,7 +26,7 @@ const MODES: Record<string, string> = { retrait: 'Retrait', livraison: 'Livraiso
  * qui ne quitte jamais le coffre) et son suivi. LECTURE SEULE : annuler, répondre au restaurant et régler exigent d'être connecté (le texte le dit). « Oublier » efface les références
  * et les jetons de ce téléphone ; les commandes du compte restent sur le serveur.
  */
-export function CommandesAppareilReel({ oublier, apresOubli }: { oublier(): Promise<void>; apresOubli?(): void }) {
+export function CommandesAppareilReel({ oublier, apresOubli }: { oublier(): Promise<void>; apresOubli?(): void }) { const s = useSTheme(); const c = useCouleurs();
   const [liste, setListe] = useState<VueCommandeAppareil[] | null>(null);
   const [statuts, setStatuts] = useState<Record<string, string>>({});
   const [suivi, setSuivi] = useState<{ cle: string; valeur: ResumeSuivi; luLe: string } | null>(null);
@@ -119,7 +120,7 @@ export function CommandesAppareilReel({ oublier, apresOubli }: { oublier(): Prom
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   bloc: { gap: 12 },
   ligneTitre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   titre: { fontFamily: polices.titre, fontSize: 20, color: c.encre },
@@ -128,4 +129,4 @@ const s = StyleSheet.create({
   texte: { fontFamily: polices.texte, fontSize: 16, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 14, color: c.secondaire },
   erreur: { fontFamily: polices.texte, fontSize: 14, color: c.danger },
-});
+}));

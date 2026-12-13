@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { AssistanceLivreur } from './AssistanceLivreur';
 import { ErreurConnexion } from './client';
@@ -8,7 +8,8 @@ import {
   BOUTON_CONTACT_DOSSIER, DELAI_RELECTURE_DOSSIER_MS, EXPLICATION_PAR_DEFAUT, MESSAGE_DOSSIER_ILLISIBLE, NOTE_DOSSIER, TEXTE_CONTACT_DOSSIER, TITRE_CONTACT_DOSSIER, TITRE_DOSSIER,
   afficherContactDossier, piecesManquantes, resumeDossier, type DossierLivreur,
 } from './dossier-livreur';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 /**
  * « Mon dossier » du livreur (parité Kotlin, `LivreurCompteScreen`) : une phrase (« Votre dossier est complet. » ou ce qui manque), l'explication de chaque pièce
@@ -16,7 +17,7 @@ import { couleurs as c, polices } from '../design/tokens';
  * Relue à l'ouverture, toutes les minutes tant que la rubrique est ouverte, et à la demande ; une lecture qui échoue garde le dernier état connu (jamais un
  * dossier « complet » inventé) et le dit.
  */
-export function DossierLivreurReel() {
+export function DossierLivreurReel() { const s = useSTheme(); const c = useCouleurs();
   const [dossier, setDossier] = useState<DossierLivreur | null | undefined>(undefined);
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -62,7 +63,7 @@ export function DossierLivreurReel() {
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   carte: { gap: 8, padding: 16, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, backgroundColor: c.surface },
   entete: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   titre: { fontFamily: polices.titre, fontSize: 18, color: c.encre },
@@ -71,4 +72,4 @@ const s = StyleSheet.create({
   secondaire: { fontFamily: polices.texte, fontSize: 14, color: c.secondaire },
   avertissement: { fontFamily: polices.texte, fontSize: 14, color: c.actionTeinteTexte },
   erreur: { fontFamily: polices.texte, fontSize: 14, color: c.danger },
-});
+}));

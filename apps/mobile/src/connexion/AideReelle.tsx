@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { Bouton } from '../design/Composants';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 import { LIENS_AIDE, QUESTIONS_AIDE, QUESTIONS_AIDE_RESTAURATEUR, adresseAppel, adresseWhatsApp, lireAide } from './aide';
 /**
  * « Aide et contact » (parité Kotlin, ligne A11) : contact de l'assistance (WhatsApp et appel si l'administration a renseigné un numéro), centre d'aide du site,
  * questions fréquentes, à propos et liens légaux. Lecture publique : aucune connexion n'est exigée, rien n'est envoyé.
  */
-export function AideReelle({ ouvert, fermer, restaurateur = false }: { ouvert: boolean; fermer(): void; restaurateur?: boolean }) {
+export function AideReelle({ ouvert, fermer, restaurateur = false }: { ouvert: boolean; fermer(): void; restaurateur?: boolean }) { const s = useSTheme(); const c = useCouleurs();
   const [numero, setNumero] = useState<string | null>(null);
   const [attente, setAttente] = useState(false);
   const [ouverte, setOuverte] = useState<number | null>(null);
@@ -49,11 +50,11 @@ export function AideReelle({ ouvert, fermer, restaurateur = false }: { ouvert: b
     <Bouton titre="Crédits photos" secondaire onPress={() => ouvrirLien(LIENS_AIDE.credits)} />
   </ScrollView></SafeAreaView></Modal>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   contenu: { padding: 22, gap: 16, width: '100%', maxWidth: 620, alignSelf: 'center', paddingBottom: 40 },
   titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre },
   nom: { fontFamily: polices.titre, fontSize: 23, color: c.encre, marginTop: 8 },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   question: { fontFamily: polices.texte, fontSize: 15, lineHeight: 22, fontWeight: '700', color: c.encre },
   carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 16, padding: 16, gap: 8, minHeight: 48 },
-});
+}));

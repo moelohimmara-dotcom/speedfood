@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bouton } from '../design/Composants';
 import { ErreurConnexion } from './client';
@@ -12,7 +12,8 @@ import { creerLecteurCatalogue } from '../catalogue/client';
 import type { QuartierPublic } from '../../../../packages/shared/src/contracts/catalogue.ts';
 import { choisirPhoto, type SourcePhoto } from './photoPlat';
 import { depsPhotoNatives } from './photoPlatNatif';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 import { useClavierFormulaire } from './useClavierFormulaire';
 
 const lecteur = creerLecteurCatalogue();
@@ -23,7 +24,7 @@ const lecteur = creerLecteurCatalogue();
  * Le brouillon reste dans l'écran tant qu'il n'est pas envoyé ; chaque envoi est un essai unique, jamais rejoué : après un résultat
  * incertain, on relit la demande avant de proposer de réessayer. Il faut être connecté : le serveur tire l'identité du jeton.
  */
-export function CandidatureReel({ ouvert, fermer, ouvrirCompte }: { ouvert: boolean; fermer(): void; ouvrirCompte(): void }) {
+export function CandidatureReel({ ouvert, fermer, ouvrirCompte }: { ouvert: boolean; fermer(): void; ouvrirCompte(): void }) { const s = useSTheme(); const c = useCouleurs();
   const [vue, setVue] = useState<VueCandidature | null | undefined>(undefined);
   const [b, setB] = useState<BrouillonCandidature>(brouillonVide());
   const [etape, setEtape] = useState(0);
@@ -192,14 +193,14 @@ export function CandidatureReel({ ouvert, fermer, ouvrirCompte }: { ouvert: bool
   </ScrollView></SafeAreaView></Modal>;
 }
 
-function Champ({ label, valeur, changer, editable, placeholder, clavier, liaison }: { label: string; valeur: string; changer(v: string): void; editable: boolean; placeholder?: string; clavier?: 'phone-pad' | 'number-pad'; liaison?: object }) {
+function Champ({ label, valeur, changer, editable, placeholder, clavier, liaison }: { label: string; valeur: string; changer(v: string): void; editable: boolean; placeholder?: string; clavier?: 'phone-pad' | 'number-pad'; liaison?: object }) { const s = useSTheme();
   return <>
     <Text style={s.texte}>{label}</Text>
     <TextInput {...liaison} accessibilityLabel={label} value={valeur} onChangeText={changer} editable={editable} placeholder={placeholder} keyboardType={clavier ?? 'default'} style={s.champ} />
   </>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   contenu: { padding: 22, gap: 14, width: '100%', maxWidth: 620, alignSelf: 'center', paddingBottom: 40 },
   titre: { fontFamily: polices.titre, fontWeight: '700', fontSize: 28, lineHeight: 34, color: c.encre },
   nom: { fontFamily: polices.titre, fontSize: 23, color: c.encre, marginTop: 8 },
@@ -211,4 +212,4 @@ const s = StyleSheet.create({
   rangee: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   puce: { minHeight: 48, paddingHorizontal: 14, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.bordure, backgroundColor: c.surface },
   puceActive: { borderColor: c.action, borderWidth: 2 },
-});
+}));

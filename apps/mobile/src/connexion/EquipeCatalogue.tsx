@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { ErreurConnexion } from './client';
 import { gestion } from './gestion';
@@ -13,7 +13,8 @@ import { lignesProposees, type LigneProposee } from './candidature';
 import { choisirPhoto, type SourcePhoto } from './photoPlat';
 import { depsPhotoNatives } from './photoPlatNatif';
 import { Pressable } from 'react-native';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 function messageErreur(e: unknown) {
   return e instanceof ErreurEquipe || e instanceof ErreurConnexion ? e.message : 'Impossible de terminer cette opération. Réessayez.';
@@ -40,7 +41,7 @@ function useChargement() {
 const etatEtablissement = (r: RestaurantEquipe) => r.suspendu ? 'Suspendu' : r.publie ? 'Publié' : 'Non publié';
 
 /** Établissements (E4) : état lu, fiche et menu ; seul le profil simple (horaires, numéro interne) s'y modifie. Publication et suspension restent sur le site. */
-export function RestaurantsEquipeReel() {
+export function RestaurantsEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const { chargement, erreur, message, setMessage, executer, actif } = useChargement();
   const [restaurants, setRestaurants] = useState<RestaurantEquipe[] | null>(null);
   const [illisibles, setIllisibles] = useState(0);
@@ -108,7 +109,7 @@ export function RestaurantsEquipeReel() {
 }
 
 /** Fraîcheur des menus (E5) : plats à reconfirmer ou épuisés des établissements tenus par l'équipe ; reconfirmation et disponibilité confirmées puis relues. */
-export function MenusEquipeReel() {
+export function MenusEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const { chargement, erreur, setErreur, message, setMessage, executer, actif } = useChargement();
   const [menus, setMenus] = useState<MenusEquipe | null>(null);
   const [plats, setPlats] = useState<{ restaurantId: string; nom: string; plats: PlatMenuEquipe[] } | null>(null);
@@ -221,7 +222,7 @@ export function MenusEquipeReel() {
 const LIBELLES_REF: Record<string, string> = { nouvelle: 'Nouvelle', rappelee: 'Rappelée', visite_prevue: 'Visite prévue', accord: 'Accord signé', refusee: 'Refusée', creee: 'Établissement créé' };
 
 /** Demandes de référencement (E6) : suivi, création de l'établissement et rattachement du compte, confirmés puis relus. */
-export function ReferencementsEquipeReel() {
+export function ReferencementsEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const { chargement, erreur, setErreur, message, setMessage, executer, actif } = useChargement();
   const [demandes, setDemandes] = useState<DemandeReferencement[] | null>(null);
   const [illisibles, setIllisibles] = useState(0);
@@ -295,7 +296,7 @@ export function ReferencementsEquipeReel() {
 const LIBELLES_PART: Record<string, string> = { nouvelle: 'Nouvelle', en_cours: 'En cours', traitee: 'Traitée', classee: 'Classée' };
 
 /** Demandes de partenariat (E7) : suivi seulement ; la suppression reste sur le site (irréversible). */
-export function PartenariatsEquipeReel() {
+export function PartenariatsEquipeReel() { const s = useSTheme(); const c = useCouleurs();
   const { chargement, erreur, message, setMessage, executer, actif } = useChargement();
   const [demandes, setDemandes] = useState<DemandePartenariat[] | null>(null);
   const [confirmation, setConfirmation] = useState<{ demande: DemandePartenariat; statut: string } | null>(null);
@@ -335,7 +336,7 @@ export function PartenariatsEquipeReel() {
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   filtres: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   puceActive: { borderColor: c.action, borderWidth: 2 },
   nom: { fontFamily: polices.titre, fontSize: 23, color: c.encre, marginTop: 8 },
@@ -344,4 +345,4 @@ const s = StyleSheet.create({
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
   carte: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, padding: 16, gap: 8 },
   champ: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.champBordure, borderRadius: 16, padding: 14, minHeight: 50, fontFamily: polices.texte, fontSize: 16, color: c.encre },
-});
+}));

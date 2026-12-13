@@ -1,8 +1,9 @@
-import { Linking, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Modal, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bouton } from '../design/Composants';
 import { Icone } from '../design/Icone';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 import { SITE_WEB } from './aide';
 import { BOUTON_PAS_MAINTENANT, LIEN_CONFIDENTIALITE, LIGNES_DIVULGATION } from './consentement-position';
 /**
@@ -13,7 +14,7 @@ import { BOUTON_PAS_MAINTENANT, LIEN_CONFIDENTIALITE, LIGNES_DIVULGATION } from 
 export function DivulgationPosition({ ouvert, titre, texte, boutonOui, boutonNon, autoriser, appOuverteSeulement, annuler }: {
   ouvert: boolean; titre: string; texte: string; boutonOui: string; boutonNon: string;
   autoriser(): void; appOuverteSeulement(): void; annuler(): void;
-}) {
+}) { const s = useSTheme(); const c = useCouleurs();
   return <Modal visible={ouvert} animationType="slide" onRequestClose={annuler}><SafeAreaView style={s.page}><ScrollView contentContainerStyle={s.contenu}>
     <View style={s.rond} accessibilityElementsHidden importantForAccessibility="no"><Icone nom="position" taille={34} couleur={c.encre} /></View>
     <Text accessibilityRole="header" style={s.titre}>{titre}</Text>
@@ -28,7 +29,7 @@ export function DivulgationPosition({ ouvert, titre, texte, boutonOui, boutonNon
     <Bouton titre={BOUTON_PAS_MAINTENANT} variante="texte" onPress={annuler} />
   </ScrollView></SafeAreaView></Modal>;
 }
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   page: { flex: 1, backgroundColor: c.fond },
   contenu: { padding: 24, gap: 16, width: '100%', maxWidth: 620, alignSelf: 'center', paddingBottom: 40 },
   rond: { width: 72, height: 72, borderRadius: 36, backgroundColor: c.mangue, alignItems: 'center', justifyContent: 'center' },
@@ -39,4 +40,4 @@ const s = StyleSheet.create({
   pastille: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.actionTeinte, alignItems: 'center', justifyContent: 'center' },
   ligneTitre: { fontFamily: polices.titre, fontSize: 17, color: c.encre },
   ligneTexte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 22, color: c.encre },
-});
+}));

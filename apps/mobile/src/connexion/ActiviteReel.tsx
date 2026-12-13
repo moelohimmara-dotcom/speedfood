@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { ErreurConnexion } from './client';
 import { gestion } from './gestion';
 import { ErreurRestaurateur, formaterGnf } from './restaurateur';
 import { lignesRepartition, type ActiviteRestaurateur, type BilanRestaurateur } from './activite-restaurateur';
 import { dateHeureHistorique, libelleModeHistorique } from './historique-restaurateur';
-import { couleurs as c, polices } from '../design/tokens';
+import { polices } from '../design/tokens';
+import { feuille, useCouleurs } from '../design/theme';
 
 /**
  * Activité du restaurant (parité Kotlin, lot 2, ligne C10) : aujourd'hui et 7 derniers jours (reçues, terminées, chiffre des plats terminés),
  * répartition par issue et dernières commandes terminées. Lecture seule et MANUELLE : aucun rafraîchissement automatique, un seul essai par lecture.
  * Le chiffre vient du serveur (plats des commandes terminées, hors frais de livraison) : l'écran ne recalcule rien et ne montre aucune coordonnée client.
  */
-export function ActiviteReel() {
+export function ActiviteReel() { const s = useSTheme(); const c = useCouleurs();
   const [activite, setActivite] = useState<ActiviteRestaurateur | null>(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -60,7 +61,7 @@ export function ActiviteReel() {
   </View>;
 }
 
-function BlocBilan({ titre, bilan }: { titre: string; bilan: BilanRestaurateur }) {
+function BlocBilan({ titre, bilan }: { titre: string; bilan: BilanRestaurateur }) { const s = useSTheme();
   return <View style={s.carte}>
     <Text style={s.nomPetit}>{titre}</Text>
     <Text style={s.texte}>{bilan.recues} commandes reçues · {bilan.terminees} terminées</Text>
@@ -68,10 +69,10 @@ function BlocBilan({ titre, bilan }: { titre: string; bilan: BilanRestaurateur }
   </View>;
 }
 
-const s = StyleSheet.create({
+const useSTheme = feuille(c => ({
   carte: { gap: 8, padding: 16, borderWidth: 1, borderColor: c.bordure, borderRadius: 18, backgroundColor: c.surface },
   nom: { fontFamily: polices.titre, fontSize: 20, color: c.encre },
   nomPetit: { fontFamily: polices.titre, fontSize: 17, color: c.encre },
   texte: { fontFamily: polices.texte, fontSize: 15, lineHeight: 23, color: c.encre },
   secondaire: { fontFamily: polices.texte, fontSize: 12, lineHeight: 19, color: c.secondaire },
-});
+}));
