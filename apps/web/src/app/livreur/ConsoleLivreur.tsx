@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import {
   avancerMaCourseAction,
   basculerEnLigneAction,
@@ -29,6 +29,8 @@ function messagePosition(code: number): string {
   return "Position introuvable pour le moment : vérifiez que le GPS est actif. La recherche continue, vous ne recevrez de courses qu'une fois la position trouvée.";
 }
 
+const sansAbonnement = () => () => {};
+
 /** Console du livreur : rafraîchie toutes les 4 secondes ; la position est envoyée toutes les 8 secondes tant que le livreur est en ligne ou en course. */
 export function ConsoleLivreur({ etatInitial }: { etatInitial: EtatLivreur }) {
   const [etat, setEtat] = useState<EtatLivreur>(etatInitial);
@@ -38,6 +40,8 @@ export function ConsoleLivreur({ etatInitial }: { etatInitial: EtatLivreur }) {
   const [reste, setReste] = useState<number>(etatInitial.offre ? secondesRestantes(etatInitial.offre.expireLe) : 0);
   const [enCours, demarrer] = useTransition();
   const derniereEnvoi = useRef(0);
+  // Capacité du navigateur, lue après l'hydratation : le serveur a aussi un objet `navigator`, sans position, et annonçait à tort son absence.
+  const positionIndisponible = useSyncExternalStore(sansAbonnement, () => !("geolocation" in navigator), () => false);
 
   const rafraichir = useCallback(async () => {
     const e = await lireMonEtatAction().catch(() => null);
@@ -68,7 +72,7 @@ export function ConsoleLivreur({ etatInitial }: { etatInitial: EtatLivreur }) {
   // Position : tant que le livreur est en ligne ou en course, la page doit rester ouverte.
   const actif = etat.livreur.statut !== "hors_ligne";
   // Hors ligne, plus aucun message de position (02/12/2026 : l'erreur d'une mise en ligne restait affichée après la mise hors ligne).
-  const sansLocalisation = actif && typeof navigator !== "undefined" && !("geolocation" in navigator);
+  const sansLocalisation = actif && positionIndisponible;
   const messageErreurPosition = actif ? (erreurPosition ?? (sansLocalisation ? MESSAGE_SANS_LOCALISATION : null)) : null;
   useEffect(() => {
     if (!actif || !("geolocation" in navigator)) return;

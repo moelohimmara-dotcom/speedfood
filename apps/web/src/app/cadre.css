@@ -1507,7 +1507,7 @@
 .compte-suppression {
   margin-top: var(--space-6);
   padding: var(--space-3) var(--space-4);
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--bordure);
   border-radius: var(--radius-sm);
 }

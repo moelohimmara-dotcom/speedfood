@@ -101,7 +101,8 @@ export function creerBancReservation() {
       if (faute === 'incertain_applique') throw new Error('PANNE_FACTICE_APRES_ECRITURE');
       return { ok: true, etat: 'creee', reservation: versClient(r) };
     },
-    async lireDisponibilite(id) { const r = monde.restaurants.get(id); return r ? { publie: r.publie, suspendu: r.suspendu, accepteReservation: r.accepte } : null; },
+    async lireHorairesRestaurant() { return null; },
+    async lireDisponibilite(id) {const r = monde.restaurants.get(id); return r ? { publie: r.publie, suspendu: r.suspendu, accepteReservation: r.accepte } : null; },
     async lister(uid) { monde.lectures++; return monde.reservations.filter(r => r.clientUid === uid).sort((a, b) => Date.parse(a.creneau) - Date.parse(b.creneau)).slice(0, 50).map(versClient); },
     async lire(uid, id) { const r = monde.reservations.find(x => x.id === id && x.clientUid === uid); return r ? versClient(r) : null; },
     async annuler(uid, id) {
