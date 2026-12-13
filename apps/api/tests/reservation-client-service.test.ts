@@ -394,3 +394,22 @@ test("M4-0 disponibilité : une panne de la base est une exception générique (
   const b = banc({ erreurLecture: "restaurants" });
   await assert.rejects(() => b.service.disponibilite(RESTO_1), (e: Error) => e.message === "RESTAURANT_INDISPONIBLE" && !/secret/.test(e.message));
 });
+
+// ---------- création : horaires d'ouverture du restaurant ----------
+
+test("M3 création : créneau hors des horaires lisibles (jour fermé, ou à partir de l'heure de fermeture) refusé, rien n'est demandé à la base", async () => {
+  const restaurants = [ligneRestaurant({ horaires: "Lundi au samedi, 10h-22h" })];
+  for (const [creneau, nom] of [["2026-11-22T13:00:00.000Z", "dimanche"], ["2026-11-21T22:00:00.000Z", "à la fermeture"]]) {
+    const b = banc({ restaurants });
+    const r = await b.service.creer(UID_A, { ...DEMANDE, creneau });
+    assert.equal(r.ok, false, nom);
+    if (!r.ok) { assert.equal(r.erreur.code, "VALIDATION", nom); assert.match(r.erreur.message, /fermé à ce créneau/, nom); }
+    assert.equal(appelsCreation(b).length, 0, nom);
+  }
+  assert.ok((await banc({ restaurants }).service.creer(UID_A, { ...DEMANDE, creneau: "2026-11-21T21:45:00.000Z" })).ok);
+});
+
+test("M3 création : des horaires en texte non compris ne bloquent pas la réservation", async () => {
+  const b = banc({ restaurants: [ligneRestaurant({ horaires: "Sur rendez-vous" })] });
+  assert.ok((await b.service.creer(UID_A, { ...DEMANDE, creneau: "2026-11-22T13:00:00.000Z" })).ok);
+});

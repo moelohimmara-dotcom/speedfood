@@ -21,15 +21,17 @@ interface Props {
   maintenantIso: string;
   nomInitial: string;
   telephoneInitial: string;
+  /** Horaires du restaurant (texte libre) : les heures où il est fermé ne sont pas proposées. */
+  horaires: string | null;
 }
 
 /**
  * Formulaire « Réserver une table » en deux temps : on remplit, on relit le récapitulatif, puis un seul envoi. Les jours et les heures sont ceux de Conakry (= UTC) ;
  * le serveur revérifie tout avant d'appeler l'API. Un résultat incertain ne propose jamais de renvoyer : on renvoie vers « Mes réservations ».
  */
-export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnesMax, maintenantIso, nomInitial, telephoneInitial }: Props) {
+export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnesMax, maintenantIso, nomInitial, telephoneInitial, horaires }: Props) {
   const maintenant = useMemo(() => new Date(maintenantIso), [maintenantIso]);
-  const jours = useMemo(() => joursReservables(maintenant), [maintenant]);
+  const jours = useMemo(() => joursReservables(maintenant, horaires), [maintenant, horaires]);
   const max = nombrePersonnesMaximum(nbPersonnesMax);
 
   const [jour, setJour] = useState(jours[0]?.valeur ?? "");
@@ -42,7 +44,7 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
   const [erreurs, setErreurs] = useState<Partial<Record<ChampReservation, string>>>({});
   const [etat, action, enCours] = useActionState(creerReservationAction, etatInitial);
 
-  const heures = useMemo(() => creneauxDuJour(jour, maintenant), [jour, maintenant]);
+  const heures = useMemo(() => creneauxDuJour(jour, maintenant, horaires), [jour, maintenant, horaires]);
   // Couverts libres par créneau du jour choisi ; vide tant que la lecture n'est pas revenue ou si le restaurant n'a pas fixé de capacité.
   const [places, setPlaces] = useState<{ jour: string; libres: Record<string, number> }>({ jour: "", libres: {} });
   useEffect(() => {

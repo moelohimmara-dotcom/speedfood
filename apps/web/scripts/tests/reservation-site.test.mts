@@ -32,6 +32,11 @@ verifier("premier jour = aujourd'hui (UTC)", jours[0].valeur, "2026-11-10");
 verifier("dernier jour = aujourd'hui + 13", jours[13].valeur, "2026-11-23");
 verifier("libellé du jour en français", jours[0].libelle, "mardi 10 novembre");
 verifier("jours consécutifs, sans doublon", new Set(jours.map((j) => j.valeur)).size, 14);
+const HORAIRES = "Lundi au samedi, 10h-22h";
+verifier("horaires : aucun créneau un jour fermé (dimanche)", creneauxDuJour("2026-11-15", MAINTENANT, HORAIRES), []);
+verifier("horaires : dernier créneau avant la fermeture", creneauxDuJour("2026-11-14", MAINTENANT, HORAIRES).at(-1), "21:45");
+verifier("horaires : le jour fermé disparaît de la liste des jours", joursReservables(MAINTENANT, HORAIRES).some((j) => j.valeur === "2026-11-15"), false);
+verifier("horaires : texte non compris, rien n'est retiré", creneauxDuJour("2026-11-15", MAINTENANT, "Sur rendez-vous").at(-1), "22:45");
 verifier("passage de mois : 28 novembre -> décembre", joursReservables(new Date("2026-11-28T08:00:00Z")).slice(2, 5).map((j) => j.valeur), ["2026-11-30", "2026-12-01", "2026-12-02"]);
 verifier("passage d'année : 30 décembre -> janvier", joursReservables(new Date("2026-12-30T08:00:00Z")).slice(1, 4).map((j) => j.valeur), ["2026-12-31", "2027-01-01", "2027-01-02"]);
 
