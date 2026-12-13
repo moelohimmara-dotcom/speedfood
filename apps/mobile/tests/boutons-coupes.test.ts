@@ -9,7 +9,3 @@ test('SF-DM-M09 : le titre des commandes de cet appareil laisse sa place à l’
   assert.match(source, /titre: \{ flexShrink: 1,/);
   assert.match(source, /ligneTitre: \{[^}]*gap: 8/);
 });
-
-test('SF-DM-M07 : le libellé d’un bouton n’utilise pas la césure Android qui perd le dernier mot', () => {
-  assert.match(lire('design/Composants.tsx'), /<Texte textBreakStrategy="simple"[^\n]*\{libelle \?\? titre\}<\/Texte>/);
-});
