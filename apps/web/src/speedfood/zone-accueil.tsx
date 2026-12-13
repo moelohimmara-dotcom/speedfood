@@ -50,8 +50,8 @@ export function LigneZone() {
   );
 }
 
-/** « Les prix près de vous » : ceux de la zone choisie s'il y a de quoi comparer, sinon ceux de tout le pays. */
-export function RangeePrix({ prix }: { prix: PrixAccueil }) {
+/** Aperçu de 3 prix (la comparaison complète est sur /recherche) : ceux de la zone choisie s'il y a de quoi comparer, sinon ceux de tout le pays. */
+export function ApercuPrix({ prix }: { prix: PrixAccueil }) {
   const zone = useZone();
   const choisie = zone && zone !== "aucune" ? zone : null;
   const { cartes, local } = useMemo(() => cartesPourZone(prix, choisie), [prix, choisie]);
@@ -59,12 +59,12 @@ export function RangeePrix({ prix }: { prix: PrixAccueil }) {
   return (
     <section className="sf-section" aria-labelledby="sf-prix">
       <div className="sf-section__titre">
-        <h2 id="sf-prix" className="ti-t2">{local && choisie ? `Les prix à ${choisie.nom}` : "Les prix en Guinée"}</h2>
+        <h2 id="sf-prix" className="ti-t2">{local && choisie ? `Les prix à ${choisie.nom}` : "Quelques prix"}</h2>
         <Link href="/recherche" className="sf-lien">Comparer</Link>
       </div>
       {choisie && !local ? <p className="ti-petit ti-doux">Pas encore assez de prix à {choisie.nom} pour comparer.</p> : null}
-      <div className="sf-rangee sf-rangee--prix">
-        {cartes.map((c) => (
+      <div className="sf-apercu">
+        {cartes.slice(0, 3).map((c) => (
           <Link key={c.nom} href={`/recherche?q=${encodeURIComponent(c.nom)}`} className="sf-prix">
             {/* eslint-disable-next-line @next/next/no-img-element -- vignette chargée à la demande */}
             <img src={adresseVignette(c.photo)} alt="" loading="lazy" decoding="async" />

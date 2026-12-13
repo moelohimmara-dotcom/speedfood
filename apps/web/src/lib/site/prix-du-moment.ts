@@ -38,10 +38,13 @@ export function prixDuMoment(
   lieuDe: (restaurantId: string) => string | null,
   fraisVers: ((restaurantId: string, prixGnf: number) => number | null) | null,
   budgetGnf: number | null,
+  options: { livreesSeulement?: boolean } = {},
 ): CartePrixMoment[] {
   const groupes = new Map<string, { nom: string; photo: string | null; offres: Map<string, { prix: number; vieux: boolean }> }>();
   for (const a of articles) {
     if (!a.disponible || !Number.isSafeInteger(a.prixGnf) || a.prixGnf <= 0 || !estRepas(a.nom)) continue;
+    // « Les prix livrés à … » : seules les adresses qui livrent ce quartier entrent dans le compte et la fourchette.
+    if (options.livreesSeulement && fraisVers && fraisVers(a.restaurantId, a.prixGnf) === null) continue;
     const cle = normaliserNom(a.nom);
     const g = groupes.get(cle) ?? { nom: a.nom.trim(), photo: null, offres: new Map<string, { prix: number; vieux: boolean }>() };
     g.photo ??= vraiePhoto(a.photo);
