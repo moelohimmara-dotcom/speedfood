@@ -87,7 +87,7 @@ export default async function MisesAJourPage() {
             <article key={m.id} className="mj-carte" id={premierDuGroupe ? `groupe-${premierDuGroupe}` : undefined}>
               <div className="mj-entete">
                 <div>
-                  <p className="mj-date">{new Date(m.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</p>
+                  <p className="mj-date">{new Date(m.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Conakry" })}</p>
                   <h2 className="mj-titre">{m.titre}</h2>
                 </div>
                 {f ? (

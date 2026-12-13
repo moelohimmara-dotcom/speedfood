@@ -28,7 +28,7 @@ export async function AvisPublics({ restaurantId }: { restaurantId: string }) {
           <li key={a.id} className="notation-avis-item">
             <p className="notation-avis-entete">
               <Etoiles note={a.note} /> <strong>{a.prenom}</strong>
-              <span className="notation-aide"> · {new Date(a.date).toLocaleDateString("fr-FR", { dateStyle: "medium" })}</span>
+              <span className="notation-aide"> · {new Date(a.date).toLocaleDateString("fr-FR", { dateStyle: "medium", timeZone: "Africa/Conakry" })}</span>
             </p>
             {a.etiquettes.length > 0 ? (
               <p className="notation-avis-etiquettes">

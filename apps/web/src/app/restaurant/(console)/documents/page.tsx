@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Reçus et factures" };
 
 function formaterDate(iso: string) {
-  return new Date(iso).toLocaleDateString("fr-FR", { dateStyle: "medium" });
+  return new Date(iso).toLocaleDateString("fr-FR", { dateStyle: "medium", timeZone: "Africa/Conakry" });
 }
 
 /**

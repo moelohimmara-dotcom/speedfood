@@ -176,7 +176,7 @@ export default async function RestaurantDetailSystemePage({
       <PageHeader
         titre={restaurant.nom}
         retour={{ href: "/system/catalogue/restaurants", libelle: "Tous les restaurants" }}
-        description={`${restaurant.categorie || "Catégorie non renseignée"} · ${restaurant.quartier || "quartier non renseigné"} · créé le ${new Date(restaurant.cree_le).toLocaleDateString("fr-FR")}`}
+        description={`${restaurant.categorie || "Catégorie non renseignée"} · ${restaurant.quartier || "quartier non renseigné"} · créé le ${new Date(restaurant.cree_le).toLocaleDateString("fr-FR", { timeZone: "Africa/Conakry" })}`}
         actions={
           <>
             {estDeTest ? <Pastille ton="neutre">Restaurant de test</Pastille> : null}

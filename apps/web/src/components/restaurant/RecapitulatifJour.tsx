@@ -19,19 +19,16 @@ function formaterGNF(montant: number) {
 }
 
 function formaterHeure(iso: string) {
-  return new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Conakry" });
 }
 
 /** Les trois premières lettres du jour : « lun. », « mar. »… pour un tableau compact. */
 function jourCourt(iso: string) {
   const d = new Date(iso);
-  const aujourdhui = new Date();
-  const memeJour =
-    d.getFullYear() === aujourdhui.getFullYear() &&
-    d.getMonth() === aujourdhui.getMonth() &&
-    d.getDate() === aujourdhui.getDate();
-  if (memeJour) return "aujourd'hui";
-  return d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+  // Le jour se compare à Conakry, comme les heures affichées.
+  const jourConakry = (date: Date) => date.toLocaleDateString("fr-FR", { timeZone: "Africa/Conakry" });
+  if (jourConakry(d) === jourConakry(new Date())) return "aujourd'hui";
+  return d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "Africa/Conakry" });
 }
 
 export function RecapitulatifJour({
@@ -78,7 +75,7 @@ export function RecapitulatifJour({
           <p>
             <strong>{restaurantNom}</strong>
             <br />
-            Édité le {new Date().toLocaleDateString("fr-FR", { dateStyle: "long" })}
+            Édité le {new Date().toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "Africa/Conakry" })}
           </p>
         </header>
 

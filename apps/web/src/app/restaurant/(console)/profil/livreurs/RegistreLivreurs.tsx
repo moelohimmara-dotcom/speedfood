@@ -136,7 +136,7 @@ export function RegistreLivreurs({ livreurs }: { livreurs: LivreurRegistre[] }) 
         {lien ? (
           <div className="registre-livreurs-lien">
             <p>
-              <strong>Lien d&apos;activation pour {lien.nom}</strong> (usage unique, valable jusqu&apos;au {new Date(lien.expireLe).toLocaleDateString("fr-FR", { dateStyle: "long" })}). Il ne s&apos;affichera plus : envoyez-le maintenant.
+              <strong>Lien d&apos;activation pour {lien.nom}</strong> (usage unique, valable jusqu&apos;au {new Date(lien.expireLe).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "Africa/Conakry" })}). Il ne s&apos;affichera plus : envoyez-le maintenant.
             </p>
             <p className="registre-livreurs-adresse">{lien.lien}</p>
             <div className="registre-livreurs-actions">

@@ -33,7 +33,7 @@ export default async function AvisAdminPage() {
             {signalements.map((s) => (
               <li key={s.id} className="notation-avis-item">
                 <p className="notation-avis-entete">
-                  <strong>{s.restaurantNom}</strong> · {s.note} sur 5 · signalé le {new Date(s.date).toLocaleDateString("fr-FR", { dateStyle: "medium" })}
+                  <strong>{s.restaurantNom}</strong> · {s.note} sur 5 · signalé le {new Date(s.date).toLocaleDateString("fr-FR", { dateStyle: "medium", timeZone: "Africa/Conakry" })}
                   {s.statutAvis !== "publie" ? <span className="notation-pastille">{s.statutAvis === "annule" ? "Note annulée" : "Commentaire masqué"}</span> : null}
                 </p>
                 <p className="notation-avis-texte">{s.commentaire ?? "(pas de commentaire)"}</p>

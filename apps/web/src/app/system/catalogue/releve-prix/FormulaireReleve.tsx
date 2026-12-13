@@ -32,7 +32,7 @@ export function FormulaireReleve({ restaurantId, plats }: { restaurantId: string
                 <td className="ad-cellule-principale" data-label="Plat">{p.nom}{p.prixPromo !== null ? <span className="ad-liste-meta">Promo en cours : {gnf(p.prixPromo)}</span> : null}</td>
                 <td className="ad-secondaire" data-label="Prix actuel">{gnf(p.prix)}</td>
                 <td className="ad-secondaire" data-label="Dernière confirmation">
-                  {p.confirmeLe ? new Date(p.confirmeLe).toLocaleDateString("fr-FR") : "jamais"}{p.aConfirmer ? " · à confirmer" : ""}
+                  {p.confirmeLe ? new Date(p.confirmeLe).toLocaleDateString("fr-FR", { timeZone: "Africa/Conakry" }) : "jamais"}{p.aConfirmer ? " · à confirmer" : ""}
                 </td>
                 <td data-label="Prix relevé">
                   <input className="ad-releve-prix" type="text" inputMode="numeric" autoComplete="off" name={`prix_${p.id}`} aria-label={`Prix relevé pour ${p.nom}`} placeholder="inchangé" />

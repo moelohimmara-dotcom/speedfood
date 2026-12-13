@@ -210,7 +210,7 @@ export default async function AccueilCmsSystemePage({ searchParams }: { searchPa
     raccourcis.push({ href: "/system/audit", libelle: "Journal d'audit", icone: "audit" });
   }
 
-  const dateDuJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(maintenant);
+  const dateDuJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Conakry" }).format(maintenant);
 
   return (
     <div>

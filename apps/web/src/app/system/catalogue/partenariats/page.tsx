@@ -10,7 +10,7 @@ export const metadata = { title: "Partenariats (administration)" };
 export const dynamic = "force-dynamic";
 
 function jour(iso: string): string {
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Conakry" });
 }
 
 /**

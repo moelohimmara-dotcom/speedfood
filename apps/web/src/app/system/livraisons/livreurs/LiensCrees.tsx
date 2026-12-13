@@ -13,7 +13,7 @@ async function copier(texte: string): Promise<boolean> {
 }
 
 function formaterExpiration(iso: string): string {
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Africa/Conakry" });
 }
 
 /** CSV des liens (nom, téléphone, lien) à télécharger : l'unique moment où les liens sont montrés en clair. */

@@ -505,7 +505,7 @@ export function ActionsFiche({
                 <dt>Contact d&apos;urgence</dt>
                 <dd>{dossier.urgenceNom ? `${dossier.urgenceNom} · ${dossier.urgenceTelephone ?? ""}` : "Non demandé"}</dd>
                 <dt>Consentement donné le</dt>
-                <dd>{dossier.consentementLe ? new Date(dossier.consentementLe).toLocaleDateString("fr-FR") : "—"}</dd>
+                <dd>{dossier.consentementLe ? new Date(dossier.consentementLe).toLocaleDateString("fr-FR", { timeZone: "Africa/Conakry" }) : "—"}</dd>
               </dl>
             )}
             <p className="ad-secondaire">Cette consultation est inscrite dans le journal d&apos;audit.</p>

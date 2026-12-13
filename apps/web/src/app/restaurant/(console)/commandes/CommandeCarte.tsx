@@ -34,7 +34,7 @@ function formaterGNF(montant: number) {
 }
 
 function formaterDate(iso: string) {
-  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Conakry" });
 }
 
 /** Petit pictogramme de téléphone, tracé à la main comme les autres icônes du site. */

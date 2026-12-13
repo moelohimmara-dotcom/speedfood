@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const LIBELLE_NIVEAU = { region: "Région", prefecture: "Préfecture", commune: "Commune", quartier: "Quartier" } as const;
 
 function jour(iso: string): string {
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Conakry" });
 }
 
 /**

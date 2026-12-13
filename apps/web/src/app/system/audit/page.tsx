@@ -76,7 +76,7 @@ export default async function AuditSystemePage({
                 {journal.map((entree) => (
                   <tr key={entree.id}>
                     <td className="ad-secondaire u-ws-nowrap" data-label="Date">
-                      {new Date(entree.horodatage).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
+                      {new Date(entree.horodatage).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Conakry" })}
                     </td>
                     <td className="ad-nombre" data-label="Action" title={entree.action}>
                       {libelleActionAudit(entree.action)}

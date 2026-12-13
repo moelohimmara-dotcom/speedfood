@@ -20,7 +20,7 @@ export interface LiensRecu {
 }
 
 function formaterDate(iso: string) {
-  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Conakry" });
 }
 
 /**

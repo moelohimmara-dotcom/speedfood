@@ -16,7 +16,7 @@ export const metadata = { title: "Référencements (administration)" };
 export const dynamic = "force-dynamic";
 
 function jour(iso: string): string {
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Conakry" });
 }
 
 const LIBELLE_SERVICE: Record<string, string> = { livraison: "livraison", retrait: "retrait", sur_place: "sur place" };
