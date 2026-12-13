@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ConnexionForm } from "./ConnexionForm";
 import { Card } from "@/components/ui";
 import { PageCompte } from "@/components/PageCompte";
-import { avecSuite, estCheminInterneSur } from "@/lib/auth/redirection";
+import { avecSuite, estCheminInterneSur, estSuiteLivreur } from "@/lib/auth/redirection";
 import { connexionGoogleActive } from "@/lib/client/reglage";
 import { ContinuerAvecGoogle } from "@/components/compte/ContinuerAvecGoogle";
 import { lireRoleChoisi, roleDepuisSuite, type RoleChoisi } from "@/lib/auth/acces";
@@ -43,6 +43,27 @@ export default async function ConnexionPage({
             Vous êtes restaurateur ? <Link href="/connexion?role=restaurateur" className="lien-texte">Connexion restaurateur</Link>
             <br />
             Vous êtes client ? <Link href="/connexion?role=client" className="lien-texte">Connexion client</Link>
+          </p>
+        }
+      >
+        <Card>
+          <ConnexionForm suite={suite ?? ""} role={null} />
+        </Card>
+      </PageCompte>
+    );
+  }
+
+  // Livreur : le compte est ouvert par l'équipe (lien d'activation) ; on ne propose jamais d'en créer un ici.
+  if (estSuiteLivreur(suite ?? "") && !piste) {
+    return (
+      <PageCompte
+        titre="Connexion livreur"
+        sousTitre="Accédez à vos courses, votre disponibilité et vos gains."
+        pied={
+          <p>
+            Vous voulez devenir livreur ? <Link href="/aide" className="lien-texte">Contacter l&apos;équipe</Link>
+            <br />
+            <Link href="/acces" className="lien-texte">Changer de piste</Link>
           </p>
         }
       >

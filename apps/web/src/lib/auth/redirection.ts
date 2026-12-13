@@ -12,6 +12,11 @@ export function estCheminInterneSur(valeur: string): boolean {
   );
 }
 
+/** La destination est l'espace livreur : la connexion se présente alors comme celle d'un livreur, pas d'un client. */
+export function estSuiteLivreur(suite: string): boolean {
+  return estCheminInterneSur(suite) && /^\/livreur([/?#]|$)/.test(suite);
+}
+
 /**
  * Lien vers une page de connexion ou d'inscription qui GARDE la destination de retour (`suite`), si elle est un chemin interne sûr.
  * Sans cela, passer de « Créer un compte » à « Connexion client » perdait `suite=/commande` et le client ne retrouvait pas sa commande.
