@@ -32,4 +32,10 @@ assert.equal(memePhoto.length, 1, "une photo ne sert qu'une fois");
 const vieux = [a("1", "Riz gras", 20000, undefined, true), a("2", "Riz gras", 30000), a("3", "Riz gras", 40000)];
 assert.equal(prixDuMoment(vieux, lieu, null, null)[0].aConfirmer, true, "le moins cher n'a pas été reconfirmé");
 assert.equal(prixDuMoment(vieux, lieu, (id) => (id === "2" ? 5000 : null), null)[0].aConfirmer, false, "l'adresse retenue (livrée) est reconfirmée");
+// SF-UX-001 : « Les prix livrés à … » ne compare que les adresses qui livrent ce quartier.
+const quatre = [...["1", "2", "3"].map((id) => a(id, "Riz gras", 20000 + 10000 * Number(id))), a("4", "Riz gras", 5000)];
+const livrables = prixDuMoment(quatre, lieu, (id) => (id === "4" ? null : 2000), null, { livreesSeulement: true });
+assert.deepEqual([livrables[0].adresses, livrables[0].miniGnf, livrables[0].maxiGnf], [3, 30000, 50000], "l'adresse qui ne livre pas est écartée du compte et de la fourchette");
+assert.equal(prixDuMoment(quatre, lieu, (id) => (id === "1" || id === "2" ? 2000 : null), null, { livreesSeulement: true }).length, 0, "moins de 3 adresses livrables : pas de carte");
+assert.equal(prixDuMoment(quatre, lieu, null, null)[0].adresses, 4, "sans quartier : tout le pays");
 console.log("OK    prix du moment");

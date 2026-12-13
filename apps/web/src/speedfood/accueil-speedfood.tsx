@@ -4,17 +4,19 @@ import Flame from "lucide-react/icons/flame";
 import Sandwich from "lucide-react/icons/sandwich";
 import Coffee from "lucide-react/icons/coffee";
 import Soup from "lucide-react/icons/soup";
+import Search from "lucide-react/icons/search";
+import ShoppingBag from "lucide-react/icons/shopping-bag";
 import Globe from "lucide-react/icons/globe";
 import CakeSlice from "lucide-react/icons/cake-slice";
 import CupSoda from "lucide-react/icons/cup-soda";
 import ChefHat from "lucide-react/icons/chef-hat";
-import { Alerte, Bouton, Recherche } from "@/takeit/composants";
+import { Alerte } from "@/takeit/composants";
 import { categoriesNonVides, type CleCategoriePlats } from "@/lib/site/categories-plats";
 import type { DonneesAccueil } from "@/lib/site/accueil";
 import { photoDePlat, photosDeCategories, vraiePhoto } from "@/lib/site/photos-accueil";
 import { adresseVignette } from "@/lib/menu/vignette-photo";
 import { CadreSpeedfood } from "./cadre-speedfood";
-import { LigneZone, ListeBientot, RangeeOuverts, RangeePrix, type OuvertAccueil } from "./zone-accueil";
+import { LigneZone, ListeBientot, ApercuPrix, RangeeOuverts, type OuvertAccueil } from "./zone-accueil";
 import { ouvrentBientot, prixDeLAccueil } from "@/lib/site/prix-accueil";
 import { momentConakry } from "@/lib/horaires/horaires";
 
@@ -24,11 +26,12 @@ const ICONES: Record<CleCategoriePlats, typeof Flame> = {
 };
 
 /**
- * Accueil du nouveau design (lot L1). La carte « Combien ça coûte ? » mène à la recherche, qui met déjà le plat demandé côte à côte
- * partout : la réglette de prix de la maquette viendra avec le modèle de données (familles et formats de plats).
+ * Accueil du nouveau design (SF-UX-001) : découvrir et agir. La comparaison elle-même vit sur /recherche ; ici, la promesse, les
+ * deux entrées (comparer, commander), ce qui est ouvert, les catégories et un court aperçu des prix.
+ * Pas d'entrée « Réserver » : elle viendra quand des restaurants accepteront les réservations.
  */
 export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
-  const plats = [...new Set(donnees.suggestions.map((s) => s.platNom))].slice(0, 4);
+
   // La rangée se range dans le navigateur selon la zone choisie (zone-accueil.tsx) et en montre 10, comme avant. Les 10 premiers
   // APRÈS ce rangement ne sont pas connus ici : on en envoie 30, pour que ceux de la zone aient leur place.
   const carte = (r: (typeof donnees.restaurants)[number]): OuvertAccueil => ({
@@ -50,24 +53,24 @@ export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
     <CadreSpeedfood actif="accueil">
       <section className="sf-carte-q" aria-labelledby="sf-q-titre">
         <h1 id="sf-q-titre" className="ti-t1">Combien ça <em>coûte</em>&nbsp;?</h1>
-        <p className="ti-doux">{toutFerme ? `Il est ${heure} h à Conakry. Comparez les prix maintenant, les cuisines ouvrent bientôt.` : "Comparez le prix d'un plat dans les restaurants près de chez vous."}</p>
-        <form action="/recherche" method="get">
-          <Recherche name="q" required libelle="Rechercher un plat" indication="Poulet braisé, riz sauce…" />
-          <Bouton type="submit">Comparer les prix</Bouton>
-        </form>
+        <p className="ti-doux">{toutFerme ? `Il est ${heure} h à Conakry. Comparez les prix maintenant, les cuisines ouvrent bientôt.` : "Les restaurants de Guinée au même endroit : comparez les prix et commandez."}</p>
+        <nav className="sf-usages" aria-label="Que voulez-vous faire ?">
+          <Link href="/recherche" className="sf-usage" data-principal>
+            <Search size={24} aria-hidden="true" />
+            <span><b>Comparer les prix</b><small>Le même plat, d&apos;une adresse à l&apos;autre</small></span>
+          </Link>
+          <Link href="/restaurants?ouvert=1&commandes=1" className="sf-usage">
+            <ShoppingBag size={24} aria-hidden="true" />
+            <span><b>Commander</b><small>Livraison ou à emporter</small></span>
+          </Link>
+        </nav>
         <LigneZone />
-        {prix.groupes.length === 0 && plats.length > 0 && (
-          <nav className="sf-rangee" aria-label="Plats souvent cherchés">
-            {plats.map((p) => <Link key={p} href={`/recherche?q=${encodeURIComponent(p)}`} className="sf-puce">{p}</Link>)}
-          </nav>
-        )}
       </section>
 
       {donnees.erreur ? (
         <Alerte type="danger" titre="Les établissements n'ont pas pu être chargés">Vérifiez votre connexion puis rechargez la page.</Alerte>
       ) : (
         <>
-          <RangeePrix prix={prix} />
 
           {!toutFerme && (
             <section className="sf-section" aria-labelledby="sf-ouverts">
@@ -110,6 +113,8 @@ export function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil }) {
               </nav>
             </section>
           )}
+
+          <ApercuPrix prix={prix} />
         </>
       )}
     </CadreSpeedfood>

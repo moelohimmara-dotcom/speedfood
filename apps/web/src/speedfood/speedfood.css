@@ -32,6 +32,21 @@
 /* Carte « Combien ça coûte ? » */
 .sf-carte-q { background: var(--ti-surface); border: 1px solid var(--ti-bordure); border-radius: var(--ti-r-l); padding: 16px; display: grid; gap: 12px; }
 .sf-carte-q h1 em { font-style: normal; color: var(--ti-flamme); }
+/* Entrées de l'accueil (SF-UX-001) */
+.sf-usages { display: grid; gap: 8px; }
+.sf-usage { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border-radius: var(--ti-r-l); border: 1px solid var(--ti-bordure); background: var(--ti-page); color: var(--ti-sur-page); text-decoration: none; }
+.sf-usage > svg { flex: none; }
+.sf-usage b { display: block; font-size: 16px; line-height: 22px; }
+.sf-usage small { font-size: 13px; line-height: 18px; }
+.sf-usage[data-principal] { background: var(--ti-action); border-color: var(--ti-action); color: var(--ti-sur-action); }
+.ti .sf-usage:focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
+@media (min-width: 720px) { .sf-usages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sf-recherche-raccourcis { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; min-width: 0; }
+.sf-recherche-budget { min-width: 0; max-width: 100%; }
+.sf-recherche-budget[open] { flex-basis: 100%; }
+.sf-recherche-budget > summary { cursor: pointer; width: max-content; list-style: none; }
+.sf-recherche-budget > summary::-webkit-details-marker { display: none; }
+.sf-recherche-budget[open] > summary ~ * { margin-top: 8px; }
 .sf-carte-q form { display: grid; gap: 12px; }
 @media (min-width: 600px) { .sf-carte-q form { grid-template-columns: 1fr auto; } }
 
@@ -55,9 +70,10 @@
 .sf-proche__nom { font-weight: 700; font-size: 14px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-proche__info { font-size: 12px; line-height: 16px; color: var(--ti-texte-doux); }
 .sf-proche > div { min-width: 0; padding: 8px 12px 12px; }
-.sf-prix { flex: none; width: 168px; display: flex; flex-direction: column; border-radius: var(--ti-r-l); overflow: hidden; background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-sur-surface); text-decoration: none; }
-.sf-prix img { width: 100%; height: 104px; object-fit: cover; background: var(--ti-creux); }
-.sf-prix__texte { display: grid; gap: 4px; padding: 8px 12px 12px; }
+.sf-apercu { display: grid; gap: 8px; }
+.sf-prix { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-sur-surface); text-decoration: none; }
+.sf-prix img { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--ti-creux); }
+.sf-prix__texte { display: grid; gap: 2px; min-width: 0; }
 .sf-prix__nom { font-weight: 700; font-size: 14px; line-height: 20px; }
 .sf-prix__montant { font-family: var(--ti-police-titre), sans-serif; font-weight: 700; font-size: 12px; line-height: 16px; white-space: nowrap; color: var(--ti-action-texte); }
 .sf-bientot { display: grid; gap: 8px; }
@@ -67,8 +83,7 @@
 .sf-bientot__ligne > span:last-child { display: grid; min-width: 0; }
 .ti :is(.sf-prix, .sf-bientot__ligne):focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
 @media (min-width: 900px) {
-  .sf-rangee--prix { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 0; }
-  .sf-rangee--prix .sf-prix { width: auto; }
+  .sf-apercu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sf-bientot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .sf-ouvert { color: var(--ti-succes-texte); font-weight: 600; }
@@ -529,7 +544,7 @@
 .sf-pm__image { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--ti-creux); }
 .sf-pm__image img { width: 100%; height: 100%; object-fit: cover; }
 .sf-pm__info { min-width: 0; display: grid; justify-items: start; }
-.sf-pm__nom { font-size: 15px; line-height: 20px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-pm__nom { font-size: 15px; line-height: 20px; font-weight: 700; max-width: 100%; overflow-wrap: anywhere; }
 .sf-pm__meta { font-size: 12px; line-height: 18px; color: var(--ti-texte-doux); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-pm__tag { margin-left: 2px; padding: 1px 6px; border-radius: 6px; font-size: 11px; line-height: 16px; font-weight: 400; vertical-align: 1px; background: var(--ti-creux); color: var(--ti-texte-doux); }
 .sf-pm__ok, .sf-pm__ko { margin-top: 3px; padding: 1px 8px; border-radius: 6px; font-size: 12px; line-height: 18px; background: var(--ti-creux); }

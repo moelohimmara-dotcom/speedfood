@@ -222,16 +222,17 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
 
     // Les prix du moment : un plat, ses prix d'une adresse à l'autre (calcul léger, une seule passe sur le catalogue déjà chargé).
     const blocPrixDuMoment = () => {
-      const cartes = prixDuMoment(
-        [...catalogue.articles.values()].map((a) => ({ nom: a.nom, prixGnf: a.prixGnf, disponible: a.disponibilite !== "epuise", photo: a.photo, restaurantId: a.restaurantId, aConfirmer: a.prixAConfirmer })),
-        (id) => catalogue.restaurants.get(id)?.lieu ?? null,
-        repere?.fraisVers ? (id, prix) => { const r = catalogue.restaurants.get(id); const f = r ? repere.fraisVers!(r, prix) : null; return typeof f === "number" ? f : null; } : null,
-        budget,
-      );
+      const articles = [...catalogue.articles.values()].map((a) => ({ nom: a.nom, prixGnf: a.prixGnf, disponible: a.disponibilite !== "epuise", photo: a.photo, restaurantId: a.restaurantId, aConfirmer: a.prixAConfirmer }));
+      const lieuDe = (id: string) => catalogue.restaurants.get(id)?.lieu ?? null;
+      const fraisVers = repere?.fraisVers ? (id: string, prix: number) => { const r = catalogue.restaurants.get(id); const f = r ? repere.fraisVers!(r, prix) : null; return typeof f === "number" ? f : null; } : null;
+      // Avec un quartier : d'abord les adresses qui le livrent ; s'il n'y a pas de quoi comparer, tout le pays, et la page le dit.
+      const locales = quartier && fraisVers ? prixDuMoment(articles, lieuDe, fraisVers, budget, { livreesSeulement: true }) : [];
+      const cartes = locales.length > 0 ? locales : prixDuMoment(articles, lieuDe, fraisVers, budget);
       if (cartes.length === 0) return null;
       return (
         <section className="sf-section" aria-labelledby="sf-prix-moment">
-          <h2 id="sf-prix-moment" className="ti-t2">{quartier ? `Les prix à ${quartier.nom}` : "Les prix en Guinée"}</h2>
+          <h2 id="sf-prix-moment" className="ti-t2">{locales.length > 0 ? `Les prix livrés à ${quartier!.nom}` : "Les prix en Guinée"}</h2>
+          {quartier && fraisVers && locales.length === 0 ? <p className="ti-petit ti-doux">Pas encore assez de prix livrés à {quartier.nom} pour comparer.</p> : null}
           <p className="ti-petit ti-doux">Le même plat, selon l&apos;adresse. La réglette va du prix le plus bas au plus haut, le point marque l&apos;adresse retenue.</p>
           <ul className="sf-pm-liste">
             {cartes.map((c) => (
@@ -268,7 +269,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
         {budget ? <MemoireBudget budgetGnf={budget} quartierId={quartier?.id ?? null} quartierNom={quartier?.nom ?? null} /> : null}
         <section className="sf-carte-q" aria-label="Rechercher un plat">
           <form action="/recherche" method="GET" role="search" className="sf-recherche-form">
-            <label htmlFor="recherche-q" className="ti-t2">Combien ça <em>coûte</em>&nbsp;?</label>
+            <label htmlFor="recherche-q" className="ti-masque">Rechercher un plat</label>
             <div className="sf-habillage"><ChampRechercheArticle id="recherche-q" defaut={q} /></div>
             {etat.budget ? <input type="hidden" name="budget" value={etat.budget} /> : null}
             {etat.pers ? <input type="hidden" name="pers" value={etat.pers} /> : null}
@@ -277,9 +278,14 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
             </div>
             <noscript><p className="ti-petit ti-doux">Après avoir choisi un quartier, touchez « Chercher ».</p></noscript>
           </form>
-          <p className="ti-petit ti-doux">Mon budget, en GNF, livraison comprise</p>
-          <nav className="sf-rangee" aria-label="Raccourcis">
+          <div className="sf-recherche-raccourcis">
+          <nav aria-label="Raccourcis">
             <Link href={lienD({ tri: "distance" })} className="sf-puce" data-actif={tri === "distance" || undefined}>Près de moi</Link>
+          </nav>
+          <details className="sf-recherche-budget" open={budget !== null}>
+            <summary className="sf-puce">{budget ? `Budget : ${gnf(budget)}` : "Mon budget"}</summary>
+          <p className="ti-petit ti-doux">Mon budget, en GNF, livraison comprise</p>
+          <nav className="sf-rangee" aria-label="Budgets">
             {/* SF-06 (registre du 30/11/2026) : toucher le montant actif le garde ; « Retirer le budget » le retire. */}
             {BUDGETS.map((m) => (
               <Link key={m} href={lienD({ budget: String(m), page: undefined })} className="sf-puce" data-actif={budget === m || undefined} aria-current={budget === m ? "true" : undefined}>
@@ -297,6 +303,8 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
               ))}
             </nav>
           ) : null}
+          </details>
+          </div>
         </section>
 
         {erreur ? <Alerte type="danger" titre="Le catalogue est indisponible pour le moment">Réessayez dans un instant.</Alerte> : null}
@@ -381,14 +389,16 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
         ) : null}
 
         {!q && !modeBudget ? (
-          <section className="sf-section" aria-labelledby="sf-envies">
-            <h1 id="sf-envies" className="ti-t2">Envie de…</h1>
-            <div className="sf-habillage"><FamillesPlats plats={platsFamilles} /></div>
-          </section>
+          <>
+            <h1 className="ti-masque">Comparer les prix</h1>
+            <DernieresRecherches />
+            <section className="sf-section" aria-labelledby="sf-envies">
+              <h2 id="sf-envies" className="ti-t2">Envie de…</h2>
+              <div className="sf-habillage"><FamillesPlats plats={platsFamilles} /></div>
+            </section>
+            {blocPrixDuMoment()}
+          </>
         ) : null}
-
-        {!q && !modeBudget ? blocPrixDuMoment() : null}
-        {!q && !modeBudget ? <DernieresRecherches /> : null}
       </>
     );
   }
