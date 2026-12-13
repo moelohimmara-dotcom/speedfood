@@ -1,4 +1,6 @@
-import { destinationSelonPiste, lireRoleChoisi, roleDepuisSuite, typeDeCompte, verifierPiste } from "../../src/lib/auth/acces";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { destinationSelonPiste,lireRoleChoisi, roleDepuisSuite, typeDeCompte, verifierPiste } from "../../src/lib/auth/acces";
 
 let ko = 0;
 function verifier(nom: string, obtenu: unknown, attendu: unknown) {
@@ -34,6 +36,12 @@ verifier("destination après connexion : restaurateur → console, client → so
   destinationSelonPiste("client", "restaurateur"),
   destinationSelonPiste(null, "client"),
 ], ["/restaurant", "/restaurant", "/compte", "/compte", null, null]);
+
+// ---------- page « Qui êtes-vous ? » ----------
+const source = (chemin: string) => readFileSync(join(process.env.SPEEDFOOD_RACINE ?? process.cwd(), chemin), "utf8");
+const pageAcces = source("src/app/acces/page.tsx");
+verifier("page des accès : une carte par espace (client, livreur, restaurateur)", [...pageAcces.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].map((m) => m[2]), ["Je suis client", "Je suis livreur", "Je suis restaurateur"]);
+verifier("page des accès : le nouveau design habille la page", /nouveauDesignActif\(\)[\s\S]*CadreSpeedfood[\s\S]*sf-habillage/.test(source("src/app/acces/layout.tsx")), true);
 
 if (ko > 0) {
   console.log(`\n${ko} échec(s).`);
