@@ -70,7 +70,7 @@
 .sf-proche__nom { font-weight: 700; font-size: 14px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-proche__info { font-size: 12px; line-height: 16px; color: var(--ti-texte-doux); }
 .sf-proche > div { min-width: 0; padding: 8px 12px 12px; }
-.sf-apercu { display: grid; gap: 8px; }
+.sf-apercu-prix { display: grid; gap: 8px; }
 .sf-prix { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: var(--ti-r-l); background: var(--ti-surface); border: 1px solid var(--ti-bordure); color: var(--ti-sur-surface); text-decoration: none; }
 .sf-prix img { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--ti-creux); }
 .sf-prix__texte { display: grid; gap: 2px; min-width: 0; }
@@ -83,7 +83,7 @@
 .sf-bientot__ligne > span:last-child { display: grid; min-width: 0; }
 .ti :is(.sf-prix, .sf-bientot__ligne):focus-visible { outline: 2px solid var(--ti-focus); outline-offset: 2px; }
 @media (min-width: 900px) {
-  .sf-apercu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sf-apercu-prix { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sf-bientot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .sf-ouvert { color: var(--ti-succes-texte); font-weight: 600; }
