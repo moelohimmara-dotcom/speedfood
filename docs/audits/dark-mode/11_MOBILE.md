@@ -50,3 +50,8 @@ Vérifié : types, 1333 tests (dont `theme-migration`, qui échouait avant), pui
 
 Toujours ouverts : M06 (visite guidée), M07 (« Ajouter au panier » coupé dans l'aperçu, revu), M08 (interrupteur, non revu), M09 (icône d'actualisation coupée, revue en sombre et en clair).
 **Non testé** : espaces connectés, panier rempli, commande, suivi, lecteur d'écran, grand texte, vrai téléphone, iPhone. Le réglage reste réservé au pilote.
+
+## M07 et M09 (corrigés dans le code, non revus à l'écran)
+
+M09 : le titre « Commandes de cet appareil » ne rétrécissait pas et poussait l'icône hors de l'écran (`flexShrink: 1`).
+M07 : cause **supposée** (mesure Android du texte, dernier mot renvoyé sur une ligne invisible) ; le libellé des boutons passe en `textBreakStrategy="simple"`. Une version d'essai doit le confirmer.
