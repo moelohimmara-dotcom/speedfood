@@ -101,7 +101,7 @@ export default async function LivreursPage({ searchParams }: { searchParams: Pro
                     <Pastille ton={tonCycle(l.cycle)}>{estCycleLivreur(l.cycle) ? LIBELLES_CYCLE[l.cycle] : l.cycle}</Pastille>
                     {l.cycle === "invite" ? (
                       <span className="ad-secondaire livreurs-sous">
-                        {l.lienValideJusqu ? `Lien valable jusqu'au ${new Date(l.lienValideJusqu).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}` : "Lien expiré"}
+                        {l.lienValideJusqu ? `Lien valable jusqu'au ${new Date(l.lienValideJusqu).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "Africa/Conakry" })}` : "Lien expiré"}
                       </span>
                     ) : null}
                     {l.motifCycle && (l.cycle === "suspendu" || l.cycle === "archive") ? <span className="ad-secondaire livreurs-sous">{l.motifCycle}</span> : null}

@@ -111,7 +111,7 @@ export default async function PageEtablissements() {
                       </td>
                       <td className="ad-secondaire" data-label="Reprise">
                         {fermeture.repriseLe
-                          ? new Date(fermeture.repriseLe).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })
+                          ? new Date(fermeture.repriseLe).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Conakry" })
                           : "décidée à la main"}
                       </td>
                       <td data-label="État">

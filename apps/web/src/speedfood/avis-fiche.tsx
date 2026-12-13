@@ -20,7 +20,7 @@ export async function AvisFiche({ restaurantId }: { restaurantId: string }) {
       <ul className="sf-avis">
         {avis.map((a) => (
           <li key={a.id} className="sf-avis__item">
-            <p className="sf-avis__entete"><Etoiles note={a.note} /> <b>{a.prenom}</b><span className="ti-doux"> · {new Date(a.date).toLocaleDateString("fr-FR", { dateStyle: "medium" })}</span></p>
+            <p className="sf-avis__entete"><Etoiles note={a.note} /> <b>{a.prenom}</b><span className="ti-doux"> · {new Date(a.date).toLocaleDateString("fr-FR", { dateStyle: "medium", timeZone: "Africa/Conakry" })}</span></p>
             {a.etiquettes.length > 0 && <p className="sf-avis__etiquettes">{a.etiquettes.map((e) => <span key={e} className="sf-etiquette">{libelleEtiquette(e)}</span>)}</p>}
             {a.commentaire && <p>{a.commentaire}</p>}
             {a.reponse && <p className="sf-avis__reponse"><b>Réponse du restaurant :</b> {a.reponse}</p>}

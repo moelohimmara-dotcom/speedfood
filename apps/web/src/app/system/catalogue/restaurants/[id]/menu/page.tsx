@@ -91,7 +91,7 @@ export default async function CatalogueEquipePage({ params }: { params: Promise<
                             {formaterGnf(p.prix)}
                             {p.prixPromo !== null ? ` · promo ${formaterGnf(p.prixPromo)}` : ""}
                           </span>
-                          <span className="ad-aide-champ">{p.allergenes === null ? "Allergènes non renseignés" : p.allergenes.length === 0 ? "Aucun allergène déclaré" : `Allergènes déclarés : ${p.allergenes.length}`}{p.allergenesDeclaresLe ? ` (le ${new Date(p.allergenesDeclaresLe).toLocaleDateString("fr-FR")})` : ""}</span>
+                          <span className="ad-aide-champ">{p.allergenes === null ? "Allergènes non renseignés" : p.allergenes.length === 0 ? "Aucun allergène déclaré" : `Allergènes déclarés : ${p.allergenes.length}`}{p.allergenesDeclaresLe ? ` (le ${new Date(p.allergenesDeclaresLe).toLocaleDateString("fr-FR", { timeZone: "Africa/Conakry" })})` : ""}</span>
                           <span className="ad-aide-champ">{sections.find((s) => s.id === p.sectionId)?.nom ?? "Sans section"}</span>
                           <span className="ad-aide-champ">{p.photoSource === null ? "Aucune photo" : p.photoSource === "restaurant" ? "Photo du restaurant" : p.photoSource === "ia" ? "Image illustrative (générée, signalée aux clients)" : `Photo libre de la bibliothèque${p.photoLicence ? ` · ${p.photoLicence}` : ""}${p.photoAuteur ? ` · ${p.photoAuteur}` : ""}`}{p.photoPage ? <>{" · "}<a href={p.photoPage} target="_blank" rel="noopener noreferrer" className="lien-texte">source</a></> : null}</span>
                         </div>

@@ -98,7 +98,7 @@ export default async function PageMenusConfirmation() {
                     </td>
                     <td className="ad-secondaire" data-label="Dernière confirmation">
                       {etat.dernierConfirmationLe
-                        ? new Date(etat.dernierConfirmationLe).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })
+                        ? new Date(etat.dernierConfirmationLe).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Conakry" })
                         : "jamais"}
                     </td>
                     <td className="ad-secondaire" data-label="Rappel">

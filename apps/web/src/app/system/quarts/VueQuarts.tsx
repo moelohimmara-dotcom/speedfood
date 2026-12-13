@@ -159,7 +159,7 @@ function CarteAlerte({ alerte }: { alerte: AlerteRelance }) {
       <span className="ad-liste-meta">
         reçue {libelleAttente(commande.creeLe, new Date())} · {alerte.minutesAttente} min d&apos;attente
         {alerte.derniereRelance
-          ? ` · déjà relancée le ${new Date(alerte.derniereRelance).toLocaleString("fr-FR")}`
+          ? ` · déjà relancée le ${new Date(alerte.derniereRelance).toLocaleString("fr-FR", { timeZone: "Africa/Conakry" })}`
           : " · jamais relancée"}
       </span>
       <div className="ad-actions-ligne">

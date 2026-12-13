@@ -28,7 +28,7 @@ function horodatage(iso: string): string {
   const jours = Math.round(heures / 24);
   if (jours === 1) return "hier";
   if (jours < 8) return `il y a ${jours} jours`;
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "Africa/Conakry" });
 }
 
 /** Rendu d'une valeur, lisible : une couleur par son nom, sinon la valeur entière. */

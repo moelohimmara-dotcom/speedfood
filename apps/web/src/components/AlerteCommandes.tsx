@@ -349,7 +349,7 @@ export function AlerteCommandes({ clePublique }: { clePublique: string | null })
       const donnees = (await reponse.json()) as { aTraiter: number; ids: string[] };
       setEtat("ok");
       setDerniereVerification(
-        new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+        new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Conakry" })
       );
 
       if (connues.current === null) {
