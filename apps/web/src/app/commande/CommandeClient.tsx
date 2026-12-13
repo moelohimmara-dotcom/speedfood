@@ -10,6 +10,7 @@ import { useTableMemorisee } from "@/lib/commande/table-memoire";
 import { lireServiceSurPlaceAction } from "@/lib/table/actions";
 import { LienRetour } from "@/components/LienRetour";
 import { FormulaireCommande } from "./FormulaireCommande";
+import { ecranCommande } from "@/lib/commande/ecran-commande";
 import { ConnexionForm } from "@/app/connexion/ConnexionForm";
 import type { OptionChoix } from "@/components/ui/ListeChoix";
 
@@ -44,6 +45,8 @@ export function CommandeClient({
 }) {
   const panier = usePanier();
   const pret = usePanierPret();
+  // Jeton de la commande qui vient d'être envoyée : la page de suivi est en cours de chargement.
+  const [jetonEnvoye, setJetonEnvoye] = useState<string | null>(null);
   // Convive sans compte : possible seulement à table (QR scanné) ET si ce restaurant l'a autorisé ; le serveur revérifie à l'envoi.
   const tableScannee = useTableMemorisee(panier.restaurantId);
   const [restaurantAutorise, setRestaurantAutorise] = useState<string | null>(null);
@@ -64,7 +67,23 @@ export function CommandeClient({
   }, [restaurantTable]);
   const invitePossible = restaurantTable !== null && restaurantAutorise === restaurantTable;
 
-  if (!pret) {
+  const ecran = ecranCommande({ pret, panierVide: panier.lignes.length === 0 || panier.restaurantId === null, envoyee: jetonEnvoye !== null });
+
+  if (ecran === "envoyee") {
+    return (
+      <main className="commande-page">
+        <h1 className="commande-titre">Votre commande</h1>
+        <Card className="commande-vide">
+          <p className="commande-vide-texte" role="status">Commande envoyée. Ouverture du suivi…</p>
+          <Link href={`/suivi#${jetonEnvoye}`} className="btn btn-primary">
+            Voir le suivi
+          </Link>
+        </Card>
+      </main>
+    );
+  }
+
+  if (ecran === "chargement") {
     return (
       <main className="commande-page">
         <h1 className="commande-titre">Votre commande</h1>
@@ -75,7 +94,7 @@ export function CommandeClient({
     );
   }
 
-  if (panier.lignes.length === 0 || panier.restaurantId === null) {
+  if (ecran === "vide") {
     return (
       <main className="commande-page">
         <h1 className="commande-titre">Votre commande</h1>
@@ -137,7 +156,7 @@ export function CommandeClient({
       </h2>
 
       {compte.connecte || invitePossible ? (
-        <FormulaireCommande panier={panier} cleSiteTurnstile={cleSiteTurnstile} compte={compte} quartiersLivraison={quartiersLivraison} invite={!compte.connecte} />
+        <FormulaireCommande panier={panier} cleSiteTurnstile={cleSiteTurnstile} compte={compte} quartiersLivraison={quartiersLivraison} invite={!compte.connecte} onEnvoyee={setJetonEnvoye} />
       ) : (
         <Card className="commande-connexion">
           {/* Depuis Commander, l'intention client est connue : la connexion client est ICI (29/11/2026), sans choix de rôle ; après connexion, retour à /commande

@@ -33,6 +33,8 @@ interface Props {
   quartiersLivraison: OptionChoix[];
   /** Convive sans compte (commande à table autorisée par le restaurant) : à table seulement, téléphone facultatif. */
   invite?: boolean;
+  /** Appelée dès que la commande est acceptée, avant de vider le panier. */
+  onEnvoyee: (jeton: string) => void;
 }
 
 /**
@@ -43,7 +45,7 @@ interface Props {
  * La validation serveur fait foi ; celle-ci n'est qu'un confort d'affichage.
  * Aucun montant n'est envoyé : le serveur recalcule tout (ADR-006).
  */
-export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiersLivraison, invite = false }: Props) {
+export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiersLivraison, invite = false, onEnvoyee }: Props) {
   const router = useRouter();
   const [nom, setNom] = useState(compte.prefill?.nom ?? "");
   const [telephone, setTelephone] = useState(compte.prefill?.telephone ?? "");
@@ -198,6 +200,7 @@ export function FormulaireCommande({ panier, cleSiteTurnstile, compte, quartiers
             adresse: adresseFinale.length > 0 ? adresseFinale : null,
           }).catch(() => undefined);
         }
+        onEnvoyee(resultat.jeton);
         viderPanier();
         router.push(`/suivi#${resultat.jeton}`);
         return;
