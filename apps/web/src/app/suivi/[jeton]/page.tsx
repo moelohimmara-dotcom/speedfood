@@ -71,7 +71,7 @@ function formaterGNF(montant: number) {
 }
 
 function formaterDate(iso: string) {
-  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Conakry" });
 }
 
 function LigneRecap({ ligne }: { ligne: LigneCommandeApercu }) {

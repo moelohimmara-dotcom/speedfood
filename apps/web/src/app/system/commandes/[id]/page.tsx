@@ -125,7 +125,7 @@ export default async function CommandeDetailSystemePage({
                       {LIBELLES_STATUT[e.statutSuivant]}
                     </strong>
                     <span>
-                      par {e.acteur} le {new Date(e.horodatage).toLocaleString("fr-FR")}
+                      par {e.acteur} le {new Date(e.horodatage).toLocaleString("fr-FR", { timeZone: "Africa/Conakry" })}
                     </span>
                   </li>
                 ))}

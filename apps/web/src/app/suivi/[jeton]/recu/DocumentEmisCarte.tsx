@@ -3,7 +3,7 @@ import { mentionRegime, titreDocument } from "@/lib/paiement/documents-regles";
 import { formaterMontantGnf } from "@/lib/paiement/regles";
 
 function formaterDate(iso: string) {
-  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Conakry" });
 }
 
 /**

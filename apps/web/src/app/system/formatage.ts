@@ -6,7 +6,7 @@
 
 /** Date + heure courtes, ex. « 27/09/2026, 18:30 ». */
 export function formaterDateCourte(iso: string): string {
-  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Conakry" });
 }
 
 /**

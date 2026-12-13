@@ -13,7 +13,7 @@ import { FormulaireFusion, ImportGeographie } from "./OutilsGeo";
 export const metadata = { title: "Géographie (administration)" };
 
 function formaterQuand(iso: string): string {
-  return new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Conakry" });
 }
 
 /**

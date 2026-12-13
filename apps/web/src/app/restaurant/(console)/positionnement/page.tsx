@@ -69,7 +69,7 @@ export default async function PositionnementPage() {
         {enAttente ? (
           <p>
             Votre demande pour la gamme <strong>{LIBELLES_GAMME[enAttente.gammeDemandee]}</strong> est en cours d&apos;examen par l&apos;équipe Speedfood (envoyée le{" "}
-            {new Date(enAttente.creeLe).toLocaleDateString("fr-FR", { dateStyle: "medium" })}).
+            {new Date(enAttente.creeLe).toLocaleDateString("fr-FR", { dateStyle: "medium", timeZone: "Africa/Conakry" })}).
           </p>
         ) : (
           <FormulaireGamme actuelle={moi?.effective ?? null} />

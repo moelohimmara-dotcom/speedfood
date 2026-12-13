@@ -12,7 +12,7 @@ import { LIBELLES_MODE, formaterMontantGnf, libelleStatutPaiement, type ModePaie
 import { Alert, Button, Card } from "@/components/ui";
 
 function formaterDate(iso: string) {
-  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Conakry" });
 }
 
 /** Bloc d'une option mobile money : le code à saisir, copiable, avec les étapes et la déclaration « J'ai payé ». */
