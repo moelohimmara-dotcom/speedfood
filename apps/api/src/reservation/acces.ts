@@ -92,7 +92,10 @@ export function creerAccesReservationClient(d: { client(): SupabaseClient }): Om
     async creerAtomique(ligne): Promise<ResultatCreationAtomique> {
       // UNE fonction SQL (lot M5) : verrous, rejeu, fenêtre, restaurant, plafond, doublon, capacité et insertion dans la même transaction. Arguments nommés, un par un : jamais un objet recopié en bloc.
       // Le compte est celui du jeton (posé par le service) ; le restaurant est relu en base par la fonction. Aucun jeton de suivi.
-      const { data, error } = await d.client().rpc("fn_creer_reservation_atomique", {
+      // Avec des plats (lot 2) : la fonction qui enregistre la demande ET ses plats en une transaction.
+      const fonction = ligne.plats === undefined ? "fn_creer_reservation_atomique" : "fn_creer_reservation_avec_plats";
+      const { data, error } = await d.client().rpc(fonction, {
+        ...(ligne.plats === undefined ? {} : { p_plats: ligne.plats }),
         p_client_user_id: ligne.clientUserId,
         p_restaurant_id: ligne.restaurantId,
         p_nom: ligne.nom,

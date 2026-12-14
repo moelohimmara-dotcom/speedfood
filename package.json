@@ -9,6 +9,7 @@
     "test:echec-livraison": "npm run test:echec-livraison --workspace @speedfood/web",
     "test:demonstration": "npm run test:demonstration --workspace @speedfood/web",
     "test:conservation-reservations": "npm run test:conservation-reservations --workspace @speedfood/web",
+    "test:precommande": "npm run test:precommande --workspace @speedfood/web",
     "test:api": "npm run test --workspace @speedfood/api",
     "build:api": "npm run build --workspace @speedfood/api"
   }

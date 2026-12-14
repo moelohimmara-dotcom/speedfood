@@ -6,6 +6,7 @@ import { creerAccesReservationClient, creerAccesReservationRestaurant } from "./
 import { creerServiceReservationClient } from "./client.ts";
 import { creerServiceReservationRestaurant } from "./restaurateur.ts";
 import { creerAccesOffres, creerServiceOffres } from "./offres.ts";
+import { creerAccesPrecommandes, creerServicePrecommandes } from "./precommande.ts";
 
 const accesOffres = creerAccesOffres({ admin: () => creerClientAdmin() as unknown as SupabaseClient });
 
@@ -31,6 +32,9 @@ export const serviceReservations: Deps["reservations"] = creerServiceReservation
 
 /** Lot 1b The Fork : offres sur créneau (clé de service ; le restaurant vient toujours du contexte du membre). */
 export const serviceOffres: Deps["offres"] = creerServiceOffres({ maintenant: () => new Date(), ...accesOffres });
+
+/** Lot 2 : plats précommandés (clé de service ; chaque requête filtre sur le compte ou le restaurant). */
+export const servicePrecommandes: Deps["precommandes"] = creerServicePrecommandes(creerAccesPrecommandes({ admin: () => creerClientAdmin() as unknown as SupabaseClient }));
 
 export const serviceReservationsRestaurant: Deps["reservationsRestaurant"] = creerServiceReservationRestaurant({
   maintenant: () => new Date(),

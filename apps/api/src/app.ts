@@ -13,6 +13,7 @@ import { routeEstimation } from "./routes/estimation.ts";
 import { routeFournisseurs } from "./routes/fournisseurs.ts";
 import { routeRestaurant } from "./routes/restaurant.ts";
 import { routeOffresClient, routeOffresRestaurant } from "./routes/offres.ts";
+import { routePrecommandeClient, routePrecommandeRestaurant } from "./routes/precommande.ts";
 import { routeReservationDuree, routeReservationReglage, routeReservations, routeReservationsRestaurant } from "./routes/reservation.ts";
 import { routeMesures } from "./routes/mesures.ts";
 import { routeMoi } from "./routes/moi.ts";
@@ -85,6 +86,8 @@ export function creerApp(deps: Deps) {
   // Réservation de table (lot M3) : natif seulement, AUCUN CORS. Côté client (plafond par compte) puis côté restaurateur (liste du jour, décisions, réglages).
   // Lot 1b The Fork : les routes d'offres passent AVANT celles des réservations (`/reservations/offres` n'est pas un identifiant de réservation).
   app.route("/api/v1/reservations", routeOffresClient(deps));
+  app.route("/api/v1/reservations", routePrecommandeClient(deps));
+  app.route("/api/v1/restaurant/reservation-plats", routePrecommandeRestaurant(deps));
   app.route("/api/v1/reservations", routeReservations(deps));
   app.route("/api/v1/restaurant/offres", routeOffresRestaurant(deps));
   app.route("/api/v1/restaurant/reservations", routeReservationsRestaurant(deps));

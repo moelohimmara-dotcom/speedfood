@@ -58,6 +58,8 @@ jobs:
 
       - name: Effacement des coordonnées des réservations échues
         run: npm run test:conservation-reservations
+      - name: Précommande à la réservation
+        run: npm run test:precommande
 
       - name: Tests de l'API
         run: npm run test:api

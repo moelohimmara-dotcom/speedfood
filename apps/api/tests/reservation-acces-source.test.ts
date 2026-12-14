@@ -141,7 +141,8 @@ test("M3 source : les services de réservation ne dépendent ni de Hono ni de la
     assert.doesNotMatch(code, /from ["']hono|@supabase|SupabaseClient|creerClientAdmin|@\/lib/, f);
   }
   const cablage = sansCommentaires(lire("../src/reservation/cablage.ts"));
-  assert.equal((cablage.match(/creerClientAdmin\(/g) ?? []).length, 2, "deux appels au client administrateur : le port CLIENT et celui des offres (lot 1b)");
+  assert.equal((cablage.match(/creerClientAdmin\(/g) ?? []).length, 3, "trois appels au client administrateur : le port CLIENT, les offres (lot 1b) et la précommande (lot 2)");
+  assert.match(cablage, /creerAccesPrecommandes\(\{ admin: \(\) => creerClientAdmin\(\) as unknown as SupabaseClient \}\)/);
   assert.match(cablage, /creerAccesOffres\(\{ admin: \(\) => creerClientAdmin\(\) as unknown as SupabaseClient \}\)/);
   assert.match(cablage, /creerAccesReservationClient\(\{ client: \(\) => creerClientAdmin\(\) as unknown as SupabaseClient \}\)/);
   assert.match(cablage, /\.\.\.creerAccesReservationRestaurant\(\)/, "le port restaurateur ne reçoit aucun client : il utilise celui du jeton, fourni à chaque appel");
@@ -158,7 +159,8 @@ test("M3 source : le port restaurateur filtre TOUJOURS sur le restaurant ET écr
   assert.match(restaurateur, /\.eq\("statut", ancien\)\s*\n\s*\.select/, "compare-et-pose sur l'état attendu");
   const client = acces.slice(acces.indexOf("export function creerAccesReservationClient"), acces.indexOf("export function lireReponseCreation"));
   assert.equal((client.match(/\.eq\("client_user_id", utilisateurId\)/g) ?? []).length, 3, "liste, lecture et annulation : chacune filtrée sur le compte");
-  assert.match(client, /\.rpc\("fn_creer_reservation_atomique", \{\s*p_client_user_id: ligne\.clientUserId,/, "la création passe par la fonction SQL, avec le compte du jeton");
+  assert.match(client, /ligne\.plats === undefined \? "fn_creer_reservation_atomique" : "fn_creer_reservation_avec_plats"/, "avec ou sans plats, la création passe par une fonction SQL");
+  assert.match(client, /\.rpc\(fonction, \{[\s\S]{0,120}?p_client_user_id: ligne\.clientUserId,/, "la création passe par la fonction SQL, avec le compte du jeton");
   assert.doesNotMatch(client, /\.insert\(/, "aucune insertion directe côté client : la création est la fonction SQL");
 });
 

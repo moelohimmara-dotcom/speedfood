@@ -31,6 +31,7 @@ test("M5 traduction : chaque refus de la fonction SQL redonne exactement le code
     REFERENCE_INDISPONIBLE: ["ERREUR_SERVEUR", new RegExp(`^${MESSAGE_BASE_INDISPONIBLE.replace(/[.]/g, "\\.")}$`)],
     OFFRE_INDISPONIBLE: ["CONFLIT_ETAT", /^Cette offre n'est pas valable pour ce créneau\./],
     OFFRE_COMPLETE: ["CONFLIT_ETAT", /^Cette offre est complète pour ce jour\./],
+    PLAT_INDISPONIBLE: ["CONFLIT_ETAT", /^Un des plats choisis n'est plus disponible/],
   };
   assert.deepEqual([...CODES_REFUS_CREATION].sort(), Object.keys(attendu).sort(), "chaque code connu est couvert");
   for (const code of CODES_REFUS_CREATION) {
@@ -107,7 +108,11 @@ test("M5 SQL : mêmes limites que le code partagé (plafond de 3, 30 minutes, 60
   const offres = sansCommentaires(readFileSync(fileURLToPath(new URL("../../../supabase/migrations/20261210120000_offres_creneau.sql", import.meta.url)), "utf8").replace(/\r\n/g, "\n"));
   const fonction = offres.slice(offres.indexOf("create or replace function public.fn_creer_reservation_atomique("), offres.indexOf("create or replace function public.fn_reservation_pour_client"));
   const codesOffres = [...fonction.matchAll(/'etat', 'refus', 'code', '([A-Z_]+)'/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(codesOffres)].sort(), [...CODES_REFUS_CREATION].sort());
+  // Lot 2 : PLAT_INDISPONIBLE vient de la fonction avec plats, qui ne rend par ailleurs que DOUBLON et les refus de celle-ci.
+  assert.deepEqual([...new Set([...codesOffres, "PLAT_INDISPONIBLE"])].sort(), [...CODES_REFUS_CREATION].sort());
+  const plats = sansCommentaires(readFileSync(fileURLToPath(new URL("../../../supabase/migrations/20261214180000_precommande_reservation.sql", import.meta.url)), "utf8").replace(/\r\n/g, "\n"));
+  const codesPlats = [...plats.matchAll(/'code', '([A-Z_]+)'/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(codesPlats)].sort(), ["DOUBLON", "PLAT_INDISPONIBLE"]);
 });
 
 test("M5 SQL : le rejeu ne compte que les réservations ACTIVES et À VENIR du même compte, restaurant, créneau et nombre de personnes", () => {

@@ -9,6 +9,7 @@ import { lirePlacesLibres } from "./places";
 import { annulerMaReservation, arreterOffre, creerOffre, creerReservation, deciderReservation, ecrireDureeReservation, ecrireReglageReservation } from "./api-serveur";
 import { construireOffre } from "./offres-console";
 import { offresDuJourSite, offresOuvertes } from "./offres-site";
+import { lireSelection } from "./precommande-carte";
 import type { OffreDuJour } from "@/lib/contracts/offres-creneau";
 
 /**
@@ -53,7 +54,11 @@ export async function creerReservationAction(_precedent: EtatReservation, donnee
   // Lot 1c : offre facultative ; l'API vérifie qu'elle est valable pour ce créneau (et refuse si les offres sont coupées).
   const offreId = texte(donnees, "offreId");
   if (offreId !== "" && !REGEX_UUID.test(offreId)) return { erreur: "Offre invalide." };
-  const r = await creerReservation(offreId === "" ? verdict.demande : { ...verdict.demande, offreId: offreId.toLowerCase() });
+  // Lot 2 : plats facultatifs ; l'API et la base relisent chaque plat et son prix.
+  const plats = lireSelection(texte(donnees, "plats"));
+  if (plats === null) return { erreur: "Vos plats n'ont pas pu être lus. Choisissez-les à nouveau." };
+  const demande = offreId === "" ? verdict.demande : { ...verdict.demande, offreId: offreId.toLowerCase() };
+  const r = await creerReservation(plats.length === 0 ? demande : { ...demande, plats });
   if (r.ok) redirect(`/compte/reservations/${r.donnees.reservation.id}?envoyee=1`);
   if (r.genre === "connexion") redirect(`/entrer?suite=${encodeURIComponent(`/restaurants/${verdict.demande.restaurantId}/reserver`)}`);
   return { erreur: r.message, incertain: r.genre === "incertain" };
