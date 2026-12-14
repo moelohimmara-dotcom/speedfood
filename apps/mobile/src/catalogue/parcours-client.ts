@@ -72,6 +72,8 @@ export const COMMENTAIRE_PLATS_A_CONFIRMER = (n: number): string => n === 1
   ? '1 plat est à confirmer : le restaurant vous dira s’il est disponible avant tout paiement, ou vous proposera un autre choix.'
   : `${n} plats sont à confirmer : le restaurant vous dira s’ils sont disponibles avant tout paiement, ou vous proposera un autre choix.`;
 export const nombreAConfirmer = (plats: ReadonlyArray<Pick<PlatCataloguePublic, 'disponibilite'> | null | undefined>): number => plats.filter(p => p?.disponibilite === 'a_confirmer').length;
+/** Explication sous le menu quand des plats sont « à confirmer » ; rien sur une fiche de démonstration, où l'on ne commande pas. */
+export const legendeAConfirmer = (r: Pick<RestaurantPublic, 'demonstration'>, plats: Parameters<typeof nombreAConfirmer>[0]): string | null => !r.demonstration && nombreAConfirmer(plats) > 0 ? LEGENDE_A_CONFIRMER : null;
 
 // ---------------------------------------------------------------- Paiement dit clairement
 /** Speedfood ne manipule pas d'espèces (décision du 3 novembre 2026) : un restaurant qui les liste ne les voit pas affichées comme moyen proposé par l'application. */

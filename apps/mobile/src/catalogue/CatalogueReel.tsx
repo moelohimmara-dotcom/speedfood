@@ -49,7 +49,7 @@ import { lireLienProfond } from '../connexion/liens-profonds';
 import { abonnerLienEnAttente, prendreLienEnAttente } from '../connexion/lien-en-attente';
 import { VisiteGuidee } from '../connexion/VisiteReel';
 import { rejouerAccueil } from '../accueil/AccueilPremierLancement';
-import { LEGENDE_A_CONFIRMER, commandabilite, motifNonCommandable, nombreAConfirmer, ordonnerPlats, ordonnerRestaurants } from './parcours-client';
+import { commandabilite, legendeAConfirmer, motifNonCommandable, ordonnerPlats, ordonnerRestaurants } from './parcours-client';
 import { CandidatureReel } from '../connexion/CandidatureReel';
 import { useMaintenant } from './useMaintenant';
 import { abonnerCompteVisiteur, abonnerFinVisite, abonnerOrientation, prendreOrientation } from '../accueil/orientation';
@@ -494,7 +494,7 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
         <Text accessibilityRole="header" style={s.titreSection}>Menu</Text>
         {decision.recherche && <View style={s.rechercheBoite}><Icone nom="recherche" taille={20} couleur={c.secondaire} /><TextInput accessibilityLabel="Chercher un plat dans le menu" placeholder="Chercher un plat" placeholderTextColor={c.secondaire} value={rechercheMenu} onChangeText={v => setRechercheMenu(saisieRechercheSure(v))} maxLength={RECHERCHE_LONGUEUR_MAX} returnKeyType="search" style={s.rechercheChamp} /></View>}
         {decision.barreRubriques && <View onLayout={e => { yRubriques.current = e.nativeEvent.layout.y; }} style={s.rubriques}><RubriquesMenu rubriques={decision.rubriques} total={decision.nombrePlats} active={rubriqueActive} choisir={choisirRubrique} ouvrirListe={() => setToutesRubriques(true)} /></View>}
-        {nombreAConfirmer(menu.plats) > 0 && <Text style={s.secondaire}>{LEGENDE_A_CONFIRMER}</Text>}
+        {legendeAConfirmer(menu.restaurant, menu.plats) !== null && <Text style={s.secondaire}>{legendeAConfirmer(menu.restaurant, menu.plats)}</Text>}
         {groupesVisibles.map(g => <View key={'section-' + g.titre}>
           {groupesMenu.length > 1 && <Text accessibilityRole="header" style={s.titreRubrique}>{g.titre}</Text>}
           {ordonnerPlats(g.plats).map(p => <CartePlat key={p.id} plat={p} desactive={!panier.pret} commandable={commandabilite(menu.restaurant).commandable} motif={motifNonCommandable(menu.restaurant, maintenant)} maintenant={maintenant} ajouter={() => demanderAjout(p)} ouvrirDetail={() => setPlatDetail(p)} />)}
