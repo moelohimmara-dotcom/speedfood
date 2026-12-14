@@ -29,6 +29,7 @@ import { libellesMoyensPaiement } from "@/lib/restaurant/paiement";
 import { origineDuSite } from "@/lib/partage/origine";
 import { obtenirParametresApplication } from "@/lib/parametres/lire";
 import { fonctionnaliteActive } from "@/lib/fonctionnalites/lire";
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { lireDisponibiliteReservation } from "@/lib/reservation/api-serveur";
 import { BlocReservation } from "./BlocReservation";
 import { offresDuJourSite } from "@/lib/reservation/offres-site";
@@ -144,7 +145,8 @@ export default async function FicheRestaurantPage({
   const regionRestaurant = communeRestaurant?.prefectures?.regions?.nom ?? communeRestaurant?.villes?.nom ?? "";
   const urlRestaurant = urlAbsolue(origine, cheminRestaurant(restaurant.id));
   // Zones où le restaurant déclare livrer (rien n'est affirmé s'il n'en a déclaré aucune).
-  const livraisonActive = await fonctionnaliteActive("zones_livraison");
+  const commandeOuverte = await commandeEnLigneOuverte();
+  const livraisonActive = commandeOuverte && (await fonctionnaliteActive("zones_livraison"));
   // Interrupteur de la console : mention « Image illustrative » (au survol) sur les images générées par ordinateur.
   const mentionIllustrative = await fonctionnaliteActive("mention_image_illustrative");
   const { data: zonesLivraison } = await supabase
@@ -162,7 +164,7 @@ export default async function FicheRestaurantPage({
   const reservationOuverte = reservation !== null && reservation.ok && reservation.donnees.accepteReservation;
   // Lot 1c The Fork : offres du jour (interrupteur coupé ou panne : aucune). Celles qui sont complètes ne s'affichent pas.
   const offresAujourdhui = reservationOuverte ? (await offresDuJourSite(restaurant.id, maintenant.toISOString().slice(0, 10))).filter((o) => o.placesRestantes > 0).map((o) => `${o.libelle}, ${resumeOffreDuJour(o)}`) : [];
-  const statutResto = { ouvert: restaurant.ouvert, accepteCommandes: accepteCommandesPublic(restaurant.donnees_demo === true, restaurant.accepte_commandes) };
+  const statutResto = { ouvert: restaurant.ouvert, accepteCommandes: accepteCommandesPublic(restaurant.donnees_demo === true, restaurant.accepte_commandes, commandeOuverte) };
   const etatResto = etatRestaurant(statutResto);
   const referencieResto = estReferenceSansCommandes(statutResto);
   const libelleResto = libelleStatutRestaurant(statutResto);
@@ -210,7 +212,7 @@ export default async function FicheRestaurantPage({
 
   // Aperçu : on ne commande pas. Vue visiteur : même rendu qu'un client, mais figé (`inert`) — on regarde, on ne commande pas. Mode test : parcours réel.
   const apercuSansCommande = apercu && !visiteurSimule && !modeTest;
-  const commandable = !demonstration && !apercuSansCommande && estCommandable({ ouvert: restaurantSur.ouvert, accepteCommandes: restaurantSur.accepte_commandes });
+  const commandable = commandeOuverte && !demonstration && !apercuSansCommande && estCommandable({ ouvert: restaurantSur.ouvert, accepteCommandes: restaurantSur.accepte_commandes });
   const categorie = restaurantSur.menu_categories?.nom ?? "";
 
   const etatsPlats = menuListe.map((item) =>
@@ -382,7 +384,7 @@ export default async function FicheRestaurantPage({
       <RetourResultats restaurantId={restaurant.id}>
         {retourResultats ? <LienRetour href={retourResultats}>Retour aux résultats</LienRetour> : <LienRetour href="/restaurants">Retour aux restaurants</LienRetour>}
       </RetourResultats>
-      <MemoireTable restaurantId={restaurant.id} accepteSurPlace={restaurant.accepte_sur_place && (await fonctionnaliteActive("commande_a_table"))} />
+      <MemoireTable restaurantId={restaurant.id} accepteSurPlace={commandeOuverte && restaurant.accepte_sur_place && (await fonctionnaliteActive("commande_a_table"))} />
 
       <BanniereRestaurant
         nom={restaurant.nom}

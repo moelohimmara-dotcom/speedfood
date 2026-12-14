@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import Link from "next/link";
 import { creerClientPublic } from "@/lib/db/public";
 import { BarreFiltres, type OptionFiltre } from "@/components/site/BarreFiltres";
@@ -67,13 +68,14 @@ export default async function CataloguePage({
 }) {
   const params = await searchParams;
   const promesse = await lirePromesse();
+  const commandeOuverte = await commandeEnLigneOuverte();
   // Interrupteur de la console : mention « Image illustrative » sur les images générées par ordinateur (plats à découvrir).
   const mentionIllustrative = await fonctionnaliteActive("mention_image_illustrative");
   const q = (params.q ?? "").trim().slice(0, 100);
   const { categorie, quartier } = params;
   const filtres = {
     ouvert: params.ouvert === "1",
-    commandes: params.commandes === "1",
+    commandes: commandeOuverte && params.commandes === "1",
     dispo: params.dispo === "1",
   };
 
@@ -186,9 +188,11 @@ export default async function CataloguePage({
             <Link href={lien(etat, { ouvert: !filtres.ouvert })} className={`chip ${filtres.ouvert ? "actif" : ""}`}>
               Ouvert maintenant
             </Link>
-            <Link href={lien(etat, { commandes: !filtres.commandes })} className={`chip ${filtres.commandes ? "actif" : ""}`}>
-              Accepte les commandes
-            </Link>
+            {commandeOuverte && (
+              <Link href={lien(etat, { commandes: !filtres.commandes })} className={`chip ${filtres.commandes ? "actif" : ""}`}>
+                Accepte les commandes
+              </Link>
+            )}
             <Link href={lien(etat, { dispo: !filtres.dispo })} className={`chip ${filtres.dispo ? "actif" : ""}`}>
               Plat disponible
             </Link>

@@ -13,7 +13,9 @@ export function confirmationPublique(demonstration: boolean, date: string | null
 }
 
 /** Une démonstration ne prend jamais de commandes : elle ne doit apparaître ni dans « Accepte les commandes » ni dans « Ouvert maintenant ». */
-export function accepteCommandesPublic(demonstration: boolean, accepte: boolean): boolean {
+export function accepteCommandesPublic(demonstration: boolean, accepte: boolean, commandeOuverte = true): boolean {
+  // Commande en ligne coupée : la notion de « commandes en pause » disparaît, seul « ouvert » compte.
+  if (!commandeOuverte) return true;
   return !demonstration && accepte;
 }
 
