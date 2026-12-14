@@ -18,7 +18,7 @@ let ecrit = false;
 after(() => { if (ecrit) unlinkSync(fichierTemporaire); });
 before(async () => {
   const noms: Record<string, string[]> = {
-    "@/lib/fonctionnalites/lire": ["fonctionnaliteActive"],
+    "@/lib/fonctionnalites/lire": ["fonctionnaliteActive", "fonctionnaliteAllumee"],
     "./calculs": ["recalculerLignes", "verifierRestaurantCommandable"],
     "./transitions": ["appliquerTransitionStatut", "enregistrerEvenementStatut"],
     "@/lib/livraison/lecture": ["clientLivraison", "estimerLivraison"],
