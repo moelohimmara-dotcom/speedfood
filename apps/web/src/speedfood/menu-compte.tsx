@@ -1,4 +1,5 @@
 "use client";
+import { useCommandeOuverte } from "@/components/commande/ouverture";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,9 +26,10 @@ const ENTREES = [
 /** Menu de l'espace « Mon compte » : colonne à gauche sur ordinateur (masquée sur téléphone, où le lien « Mon compte » de chaque page reste). */
 export function MenuCompte() {
   const chemin = usePathname();
+  const commandeOuverte = useCommandeOuverte();
   return (
     <nav className="sf-compte__menu" aria-label="Mon compte">
-      {ENTREES.map(({ href, libelle, Icone, exact }) => {
+      {ENTREES.map((e) => (!commandeOuverte && e.href === "/compte/commandes" ? { ...e, libelle: "Anciennes commandes" } : e)).map(({ href, libelle, Icone, exact }) => {
         const actif = exact ? chemin === href : chemin === href || chemin.startsWith(href + "/");
         return (
           <Link key={href} href={href} prefetch={false} aria-current={actif ? "page" : undefined}>

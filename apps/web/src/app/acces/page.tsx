@@ -54,7 +54,7 @@ export default async function AccesPage({ searchParams }: { searchParams: Promis
             <Link href={avecSuite("/connexion?role=client", suite)} className="btn btn-secondary btn-block">J&apos;ai déjà un compte</Link>
           </div>
           <p className="acces-piste-note">
-            Parcourir les restaurants et leurs menus se fait sans compte : <Link href="/restaurants" className="lien-texte">parcourir les restaurants</Link>. Le compte sert à {commandeOuverte ? "envoyer la commande" : "réserver une table"}.
+            Parcourir les restaurants et leurs menus se fait sans compte : <Link href="/restaurants" className="lien-texte">parcourir les restaurants</Link>. {commandeOuverte ? "Le compte sert à envoyer la commande." : "Le compte sert à réserver une table."}
           </p>
         </section>
 

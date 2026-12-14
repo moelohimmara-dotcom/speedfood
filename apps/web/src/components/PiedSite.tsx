@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import Link from "next/link";
 import { lirePagesPublieesPourNavigation } from "@/lib/cms/lecture";
 
@@ -12,6 +13,7 @@ import { lirePagesPublieesPourNavigation } from "@/lib/cms/lecture";
  */
 export async function PiedSite() {
   const pagesPubliees = await lirePagesPublieesPourNavigation();
+  const commandeOuverte = await commandeEnLigneOuverte();
   return (
     <footer className="site-pied">
       <div className="pub-motif" aria-hidden="true" />
@@ -22,8 +24,7 @@ export async function PiedSite() {
           <p className="site-pied-titre">Speedfood</p>
           <p>
             Speedfood aide les clients à découvrir les restaurants référencés dans leur localité, à consulter leurs menus et à
-            leur transmettre une commande. La livraison, l&apos;option à emporter et le paiement sont organisés directement avec chaque
-            restaurant.
+            {commandeOuverte ? "leur transmettre une commande. La livraison, l'option à emporter et le paiement sont organisés directement avec chaque restaurant." : "leur demander une table. Le repas se règle sur place, directement avec le restaurant."}
           </p>
         </div>
         <nav className="site-pied-colonne" aria-label="Clients">
@@ -34,10 +35,10 @@ export async function PiedSite() {
           <Link href="/restaurants">Restaurants</Link>
           <Link href="/quartiers">Explorer les localités</Link>
           <Link href="/comment-ca-marche">Comment ça marche</Link>
-          <Link href="/panier">Mon panier</Link>
+          {commandeOuverte && <Link href="/panier">Mon panier</Link>}
           <Link href="/acces">Créer un compte ou me connecter</Link>
           <Link href="/compte">Mon compte</Link>
-          <Link href="/compte/commandes">Mes commandes</Link>
+          <Link href={commandeOuverte ? "/compte/commandes" : "/compte/reservations"}>{commandeOuverte ? "Mes commandes" : "Mes réservations"}</Link>
           <Link href="/compte/favoris">Mes favoris</Link>
           <Link href="/aide">Aide et questions</Link>
         </nav>

@@ -51,7 +51,7 @@ export default async function ConditionsPage() {
       </div>
 
       <div className="pub-note-pilote" role="note">
-        Version provisoire du {commandeOuverte ? "1er" : "14"} décembre 2026, pendant la phase pilote. Elle sera relue par un juriste avant sa version définitive ; les points encore à
+        {commandeOuverte ? "Version provisoire du 1er décembre 2026" : "Version provisoire du 14 décembre 2026"}, pendant la phase pilote. Elle sera relue par un juriste avant sa version définitive ; les points encore à
         préciser sont signalés dans le texte.
       </div>
 

@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { cache } from "react";
 import { creerClientPublic } from "@/lib/db/public";
 import { texteBandeauDemonstration } from "@/lib/demonstration/affichage";
@@ -11,7 +12,7 @@ const lireTexte = cache(async (): Promise<string | null> => {
       base.from("restaurants").select("id", { count: "exact", head: true }).eq("donnees_demo", true),
     ]);
     if (publies.error || demonstrations.error) return null;
-    return texteBandeauDemonstration(publies.count ?? 0, demonstrations.count ?? 0);
+    return texteBandeauDemonstration(publies.count ?? 0, demonstrations.count ?? 0, await commandeEnLigneOuverte());
   } catch {
     return null;
   }

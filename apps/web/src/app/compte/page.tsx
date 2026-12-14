@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -19,6 +20,7 @@ export const metadata: Metadata = { title: { absolute: "Mon compte · Speedfood"
  * favoris ne sont pas encore reliés au compte : la page ne les promet pas.
  */
 export default async function ComptePage() {
+  const commandeOuverte = await commandeEnLigneOuverte();
   const supabase = await creerClientServeur();
   const {
     data: { user },
@@ -69,8 +71,8 @@ export default async function ComptePage() {
           <ul className="compte-espace-liste">
             <li>
               <Link href="/compte/commandes" prefetch={false} className="compte-espace-lien">
-                <strong>Mes commandes</strong>
-                <span>Suivre une commande, retrouver un reçu, commander à nouveau</span>
+                <strong>{commandeOuverte ? "Mes commandes" : "Anciennes commandes"}</strong>
+                <span>{commandeOuverte ? "Suivre une commande, retrouver un reçu, commander à nouveau" : "Retrouver une commande passée et son reçu"}</span>
               </Link>
             </li>
             <li>
