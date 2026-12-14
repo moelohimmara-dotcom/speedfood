@@ -56,6 +56,9 @@ jobs:
       - name: Simulation du contenu de démonstration (chargement, masquage, suppression, commandes de test)
         run: npm run test:demonstration
 
+      - name: Effacement des coordonnées des réservations échues
+        run: npm run test:conservation-reservations
+
       - name: Tests de l'API
         run: npm run test:api
 

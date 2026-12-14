@@ -156,7 +156,7 @@ export default async function ConditionsPage() {
           <section id="donnees" aria-labelledby="c-donnees" className="pub-carte pub-carte-pad">
             <h2 id="c-donnees" className="pub-titre pub-h3-page">7. Données personnelles</h2>
             <p>
-              Nous collectons le minimum nécessaire : votre numéro n&apos;est visible que du restaurant choisi{commandeOuverte ? " et est effacé quelque temps après la commande" : ""} ; rien n&apos;est vendu.
+              Nous collectons le minimum nécessaire : votre numéro n&apos;est visible que du restaurant choisi{commandeOuverte ? " et est effacé quelque temps après la commande" : " et est effacé quelque temps après la réservation"} ; rien n&apos;est vendu.
               Avec un compte, {commandeOuverte ? "vos commandes passées servent" : "vos anciennes commandes servent"} à vous faire des suggestions personnalisées ; vous pouvez les couper dans « Mes préférences ».
               Le détail (ce qui est collecté, combien de temps, vos droits) est dans la <Link href="/confidentialite" className="lien-texte">politique de confidentialité</Link>.
             </p>

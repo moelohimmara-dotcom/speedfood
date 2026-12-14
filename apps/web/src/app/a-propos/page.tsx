@@ -11,7 +11,7 @@ const PRINCIPES = [
   { titre: "L'heure à l'appui", texte: "Chaque plat affiche l'heure à laquelle son restaurant l'a confirmé. Sans confirmation récente, nous écrivons « à confirmer »." },
   { titre: "Le restaurant garde la main", texte: "Ses prix, ses horaires, sa livraison. Si un montant doit changer, il vous le propose : rien ne part en préparation sans votre accord.", sansCommande: "Ses prix, ses horaires, ses tables. C'est lui qui confirme chaque réservation." },
   { titre: "Aucun paiement chez nous", texte: "Speedfood n'encaisse rien. Vous réglez directement avec le restaurant." },
-  { titre: "Vos données restent limitées", texte: "Votre numéro n'est visible que du restaurant choisi, et il est effacé quelque temps après la commande. Rien n'est vendu.", sansCommande: "Votre numéro est visible du restaurant que vous choisissez. Rien n'est vendu." },
+  { titre: "Vos données restent limitées", texte: "Votre numéro n'est visible que du restaurant choisi, et il est effacé quelque temps après la commande. Rien n'est vendu.", sansCommande: "Votre numéro n'est visible que du restaurant choisi, et il est effacé quelque temps après la réservation. Rien n'est vendu." },
 ];
 
 /**

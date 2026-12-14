@@ -215,11 +215,10 @@ export default async function ConfidentialitePage() {
       <p>Speedfood ne reçoit aucun paiement. Vous réglez directement avec le restaurant.</p>
 
       <h2 id="conf-10">Combien de temps</h2>
-      {!commandeOuverte && (
       <p>
-        <strong>Réservations :</strong> elles sont gardées dans votre historique et dans celui du restaurant. Leur effacement n&apos;est pas encore automatique : vous pouvez le demander à tout moment à l&apos;adresse ci-dessous.
+        <strong>Réservations :</strong> le nom, le téléphone et la note sont effacés <strong>{duree} jours</strong> après la date de la réservation ou sa clôture (pour une
+        demande restée sans suite, après un délai distinct fixé par l’équipe, 30 jours par défaut). La date, le nombre de personnes et l’état restent dans l’historique.
       </p>
-      )}
       <p>
         {!commandeOuverte && <strong>Commandes passées auparavant : </strong>}Votre nom, votre téléphone et votre adresse sont effacés de nos systèmes <strong>{duree} jours</strong> après la fin de
         votre commande. Les montants et les plats restent, sans vous identifier.
