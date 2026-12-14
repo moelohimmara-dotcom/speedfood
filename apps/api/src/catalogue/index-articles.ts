@@ -5,6 +5,7 @@ import type { ArticleIndexPublic, IndexArticlesPublic, RestaurantIndexPublic } f
 import { estImageIllustrative } from '@speedfood/shared/menu/image-illustrative';
 import { adresseVignette } from '@speedfood/shared/menu/vignette-photo';
 import { cotation } from '@speedfood/shared/notation/cotation';
+import { confirmationPublique, notesPubliques } from '../../../web/src/lib/demonstration/affichage';
 
 /**
  * Index de recherche d'articles pour l'appli : tous les articles publiés, en lecture publique, par pages de 1000 (la base plafonne chaque réponse).
@@ -12,7 +13,7 @@ import { cotation } from '@speedfood/shared/notation/cotation';
  */
 const PAGE = 1000;
 const PLAFOND_PAGES = 30;
-type LigneRestaurant = { horaires?: string | null; latitude?: number | null; longitude?: number | null; id: string; nom: string; ouvert: boolean; accepte_commandes: boolean; avis_somme?: number | null; avis_total?: number | null; menu_categories: { nom: string } | null; neighborhoods: { id?: string; nom: string; generique: boolean; communes: { id?: string; nom: string } | null } | null };
+type LigneRestaurant = { horaires?: string | null; latitude?: number | null; longitude?: number | null; id: string; nom: string; donnees_demo?: boolean; ouvert: boolean; accepte_commandes: boolean; avis_somme?: number | null; avis_total?: number | null; menu_categories: { nom: string } | null; neighborhoods: { id?: string; nom: string; generique: boolean; communes: { id?: string; nom: string } | null } | null };
 type LigneArticle = { id: string; nom: string; description: string | null; prix: number; prix_promo: number | null; disponible: boolean; disponibilite_confirmee_le: string | null; photo_url: string | null; restaurant_id: string; allergenes?: string[] | null };
 
 /** Même formule que la liste des restaurants : note au dixième, `null` sans avis ou si la donnée est incohérente. */
@@ -28,12 +29,15 @@ export async function lireIndexArticles(db: SupabaseClient<Database>, parametres
   const rang = new Map<string, number>();
   const bruts: { somme: number; total: number }[] = [];
   for (let p = 0; p < PLAFOND_PAGES; p++) {
-    const { data, error } = await db.from('restaurants').select('id, nom, ouvert, accepte_commandes, horaires, latitude, longitude, avis_somme, avis_total, menu_categories(nom), neighborhoods(id, nom, generique, communes(id, nom))' as string).eq('publie', true).is('suspendu_le', null).order('id').range(p * PAGE, (p + 1) * PAGE - 1);
+    const { data, error } = await db.from('restaurants').select('id, nom, donnees_demo, ouvert, accepte_commandes, horaires, latitude, longitude, avis_somme, avis_total, menu_categories(nom), neighborhoods(id, nom, generique, communes(id, nom))' as string).eq('publie', true).is('suspendu_le', null).order('id').range(p * PAGE, (p + 1) * PAGE - 1);
     if (error || !data) throw new Error('catalogue_indisponible');
-    for (const r of data as unknown as LigneRestaurant[]) {
+    for (const ligne of data as unknown as LigneRestaurant[]) {
+      const demo = ligne.donnees_demo === true;
+      const notes = notesPubliques(demo, Number(ligne.avis_somme ?? 0), Number(ligne.avis_total ?? 0));
+      const r = { ...ligne, avis_somme: notes.somme, avis_total: notes.total, accepte_commandes: ligne.accepte_commandes && !demo };
       rang.set(r.id, restaurants.length);
       bruts.push({ somme: Number(r.avis_somme ?? 0), total: Number(r.avis_total ?? 0) });
-      restaurants.push({ id: r.id, nom: r.nom, lieu: (r.neighborhoods?.generique ? r.neighborhoods.communes?.nom : r.neighborhoods?.nom) ?? '', categorie: r.menu_categories?.nom ?? '', ouvert: r.ouvert, accepteCommandes: r.accepte_commandes, ...(r.neighborhoods?.id ? { quartierId: r.neighborhoods.id } : {}), ...(r.neighborhoods?.communes?.id ? { communeId: r.neighborhoods.communes.id } : {}), ...(typeof r.horaires === 'string' && r.horaires.trim() !== '' && r.horaires.length <= 300 ? { horaires: r.horaires.trim() } : {}), ...(Number.isFinite(r.latitude) && Number.isFinite(r.longitude) ? { latitude: r.latitude as number, longitude: r.longitude as number } : {}), note: noteMoyenne(r.avis_somme, r.avis_total), avisTotal: Number.isSafeInteger(r.avis_total) && (r.avis_total as number) > 0 ? (r.avis_total as number) : 0 });
+      restaurants.push({ id: r.id, nom: r.nom, lieu: (r.neighborhoods?.generique ? r.neighborhoods.communes?.nom : r.neighborhoods?.nom) ?? '', categorie: r.menu_categories?.nom ?? '', ouvert: r.ouvert, accepteCommandes: r.accepte_commandes, ...(demo ? { demonstration: true as const } : {}), ...(r.neighborhoods?.id ? { quartierId: r.neighborhoods.id } : {}), ...(r.neighborhoods?.communes?.id ? { communeId: r.neighborhoods.communes.id } : {}), ...(typeof r.horaires === 'string' && r.horaires.trim() !== '' && r.horaires.length <= 300 ? { horaires: r.horaires.trim() } : {}), ...(Number.isFinite(r.latitude) && Number.isFinite(r.longitude) ? { latitude: r.latitude as number, longitude: r.longitude as number } : {}), note: noteMoyenne(r.avis_somme, r.avis_total), avisTotal: Number.isSafeInteger(r.avis_total) && (r.avis_total as number) > 0 ? (r.avis_total as number) : 0 });
     }
     if (data.length < PAGE) break;
     if (p === PLAFOND_PAGES - 1) throw new Error('catalogue_trop_volumineux');
@@ -70,11 +74,12 @@ export async function lireIndexArticles(db: SupabaseClient<Database>, parametres
   const coupe = modele ? modele.indexOf('/medias/') : -1;
   const baseImages = modele && coupe >= 0 ? modele.slice(0, coupe + '/medias/'.length) : '';
   const articles: ArticleIndexPublic[] = lignes.map(a => {
+    const confirmeLe = confirmationPublique(restaurants[rang.get(a.restaurant_id)!].demonstration === true, a.disponibilite_confirmee_le);
     const prix = a.prix_promo !== null && a.prix_promo < a.prix ? a.prix_promo : a.prix;
     if (!Number.isSafeInteger(prix) || prix < 0) throw new Error('prix_catalogue_invalide');
     const photo = urlImage(a.photo_url);
-    const lu: ArticleIndexPublic = { id: a.id, r: rang.get(a.restaurant_id)!, nom: a.nom, prixGnf: prix, disponibilite: etatDisponibilite({ disponible: a.disponible, confirmeLe: a.disponibilite_confirmee_le }, disponibiliteFraicheurHeures, maintenant).type };
-    if (a.disponibilite_confirmee_le && !Number.isNaN(Date.parse(a.disponibilite_confirmee_le))) lu.confirmeLe = new Date(a.disponibilite_confirmee_le).toISOString();
+    const lu: ArticleIndexPublic = { id: a.id, r: rang.get(a.restaurant_id)!, nom: a.nom, prixGnf: prix, disponibilite: etatDisponibilite({ disponible: a.disponible, confirmeLe }, disponibiliteFraicheurHeures, maintenant).type };
+    if (confirmeLe && !Number.isNaN(Date.parse(confirmeLe))) lu.confirmeLe = new Date(confirmeLe).toISOString();
     const description = (a.description ?? '').trim();
     if (description !== '') lu.description = description.slice(0, 200);
     if (Array.isArray(a.allergenes)) lu.allergenes = a.allergenes.filter((x): x is string => typeof x === 'string');
@@ -91,6 +96,7 @@ export async function lireIndexArticles(db: SupabaseClient<Database>, parametres
     parRestaurant.set(a.r, x);
   }
   restaurants.forEach((r, i) => {
+    if (r.demonstration) { r.cote = null; r.badges = []; return; }
     const x = parRestaurant.get(i);
     const brut = bruts[i];
     const c = cotation({ somme: brut.somme, total: brut.total, fraicheur: x && x.dispo > 0 ? x.frais / x.dispo : null, nombrePlats: x?.dispo ?? 0 });

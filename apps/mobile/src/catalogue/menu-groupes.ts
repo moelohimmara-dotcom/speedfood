@@ -65,7 +65,8 @@ export function prixAvecSupplements(prixGnf: number, choisis: OptionPlatPublic[]
 
 export interface EtatAffiche { texte: string; ton: 'succes' | 'neutre' | 'danger' }
 /** Trois situations : ouvert et prend des commandes, ouvert mais en pause, fermé. */
-export function titreEtatRestaurant(r: Pick<RestaurantPublic, 'ouvert' | 'accepteCommandes'>): EtatAffiche {
+export function titreEtatRestaurant(r: Pick<RestaurantPublic, 'ouvert' | 'accepteCommandes' | 'demonstration'>): EtatAffiche {
+  if (r.demonstration) return { texte: 'Démonstration', ton: 'neutre' };
   if (!r.ouvert) return { texte: 'Fermé', ton: 'danger' };
   return r.accepteCommandes ? { texte: 'Ouvert', ton: 'succes' } : { texte: 'Commandes en pause', ton: 'neutre' };
 }

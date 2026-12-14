@@ -385,6 +385,7 @@ copier("scripts/tests/ecran-commande.test.mts");
 copier("scripts/tests/connexion-livreur.test.mts");
 copier("scripts/tests/fuseau-horaire.test.mts");
 copier("scripts/tests/theme-sombre.test.mts");
+copier("src/lib/demonstration/bandeau.ts");
 copier("src/lib/demonstration/affichage.ts");
 copier("scripts/tests/demonstration-affichage.test.mts");
 
