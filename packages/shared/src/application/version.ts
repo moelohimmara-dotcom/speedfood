@@ -54,13 +54,13 @@ export const VERSION_APPLICATION: VersionApplication = {
   // l'ancienne appli ne peut pas installer cette appli (autre identifiant) et ne lit pas ce bloc. APK hébergée sur R2 (62 Mio > 25 Mio autorisés dans le Worker du site).
   // Plan : docs/plans/2026-11-11-nouvelle-identite-android.md.
   mobile: {
-    code: 137,
-    nom: "3.1.34",
-    notes: "Nouvelle signature : désinstallez d'abord l'application Speedfood installée sur votre téléphone, puis installez cette version. Elle corrige des textes et une icône coupés à l'écran.",
+    code: 138,
+    nom: "3.1.35",
+    notes: "Les restaurants de démonstration sont clairement signalés : sans avis ni commande. Si vous avez la version 3.1.33 ou une plus ancienne, désinstallez-la d’abord.",
     obligatoire: false,
-    apkSha256: "72e415301cfed6eab704e1d63889d1423c4ad159962d594fae1ddd725ddd1a8f",
-    apkTaille: 41475601,
+    apkSha256: "6a0b8a20860f97adf9ab67d401a095e240f225e6daf62ce489732fd8a0abbe4f",
+    apkTaille: 41479697,
     apkChemin: "/speedfood-mobile.apk",
-    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.34.apk",
+    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.35.apk",
   },
 };
