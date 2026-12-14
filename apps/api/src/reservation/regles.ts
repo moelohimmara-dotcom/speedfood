@@ -65,6 +65,8 @@ export const CODES_REFUS_CREATION = [
   "HORS_PLAGE", "FENETRE_PROCHE", "FENETRE_LOIN", "RESTAURANT_INTROUVABLE", "RESTAURANT_INDISPONIBLE", "RESERVATION_FERMEE", "PLAFOND", "DOUBLON", "CAPACITE", "REFERENCE_INDISPONIBLE",
   // Lot 1b The Fork (migration 20261210120000) : rendus seulement quand la demande porte une offre.
   "OFFRE_INDISPONIBLE", "OFFRE_COMPLETE",
+  // Précommande (migration 20261214180000) : rendu seulement quand la demande porte des plats.
+  "PLAT_INDISPONIBLE",
 ] as const;
 export type CodeRefusCreation = (typeof CODES_REFUS_CREATION)[number];
 
@@ -97,6 +99,8 @@ export function traduireRefusCreation(code: CodeRefusCreation, nbPersonnes: numb
       return { code: "ERREUR_SERVEUR", message: MESSAGE_BASE_INDISPONIBLE };
     case "OFFRE_INDISPONIBLE":
       return { code: "CONFLIT_ETAT", message: MESSAGE_OFFRE_INDISPONIBLE };
+    case "PLAT_INDISPONIBLE":
+      return { code: "CONFLIT_ETAT", message: "Un des plats choisis n'est plus disponible à ce prix. Revoyez vos plats, ou réservez la table sans précommande." };
     case "OFFRE_COMPLETE":
       return { code: "CONFLIT_ETAT", message: "Cette offre est complète pour ce jour. Choisissez un autre jour ou réservez sans l'offre." };
   }

@@ -289,3 +289,57 @@
   font-weight: 700;
   color: var(--succes);
 }
+
+/* Précommande (lot 2) */
+.reservation-plats summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.reservation-plats ul,
+.reservation-precommande ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.reservation-plat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--bordure);
+}
+.reservation-plat > label {
+  display: flex;
+  flex-direction: column;
+}
+.reservation-plat select {
+  min-width: 72px;
+  min-height: 44px;
+}
+.reservation-plat-options {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.reservation-plat-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+.reservation-precommande {
+  margin: 8px 0;
+}
+.reservation-precommande-titre,
+.reservation-precommande-total {
+  font-weight: 600;
+  margin: 4px 0;
+}
+.reservation-precommande li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}

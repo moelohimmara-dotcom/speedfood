@@ -1,5 +1,6 @@
 import { adresseIpPlausible, decisionRelais, DELAI_RELAIS_DEFAUT_MS, DELAI_RELAIS_MAX_MS, type ReglagesRelais } from "../api/relais-regles";
 import { lireJourReservation, type DemandeReservation } from "../contracts/reservation";
+import type { PlatDemande } from "../contracts/precommande";
 
 /**
  * Règles pures de l'appel de l'API de réservation depuis le SERVEUR du site (lot M4b) : aucune lecture d'environnement, aucun accès à la session ici, tout est injecté et testé.
@@ -100,8 +101,21 @@ export function cheminDecision(reservationId: string): string | null {
 }
 
 /** Corps de création : les champs du contrat, un par un. Jamais d'objet recopié en bloc : aucune identité ne peut s'y glisser. L'offre (lot 1c) n'est envoyée que si le client en a choisi une. */
-export function corpsCreation(d: DemandeReservation) {
-  return { restaurantId: d.restaurantId, creneau: d.creneau, nbPersonnes: d.nbPersonnes, nom: d.nom, telephone: d.telephone, note: d.note, ...(d.offreId === undefined ? {} : { offreId: d.offreId }) };
+export function corpsCreation(d: DemandeReservation & { plats?: PlatDemande[] }) {
+  return { restaurantId: d.restaurantId, creneau: d.creneau, nbPersonnes: d.nbPersonnes, nom: d.nom, telephone: d.telephone, note: d.note, ...(d.offreId === undefined ? {} : { offreId: d.offreId }), ...(d.plats?.length ? { plats: d.plats } : {}) };
+}
+
+// ---------- précommande (lot 2) ----------
+
+/** Avec des plats, la demande passe par sa propre route : la demande de table seule ne change pas. */
+export function cheminCreation(d: DemandeReservation & { plats?: PlatDemande[] }): string {
+  return d.plats?.length ? `${CHEMIN_MES_RESERVATIONS}/avec-plats` : CHEMIN_MES_RESERVATIONS;
+}
+
+export function cheminPrecommandes(ids: readonly string[], cote: "client" | "restaurant"): string | null {
+  if (ids.length === 0 || ids.length > 200 || !ids.every((i) => REGEX_UUID.test(i))) return null;
+  const liste = ids.map((i) => i.toLowerCase()).join(",");
+  return cote === "client" ? `${CHEMIN_MES_RESERVATIONS}/plats?ids=${liste}` : `/api/v1/restaurant/reservation-plats?ids=${liste}`;
 }
 
 // ---------- offres sur créneau (lot 1c The Fork) ----------

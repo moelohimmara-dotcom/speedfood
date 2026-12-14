@@ -7,11 +7,12 @@ import {
   lireReponseReservationClient, lireReponseReservationsRestaurant, type DecisionReservation, type DemandeReservation, type DisponibiliteReservation, type ReglageDureeReservation, type ReglageReservation,
   type ReservationClient, type ReservationRestaurant, type ValeursReglageReservation,
 } from "@/lib/contracts/reservation";
+import { lireReponsePrecommandes, type PlatDemande, type Precommande } from "@/lib/contracts/precommande";
 import { lireReponseOffreRestaurant, lireReponseOffresDeReservations, lireReponseOffresDuJour, lireReponseOffresRestaurant, type OffreDeReservation, type OffreDuJour, type OffreRestaurant, type ValeursOffre } from "@/lib/contracts/offres-creneau";
 import {
   CHEMIN_DUREE, CHEMIN_MES_RESERVATIONS, CHEMIN_REGLAGE, DELAI_ECRITURE_MS, MESSAGE_RESULTAT_INCERTAIN, MESSAGE_SERVICE_INDISPONIBLE, appelerApi, cheminDecision, cheminDisponibilite, cheminListeRestaurant, cheminReservation,
   corpsCreation, decisionServiceReservation, type OptionsAppel, type ResultatApi,
-  CHEMIN_OFFRES_RESTAURANT, cheminArretOffre, cheminOffresDeReservations, cheminOffresDuJour,
+  CHEMIN_OFFRES_RESTAURANT, cheminArretOffre, cheminOffresDeReservations, cheminOffresDuJour, cheminCreation, cheminPrecommandes,
 } from "./api-regles";
 
 /**
@@ -63,8 +64,8 @@ export function lireDisponibiliteReservation(restaurantId: string): Promise<Resu
   return appeler({ methode: "GET", chemin, lire: lireReponseDisponibiliteReservation, publique: true });
 }
 
-export function creerReservation(demande: DemandeReservation) {
-  return appeler({ methode: "POST", chemin: CHEMIN_MES_RESERVATIONS, corps: corpsCreation(demande), lire: lireReponseCreationReservation, delaiMs: DELAI_ECRITURE_MS });
+export function creerReservation(demande: DemandeReservation & { plats?: PlatDemande[] }) {
+  return appeler({ methode: "POST", chemin: cheminCreation(demande), corps: corpsCreation(demande), lire: lireReponseCreationReservation, delaiMs: DELAI_ECRITURE_MS });
 }
 
 export function listerMesReservations(): Promise<ResultatApi<ReservationClient[]>> {
@@ -81,6 +82,13 @@ export function annulerMaReservation(id: string): Promise<ResultatApi<Reservatio
   const chemin = cheminReservation(id, "annuler");
   if (chemin === null) return Promise.resolve(INTROUVABLE);
   return appeler({ methode: "POST", chemin, corps: {}, lire: lireReponseReservationClient, delaiMs: DELAI_ECRITURE_MS });
+}
+
+/** Plats précommandés des réservations listées (seules celles qui en ont figurent). */
+export function lirePrecommandes(ids: string[], cote: "client" | "restaurant"): Promise<ResultatApi<Precommande[]>> {
+  const chemin = cheminPrecommandes(ids, cote);
+  if (chemin === null) return Promise.resolve({ ok: true, donnees: [] });
+  return appeler({ methode: "GET", chemin, lire: (v) => lireReponsePrecommandes(v).precommandes });
 }
 
 // ---------- côté restaurateur (le restaurant vient de l'appartenance du compte, jamais de l'adresse ni du corps) ----------

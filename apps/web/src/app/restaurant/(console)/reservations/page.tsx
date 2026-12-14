@@ -7,6 +7,9 @@ import { OngletsSalle } from "@/components/restaurant/OngletsSalle";
 import { Alert, Badge, Card } from "@/components/ui";
 import { lireDureeReservation, lireReglageReservation, listerOffresRestaurant, listerReservationsRestaurant } from "@/lib/reservation/api-serveur";
 import { libellesOffres, offresOuvertes } from "@/lib/reservation/offres-site";
+import { precommandesDe } from "@/lib/reservation/precommande-site";
+import type { Precommande } from "@/lib/contracts/precommande";
+import { ListePrecommande } from "@/components/reservation/ListePrecommande";
 import { formaterCreneau, formaterHeure, formaterJour } from "@/lib/reservation/creneaux";
 import { jourPrecedent, jourSuivant, libelleCapacite, tonStatutReservation } from "@/lib/reservation/console";
 import { lireJourReservation, type ReservationRestaurant } from "@/lib/contracts/reservation";
@@ -36,6 +39,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
   const enAttente = reservations.filter((r) => r.statut === "demandee").length;
   // Lot 1c The Fork : offres sur créneau, seulement si l'équipe les a ouvertes (interrupteur coupé : rien n'est lu ni affiché).
   const [ouvertes, offres] = await Promise.all([offresOuvertes(), libellesOffres(reservations.map((r) => r.id), "restaurant")]);
+  const precommandes = await precommandesDe(reservations.map((r) => r.id), "restaurant");
   const mesOffres = ouvertes ? await listerOffresRestaurant() : null;
 
   return (
@@ -100,6 +104,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
             </nav>
 
             {!liste.ok ? <Alert ton="info">{liste.message}</Alert> : null}
+            {precommandes === null ? <Alert ton="info">Les plats précommandés ne peuvent pas être affichés pour le moment. Rechargez avant de confirmer une demande.</Alert> : null}
             {liste.ok && reservations.length === 0 ? <p>Aucune réservation ce jour-là.</p> : null}
             {liste.ok && reservations.length > 0 ? (
               <>
@@ -110,7 +115,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
                 <ul className="console-reservation-liste">
                   {reservations.map((r) => (
                     <li key={r.id}>
-                      <CarteReservation reservation={r} offre={offres.get(r.id) ?? null} />
+                      <CarteReservation reservation={r} offre={offres.get(r.id) ?? null} precommande={precommandes?.get(r.id) ?? null} />
                     </li>
                   ))}
                 </ul>
@@ -123,7 +128,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
   );
 }
 
-function CarteReservation({ reservation: r, offre }: { reservation: ReservationRestaurant; offre: string | null }) {
+function CarteReservation({ reservation: r, offre, precommande }: { reservation: ReservationRestaurant; offre: string | null; precommande: Precommande | null }) {
   const personnes = `${r.nbPersonnes} ${r.nbPersonnes === 1 ? "personne" : "personnes"}`;
   return (
     <Card className="console-reservation-carte">
@@ -144,6 +149,7 @@ function CarteReservation({ reservation: r, offre }: { reservation: ReservationR
       {offre ? <p className="console-offre-badge">Offre choisie : {offre}</p> : null}
       {r.note ? <p className="console-reservation-secondaire">Note du client : {r.note}</p> : null}
       {r.motif ? <p className="console-reservation-secondaire">Motif donné : {r.motif}</p> : null}
+      {precommande ? <ListePrecommande precommande={precommande} /> : null}
       <p className="console-reservation-secondaire">Réservation {r.reference}</p>
       <ActionsReservation reservationId={r.id} actions={r.actionsPossibles} resume={`${r.nom}, ${formaterCreneau(r.creneau)}, ${personnes}.`} />
     </Card>

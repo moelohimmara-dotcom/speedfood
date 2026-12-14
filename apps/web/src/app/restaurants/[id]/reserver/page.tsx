@@ -6,6 +6,7 @@ import { LienRetour } from "@/components/LienRetour";
 import { creerClientPublic } from "@/lib/db/public";
 import { creerClientServeur } from "@/lib/db/server";
 import { lireDisponibiliteReservation } from "@/lib/reservation/api-serveur";
+import { lireCartePrecommande } from "@/lib/reservation/precommande-site";
 import { FormulaireReservation } from "./FormulaireReservation";
 
 export const metadata: Metadata = { title: "Réserver une table", robots: { index: false, follow: false } };
@@ -37,6 +38,8 @@ export default async function ReserverPage({ params }: { params: Promise<{ id: s
 
   const { data: profil } = await supabase.from("client_profils").select("nom_commande, telephone").eq("utilisateur_id", user.id).maybeSingle();
 
+  const carte = dispo.ok && dispo.donnees.accepteReservation ? await lireCartePrecommande(id.toLowerCase()) : [];
+
   const Racine = (await nouveauDesignActif()) ? "div" : "main";
   return (
     <Racine className="reservation-page">
@@ -56,6 +59,7 @@ export default async function ReserverPage({ params }: { params: Promise<{ id: s
           nomInitial={profil?.nom_commande ?? ""}
           telephoneInitial={profil?.telephone ?? ""}
           horaires={restaurant.horaires}
+          carte={carte}
         />
       )}
     </Racine>

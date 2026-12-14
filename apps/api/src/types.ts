@@ -148,7 +148,7 @@ export interface Deps {
    */
   reservations: {
     /** Lot M4c : `apres` (planificateur de la requête) et `environnement` servent à l'alerte du restaurant, pour une réservation NOUVELLE seulement. Facultatifs : sans eux, aucune alerte. */
-    creer(utilisateurId: string, demande: DemandeReservation, apres?: Planifier, environnement?: unknown): Promise<ResultatReservation<{ reservation: ReservationClient; idempotent: boolean }>>;
+    creer(utilisateurId: string, demande: DemandeReservation & { plats?: import("@speedfood/shared/contracts/precommande").PlatDemande[] }, apres?: Planifier, environnement?: unknown): Promise<ResultatReservation<{ reservation: ReservationClient; idempotent: boolean }>>;
     lister(utilisateurId: string): Promise<ResultatReservation<{ reservations: ReservationClient[] }>>;
     /** Une réservation du compte ; celle d'un autre compte est « introuvable », comme une réservation inexistante. */
     lire(utilisateurId: string, id: string): Promise<ResultatReservation<{ reservation: ReservationClient }>>;
@@ -173,6 +173,11 @@ export interface Deps {
   /**
    * Lot 1b The Fork : offres sur créneau. Derrière l'interrupteur `offres_creneau` (coupé : routes du restaurateur refusées, offres du jour vides). Câblage : `reservation/cablage.ts`.
    */
+  /** Lot 2 : plats précommandés des réservations (lecture). La création passe par `reservations.creer`. */
+  precommandes: {
+    deClient(utilisateurId: string, ids: string[]): Promise<ResultatReservation<{ precommandes: import("@speedfood/shared/contracts/precommande").Precommande[] }>>;
+    deRestaurant(ctx: ContexteRestaurant, ids: string[]): Promise<ResultatReservation<{ precommandes: import("@speedfood/shared/contracts/precommande").Precommande[] }>>;
+  };
   offres: {
     /** `jour` : AAAA-MM-JJ ou `null` pour aujourd'hui. Aucune donnée personnelle. */
     duJour(restaurantId: string, jour: string | null): Promise<ResultatReservation<{ jour: string; offres: OffreDuJour[] }>>;

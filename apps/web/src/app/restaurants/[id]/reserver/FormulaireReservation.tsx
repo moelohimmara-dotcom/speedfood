@@ -6,6 +6,10 @@ import { Alert, Button } from "@/components/ui";
 import { creerReservationAction, offresDuJourAction, placesDuJourAction, type EtatReservation } from "@/lib/reservation/actions";
 import { heuresDansOffre, resumeOffreDuJour } from "@/lib/reservation/offres-console";
 import type { OffreDuJour } from "@/lib/contracts/offres-creneau";
+import type { PlatDemande } from "@/lib/contracts/precommande";
+import { formaterPrixGnf } from "@/lib/menu/ouverture";
+import { totalSelection, type PlatCarte } from "@/lib/reservation/precommande-carte";
+import { ChoixPlats } from "./ChoixPlats";
 import { creneauxDuJour, joursReservables } from "@/lib/reservation/creneaux";
 import { libellePlaces, placesSuffisantes } from "@/lib/reservation/places-libelle";
 import { nombrePersonnesMaximum, recapitulatifReservation, validerFormulaireReservation, type ChampReservation } from "@/lib/reservation/formulaire";
@@ -23,13 +27,15 @@ interface Props {
   telephoneInitial: string;
   /** Horaires du restaurant (texte libre) : les heures où il est fermé ne sont pas proposées. */
   horaires: string | null;
+  /** Plats qu'on peut précommander ; vide : réservation de table seule. */
+  carte: PlatCarte[];
 }
 
 /**
  * Formulaire « Réserver une table » en deux temps : on remplit, on relit le récapitulatif, puis un seul envoi. Les jours et les heures sont ceux de Conakry (= UTC) ;
  * le serveur revérifie tout avant d'appeler l'API. Un résultat incertain ne propose jamais de renvoyer : on renvoie vers « Mes réservations ».
  */
-export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnesMax, maintenantIso, nomInitial, telephoneInitial, horaires }: Props) {
+export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnesMax, maintenantIso, nomInitial, telephoneInitial, horaires, carte }: Props) {
   const maintenant = useMemo(() => new Date(maintenantIso), [maintenantIso]);
   const jours = useMemo(() => joursReservables(maintenant, horaires), [maintenant, horaires]);
   const max = nombrePersonnesMaximum(nbPersonnesMax);
@@ -40,6 +46,7 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
   const [nom, setNom] = useState(nomInitial);
   const [telephone, setTelephone] = useState(telephoneInitial);
   const [note, setNote] = useState("");
+  const [plats, setPlats] = useState<PlatDemande[]>([]);
   const [etape, setEtape] = useState<"saisie" | "recapitulatif">("saisie");
   const [erreurs, setErreurs] = useState<Partial<Record<ChampReservation, string>>>({});
   const [etat, action, enCours] = useActionState(creerReservationAction, etatInitial);
@@ -94,9 +101,33 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
         <input type="hidden" name="telephone" value={telephone} />
         <input type="hidden" name="note" value={note} />
         {offre ? <input type="hidden" name="offreId" value={offre.id} /> : null}
+        {plats.length > 0 ? <input type="hidden" name="plats" value={JSON.stringify(plats)} /> : null}
         <div className="reservation-recap">
           <p className="reservation-recap-demande">{recap.demande}</p>
           {offre ? <p className="reservation-recap-demande">Offre : {offre.libelle}</p> : null}
+          {plats.length > 0 ? (
+            <div className="reservation-precommande">
+              <p className="reservation-precommande-titre">Vos plats</p>
+              <ul>
+                {plats.map((l) => {
+                  const plat = carte.find((p) => p.id === l.menuItemId);
+                  const options = plat?.options.filter((o) => l.optionIds.includes(o.id)).map((o) => o.nom) ?? [];
+                  return (
+                    <li key={l.menuItemId}>
+                      <span>
+                        {l.quantite} × {plat?.nom}
+                        {options.length > 0 ? ` (${options.join(", ")})` : ""}
+                      </span>
+                      <span>{formaterPrixGnf(totalSelection(carte, [l]))}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="reservation-precommande-total">
+                Total{offre ? " avant offre" : ""} : {formaterPrixGnf(totalSelection(carte, plats))}, à régler sur place
+              </p>
+            </div>
+          ) : null}
           <p className="reservation-recap-suite">{recap.suite}</p>
           <p className="reservation-recap-note">
             Téléphone : {verdict.demande.telephone}
@@ -210,6 +241,8 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
         </select>
         {erreurs.nbPersonnes ? <span className="field-error">{erreurs.nbPersonnes}</span> : null}
       </div>
+
+      {carte.length > 0 ? <ChoixPlats carte={carte} selection={plats} onChange={setPlats} /> : null}
 
       <div className={`field${erreurs.nom ? " has-error" : ""}`}>
         <label htmlFor="reservation-nom">Nom pour la réservation</label>

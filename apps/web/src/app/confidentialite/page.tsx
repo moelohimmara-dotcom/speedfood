@@ -150,7 +150,7 @@ export default async function ConfidentialitePage() {
       <h2 id="conf-6">Pourquoi</h2>
       <p>
         Uniquement pour que le restaurant puisse traiter votre {commandeOuverte ? "commande" : "réservation"} et vous joindre. Nous ne vous envoyons pas de
-        publicité et nous ne vendons pas vos informations.
+        publicité et nous ne vendons pas vos informations. Si vous choisissez des plats à l&apos;avance avec votre réservation, le restaurant voit ce choix.
       </p>
       {commandeOuverte && (<>
       <p>Les statuts lus dans l’application se rangent ainsi :</p>
@@ -217,7 +217,7 @@ export default async function ConfidentialitePage() {
       <h2 id="conf-10">Combien de temps</h2>
       <p>
         <strong>Réservations :</strong> le nom, le téléphone et la note sont effacés <strong>{duree} jours</strong> après la date de la réservation ou sa clôture (pour une
-        demande restée sans suite, après un délai distinct fixé par l’équipe, 30 jours par défaut). La date, le nombre de personnes et l’état restent dans l’historique.
+        demande restée sans suite, après un délai distinct fixé par l’équipe, 30 jours par défaut). La date, le nombre de personnes, les plats précommandés et l’état restent dans l’historique.
       </p>
       <p>
         {!commandeOuverte && <strong>Commandes passées auparavant : </strong>}Votre nom, votre téléphone et votre adresse sont effacés de nos systèmes <strong>{duree} jours</strong> après la fin de

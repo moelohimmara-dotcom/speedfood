@@ -6,6 +6,8 @@ import { Alert, Badge, Card } from "@/components/ui";
 import { creerClientServeur } from "@/lib/db/server";
 import { lireMaReservation } from "@/lib/reservation/api-serveur";
 import { libellesOffres } from "@/lib/reservation/offres-site";
+import { precommandesDe } from "@/lib/reservation/precommande-site";
+import { ListePrecommande } from "@/components/reservation/ListePrecommande";
 import { formaterCreneau } from "@/lib/reservation/creneaux";
 import { tonStatutReservation } from "@/lib/reservation/console";
 import { peutAnnulerReservation } from "@/lib/reservation/liste";
@@ -29,6 +31,9 @@ export default async function MaReservationPage({ params, searchParams }: { para
   if (!r.ok && r.genre === "connexion") redirect(`/entrer?suite=${encodeURIComponent(chemin)}`);
   if (!r.ok && r.code === "INTROUVABLE") notFound();
   const offre = r.ok ? ((await libellesOffres([r.donnees.id], "client")).get(r.donnees.id) ?? null) : null;
+
+  const precommandes = r.ok ? await precommandesDe([r.donnees.id], "client") : null;
+  const precommande = r.ok ? precommandes?.get(r.donnees.id) : undefined;
 
   return (
     <main className="page-texte">
@@ -73,6 +78,8 @@ export default async function MaReservationPage({ params, searchParams }: { para
               <dt>Référence</dt>
               <dd>{r.donnees.reference}</dd>
             </dl>
+            {precommandes === null ? <p className="reservation-secondaire">Les plats précommandés ne peuvent pas être affichés pour le moment.</p> : null}
+            {precommande ? <ListePrecommande precommande={precommande} /> : null}
           </Card>
           {peutAnnulerReservation(r.donnees, new Date()) ? (
             <BoutonAnnulerReservation
