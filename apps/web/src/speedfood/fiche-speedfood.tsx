@@ -1,4 +1,3 @@
-import { useCommandeOuverte } from "@/components/commande/ouverture";
 import Link from "next/link";
 import ArrowLeft from "lucide-react/icons/arrow-left";
 import Clock from "lucide-react/icons/clock";
@@ -28,6 +27,8 @@ export interface FicheSpeedfoodProps {
   commandable: boolean;
   /** Restaurant de démonstration : le dire sur la fiche, à la place de l'avertissement de commande. */
   demonstration?: boolean;
+  /** Lu par la page (serveur) : ce composant est rendu côté serveur, aucun crochet du navigateur ici. */
+  commandeOuverte: boolean;
   menuConfirme: string | null;
   groupes: { id: string; nom: string; plats: PlatFiche[] }[];
   options: Record<string, OptionPanier[]>;
@@ -50,9 +51,8 @@ export interface FicheSpeedfoodProps {
  * Fiche d'un établissement (lot L3, écran 7 de la maquette D). Même adresse que l'ancienne fiche (liens partagés et QR codes).
  * Viendront ensuite : favoris, partage, avis, réservation, livraison déclarée, itinéraire et les vues d'aperçu de l'équipe.
  */
-export function FicheSpeedfood({ restaurant, statut, avertissement, demonstration, commandable, menuConfirme, groupes, options, ouvertsAilleurs, partage, carte, livraison, paiement, reservation, avis }: FicheSpeedfoodProps) {
+export function FicheSpeedfood({ restaurant, statut, avertissement, demonstration, commandable, commandeOuverte, menuConfirme, groupes, options, ouvertsAilleurs, partage, carte, livraison, paiement, reservation, avis }: FicheSpeedfoodProps) {
   const image = restaurant.photoUrl ?? restaurant.logoUrl;
-  const commandeOuverte = useCommandeOuverte();
   return (
     <div className="sf-fiche">
       {/* Sans photo, le bandeau ne garde que la hauteur de ses boutons : le menu remonte. */}
