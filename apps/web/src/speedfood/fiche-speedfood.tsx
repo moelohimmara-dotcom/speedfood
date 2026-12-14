@@ -25,6 +25,8 @@ export interface FicheSpeedfoodProps {
   /** Message à afficher quand on ne peut pas commander (fermé, pause, référencé) ; `null` si commandable. */
   avertissement: string | null;
   commandable: boolean;
+  /** Restaurant de démonstration : le dire sur la fiche, à la place de l'avertissement de commande. */
+  demonstration?: boolean;
   menuConfirme: string | null;
   groupes: { id: string; nom: string; plats: PlatFiche[] }[];
   options: Record<string, OptionPanier[]>;
@@ -47,7 +49,7 @@ export interface FicheSpeedfoodProps {
  * Fiche d'un établissement (lot L3, écran 7 de la maquette D). Même adresse que l'ancienne fiche (liens partagés et QR codes).
  * Viendront ensuite : favoris, partage, avis, réservation, livraison déclarée, itinéraire et les vues d'aperçu de l'équipe.
  */
-export function FicheSpeedfood({ restaurant, statut, avertissement, commandable, menuConfirme, groupes, options, ouvertsAilleurs, partage, carte, livraison, paiement, reservation, avis }: FicheSpeedfoodProps) {
+export function FicheSpeedfood({ restaurant, statut, avertissement, demonstration, commandable, menuConfirme, groupes, options, ouvertsAilleurs, partage, carte, livraison, paiement, reservation, avis }: FicheSpeedfoodProps) {
   const image = restaurant.photoUrl ?? restaurant.logoUrl;
   return (
     <div className="sf-fiche">
@@ -70,7 +72,8 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, commandable,
             {restaurant.minimumCommande > 0 && <span>Minimum {formaterPrixGnf(restaurant.minimumCommande)} (plats)</span>}
           </p>
         )}
-        {avertissement && <Alerte type="info" titre={avertissement}>Vous pouvez consulter le menu{ouvertsAilleurs ? " ou choisir une adresse ouverte" : ""}.</Alerte>}
+        {demonstration && <Alerte type="info" titre="Démonstration">Ce restaurant est fictif : il sert à montrer l’application. Aucune commande n’est possible.</Alerte>}
+        {!demonstration && avertissement && <Alerte type="info" titre={avertissement}>Vous pouvez consulter le menu{ouvertsAilleurs ? " ou choisir une adresse ouverte" : ""}.</Alerte>}
       </section>
 
       <aside className="sf-fiche__cote" aria-label="Informations pratiques">

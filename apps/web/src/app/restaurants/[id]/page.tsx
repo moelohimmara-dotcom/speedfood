@@ -1,4 +1,4 @@
-import { confirmationPublique } from "@/lib/demonstration/affichage";
+import { accepteCommandesPublic, confirmationPublique } from "@/lib/demonstration/affichage";
 import { detailLivraison } from "@/lib/site/livraison";
 import { lirePairesRestaurant } from "@/lib/decouverte/apprentissage";
 import { SouventEnsemble } from "@/components/recherche/SouventEnsemble";
@@ -162,7 +162,7 @@ export default async function FicheRestaurantPage({
   const reservationOuverte = reservation !== null && reservation.ok && reservation.donnees.accepteReservation;
   // Lot 1c The Fork : offres du jour (interrupteur coupé ou panne : aucune). Celles qui sont complètes ne s'affichent pas.
   const offresAujourdhui = reservationOuverte ? (await offresDuJourSite(restaurant.id, maintenant.toISOString().slice(0, 10))).filter((o) => o.placesRestantes > 0).map((o) => `${o.libelle}, ${resumeOffreDuJour(o)}`) : [];
-  const statutResto = { ouvert: restaurant.ouvert, accepteCommandes: restaurant.accepte_commandes };
+  const statutResto = { ouvert: restaurant.ouvert, accepteCommandes: accepteCommandesPublic(restaurant.donnees_demo === true, restaurant.accepte_commandes) };
   const etatResto = etatRestaurant(statutResto);
   const referencieResto = estReferenceSansCommandes(statutResto);
   const libelleResto = libelleStatutRestaurant(statutResto);
@@ -344,6 +344,7 @@ export default async function FicheRestaurantPage({
         statut={libelleResto}
         avertissement={referencieResto ? "Cet établissement ne prend pas de commandes pour le moment." : etatResto === "ferme" ? "Cet établissement est fermé." : etatResto === "pause" ? "Les commandes sont en pause pour le moment." : null}
         commandable={commandable}
+        demonstration={demonstration}
         menuConfirme={menuConfirme}
         groupes={groupesMenu.map((g) => ({
           id: g.id, nom: g.nom,
@@ -443,7 +444,11 @@ export default async function FicheRestaurantPage({
 
       {reservationOuverte ? <BlocReservation restaurantId={restaurant.id} offres={offresAujourdhui} /> : null}
 
-      {referencieResto ? (
+      {demonstration ? (
+        <Alert ton="info" className="u-mt-s4">
+          <strong>Démonstration.</strong> Ce restaurant est fictif : il sert à montrer l&apos;application. Aucune commande n&apos;est possible.
+        </Alert>
+      ) : referencieResto ? (
         <Alert ton="info" className="u-mt-s4">
           Ce restaurant est référencé sur Speedfood mais ne prend pas de commandes pour le moment. Vous pouvez consulter son menu.
         </Alert>
@@ -462,7 +467,7 @@ export default async function FicheRestaurantPage({
       <div className="fiche-grille" inert={visiteurSimule || undefined}>
         <div className="fiche-menu">
           {/* Le message « à confirmer » vit ici, au moment du choix, et une seule fois. */}
-          {aucunConfirme ? (
+          {aucunConfirme && !demonstration ? (
             <Alert ton="info" className="u-mb-s4">
               Aucun plat n&apos;a été confirmé récemment. La disponibilité sera confirmée par le restaurant à la commande.
             </Alert>

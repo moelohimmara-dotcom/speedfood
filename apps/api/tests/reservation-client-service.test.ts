@@ -413,3 +413,13 @@ test("M3 création : des horaires en texte non compris ne bloquent pas la réser
   const b = banc({ restaurants: [ligneRestaurant({ horaires: "Sur rendez-vous" })] });
   assert.ok((await b.service.creer(UID_A, { ...DEMANDE, creneau: "2026-11-22T13:00:00.000Z" })).ok);
 });
+
+test("démonstration : aucune réservation n'est possible, rien n'est écrit", async () => {
+  const b = banc({ restaurants: [ligneRestaurant({ donnees_demo: true })] });
+  const dispo = await b.service.disponibilite(RESTO_1);
+  assert.equal(dispo.ok && dispo.accepteReservation, false);
+  const r = await b.service.creer(UID_A, DEMANDE);
+  assert.equal(r.ok, false);
+  if (!r.ok) { assert.equal(r.erreur.code, "CONFLIT_ETAT"); assert.match(r.erreur.message, /démonstration/); }
+  assert.equal(appelsCreation(b).length, 0);
+});
