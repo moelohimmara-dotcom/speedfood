@@ -31,7 +31,7 @@ export async function lireAvisPublics(restaurantId: string, limite = 10): Promis
   try {
     const db = clientLivraison();
     const [{ data: resto }, { data: lignes }] = await Promise.all([
-      db.from("restaurants").select("avis_somme, avis_total").eq("id", restaurantId).maybeSingle(),
+      db.from("restaurants").select("avis_somme, avis_total, donnees_demo").eq("id", restaurantId).maybeSingle(),
       db
         .from("avis")
         .select("id, note, etiquettes, commentaire, statut, prenom_affiche, cree_le, reponse_texte")
@@ -42,8 +42,9 @@ export async function lireAvisPublics(restaurantId: string, limite = 10): Promis
         .order("cree_le", { ascending: false })
         .limit(limite),
     ]);
-    const r = resto as { avis_somme: number; avis_total: number } | null;
-    if (!r) return vide;
+    const r = resto as { avis_somme: number; avis_total: number; donnees_demo?: boolean } | null;
+    // Les avis d'un restaurant de démonstration sont fictifs : ils ne sont pas montrés.
+    if (!r || r.donnees_demo) return vide;
     return {
       moyenne: moyenneAffichee(r.avis_somme ?? 0, r.avis_total ?? 0),
       total: r.avis_total ?? 0,

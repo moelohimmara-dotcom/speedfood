@@ -3,6 +3,7 @@ import { ErreurMetier } from "@/lib/contracts/erreurs";
 import type { LigneCommande, LigneCommandeClient } from "@/lib/contracts/commande";
 import type { ClientCommandeDb } from "./commun";
 import { PRIX_MAX_GNF } from "./validation";
+import { MESSAGE_COMMANDE_DEMONSTRATION } from "../demonstration/affichage";
 
 /**
  * Recalcul serveur de la commande (TDR.md §6, ADR-006) : les prix et totaux
@@ -26,7 +27,7 @@ export async function verifierRestaurantCommandable(
 ): Promise<{ nom: string }> {
   const { data: restaurant, error } = await db
     .from("restaurants")
-    .select("id, nom, publie, ouvert, accepte_commandes, suspendu_le")
+    .select("id, nom, publie, ouvert, accepte_commandes, suspendu_le, donnees_demo")
     .eq("id", restaurantId)
     .maybeSingle();
 
@@ -35,6 +36,9 @@ export async function verifierRestaurantCommandable(
   }
   if (!restaurant || !restaurant.publie || restaurant.suspendu_le !== null) {
     throw new ErreurMetier("INTROUVABLE", "Ce restaurant n'est pas disponible à la commande.");
+  }
+  if (restaurant.donnees_demo) {
+    throw new ErreurMetier("VALIDATION", MESSAGE_COMMANDE_DEMONSTRATION, { restaurant: "Démonstration." });
   }
   if (!restaurant.ouvert) {
     throw new ErreurMetier(
