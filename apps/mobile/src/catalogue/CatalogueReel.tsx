@@ -35,6 +35,7 @@ import { personnaliser } from './recherche-perso';
 import { CartePlat, EnteteFiche, HeroFiche, InfosPratiques, StatutFiche } from './FicheRestaurant';
 import { ListeRubriques, RubriquesMenu } from './RubriquesMenu';
 import { correspondRecherche, decisionMenu } from '../../../../packages/shared/src/menu/affichage.ts';
+import { texteBandeauDemonstration } from '../../../../packages/shared/src/demonstration/bandeau.ts';
 import { CATEGORIES_PLATS, categorieDePlats, categoriesNonVides, listeDeCategorie, type CleCategoriePlats } from '../../../../packages/shared/src/site/categories-plats.ts';
 import { GrilleCategories, RangeeOuverts } from './AccueilSpeedfood';
 import { SITE_WEB } from '../connexion/aide';
@@ -283,7 +284,7 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
     if (barreCollee) requestAnimationFrame(() => defilementCatalogue.current?.scrollTo({ y: yRubriques.current, animated: false }));
   }
   // Un résultat de la recherche de plats ouvre le restaurant : la fiche connue si elle est déjà chargée, sinon une amorce construite avec l'index (le menu réel la remplace dès qu'il arrive).
-  function ouvrirDepuisRecherche(i: RestaurantIndexPublic) { ouvrir(restaurantsRef.current.find(r => r.id === i.id) ?? { id: i.id, nom: i.nom, lieu: i.lieu, categorie: i.categorie, ouvert: i.ouvert, accepteCommandes: i.accepteCommandes, statutMisAJourLe: null }); }
+  function ouvrirDepuisRecherche(i: RestaurantIndexPublic) { ouvrir(restaurantsRef.current.find(r => r.id === i.id) ?? { id: i.id, nom: i.nom, lieu: i.lieu, categorie: i.categorie, ouvert: i.ouvert, accepteCommandes: i.accepteCommandes, statutMisAJourLe: null, ...(i.demonstration ? { demonstration: true as const } : {}) }); }
   // Lot 2 (01/12/2026) : la personnalisation se lit aussi sur l'accueil (« Pour vous »), et se relit en revenant du compte ou d'une fiche.
   const personnalisation = usePersonnalisation(recherche.trim().length >= 2 || (!selection && !compteOuvert && !panierOuvert));
   // L'index des plats n'est lu sans mot tapé que pour un besoin réel : le budget, ou « Pour vous » d'un client qui a des commandes.
@@ -364,6 +365,8 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
     void Share.share({ message: `${titreRestaurant?.nom ?? 'Un restaurant'} sur Speedfood : ${lien}`, url: lien }).catch(() => undefined);
   }
   const entete = enteteAccueil({ maintenant, restaurants: restaurantsDansZone(restaurants, zone), listeComplete: suivant === null });
+  // Annonce des démonstrations : d'après les restaurants chargés ; sur une fiche, l'encadré de l'en-tête le dit déjà.
+  const annonceDemonstration = selection ? null : texteBandeauDemonstration(restaurants.length, restaurants.filter(r => r.demonstration).length);
   const nombreArticles = panier.panier.lignes.reduce((total, ligne) => total + ligne.quantite, 0);
   const sousTotal = panier.menu ? chiffrer(panier.panier, panier.menu.plats).total : null;
   // Barre d'onglets (G18) : l'onglet actif se déduit de l'état des écrans ; un appui donne l'état voulu. Panier et Compte s'affichent DANS la page, sous la barre.
@@ -429,6 +432,7 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
       </View>
       <Action titre="Réessayer" secondaire agir={() => { void charger(selection); }} disabled={charge} />
     </View>}
+    {surRestaurants && annonceDemonstration !== null && <View accessibilityRole="alert" style={s.bandeauHorsLigne}><Text style={s.bandeauDemonstrationTexte}>{annonceDemonstration}</Text></View>}
     <View style={surRestaurants ? { flex: 1 } : { display: 'none' }}>
     <ScrollView ref={defilementCatalogue} style={{ flex: 1 }} contentContainerStyle={s.contenu} keyboardShouldPersistTaps="handled" scrollEventThrottle={64} onScroll={e => { const y = e.nativeEvent.contentOffset.y; if (!selection) { positionAccueil.current = y; return; } const collee = decision.barreRubriques && y > yRubriques.current; if (collee !== barreCollee) setBarreCollee(collee); }}>
       {selection && <HeroFiche url={(menu?.restaurant.photoUrl ?? selection.photoUrl) ?? selection.couvertureUrl ?? null} nom={titreRestaurant?.nom ?? selection.nom} retour={retour} partager={partagerFiche} />}
@@ -537,6 +541,7 @@ const useSTheme = feuille(c => ({
   contenu: { padding: 16, gap: 18, width: '100%', maxWidth: 760, alignSelf: 'center', paddingBottom: 120 },
   bandeauHorsLigne: { marginHorizontal: 16, marginBottom: 8, padding: 12, gap: 10, borderRadius: 14, backgroundColor: c.avertissementFond },
   bandeauHorsLigneTexte: { flex: 1, fontFamily: polices.texte, fontSize: 14, lineHeight: 20, color: c.avertissement },
+  bandeauDemonstrationTexte: { fontFamily: polices.texte, fontSize: 14, lineHeight: 20, color: c.avertissement },
   surtitre: { color: c.secondaire, fontFamily: polices.texte, fontSize: 11 }, titre: { color: c.encre, fontFamily: polices.titre, fontSize: 28, lineHeight: 33 },
   texte: { color: c.encre, fontFamily: polices.texte, fontSize: 15, lineHeight: 23 }, secondaire: { color: c.secondaire, fontFamily: polices.texte, fontSize: 12, lineHeight: 19 },
   puceZone: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 48, paddingHorizontal: 14, borderRadius: 24, borderWidth: 1.5, borderColor: c.encre, backgroundColor: c.surface }, puceTexte: { color: c.encre, fontFamily: polices.texte, fontWeight: '600', fontSize: 14 },

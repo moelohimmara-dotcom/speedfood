@@ -7,13 +7,14 @@ import { estImageIllustrative } from '@speedfood/shared/menu/image-illustrative'
 import { choisirCouvertures, type PlatCouverture } from '@speedfood/shared/menu/couverture-restaurant';
 import { adresseVignette } from '@speedfood/shared/menu/vignette-photo';
 import { cotation } from '@speedfood/shared/notation/cotation';
+import { confirmationPublique, notesPubliques } from '../../../web/src/lib/demonstration/affichage';
 
 // Colonnes de la liste (légère) et de la fiche (liste + consignes et moyens de paiement). `avis_somme` et `avis_total` existent en base (migration notation) mais pas encore dans
 // les types générés : les requêtes sont donc typées à la main (`LigneRestaurant`) au lieu de s'appuyer sur l'inférence.
-const COLONNES_LISTE = 'id, nom, ouvert, accepte_commandes, statut_mis_a_jour_le, photo_url, logo_url, avis_somme, avis_total, horaires, menu_categories(nom), neighborhoods(nom, generique, communes(nom))';
+const COLONNES_LISTE = 'id, nom, donnees_demo, ouvert, accepte_commandes, statut_mis_a_jour_le, photo_url, logo_url, avis_somme, avis_total, horaires, menu_categories(nom), neighborhoods(nom, generique, communes(nom))';
 const COLONNES_FICHE = COLONNES_LISTE + ', consignes, moyens_paiement, minimum_commande_gnf';
 type LigneRestaurant = {
-  id: string; nom: string; ouvert: boolean; accepte_commandes: boolean; statut_mis_a_jour_le: string;
+  id: string; nom: string; donnees_demo?: boolean; ouvert: boolean; accepte_commandes: boolean; statut_mis_a_jour_le: string;
   photo_url?: string | null; logo_url?: string | null; avis_somme?: number | null; avis_total?: number | null; horaires?: string | null; consignes?: string | null; moyens_paiement?: string[] | null; minimum_commande_gnf?: number | null;
   menu_categories: { nom: string } | null; neighborhoods: { nom: string; generique: boolean; communes: { nom: string } | null } | null;
 };
@@ -33,10 +34,14 @@ function coteDe(r: { avis_somme?: number | null; avis_total?: number | null }): 
   const c = cotation({ somme: Number(r.avis_somme ?? 0), total: Number(r.avis_total ?? 0) });
   return { cote: c.cote, fiabiliteCote: c.fiabilite, badges: c.badges };
 }
-function projeter(r: LigneRestaurant, fiche = false): RestaurantPublic {
+function projeter(ligne: LigneRestaurant, fiche = false): RestaurantPublic {
+  // Démonstration : ni avis, ni cote, ni badge, ni commande (voir `lib/demonstration/affichage`).
+  const demo = ligne.donnees_demo === true;
+  const notes = notesPubliques(demo, Number(ligne.avis_somme ?? 0), Number(ligne.avis_total ?? 0));
+  const r = { ...ligne, avis_somme: notes.somme, avis_total: notes.total, accepte_commandes: ligne.accepte_commandes && !demo };
   const base: RestaurantPublic = {
     id: r.id, nom: r.nom, lieu: (r.neighborhoods?.generique ? r.neighborhoods.communes?.nom : r.neighborhoods?.nom) ?? '', categorie: r.menu_categories?.nom ?? '', ouvert: r.ouvert, accepteCommandes: r.accepte_commandes, statutMisAJourLe: r.statut_mis_a_jour_le,
-    photoUrl: urlImage(r.photo_url), logoUrl: urlImage(r.logo_url), ...coteDe(r), note: noteMoyenne(r.avis_somme, r.avis_total), avisTotal: Number.isSafeInteger(r.avis_total) && (r.avis_total as number) > 0 ? (r.avis_total as number) : 0, horaires: texteFacultatif(r.horaires, 300),
+    ...(demo ? { demonstration: true as const } : {}), photoUrl: urlImage(r.photo_url), logoUrl: urlImage(r.logo_url), ...(demo ? { cote: null, badges: [] } : coteDe(r)), note: noteMoyenne(r.avis_somme, r.avis_total), avisTotal: Number.isSafeInteger(r.avis_total) && (r.avis_total as number) > 0 ? (r.avis_total as number) : 0, horaires: texteFacultatif(r.horaires, 300),
   };
   if (!fiche) return base;
   const moyens = Array.isArray(r.moyens_paiement) ? r.moyens_paiement.filter(m => typeof m === 'string' && m.trim().length > 0 && m.length <= 60).slice(0, 12) : [];
@@ -107,7 +112,7 @@ export async function lireRestaurants(apres: string | null, db: SupabaseClient<D
     const couverture = couvertures.get(r.id);
     const projete = { ...projeter(r), aDesPromos: avecPromos.has(r.id), ...(couverture ? { couvertureUrl: adresseVignette(couverture), ...(illustrative && estImageIllustrative(couverture) ? { couvertureIllustrative: true as const } : {}) } : {}) };
     const palier = paliers.get(r.id);
-    return palier ? { ...projete, scorePalier: palier as 'excellent' | 'tres_bon' | 'bon' | 'moyen' | 'mauvais' } : projete;
+    return palier && !projete.demonstration ? { ...projete, scorePalier: palier as 'excellent' | 'tres_bon' | 'bon' | 'moyen' | 'mauvais' } : projete;
   });
   return { restaurants: page, suivant: data.length > 50 ? page.at(-1)!.id : null, luLe: new Date().toISOString() };
 }
@@ -131,14 +136,16 @@ export async function lireMenu(id: string, apres: string | null, db: SupabaseCli
   if (error || !brut || erreurSections || (!apres && !lignesSections)) throw new Error('catalogue_indisponible');
   const data = brut as unknown as LignePlat[];
   const maintenant = new Date();
+  const demo = restaurant.donnees_demo === true;
   const plats = data.slice(0, 100).map(p => {
+    const confirmeLe = confirmationPublique(demo, p.disponibilite_confirmee_le);
     const prix = p.prix_promo !== null && p.prix_promo < p.prix ? p.prix_promo : p.prix;
     if (!Number.isSafeInteger(prix) || prix < 0 || !Number.isSafeInteger(p.prix) || p.prix < 0) throw new Error('prix_catalogue_invalide');
     const options = (p.menu_item_options ?? []).filter(o => o.disponible === true).map(o => {
       if (!Number.isSafeInteger(o.prix) || o.prix < 0) throw new Error('prix_catalogue_invalide');
       return { id: o.id, nom: o.nom, prixGnf: o.prix };
     });
-    return { id: p.id, nom: p.nom, description: p.description ?? '', prixGnf: prix, disponibilite: etatDisponibilite({ disponible: p.disponible, confirmeLe: p.disponibilite_confirmee_le }, disponibiliteFraicheurHeures, maintenant).type, confirmeLe: p.disponibilite_confirmee_le, prixNormalGnf: p.prix, photoUrl: photoVignette(p.photo_url), ...(illustrative && estImageIllustrative(urlImage(p.photo_url)) ? { imageIllustrative: true } : {}), ...(Array.isArray(p.allergenes) ? { allergenes: p.allergenes.filter((x): x is string => typeof x === 'string') } : {}), sectionId: p.section_id ?? null, options };
+    return { id: p.id, nom: p.nom, description: p.description ?? '', prixGnf: prix, disponibilite: etatDisponibilite({ disponible: p.disponible, confirmeLe }, disponibiliteFraicheurHeures, maintenant).type, confirmeLe, prixNormalGnf: p.prix, photoUrl: photoVignette(p.photo_url), ...(illustrative && estImageIllustrative(urlImage(p.photo_url)) ? { imageIllustrative: true } : {}), ...(Array.isArray(p.allergenes) ? { allergenes: p.allergenes.filter((x): x is string => typeof x === 'string') } : {}), sectionId: p.section_id ?? null, options };
   });
   const sections = apres ? undefined : [...(lignesSections ?? [])].sort((a, b) => a.position - b.position).map(s => ({ id: s.id, nom: s.nom, position: s.position }));
   return { restaurant: projeter(restaurant, true), plats, suivant: data.length > 100 ? plats.at(-1)!.id : null, luLe: maintenant.toISOString(), ...(sections ? { sections } : {}) };

@@ -8,10 +8,11 @@ import { etatDepuisTexte } from '../../../../packages/shared/src/horaires/horair
  */
 
 // ---------------------------------------------------------------- Restaurant fermé ou en pause
-export type RaisonBlocage = 'ferme' | 'pause';
+export type RaisonBlocage = 'ferme' | 'pause' | 'demonstration';
 export interface Commandabilite { commandable: boolean; raison: RaisonBlocage | null; titre: string; message: string }
 /** Trois situations : on peut commander (ouvert et prend des commandes), en pause, fermé. Le menu reste toujours consultable. */
-export function commandabilite(r: Pick<RestaurantPublic, 'ouvert' | 'accepteCommandes' | 'horaires'>): Commandabilite {
+export function commandabilite(r: Pick<RestaurantPublic, 'ouvert' | 'accepteCommandes' | 'horaires' | 'demonstration'>): Commandabilite {
+  if (r.demonstration) return { commandable: false, raison: 'demonstration', titre: 'Démonstration', message: 'Ce restaurant est fictif : il sert à montrer l’application. Aucune commande n’est possible.' };
   if (!r.ouvert) {
     const horaires = r.horaires && r.horaires.trim() !== '' ? ` Horaires : ${r.horaires.trim()}.` : '';
     return { commandable: false, raison: 'ferme', titre: 'Fermé pour le moment', message: `Vous pouvez parcourir le menu, mais pas commander tant que le restaurant est fermé.${horaires}` };
@@ -23,9 +24,10 @@ export function commandabilite(r: Pick<RestaurantPublic, 'ouvert' | 'accepteComm
  * Pourquoi on ne peut pas commander ICI (écrit près du « + » grisé et lu par TalkBack), ou `null` si on peut. Restaurant fermé avec horaires connus :
  * « Commandable dès 10h » (« demain dès 11h »…) ; sinon une phrase simple. La pastille du plat dit, elle, s'il est au menu : deux informations distinctes.
  */
-export function motifNonCommandable(r: Pick<RestaurantPublic, 'ouvert' | 'accepteCommandes' | 'horaires'>, maintenant: Date): string | null {
+export function motifNonCommandable(r: Pick<RestaurantPublic, 'ouvert' | 'accepteCommandes' | 'horaires' | 'demonstration'>, maintenant: Date): string | null {
   const d = commandabilite(r);
   if (d.commandable) return null;
+  if (d.raison === 'demonstration') return 'Démonstration : commande impossible';
   if (d.raison === 'pause') return 'Commandes en pause pour le moment';
   const e = etatDepuisTexte(r.horaires, maintenant);
   if (e && !e.ouvert && e.libelle.startsWith('Ouvre ')) return 'Commandable ' + e.libelle.slice('Ouvre '.length).replace(/^à /, 'dès ').replace(/ à /, ' dès ');
