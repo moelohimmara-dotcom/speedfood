@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import Link from "next/link";
 import { lirePagesPublieesPourNavigation } from "@/lib/cms/lecture";
 
@@ -6,6 +7,7 @@ import { lirePagesPublieesPourNavigation } from "@/lib/cms/lecture";
  * la barre du bas et l'en-tête. Les pages publiées du CMS (Studio) y gardent leur entrée publique ; lecture cachée 60 s, jamais bloquante.
  */
 export async function PiedSpeedfood() {
+  const commandeOuverte = await commandeEnLigneOuverte();
   const pages = await lirePagesPublieesPourNavigation();
   return (
     <footer className="sf-pied">
@@ -38,7 +40,7 @@ export async function PiedSpeedfood() {
           </details>
         </nav>
       </div>
-      <p className="sf-pied__mentions">Service en phase pilote : chaque restaurant indique s&apos;il prend des commandes et où il livre.</p>
+      <p className="sf-pied__mentions">{commandeOuverte ? "Service en phase pilote : chaque restaurant indique s'il prend des commandes et où il livre." : "Service en phase pilote : chaque restaurant indique s'il accepte les réservations."}</p>
     </footer>
   );
 }

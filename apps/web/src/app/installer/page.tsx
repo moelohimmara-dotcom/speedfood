@@ -134,7 +134,7 @@ export default async function InstallerPage() {
                 <ol className="installer-etapes">
                   <li>Installez la nouvelle application avec le bouton « Télécharger Speedfood pour Android » ci-dessus.</li>
                   <li>Ouvrez-la et connectez-vous avec la même adresse e-mail que dans l&apos;ancienne : c&apos;est le même compte.</li>
-                  <li>Le panier en cours et les réglages de l&apos;ancienne application ne sont pas transférés : vérifiez-les avant de désinstaller l&apos;ancienne.</li>
+                  <li>Les réglages de l&apos;ancienne application ne sont pas transférés : vérifiez-les avant de désinstaller l&apos;ancienne.</li>
                 </ol>
                 <p className="installer-note">Si vous en avez encore besoin, l&apos;ancienne application reste téléchargeable :</p>
               </>

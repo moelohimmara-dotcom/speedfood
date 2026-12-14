@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import Link from "next/link";
 import { VecteurQuartiers } from "@/components/site/vecteurs/VecteurQuartiers";
 import type { Metadata } from "next";
@@ -24,6 +25,7 @@ function pluriel(nombre: number, singulier: string, plusieurs: string): string {
 }
 
 export default async function QuartiersPage() {
+  const commandeOuverte = await commandeEnLigneOuverte();
   const [{ quartiers, erreur }, hierarchie, attenteActive, couverture] = await Promise.all([lireAccueil(), lireHierarchieZones(), fonctionnaliteActive("zone_liste_attente"), lireCouvertureLivraison()]);
   const groupes = grouperQuartiersParCommune(quartiers);
 
@@ -83,8 +85,8 @@ export default async function QuartiersPage() {
                         <span className="pub-quartier-nom">{q.nom}</span>
                         <span className="pub-quartier-compte">
                           {pluriel(q.restaurants, "restaurant référencé", "restaurants référencés")}
-                          {q.ouverts > 0 ? ` · ${q.ouverts} ouvert${q.ouverts > 1 ? "s" : ""} aux commandes` : ""}
-                          {(() => { const livrent = new Set([...(couverture.get(`${groupe.communeNom}|${q.nom}`) ?? []), ...(couverture.get(`${groupe.communeNom}|`) ?? [])]).size; return livrent > 0 ? ` · ${livrent} livre${livrent > 1 ? "nt" : ""} ici` : ""; })()}
+                          {q.ouverts > 0 ? ` · ${q.ouverts} ouvert${q.ouverts > 1 ? "s" : ""}${commandeOuverte ? " aux commandes" : ""}` : ""}
+                          {(() => { const livrent = new Set([...(couverture.get(`${groupe.communeNom}|${q.nom}`) ?? []), ...(couverture.get(`${groupe.communeNom}|`) ?? [])]).size; return commandeOuverte && livrent > 0 ? ` · ${livrent} livre${livrent > 1 ? "nt" : ""} ici` : ""; })()}
                           {q.nom === "Kipé" && groupe.communeNom === "Ratoma" ? " · Quartier pilote" : ""}
                         </span>
                         <span className="pub-quartier-fleche" aria-hidden="true">

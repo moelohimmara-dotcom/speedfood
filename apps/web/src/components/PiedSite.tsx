@@ -62,7 +62,7 @@ export async function PiedSite() {
           ))}
         </nav>
       </div>
-      <p className="site-pied-mentions">Service en phase pilote : chaque restaurant indique s&apos;il prend des commandes et où il livre.</p>
+      <p className="site-pied-mentions">{commandeOuverte ? "Service en phase pilote : chaque restaurant indique s'il prend des commandes et où il livre." : "Service en phase pilote : chaque restaurant indique s'il accepte les réservations."}</p>
     </footer>
   );
 }
