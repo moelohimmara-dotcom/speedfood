@@ -455,6 +455,12 @@
 /* /restaurants (ancienne page habillée) : mêmes marges et mêmes polices que le reste du nouveau design. */
 .sf-contenu > .sf-habillage :is(.decouverte-bandeau-interieur, .decouverte-corps) { max-width: none; padding-inline: 0; }
 .sf-contenu > .sf-habillage .decouverte-hero { font-size: 24px; line-height: 32px; }
+/* Le bandeau garde son fond clair : il lui faut sa marge intérieure, des boutons espacés et un bouton « Rechercher » visible sur téléphone. */
+.sf-contenu > .sf-habillage .decouverte-bandeau { border-radius: var(--radius-md); }
+.sf-contenu > .sf-habillage .decouverte-bandeau-interieur { padding-inline: var(--space-4); }
+.sf-habillage .decouverte-bandeau .aide-choix-cta { margin-bottom: var(--space-3); }
+.sf-habillage .decouverte-bandeau :is(.decouverte-puces, .notation-tri) { margin: 0 0 var(--space-3); }
+.sf-habillage .decouverte-bandeau .decouverte-recherche-bouton { display: inline-flex; align-items: center; flex: none; padding-inline: var(--space-4); }
 .sf-habillage :is(.decouverte-bandeau, .decouverte-corps) :is(.btn, button, input, .barre-filtres-etiquette, .carte-vedette-prix) { font-family: var(--ti-police-texte), sans-serif; }
 .sf-habillage .barre-filtres-etiquette { font-family: var(--ti-police-texte), sans-serif; }
 
