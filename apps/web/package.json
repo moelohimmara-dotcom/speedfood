@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node scripts/tests/lancer.mjs",
+    "test:unit": "node scripts/tests/lancer.mjs && node scripts/tests/hooks-client.test.mjs",
     "test:cloisonnement": "node scripts/tests/cloisonnement.mjs",
     "test:echec-livraison": "node scripts/tests/echec-livraison-base.mjs",
     "test:lot-c1": "node scripts/tests/lot-c1-base.mjs",

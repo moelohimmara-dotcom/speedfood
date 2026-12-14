@@ -347,6 +347,7 @@ export default async function FicheRestaurantPage({
         avertissement={referencieResto ? "Cet établissement ne prend pas de commandes pour le moment." : etatResto === "ferme" ? "Cet établissement est fermé." : etatResto === "pause" ? "Les commandes sont en pause pour le moment." : null}
         commandable={commandable}
         demonstration={demonstration}
+        commandeOuverte={commandeOuverte}
         menuConfirme={menuConfirme}
         groupes={groupesMenu.map((g) => ({
           id: g.id, nom: g.nom,
