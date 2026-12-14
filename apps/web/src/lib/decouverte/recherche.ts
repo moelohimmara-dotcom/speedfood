@@ -16,7 +16,7 @@ import {
 } from "./classement";
 import { pastilles, scoresRestaurants, type ModeTri, type Pastille, type ScoreRestaurant } from "./recommandation";
 import { moyenneAffichee } from "@/lib/notation/regles";
-import { confirmationPublique } from "@/lib/demonstration/affichage";
+import { accepteCommandesPublic, confirmationPublique } from "@/lib/demonstration/affichage";
 import { cache } from "react";
 import { lireToutesLesPages } from "./pagination";
 
@@ -183,7 +183,7 @@ const lireCatalogueMemorise = cache(async (categorie: string, quartier: string):
     nom: r.nom,
     horaires: r.horaires,
     ouvert: r.ouvert,
-    accepteCommandes: r.accepte_commandes,
+    accepteCommandes: accepteCommandesPublic(r.donnees_demo === true, r.accepte_commandes),
     categorieId: r.categorie_id,
     latitude: r.latitude,
     longitude: r.longitude,

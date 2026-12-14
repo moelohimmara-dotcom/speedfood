@@ -18,6 +18,8 @@ export interface DisponibiliteRestaurant {
   publie: boolean;
   suspendu: boolean;
   accepteReservation: boolean;
+  /** Restaurant de démonstration : aucune réservation. */
+  demonstration?: true;
 }
 
 export type ErreurBrute = { code?: unknown; message?: unknown };
@@ -67,6 +69,8 @@ export function creerServiceReservationClient(p: PortsReservationClient): Deps["
 
       // Une offre n'est acceptée que si l'équipe a allumé les offres ; sinon, même refus qu'une offre invalide, avant tout appel à la base.
       if (d.offreId !== undefined && !(p.offresOuvertes && (await p.offresOuvertes().catch(() => false)))) return refus({ code: "CONFLIT_ETAT", message: MESSAGE_OFFRE_INDISPONIBLE });
+      // La fonction SQL ignore la démonstration : le refus est posé ici, avant toute écriture.
+      if ((await p.lireDisponibilite(d.restaurantId))?.demonstration) return refus({ code: "CONFLIT_ETAT", message: "Ceci est un restaurant de démonstration : aucune réservation n'est possible." });
       const ligne = { restaurantId: d.restaurantId, clientUserId: utilisateurId, nom: d.nom, telephone: d.telephone, nbPersonnes: d.nbPersonnes, creneau: new Date(Date.parse(d.creneau)).toISOString(), note: d.note };
       const r = await p.creerAtomique(d.offreId === undefined ? ligne : { ...ligne, offreId: d.offreId });
       if (!r.ok) return refus(r.genre === "base" ? traduireErreurBase(r.erreur) : traduireRefusCreation(r.code, d.nbPersonnes));

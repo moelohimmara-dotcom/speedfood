@@ -1,22 +1,32 @@
 # État du projet Speedfood
 
-Mise à jour : 12 décembre 2026. Référence : `master` `4d6f608b`.
+Mise à jour : 14 décembre 2026. Référence : `master` `cc953b71`.
 
 Résumé de reprise. Il ne remplace pas `STATUT-PROJET.md` ni les passations datées.
 
-## Opérationnel (pages publiques affichées)
-Accueil, recherche et comparaison des prix, liste et fiche des restaurants, panier vide, page d'installation, formulaires d'entrée et de connexion (affichage seul).
+## En production
+- Site, API et application Android 3.1.35 (code 138).
+- Le catalogue est entièrement de démonstration et signalé comme tel : sans avis, sans confirmation datée, commande refusée.
+- « Nouveau design » du site actif sur la base de test.
 
-## Codé mais non revérifié pendant cette reprise
-Commande, consoles restaurateur et équipe, livraison, réservation et offres sur créneau, application Expo.
+## Préparé, non publié (branche `verite/fin-etape-1`)
+- Une démonstration ne figure plus dans « Accepte les commandes ».
+- La fiche du site dit qu'un restaurant est fictif, même quand de vrais restaurants sont présents.
+- La réservation de table est refusée pour un restaurant de démonstration.
 
-## Partiel ou éteint
-Paiement en ligne, refonte « nouveau design » (PR ouvertes).
+## Vérifié le 14 décembre 2026
+- Tests API, site, types et cloisonnement (919 contrôles).
+- Parcours visiteur sur le site d'essai : accueil, liste, recherche, fiche, panier, jusqu'à la demande de connexion.
+- Avis de sécurité Supabase (production) : aucune erreur ; des avertissements restent à relire lors de la revue indépendante.
 
-## Dernier changement de production
-Next.js 16.5.1 avec `@opennextjs/cloudflare` 1.21.0 (PR #135 et #136).
+## Non revérifié
+Parcours connectés (envoi de commande, suivi, consoles restaurateur, équipe et livreur, notifications).
+
+## À traiter avant de recevoir de vrais clients
+- Revue indépendante (voir `cadrage/PROCEDURE-SECURITE.md`, section 7).
+- Mises à jour de dépendances signalées par `npm audit`.
 
 ## Prochaines priorités
-1. Essais connectés (commande, consoles, notifications).
-2. Base de test distincte de la production.
-3. Décision sur les PR ouvertes.
+1. Publier la branche ci-dessus.
+2. Essais connectés.
+3. Étape 2 : de vrais restaurants, avec menus et prix relevés sur place.

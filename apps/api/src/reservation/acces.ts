@@ -19,7 +19,7 @@ import type { LigneReservationRestaurant, PortsReservationRestaurant } from "./r
 
 export const COLONNES_RESERVATION_CLIENT = "id, reference, restaurant_id, nom_client, telephone, nb_personnes, creneau, note, statut, motif_refus, cree_le, restaurants(nom)";
 export const COLONNES_RESERVATION_RESTAURANT = "id, reference, nom_client, telephone, nb_personnes, creneau, note, statut, motif_refus, cree_le";
-export const COLONNES_DISPONIBILITE_RESERVATION = "publie, suspendu_le, accepte_reservation";
+export const COLONNES_DISPONIBILITE_RESERVATION = "publie, suspendu_le, accepte_reservation, donnees_demo";
 export const COLONNES_REGLAGE_RESERVATION = "accepte_reservation, reservation_capacite_couverts";
 const COLONNE_DUREE_REPAS = "reservation_duree_minutes";
 const TABLE = "reservations_table";
@@ -80,7 +80,8 @@ export function creerAccesReservationClient(d: { client(): SupabaseClient }): Om
       if (error) throw new Error("RESTAURANT_INDISPONIBLE");
       if (!data) return null;
       const r = data as unknown as Ligne;
-      return { publie: r.publie === true, suspendu: r.suspendu_le !== null && r.suspendu_le !== undefined, accepteReservation: r.accepte_reservation === true };
+      const demonstration = r.donnees_demo === true;
+      return { publie: r.publie === true, suspendu: r.suspendu_le !== null && r.suspendu_le !== undefined, accepteReservation: !demonstration && r.accepte_reservation === true, ...(demonstration ? { demonstration: true as const } : {}) };
     },
     async lireHorairesRestaurant(id) {
       const { data, error } = await d.client().from("restaurants").select("horaires").eq("id", id).maybeSingle();

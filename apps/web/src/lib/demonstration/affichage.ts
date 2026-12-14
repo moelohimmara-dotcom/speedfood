@@ -12,4 +12,9 @@ export function confirmationPublique(demonstration: boolean, date: string | null
   return demonstration ? null : date;
 }
 
+/** Une démonstration ne prend jamais de commandes : elle ne doit apparaître ni dans « Accepte les commandes » ni dans « Ouvert maintenant ». */
+export function accepteCommandesPublic(demonstration: boolean, accepte: boolean): boolean {
+  return !demonstration && accepte;
+}
+
 export { texteBandeauDemonstration } from "./bandeau";
