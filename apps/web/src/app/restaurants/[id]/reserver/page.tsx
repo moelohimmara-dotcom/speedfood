@@ -8,6 +8,7 @@ import { creerClientServeur } from "@/lib/db/server";
 import { lireDisponibiliteReservation } from "@/lib/reservation/api-serveur";
 import { lireCartePrecommande } from "@/lib/reservation/precommande-site";
 import { FormulaireReservation } from "./FormulaireReservation";
+import { MENTION_RESERVATION_SIMULEE } from "@/lib/demonstration/affichage";
 
 export const metadata: Metadata = { title: "Réserver une table", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export default async function ReserverPage({ params }: { params: Promise<{ id: s
   } = await supabase.auth.getUser();
   if (!user) redirect(suite);
 
-  const { data: restaurant } = await creerClientPublic().from("restaurants").select("nom, horaires").eq("id", id.toLowerCase()).maybeSingle();
+  const { data: restaurant } = await creerClientPublic().from("restaurants").select("nom, horaires, donnees_demo").eq("id", id.toLowerCase()).maybeSingle();
   if (!restaurant) notFound();
 
   const dispo = await lireDisponibiliteReservation(id);
@@ -46,6 +47,7 @@ export default async function ReserverPage({ params }: { params: Promise<{ id: s
       <LienRetour href={retour}>Retour au restaurant</LienRetour>
       <h1>Réserver une table</h1>
       <p className="reservation-intro">{restaurant.nom}</p>
+      {restaurant.donnees_demo ? <Alert ton="info">{MENTION_RESERVATION_SIMULEE}</Alert> : null}
       {!dispo.ok ? (
         <Alert ton="info">{dispo.message}</Alert>
       ) : !dispo.donnees.accepteReservation ? (

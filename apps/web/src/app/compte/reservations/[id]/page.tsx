@@ -12,10 +12,17 @@ import { formaterCreneau } from "@/lib/reservation/creneaux";
 import { tonStatutReservation } from "@/lib/reservation/console";
 import { peutAnnulerReservation } from "@/lib/reservation/liste";
 import { libelleStatutReservation } from "@/lib/reservation/statuts";
+import { creerClientPublic } from "@/lib/db/public";
+import { MENTION_RESERVATION_SIMULEE } from "@/lib/demonstration/affichage";
 import { BoutonAnnulerReservation } from "../BoutonAnnulerReservation";
 
 export const metadata: Metadata = { title: "Ma réservation" };
 export const dynamic = "force-dynamic";
+
+async function estDemonstration(restaurantId: string): Promise<boolean> {
+  const { data } = await creerClientPublic().from("restaurants").select("donnees_demo").eq("id", restaurantId).maybeSingle();
+  return data?.donnees_demo === true;
+}
 
 /** Détail d'une réservation du compte, avec l'annulation (confirmation explicite) tant qu'elle est demandée ou confirmée et à venir. L'API ne rend que les réservations du compte. */
 export default async function MaReservationPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ envoyee?: string }> }) {
@@ -35,6 +42,8 @@ export default async function MaReservationPage({ params, searchParams }: { para
   const precommandes = r.ok ? await precommandesDe([r.donnees.id], "client") : null;
   const precommande = r.ok ? precommandes?.get(r.donnees.id) : undefined;
 
+  const simulee = r.ok && (await estDemonstration(r.donnees.restaurantId));
+
   return (
     <main className="page-texte">
       <p>
@@ -45,7 +54,8 @@ export default async function MaReservationPage({ params, searchParams }: { para
         <Alert ton="info">{r.message}</Alert>
       ) : (
         <>
-          {envoyee === "1" && r.donnees.statut === "demandee" ? <Alert ton="succes">Votre demande est envoyée. Le restaurant doit la confirmer. Aucun paiement.</Alert> : null}
+          {envoyee === "1" && r.donnees.statut === "demandee" ? <Alert ton="succes">{simulee ? "Votre demande est envoyée. La confirmation arrive dans quelques minutes : revenez sur cette page." : "Votre demande est envoyée. Le restaurant doit la confirmer. Aucun paiement."}</Alert> : null}
+          {simulee ? <Alert ton="info">{MENTION_RESERVATION_SIMULEE}</Alert> : null}
           <Card className="reservation-carte">
             <div className="reservation-carte-tete">
               <strong>

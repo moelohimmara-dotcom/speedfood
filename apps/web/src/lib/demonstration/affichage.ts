@@ -20,3 +20,6 @@ export function accepteCommandesPublic(demonstration: boolean, accepte: boolean,
 }
 
 export { texteBandeauDemonstration } from "./bandeau";
+
+/** Dit partout où l'on réserve chez une démonstration : personne ne doit se déplacer. */
+export const MENTION_RESERVATION_SIMULEE = "Démonstration : la réservation est simulée et se confirme toute seule. Aucune table n'est réellement réservée, ne vous déplacez pas.";

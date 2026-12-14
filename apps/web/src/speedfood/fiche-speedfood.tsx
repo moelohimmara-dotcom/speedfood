@@ -74,7 +74,7 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, demonstratio
             {restaurant.minimumCommande > 0 && <span>Minimum {formaterPrixGnf(restaurant.minimumCommande)} (plats)</span>}
           </p>
         )}
-        {demonstration && <Alerte type="info" titre="Démonstration">Ce restaurant est fictif : il sert à montrer l’application. {commandeOuverte ? "Aucune commande n’est possible." : "Aucune réservation n’est possible."}</Alerte>}
+        {demonstration && <Alerte type="info" titre="Démonstration">Ce restaurant est fictif : il sert à montrer l’application. {commandeOuverte ? "Aucune commande n’est possible." : "La réservation y est simulée : elle se confirme toute seule, mais aucune table n’est réellement réservée."}</Alerte>}
         {!demonstration && avertissement && <Alerte type="info" titre={avertissement}>Vous pouvez consulter le menu{ouvertsAilleurs ? " ou choisir une adresse ouverte" : ""}.</Alerte>}
       </section>
 
