@@ -1,3 +1,5 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
+import { redirect } from "next/navigation";
 import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
 import { EtatVide, PageHeader } from "@/components/admin/blocs";
 import { OngletsSalle } from "@/components/restaurant/OngletsSalle";
@@ -12,6 +14,7 @@ export const dynamic = "force-dynamic";
 
 /** Mode serveur : le serveur prend la commande d'une table sur son téléphone. Elle part directement en cuisine, à son nom. */
 export default async function SaisieSallePage() {
+  if (!(await commandeEnLigneOuverte())) redirect("/restaurant/reservations");
   const { supabase, membership } = await obtenirContexteRestaurant("/restaurant/salle");
   const id = membership.restaurant_id;
   const [{ data: resto }, { data: plats }, tables, { data: reglages }] = await Promise.all([

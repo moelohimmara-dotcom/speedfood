@@ -1,3 +1,5 @@
+"use client";
+import { useCommandeOuverte } from "@/components/commande/ouverture";
 import Link from "next/link";
 import { IconeAdmin } from "@/components/admin/icones";
 import { motHub, type CleCarteHub, type ResumeHub } from "@/lib/restaurant/hub";
@@ -15,6 +17,7 @@ const ORDRE: CleCarteHub[] = ["page", "zones", "affiche", "documents", "securite
 /** La vitrine du hub « Mon restaurant » : auvent, carte à tampons, cartes à autocollants. Purement visuel : reçoit des données déjà calculées (`etatsHub`). */
 export function HubVitrine({ nom, publie, restaurantId, resume }: { nom: string; publie: boolean; restaurantId: string; resume: ResumeHub }) {
   const cartes = new Map(resume.cartes.map((c) => [c.cle, c]));
+  const commandeOuverte = useCommandeOuverte();
   return (
       <div className="hub-vitrine">
         <div className="hub-auvent" aria-hidden="true">
@@ -42,7 +45,7 @@ export function HubVitrine({ nom, publie, restaurantId, resume }: { nom: string;
 
           <ul className="hub-liste">
             {ORDRE.map((cle) => {
-              const carte = CARTES[cle];
+              const carte = cle === "zones" && !commandeOuverte ? { ...CARTES.zones, titre: "Où je suis", texte: "Votre quartier" } : CARTES[cle];
               const etat = cartes.get(cle);
               return (
                 <li key={cle}>

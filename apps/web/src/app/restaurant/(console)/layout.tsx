@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import Link from "next/link";
 import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
 import { deconnexionAction } from "@/lib/auth/actions";
@@ -27,6 +28,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
     supabase.from("restaurants").select("nom, publie, logo_url").eq("id", membership.restaurant_id).maybeSingle(),
   ]);
   const nombreATraiter = aTraiter.commandes.length;
+  const commandeOuverte = await commandeEnLigneOuverte();
 
   const marque = (
     <div className="ad-marque">
@@ -55,10 +57,12 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
         <IconeAdmin nom="tableau" />
         Réservations
       </Link>
-      <Link href="/restaurant/tables" className="ad-lien-bas">
-        <IconeAdmin nom="carte" />
-        QR de tables
-      </Link>
+      {commandeOuverte ? (
+        <Link href="/restaurant/tables" className="ad-lien-bas">
+          <IconeAdmin nom="carte" />
+          QR de tables
+        </Link>
+      ) : null}
       <Link href="/restaurant/positionnement" className="ad-lien-bas">
         <IconeAdmin nom="etoile" />
         Positionnement prix

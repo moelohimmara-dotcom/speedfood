@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import type { Metadata } from "next";
 import { LienRetour } from "@/components/LienRetour";
 import { creerClientAdmin } from "@/lib/db/admin";
@@ -27,13 +28,14 @@ async function lireDureeConservation(): Promise<number> {
 
 export default async function ConfidentialitePage() {
   const duree = await lireDureeConservation();
+  const commandeOuverte = await commandeEnLigneOuverte();
 
   return (
     <main className="confidentialite-page">
       <LienRetour href="/restaurants">Retour aux restaurants</LienRetour>
       <h1 className="confidentialite-titre">Vos données sur Speedfood</h1>
       <p>
-        Speedfood est un portail qui vous aide à trouver un restaurant et à lui envoyer une demande de commande. Voici,
+        Speedfood est un portail qui vous aide à trouver un restaurant et à {commandeOuverte ? "lui envoyer une demande de commande" : "y réserver une table"}. Voici,
         simplement, ce qui se passe avec vos informations.
       </p>
 
@@ -47,9 +49,11 @@ export default async function ConfidentialitePage() {
           <li>
             <a href="#conf-2">Votre position (facultatif)</a>
           </li>
+          {commandeOuverte && (
           <li>
             <a href="#conf-3">Votre position pour une livraison (facultatif)</a>
           </li>
+          )}
           <li>
             <a href="#conf-4">Si vous êtes livreur : votre position</a>
           </li>
@@ -87,6 +91,14 @@ export default async function ConfidentialitePage() {
       </nav>
 
       <h2 id="conf-1">Ce que nous demandons</h2>
+      {!commandeOuverte ? (<>
+      <p>Pour réserver une table, il faut un compte client. Nous demandons :</p>
+      <ul className="aide-liste">
+        <li><strong>Nom et téléphone</strong> : pour que le restaurant sache qui vient et puisse vous appeler.</li>
+        <li><strong>Date, heure et nombre de personnes</strong> : pour préparer votre table.</li>
+        <li><strong>Note</strong> (facultatif) : ce que vous souhaitez dire au restaurant.</li>
+      </ul>
+      </>) : (<>
       <p>Pour envoyer une commande, deux chemins existent : avec un compte (Google ou Facebook) ou en visiteur, en saisissant vos coordonnées à chaque commande. Dans les deux cas, nous demandons :</p>
       <ul className="aide-liste">
         <li><strong>Nom et téléphone</strong> : ils sont le récapitulatif de la commande et le restaurant peut vous appeler.</li>
@@ -94,6 +106,7 @@ export default async function ConfidentialitePage() {
         <li><strong>Quartier</strong> : il indique où livrer et si la livraison est confirmée ; les restaurants hors du quartier restent visibles et peuvent être commandés à retirer sur place.</li>
         <li><strong>Code promo</strong> (facultatif) : le code est contrôlé par le serveur et la remise éventuelle est déduite du total.</li>
       </ul>
+      </>)}
 
       <h2 id="conf-2">Votre position (facultatif)</h2>
       <p>
@@ -103,6 +116,7 @@ export default async function ConfidentialitePage() {
         l&apos;enregistre pas. Vous pouvez toujours choisir votre zone à la main.
       </p>
 
+      {commandeOuverte && (<>
       <h2 id="conf-3">Votre position pour une livraison (facultatif)</h2>
       <p>
         Quand vous commandez en livraison, vous pouvez partager votre position avec « Utiliser ma position » pour indiquer où vous livrer. Elle n&apos;est
@@ -110,6 +124,7 @@ export default async function ConfidentialitePage() {
         conservée avec la commande, comme l&apos;adresse de livraison : Speedfood s&apos;en sert pour calculer les frais de livraison, et le restaurant et le
         livreur la voient pour vous trouver. Vous pouvez toujours choisir votre quartier à la place.
       </p>
+      </>)}
 
       <h2 id="conf-4">Si vous êtes livreur : votre position</h2>
       <p>
@@ -134,9 +149,10 @@ export default async function ConfidentialitePage() {
 
       <h2 id="conf-6">Pourquoi</h2>
       <p>
-        Uniquement pour que le restaurant puisse traiter votre commande et vous joindre. Nous ne vous envoyons pas de
+        Uniquement pour que le restaurant puisse traiter votre {commandeOuverte ? "commande" : "réservation"} et vous joindre. Nous ne vous envoyons pas de
         publicité et nous ne vendons pas vos informations.
       </p>
+      {commandeOuverte && (<>
       <p>Les statuts lus dans l’application se rangent ainsi :</p>
       <ul className="aide-liste">
         <li><strong>Article confirmé</strong> : le restaurant a dit que le plat est prêt ou disponible (informations fournies par le restaurant).</li>
@@ -144,13 +160,21 @@ export default async function ConfidentialitePage() {
         <li><strong>Livraison vers une commune ou un quartier</strong> : une zone doit être déclarée par le restaurant pour être marquée livrable ; sinon, les plats vous sont proposés à retirer sur place.</li>
         <li><strong>Retrait</strong> : vous vous déplacez chercher la commande, sans frais de livraison.</li>
       </ul>
+      </>)}
 
       <h2 id="conf-7">Qui peut les voir</h2>
+      {!commandeOuverte ? (
+      <p>
+        Le restaurant où vous réservez voit votre nom, votre téléphone, la date, le nombre de personnes et votre note. L’équipe Speedfood peut voir ces éléments pour
+        l’assistance ou en cas de litige. Pour les commandes passées auparavant, le restaurant et le livreur concernés gardent l’accès prévu à l’époque. Nous ne partageons ni ne vendons votre historique.
+      </p>
+      ) : (
       <p>
         Le restaurant livrant voit vos coordonnées, l’article, le code promo et la remise ; le livreur voit le nom, le téléphone et le
         repère ou l’adresse de la commande. L’équipe Speedfood peut voir ces éléments pour l’assistance ou en cas de litige.
         Nous ne partageons ni ne vendons votre historique. Votre lien de suivi est secret : ne le partagez pas. Détails dans « Liste d’attente d’une zone ».
       </p>
+      )}
 
       <h2 id="conf-8">Si vous créez un compte (facultatif)</h2>
       <p>
@@ -161,12 +185,14 @@ export default async function ConfidentialitePage() {
         vous-même depuis la page « Mon compte » : le pseudo, l&apos;avatar et l&apos;accès sont alors effacés. Les commandes passées
         suivent les durées indiquées plus bas.
       </p>
+      {commandeOuverte && (
       <p>
         À la commande, une case facultative « Mémoriser ces informations dans mon compte » vous permet de garder votre nom, votre
         numéro de téléphone et votre adresse pour préremplir vos prochaines commandes. Elle n&apos;est jamais cochée d&apos;office. Ces
         informations ne sont vues que par vous, et vous pouvez les effacer à tout moment depuis « Mon compte » ; elles sont aussi
         effacées si vous supprimez votre compte. Votre adresse n&apos;est transmise à un restaurant que pour une livraison.
       </p>
+      )}
 
       <h2 id="conf-suggestions">Ce que Speedfood apprend pour vous proposer des plats</h2>
       <ul className="aide-liste">
@@ -189,8 +215,13 @@ export default async function ConfidentialitePage() {
       <p>Speedfood ne reçoit aucun paiement. Vous réglez directement avec le restaurant.</p>
 
       <h2 id="conf-10">Combien de temps</h2>
+      {!commandeOuverte && (
       <p>
-        Votre nom, votre téléphone et votre adresse sont effacés de nos systèmes <strong>{duree} jours</strong> après la fin de
+        <strong>Réservations :</strong> elles sont gardées dans votre historique et dans celui du restaurant. Leur effacement n&apos;est pas encore automatique : vous pouvez le demander à tout moment à l&apos;adresse ci-dessous.
+      </p>
+      )}
+      <p>
+        {!commandeOuverte && <strong>Commandes passées auparavant : </strong>}Votre nom, votre téléphone et votre adresse sont effacés de nos systèmes <strong>{duree} jours</strong> après la fin de
         votre commande. Les montants et les plats restent, sans vous identifier.
       </p>
 
@@ -202,20 +233,20 @@ export default async function ConfidentialitePage() {
         <a href={`mailto:${CONTACT}`} className="lien-texte">
           {CONTACT}
         </a>
-        . Nous répondons sous 30 jours. Pour aller plus vite, indiquez la référence de votre commande (de la forme SF-XXXXX).
+        . Nous répondons sous 30 jours. Pour aller plus vite, indiquez la référence de votre {commandeOuverte ? "commande (de la forme SF-XXXXX)" : "réservation (de la forme SF-R-XXXXX)"}.
       </p>
 
       <h2 id="conf-12">Où elles sont stockées</h2>
       <p>
         Dans un service d&apos;hébergement situé en Irlande (Supabase) et servies par Cloudflare. Ces prestataires peuvent voir des
         informations techniques de connexion (comme l&apos;adresse IP) selon leurs propres règles ; Speedfood ne les conserve pas.
-        Pour vérifier qu&apos;une commande n&apos;est pas envoyée par un robot, nous utilisons le contrôle anti-robot de Cloudflare
+        Pour vérifier qu&apos;une demande n&apos;est pas envoyée par un robot, nous utilisons le contrôle anti-robot de Cloudflare
         (Turnstile).
       </p>
 
       <h2 id="conf-13">Responsable</h2>
       <p>
-        {RESPONSABLE}. Dernière mise à jour : {DERNIERE_MISE_A_JOUR}.
+        {RESPONSABLE}. Dernière mise à jour : {commandeOuverte ? DERNIERE_MISE_A_JOUR : "14 décembre 2026"}.
       </p>
     </main>
   );

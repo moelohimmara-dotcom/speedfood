@@ -1,4 +1,5 @@
 "use client";
+import { useCommandeOuverte } from "@/components/commande/ouverture";
 
 import { useState, useTransition } from "react";
 import { definirStatutRestaurantAction, type ChampStatut } from "@/lib/restaurant/actions";
@@ -17,6 +18,7 @@ interface Props {
  * d'erreur clair sinon.
  */
 export function BasculesStatut({ ouvert, accepteCommandes, miseAJour }: Props) {
+  const commandeOuverte = useCommandeOuverte();
   const [etat, setEtat] = useState({ ouvert, accepte_commandes: accepteCommandes });
   const [erreur, setErreur] = useState<string | null>(null);
   const [champEnCours, setChampEnCours] = useState<ChampStatut | null>(null);
@@ -62,6 +64,7 @@ export function BasculesStatut({ ouvert, accepteCommandes, miseAJour }: Props) {
           </Button>
         </div>
 
+        {commandeOuverte ? (
         <div>
           <div className="u-d-flex-ai-center-g-8px-mb-8px">
             <strong>Commandes</strong>
@@ -87,6 +90,7 @@ export function BasculesStatut({ ouvert, accepteCommandes, miseAJour }: Props) {
             ouvert.
           </p>
         </div>
+        ) : null}
       </div>
 
       {erreur ? (
