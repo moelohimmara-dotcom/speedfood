@@ -32,6 +32,7 @@ import { estImageIllustrative } from "@/lib/menu/image-illustrative";
 import { ChampRechercheArticle } from "@/components/site/ChampRechercheArticle";
 import { DefilementRecherche } from "./DefilementRecherche";
 import { MemoireBudget } from "@/speedfood/budget-panier";
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { DernieresRecherches, NoterRecherche } from "@/speedfood/dernieres-recherches";
 import { BUDGETS_PROPOSES_GNF, RECHERCHE_LONGUEUR_MAX } from "@/lib/commande/regles-commande";
 import { cookies } from "next/headers";
@@ -94,15 +95,17 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
   const personnes = budget && PERSONNES.includes(Number(params.pers)) ? Number(params.pers) : 1;
   const etat: Params = { q: q || undefined, quartier: params.quartier, tri: tri === "pertinence" ? undefined : tri, ouvert: params.ouvert === "1" ? "1" : undefined, livre: params.livre === "1" ? "1" : undefined, emporter: params.emporter === "1" ? "1" : undefined, budget: budget ? String(budget) : undefined, pers: personnes > 1 ? String(personnes) : undefined };
 
+  // Commande et livraison fermées : ni frais, ni filtres « livré » ou « à emporter », ni mention de réception.
+  const commandeOuverte = await commandeEnLigneOuverte();
   const [{ catalogue, quartiers, maintenant, erreur, livraison }, { profil, utilisateurId }] = await Promise.all([lireCatalogueOffres(), lireProfilGouts()]);
   const quartier = quartiers.find((x) => x.id === params.quartier);
   // Quartier du cookie inconnu du site (supprimé, désactivé) : ignoré, et pas recopié dans les liens.
   if (quartierDuCookie && !quartier) etat.quartier = undefined;
-  const repere = repereDuQuartier(quartier, livraison);
+  const repere = commandeOuverte ? repereDuQuartier(quartier, livraison) : null;
   // Origine des distances : le centre du quartier choisi, et seulement lui (le site ne demande pas la position). Libellé fidèle : « du centre de Kipé ».
   const origine = quartier?.centre ?? null;
   const origineLibelle = quartier && origine ? ({ type: "quartier", nom: quartier.nom } as const) : null;
-  const filtres = { ouvertMaintenant: etat.ouvert === "1", livreDansMonQuartier: etat.livre === "1", aEmporter: etat.emporter === "1", budgetMax: budget };
+  const filtres = { ouvertMaintenant: etat.ouvert === "1", livreDansMonQuartier: commandeOuverte && etat.livre === "1", aEmporter: commandeOuverte && etat.emporter === "1", budgetMax: budget };
   const resultat = q ? chercherOffres(q, catalogue, { tri, filtres, repere, origine, maintenant, profil, personnes }) : null;
   const modeBudget = !q && budget !== null;
   const budgetOffres = modeBudget ? offresBudget(catalogue, budget, { repere, origine, maintenant, personnes, filtres: { ouvertMaintenant: filtres.ouvertMaintenant, livreDansMonQuartier: filtres.livreDansMonQuartier } }) : [];
@@ -143,7 +146,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
             <span className="offre-prix">{gnf(o.article.prixGnf)}</span>
             <span className="offre-resto">{o.restaurant.nom}{o.restaurant.lieu ? ` · ${o.restaurant.lieu}` : ""}</span>
             <span className={`offre-etat ${ouvert ? "offre-etat-ouvert" : "offre-etat-ferme"}`}>{o.libelles.commandes}</span>
-            <span className="offre-detail">{o.libelles.plat} · {o.libelles.reception}</span>
+            <span className="offre-detail">{o.libelles.plat}{commandeOuverte ? ` · ${o.libelles.reception}` : ""}</span>
             {distance ? <span className="offre-detail">{distance}</span> : null}
             {complement ? <span className="offre-detail">{complement}</span> : null}
           </span>
@@ -181,8 +184,8 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
     const principal = formatPrincipal(habituels, q);
     const formatsConnus = offresHabituel.some((o) => o.niveau === "exact" && !o.voisin && o.article.format);
     // Budget : chaque offre dit son total ; si rien n'est livré dans le budget, le moins cher livré et à emporter (sur toutes les offres du plat).
-    const surBudget = (o: Offre) => (budget ? phraseBudget(versOffreBudget(o, budget, personnes), budget, repere) : undefined);
-    const rienDeLivre = budget && q ? resumeBudget(offresHabituel, budget, personnes, repere) : null;
+    const surBudget = (o: Offre) => (budget && commandeOuverte ? phraseBudget(versOffreBudget(o, budget, personnes), budget, repere) : undefined);
+    const rienDeLivre = budget && q && commandeOuverte ? resumeBudget(offresHabituel, budget, personnes, repere) : null;
     const ligneHabituel = resumeHabituel(principal, zoneComparaison, reglages, formatsConnus);
     const ligne = (o: Offre, complement?: string, bras?: string) => {
       const ouvert = o.restaurant.ouvert && o.restaurant.accepteCommandes;
@@ -200,7 +203,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
               <span className="sf-offre__resto">{o.restaurant.nom}</span>
               <span className="sf-offre__meta">{ouvert ? <span className="sf-ouvert">Ouvert</span> : <span>{o.libelles.commandes}</span>}{o.restaurant.lieu ? <> · {o.restaurant.lieu}</> : null}{distance ? <> · {distance}</> : null}</span>
               <span className="sf-offre__plat">{o.article.nom}{libelleFormat(o.article.format, o.article.formatQuantite) ? <span className="sf-offre__format"> ({libelleFormat(o.article.format, o.article.formatQuantite)})</span> : null}, {o.libelles.plat}</span>
-              <span className="sf-offre__meta">{o.libelles.reception}</span>
+              {commandeOuverte ? <span className="sf-offre__meta">{o.libelles.reception}</span> : null}
               {complement ? <span className="sf-offre__meta">{complement}</span> : null}
             </span>
             <span className="sf-offre__prix">
@@ -245,7 +248,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
                   <span className="sf-pm__info">
                     <b className="sf-pm__nom">{c.nom}{c.aConfirmer ? <>{" "}<span className="sf-pm__tag">à confirmer</span></> : null}</b>
                     <span className="sf-pm__meta">{c.adresses} adresses · dès {c.ou}</span>
-                    <span className="sf-pm__meta">{repere ? (c.fraisGnf !== null ? `Livraison ${gnf(c.fraisGnf)} comprise` : `Pas de livraison à ${repere.nom}`) : "Hors livraison"}</span>
+                    {commandeOuverte ? <span className="sf-pm__meta">{repere ? (c.fraisGnf !== null ? `Livraison ${gnf(c.fraisGnf)} comprise` : `Pas de livraison à ${repere.nom}`) : "Hors livraison"}</span> : null}
                     {c.dansBudget === true ? <span className="sf-pm__ok">Dans votre budget</span> : null}
                     {c.dansBudget === false ? <span className="sf-pm__ko">{c.totalGnf !== null ? `Il manque ${gnf(c.totalGnf - budget!)}` : repere ? "Hors de votre budget" : `Il manque ${gnf(c.miniGnf - budget!)}`}</span> : null}
                   </span>
@@ -286,7 +289,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
           </nav>
           <details className="sf-recherche-budget" open={budget !== null}>
             <summary className="sf-puce">{budget ? `Budget : ${gnf(budget)}` : "Mon budget"}</summary>
-          <p className="ti-petit ti-doux">Mon budget, en GNF, livraison comprise</p>
+          <p className="ti-petit ti-doux">{commandeOuverte ? "Mon budget, en GNF, livraison comprise" : "Mon budget, en GNF"}</p>
           <nav className="sf-rangee" aria-label="Budgets">
             {/* SF-06 (registre du 30/11/2026) : toucher le montant actif le garde ; « Retirer le budget » le retire. */}
             {BUDGETS.map((m) => (
@@ -332,7 +335,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
                 <nav className="sf-rangee" aria-label="Filtres">
                   {puce("ouvert", "Ouvert maintenant")}
                   {repere ? puce("livre", `Livré à ${repere.nom}`) : null}
-                  {puce("emporter", "À emporter")}
+                  {commandeOuverte ? puce("emporter", "À emporter") : null}
                 </nav>
                 <nav className="sf-tris" aria-label="Trier les offres">
                   <span className="ti-petit ti-doux">Trier</span>
@@ -384,8 +387,8 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
         {modeBudget ? (
           <section aria-labelledby="budget-titre" className="sf-section">
             <h1 id="budget-titre" className="ti-t1">{budgetOffres.length} plat{budgetOffres.length > 1 ? "s" : ""} à {gnf(budget!)} ou moins{personnes > 1 ? ` pour ${personnes}` : ""}</h1>
-            <p className="ti-petit ti-doux">{repere ? `Les plats livrés à ${repere.nom} dans votre budget d'abord. Les frais de livraison sont des estimations.` : "Choisissez votre quartier pour voir le total avec la livraison."}</p>
-            {budgetOffres.length === 0 ? <EtatVide titre="Rien dans ce budget pour l'instant" texte="Essayez un montant un peu plus élevé." /> : <ol className="sf-liste sf-liste--offres">{tranche(budgetOffres).map((o) => ligne(o, phraseBudget(o, budget!, repere)))}</ol>}
+            {commandeOuverte ? <p className="ti-petit ti-doux">{repere ? `Les plats livrés à ${repere.nom} dans votre budget d'abord. Les frais de livraison sont des estimations.` : "Choisissez votre quartier pour voir le total avec la livraison."}</p> : null}
+            {budgetOffres.length === 0 ? <EtatVide titre="Rien dans ce budget pour l'instant" texte="Essayez un montant un peu plus élevé." /> : <ol className="sf-liste sf-liste--offres">{tranche(budgetOffres).map((o) => ligne(o, commandeOuverte ? phraseBudget(o, budget!, repere) : undefined))}</ol>}
             <PagesResultats page={page} nbPages={nbPages} href={(p) => lienD({ page: pageParam(p) })} classe="ti-btn ti-btn--secondaire" />
           </section>
         ) : null}
@@ -444,7 +447,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
               <div className="recherche-offres-filtres" aria-label="Filtres">
                 {puceFiltre("ouvert", "Ouvert maintenant")}
                 {repere ? puceFiltre("livre", `Livre à ${repere.nom}`) : null}
-                {puceFiltre("emporter", "À emporter")}
+                {commandeOuverte ? puceFiltre("emporter", "À emporter") : null}
               </div>
             </>
           ) : null}
@@ -492,8 +495,8 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
       {modeBudget ? (
         <section aria-labelledby="budget-titre" className="recherche-offres-resultats">
           <h1 id="budget-titre" className="recherche-offres-h1">{budgetOffres.length} plat{budgetOffres.length > 1 ? "s" : ""} à {gnf(budget!)} ou moins</h1>
-          <p className="recherche-offres-aide">{repere ? `Les plats livrés à ${repere.nom} dans votre budget d'abord. Les frais de livraison sont des estimations.` : "Choisissez votre quartier pour voir le total avec la livraison."}</p>
-          <ol className="recherche-offres-liste">{tranche(budgetOffres).map((o) => carte(o, phraseBudget(o, budget!, repere)))}</ol>
+          {commandeOuverte ? <p className="recherche-offres-aide">{repere ? `Les plats livrés à ${repere.nom} dans votre budget d'abord. Les frais de livraison sont des estimations.` : "Choisissez votre quartier pour voir le total avec la livraison."}</p> : null}
+          <ol className="recherche-offres-liste">{tranche(budgetOffres).map((o) => carte(o, commandeOuverte ? phraseBudget(o, budget!, repere) : undefined))}</ol>
           <PagesResultats page={page} nbPages={nbPages} href={(p) => lien(etat, { page: pageParam(p) })} classe="btn btn-secondary" />
         </section>
       ) : null}
