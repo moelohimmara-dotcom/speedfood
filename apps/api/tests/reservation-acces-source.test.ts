@@ -40,7 +40,7 @@ test("M4-0 accès disponibilité : une seule lecture de `restaurants`, colonnes 
   const acces = creerAccesReservationClient({ client: () => b.client });
   assert.deepEqual(await acces.lireDisponibilite(RESTO_1), { publie: true, suspendu: false, accepteReservation: true });
   assert.equal(await acces.lireDisponibilite("22222222-2222-4222-8222-222222222222"), null);
-  assert.equal(COLONNES_DISPONIBILITE_RESERVATION, "publie, suspendu_le, accepte_reservation, donnees_demo");
+  assert.equal(COLONNES_DISPONIBILITE_RESERVATION, "publie, suspendu_le, accepte_reservation");
   assert.equal(b.operations.length, 2);
   for (const o of b.operations) {
     assert.equal(o.table, "restaurants");

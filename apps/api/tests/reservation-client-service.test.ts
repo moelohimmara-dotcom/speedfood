@@ -414,12 +414,13 @@ test("M3 création : des horaires en texte non compris ne bloquent pas la réser
   assert.ok((await b.service.creer(UID_A, { ...DEMANDE, creneau: "2026-11-22T13:00:00.000Z" })).ok);
 });
 
-test("démonstration : aucune réservation n'est possible, rien n'est écrit", async () => {
-  const b = banc({ restaurants: [ligneRestaurant({ donnees_demo: true })] });
-  const dispo = await b.service.disponibilite(RESTO_1);
-  assert.equal(dispo.ok && dispo.accepteReservation, false);
-  const r = await b.service.creer(UID_A, DEMANDE);
-  assert.equal(r.ok, false);
-  if (!r.ok) { assert.equal(r.erreur.code, "CONFLIT_ETAT"); assert.match(r.erreur.message, /démonstration/); }
-  assert.equal(appelsCreation(b).length, 0);
+test("démonstration : la réservation se fait comme chez un vrai restaurant, avec les mêmes refus", async () => {
+  const ouvert = banc({ restaurants: [ligneRestaurant({ donnees_demo: true })] });
+  const dispo = await ouvert.service.disponibilite(RESTO_1);
+  assert.equal(dispo.ok && dispo.accepteReservation, true);
+  assert.ok((await ouvert.service.creer(UID_A, DEMANDE)).ok);
+  assert.equal(appelsCreation(ouvert).length, 1);
+  const ferme = banc({ restaurants: [ligneRestaurant({ donnees_demo: true, accepte_reservation: false })] });
+  const d2 = await ferme.service.disponibilite(RESTO_1);
+  assert.equal(d2.ok && d2.accepteReservation, false);
 });
