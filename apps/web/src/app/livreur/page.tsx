@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { redirect } from "next/navigation";
 import { creerClientServeur } from "@/lib/db/server";
 import { lireEtatLivreur } from "@/lib/livraison/livreur";
@@ -62,6 +63,7 @@ export default async function LivreurPage() {
     <main className="livreur-page">
       <h1>{etat.livreur.restaurantNom ? `Livreur de ${etat.livreur.restaurantNom}` : "Console livreur"}</h1>
       {etat.livreur.restaurantNom ? <p className="aide-champ">Vous voyez ici les livraisons de ce restaurant uniquement.</p> : null}
+      {!(await commandeEnLigneOuverte()) ? <Alert ton="info">Speedfood ne propose plus de livraison : aucune nouvelle course ne sera créée. Terminez les courses en cours.</Alert> : null}
       <ConsoleLivreur etatInitial={etat} />
     </main>
   );

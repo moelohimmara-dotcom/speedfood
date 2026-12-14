@@ -1,3 +1,5 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
+import { redirect } from "next/navigation";
 import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
 import { FilAriane } from "@/components/console/FilAriane";
 import { PageHeader } from "@/components/admin/blocs";
@@ -13,6 +15,7 @@ export const dynamic = "force-dynamic";
  * restaurateur : la RLS ne lui montre que les fiches de son restaurant. Les écritures passent par le serveur (registre-restaurant.ts).
  */
 export default async function MesLivreursPage() {
+  if (!(await commandeEnLigneOuverte())) redirect("/restaurant/reservations");
   const { supabase, membership } = await obtenirContexteRestaurant("/restaurant/profil/livreurs");
   // Les types générés ne connaissent pas encore la table : client sans typage de tables (la RLS limite la lecture à ce restaurant).
   const { data } = await (supabase as unknown as SupabaseClient)

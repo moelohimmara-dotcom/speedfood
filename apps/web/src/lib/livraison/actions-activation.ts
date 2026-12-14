@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { MESSAGE_COMMANDE_FERMEE } from "@/lib/commande/fermeture";
+import { fonctionnaliteAllumee } from "@/lib/fonctionnalites/lire";
 import { creerClientServeur } from "@/lib/db/server";
 import { activerCompte } from "./livreurs-service";
 
@@ -13,6 +15,7 @@ export interface EtatActivation {
 }
 
 export async function activerCompteLivreurAction(_prec: EtatActivation, formData: FormData): Promise<EtatActivation> {
+  if (!(await fonctionnaliteAllumee("commande_en_ligne"))) return { erreur: MESSAGE_COMMANDE_FERMEE };
   const {
     data: { user },
   } = await (await creerClientServeur()).auth.getUser();

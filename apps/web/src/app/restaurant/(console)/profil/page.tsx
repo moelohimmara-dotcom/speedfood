@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
 import { PageHeader, Pastille } from "@/components/admin/blocs";
 import { HubVitrine } from "@/components/restaurant/HubVitrine";
@@ -30,7 +31,7 @@ export default async function HubRestaurantPage() {
     horaires: restaurant.horaires.trim() !== "",
     paiement: restaurant.moyens_paiement.length > 0,
     quartierChoisi: Boolean(restaurant.quartier_id),
-    zonesDesservies: zones ?? 0,
+    zonesDesservies: (await commandeEnLigneOuverte()) ? zones ?? 0 : 0,
     identiteDocuments: Boolean(identite?.raison_sociale && identite.raison_sociale.trim() !== ""),
   });
 

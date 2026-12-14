@@ -1,4 +1,5 @@
 "use client";
+import { useCommandeOuverte } from "@/components/commande/ouverture";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import Minus from "lucide-react/icons/minus";
@@ -17,6 +18,7 @@ import { BudgetPanier } from "./budget-panier";
 export function LienPanier() {
   const panier = usePanier();
   const n = nombreArticlesPanier(panier);
+  if (!useCommandeOuverte()) return null;
   return (
     <Link href="/panier" prefetch={false} className="sf-icone-lien sf-lien-panier" aria-label={n > 0 ? `Panier, ${n} article${n > 1 ? "s" : ""}` : "Panier"}>
       <ShoppingBag size={24} strokeWidth={2} aria-hidden="true" />

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { fonctionnaliteAllumee } from "@/lib/fonctionnalites/lire";
 import { estimerLivraison } from "@/lib/livraison/lecture";
 
 /**
@@ -17,6 +18,7 @@ export async function GET(request: Request): Promise<NextResponse> {
   if (!ID.test(restaurant) || !ID.test(quartier) || !Number.isInteger(sousTotal) || sousTotal < 0 || sousTotal > 100_000_000) {
     return NextResponse.json({ statut: "inconnu" }, { status: 400 });
   }
+  if (!(await fonctionnaliteAllumee("commande_en_ligne"))) return NextResponse.json({ statut: "aucune" });
   try {
     const e = await estimerLivraison(restaurant, { quartierId: quartier }, sousTotal);
     if (e.statut === "ok") return NextResponse.json({ statut: "ok", fraisGnf: e.fraisGnf }, { headers: { "cache-control": "private, max-age=60" } });

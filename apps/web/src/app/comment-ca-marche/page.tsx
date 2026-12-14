@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { SeparateurBloc } from "@/components/site/SeparateurBloc";
 import Link from "next/link";
 import { VecteurParcours } from "@/components/site/vecteurs/VecteurParcours";
@@ -17,10 +18,10 @@ import { lireAccueil, ticketExemple } from "@/lib/site/accueil";
 
 export async function generateMetadata(): Promise<Metadata> {
   const origine = await origineDuSite();
+  const commandeOuverte = await commandeEnLigneOuverte();
   return {
     title: "Comment ça marche",
-    description:
-      "Chercher un plat, consulter les menus, envoyer sa commande et la suivre : les quatre étapes de Speedfood, en Guinée.",
+    description: commandeOuverte ? "Chercher un plat, consulter les menus, envoyer sa commande et la suivre : les quatre étapes de Speedfood, en Guinée." : "Chercher un plat, consulter les menus, demander sa table et recevoir la confirmation : les quatre étapes de Speedfood, en Guinée.",
     alternates: { canonical: `${origine}/comment-ca-marche` },
   };
 }
@@ -68,6 +69,13 @@ const ETAPES = [
   },
 ];
 
+const ETAPES_RESERVATION: typeof ETAPES = [
+  { titre: "Cherchez un plat", texte: "Un plat, une boisson ou un produit, dans toute la Guinée.", detail: "Tapez ce qui vous fait envie : Speedfood vous montre les offres de tous les restaurants qui le proposent, près de vous ou plus loin.", motif: "etape-choisir" },
+  { titre: "Consultez les menus", texte: "Les plats, leurs prix et l'heure de confirmation du restaurant.", detail: "Chaque plat affiche l'heure à laquelle son restaurant l'a confirmé : si la confirmation est ancienne, il est marqué « à confirmer ».", motif: "etape-commander" },
+  { titre: "Demandez votre table", texte: "Le jour, l'heure et le nombre de personnes.", detail: "Sur la fiche d'un restaurant qui accepte les réservations, choisissez un créneau et envoyez votre demande avec votre compte client. Rien n'est à payer.", motif: "etape-suivre" },
+  { titre: "Recevez la confirmation", texte: "Le restaurant confirme ou refuse.", detail: "La table est réservée quand le restaurant confirme. L'état de la demande est visible dans « Mes réservations », d'où vous pouvez aussi l'annuler.", motif: "etape-commander" },
+];
+
 /** Pastille ronde (même style que les étapes de l'accueil) pour la bande « Prêt ? ». */
 function pastille(motif: string): ModeleIllustration {
   return {
@@ -81,8 +89,10 @@ function pastille(motif: string): ModeleIllustration {
 }
 
 export default async function CommentCaMarchePage() {
-  const ticket = ticketExemple(await lireAccueil());
-  const etapes: EtapeAffichee[] = ETAPES.map((e) => ({
+  const commandeOuverte = await commandeEnLigneOuverte();
+  const liste = commandeOuverte ? ETAPES : ETAPES_RESERVATION;
+  const ticket = commandeOuverte ? ticketExemple(await lireAccueil()) : null;
+  const etapes: EtapeAffichee[] = liste.map((e) => ({
     titre: e.titre,
     texte: e.texte,
     detail: e.detail,
@@ -95,7 +105,7 @@ export default async function CommentCaMarchePage() {
       <div className="pub-entete-rubrique">
         <p className="pub-kicker">Quatre étapes</p>
         <h1 className="pub-titre pub-h1-page">
-          De la recherche à <span className="pub-surligne">la commande</span>
+          De la recherche à <span className="pub-surligne">{commandeOuverte ? "la commande" : "votre table"}</span>
         </h1>
         <p className="pub-accueil-lead">
           Pas d&apos;application à installer, rien à payer à Speedfood. Voici ce
@@ -139,7 +149,7 @@ export default async function CommentCaMarchePage() {
 
       <noscript>
         <ol className="pub-liste-sans-js">
-          {ETAPES.map((e, i) => (
+          {liste.map((e, i) => (
             <li key={e.titre}>
               <strong>
                 {i + 1}. {e.titre}.

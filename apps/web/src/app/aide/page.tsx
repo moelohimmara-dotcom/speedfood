@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { SeparateurBloc } from "@/components/site/SeparateurBloc";
 import { VecteurAide } from "@/components/site/vecteurs/VecteurAide";
 import type { Metadata } from "next";
@@ -10,10 +11,10 @@ const CONTACT = "moelohimmara@gmail.com";
 
 export async function generateMetadata(): Promise<Metadata> {
   const origine = await origineDuSite();
+  const commandeOuverte = await commandeEnLigneOuverte();
   return {
     title: "Aide et questions fréquentes",
-    description:
-      "Comment commander sur Speedfood, payer, suivre sa commande et protéger vos données.",
+    description: commandeOuverte ? "Comment commander sur Speedfood, payer, suivre sa commande et protéger vos données." : "Comment trouver un plat, réserver une table sur Speedfood et protéger vos données.",
     alternates: { canonical: `${origine}/aide` },
   };
 }
@@ -79,12 +80,26 @@ const QUESTIONS: { question: string; reponse: string; ancre?: string }[] = [
   },
 ];
 
+/** Commande en ligne fermée (SF-PIVOT-003) : seule la réservation de table est proposée. */
+const QUESTIONS_RESERVATION: typeof QUESTIONS = [
+  { question: "Comment fonctionne la recherche ?", reponse: "La recherche porte sur les plats, les boissons et les produits de tous les restaurants, sans demander votre position. Vous pouvez trier par prix, ou par distance depuis le centre du quartier choisi." },
+  { ancre: "aide-reserver", question: "Comment réserver une table ?", reponse: "Sur la fiche d'un restaurant qui accepte les réservations, choisissez le jour, l'heure (entre 10 h et 22 h 45) et le nombre de personnes (1 à 12), puis envoyez votre demande. Elle se fait au moins 30 minutes et au plus 60 jours à l'avance. Il faut un compte client." },
+  { ancre: "aide-confirmer", question: "Ma table est-elle réservée dès l'envoi ?", reponse: "Non. C'est une demande : la table est réservée quand le restaurant la confirme. S'il la refuse, il vous donne le motif. L'état de votre demande est visible dans « Mes réservations »." },
+  { ancre: "aide-payer", question: "Faut-il payer pour réserver ?", reponse: "Non. La réservation est gratuite et Speedfood ne reçoit aucun paiement. Vous réglez le restaurant sur place." },
+  { question: "Puis-je annuler ma réservation ?", reponse: "Oui, depuis « Mes réservations ». Prévenez le plus tôt possible : la table pourra servir à quelqu'un d'autre." },
+  { question: "Peut-on commander en ligne ou se faire livrer ?", reponse: "Non. Speedfood ne prend plus de commandes en ligne et ne propose pas de livraison. Les commandes déjà passées restent consultables dans votre compte." },
+  { question: "Que devient mon numéro de téléphone ?", reponse: "Il est visible du restaurant où vous réservez. Pas de publicité, rien n'est vendu. Le détail est sur la page Confidentialité." },
+  QUESTIONS[QUESTIONS.length - 1],
+];
+
 export default async function AidePage() {
+  const commandeOuverte = await commandeEnLigneOuverte();
+  const questions = commandeOuverte ? QUESTIONS : QUESTIONS_RESERVATION;
   const { whatsapp } = await lireReglagesAssistance();
   const donneesStructurees = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: QUESTIONS.map((q) => ({
+    mainEntity: questions.map((q) => ({
       "@type": "Question",
       name: q.question,
       acceptedAnswer: { "@type": "Answer", text: q.reponse },
@@ -107,7 +122,7 @@ export default async function AidePage() {
           <span className="pub-surligne">Voilà les réponses.</span>
         </h1>
         <p className="pub-accueil-lead">
-          Commander, payer, suivre sa commande : l&apos;essentiel en quelques
+          {commandeOuverte ? "Commander, payer, suivre sa commande" : "Trouver un plat, réserver sa table"} : l&apos;essentiel en quelques
           réponses.
         </p>
       </div>
@@ -117,14 +132,18 @@ export default async function AidePage() {
       {/* SF-12 (registre du 30/11/2026) : les trois questions les plus fréquentes en un geste. */}
       <AccesRapide
         libelle="Accès rapide"
-        liens={[
+        liens={commandeOuverte ? [
           { ancre: "aide-commander", texte: "Commander" },
           { ancre: "aide-payer", texte: "Payer" },
           { ancre: "aide-suivre", texte: "Suivre ma commande" },
+        ] : [
+          { ancre: "aide-reserver", texte: "Réserver" },
+          { ancre: "aide-confirmer", texte: "Confirmation" },
+          { ancre: "aide-payer", texte: "Payer" },
         ]}
       />
       <div className="pub-faq">
-        {QUESTIONS.map((q) => (
+        {questions.map((q) => (
           <details key={q.question} id={q.ancre} className="pub-faq-item">
             <summary>{q.question}</summary>
             <p>{q.reponse}</p>
@@ -144,7 +163,7 @@ export default async function AidePage() {
             <a href={`mailto:${CONTACT}`} className="lien-texte">
               {CONTACT}
             </a>
-            , en indiquant la référence de votre commande (de la forme SF-XXXXX)
+            , en indiquant la référence de votre {commandeOuverte ? "commande (de la forme SF-XXXXX)" : "réservation (de la forme SF-R-XXXXX)"}
             si vous en avez une.
           </p>
         </div>

@@ -1,6 +1,8 @@
 import "server-only";
 import { ErreurMetier } from "@/lib/contracts/erreurs";
 import { estUuid } from "@/lib/commande/commun";
+import { MESSAGE_COMMANDE_FERMEE } from "@/lib/commande/fermeture";
+import { fonctionnaliteAllumee } from "@/lib/fonctionnalites/lire";
 import { limiterEstimationLivraison } from "@/lib/securite/limitation-debit";
 import { estimerLivraison, type DestinationLivraison } from "./lecture";
 
@@ -18,6 +20,8 @@ export async function estimerPourClient(restaurantId: unknown, destination: unkn
   if (typeof restaurantId !== "string" || !estUuid(restaurantId) || typeof sousTotalGnf !== "number" || !Number.isSafeInteger(sousTotalGnf) || sousTotalGnf < 0) {
     return { statut: "erreur", message: "Demande invalide." };
   }
+
+  if (!(await fonctionnaliteAllumee("commande_en_ligne"))) return { statut: "erreur", message: MESSAGE_COMMANDE_FERMEE };
 
   let propre: DestinationLivraison | null = null;
   if (destination && typeof destination === "object") {

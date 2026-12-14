@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { VERSION_APPLICATION } from "@/lib/application/version";
@@ -6,7 +7,7 @@ import { applicationRecommandee, presentationApkMobile } from "@/lib/application
 
 export const metadata: Metadata = {
   title: "Télécharger l'application Speedfood",
-  description: "Téléchargez l'application Speedfood pour Android : commandez plus vite, suivez votre livraison et recevez les mises à jour automatiquement.",
+  description: "Téléchargez l'application Speedfood pour Android : trouvez un restaurant et recevez les mises à jour automatiquement.",
   alternates: { canonical: "/installer" },
 };
 
@@ -53,13 +54,13 @@ function Etapes({ etapes }: { etapes: string[] }) {
   );
 }
 
-function Atouts() {
+function Atouts({ commandeOuverte }: { commandeOuverte: boolean }) {
   return (
     <>
       <h3 className="pub-titre pub-h3-page">Ce que vous gagnez</h3>
       <ul className="installer-atouts">
-        <li>Un formulaire de commande déjà rempli, votre panier conservé même après la fermeture de l&apos;application.</li>
-        <li>Les notifications de votre commande et, pour les restaurateurs et livreurs, les alertes de nouvelles commandes et de courses.</li>
+        <li>{commandeOuverte ? "Un formulaire de commande déjà rempli, votre panier conservé même après la fermeture de l'application." : "Vos réservations au même endroit, avec la réponse du restaurant."}</li>
+        <li>{commandeOuverte ? "Les notifications de votre commande et, pour les restaurateurs et livreurs, les alertes de nouvelles commandes et de courses." : "Les notifications de vos réservations, côté client comme côté restaurateur."}</li>
         <li>Les restaurants consultables même avec une connexion lente ou coupée.</li>
       </ul>
     </>
@@ -70,7 +71,8 @@ function Atouts() {
  * Page de téléchargement de l'application native (Kotlin Multiplatform, ADR-019). Elle remplace l'ancienne enveloppe qui ne faisait qu'afficher le
  * site (« mode webview », supprimée le 21 octobre 2026) : plus d'installation du site sur l'écran d'accueil, plus de bouton d'installation du navigateur.
  */
-export default function InstallerPage() {
+export default async function InstallerPage() {
+  const commandeOuverte = await commandeEnLigneOuverte();
   return (
     <main className="pub-conteneur pub-rubrique installer-page">
       {/* SF-12 (registre du 30/11/2026) : revenir au site depuis la page de téléchargement. */}
@@ -80,7 +82,7 @@ export default function InstallerPage() {
         <h1 className="pub-titre pub-h1-page">
           L&apos;application <span className="pub-surligne">Speedfood</span>
         </h1>
-        <p className="pub-accueil-lead">Les restaurants de Guinée dans votre poche : commandez, suivez votre livraison, retrouvez vos commandes.</p>
+        <p className="pub-accueil-lead">{commandeOuverte ? "Les restaurants de Guinée dans votre poche : commandez, suivez votre livraison, retrouvez vos commandes." : "Les restaurants de Guinée dans votre poche : comparez les prix et réservez votre table."}</p>
         <p className="installer-note">
           Version {RECOMMANDEE.nom}{RECOMMANDEE.tailleMo > 0 ? ` · ${RECOMMANDEE.tailleMo} Mo` : ""} · <Link className="lien-texte" href="/restaurants">Retour aux restaurants du site</Link>
         </p>
@@ -96,8 +98,7 @@ export default function InstallerPage() {
           <h2 id="installer-nouvelle" className="pub-titre pub-h3-page">Speedfood pour Android</h2>
           <p className="installer-note">
             Gratuite · version {RECOMMANDEE.nom}
-            {RECOMMANDEE.tailleMo > 0 ? ` · ${RECOMMANDEE.tailleMo} Mo` : ""}. L&apos;application Speedfood pour commander, suivre vos livraisons et, pour les
-            restaurateurs et livreurs, recevoir commandes et courses.
+            {RECOMMANDEE.tailleMo > 0 ? ` · ${RECOMMANDEE.tailleMo} Mo` : ""}. {commandeOuverte ? "L'application Speedfood pour commander, suivre vos livraisons et, pour les restaurateurs et livreurs, recevoir commandes et courses." : "L'application Speedfood pour trouver un restaurant et réserver une table. La version actuelle affiche encore des écrans de commande : les commandes y sont refusées."}
           </p>
           <p>
             <a className="pub-btn" href={RECOMMANDEE.chemin} download="speedfood-mobile.apk">
@@ -105,7 +106,7 @@ export default function InstallerPage() {
             </a>
           </p>
 
-          <Atouts />
+          <Atouts commandeOuverte={commandeOuverte} />
           <h3 className="pub-titre pub-h3-page">Installer en quatre étapes</h3>
           <Etapes etapes={ETAPES_MOBILE} />
           <p className="installer-note">
@@ -133,7 +134,7 @@ export default function InstallerPage() {
                 <ol className="installer-etapes">
                   <li>Installez la nouvelle application avec le bouton « Télécharger Speedfood pour Android » ci-dessus.</li>
                   <li>Ouvrez-la et connectez-vous avec la même adresse e-mail que dans l&apos;ancienne : c&apos;est le même compte.</li>
-                  <li>Le panier en cours et les réglages de l&apos;ancienne application ne sont pas transférés : vérifiez-les avant de désinstaller l&apos;ancienne.</li>
+                  <li>Les réglages de l&apos;ancienne application ne sont pas transférés : vérifiez-les avant de désinstaller l&apos;ancienne.</li>
                 </ol>
                 <p className="installer-note">Si vous en avez encore besoin, l&apos;ancienne application reste téléchargeable :</p>
               </>
@@ -159,7 +160,7 @@ export default function InstallerPage() {
         {/* Nouvelle appli publiée : ses atouts et ses étapes sont dans le bloc principal ; cette section ne parle plus que de l'ancienne. */}
         {MOBILE ? null : (
           <>
-        <Atouts />
+        <Atouts commandeOuverte={commandeOuverte} />
 
         <h3 className="pub-titre pub-h3-page">Toujours à jour</h3>
         <p>
@@ -188,7 +189,7 @@ export default function InstallerPage() {
           fichier comme sur Android). Ce bouton apparaîtra ici dès sa publication.
         </p>
         <h3 className="pub-titre pub-h3-page">En attendant : Speedfood sur votre écran d&apos;accueil</h3>
-        <p>Le site Speedfood fonctionne dans Safari pour parcourir les restaurants et commander. Pour le retrouver en un geste, comme une application :</p>
+        <p>Le site Speedfood fonctionne dans Safari pour parcourir les restaurants et {commandeOuverte ? "commander" : "réserver"}. Pour le retrouver en un geste, comme une application :</p>
         <Etapes etapes={ETAPES_IPHONE} />
       </section>
     </main>

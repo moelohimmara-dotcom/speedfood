@@ -21,4 +21,11 @@ assert.equal(accepteCommandesPublic(true, true), false);
 assert.equal(accepteCommandesPublic(false, true), true);
 assert.equal(accepteCommandesPublic(false, false), false);
 
+// Commande en ligne coupée : personne n'est « en pause », « Ouvert maintenant » ne dépend plus que des horaires.
+assert.equal(accepteCommandesPublic(true, true, false), true);
+assert.equal(accepteCommandesPublic(false, false, false), true);
+
+assert.match(texteBandeauDemonstration(61, 60, false) ?? "", /la réservation y est impossible/);
+assert.match(texteBandeauDemonstration(60, 60, false) ?? "", /Aucune réservation n'est possible/);
+
 console.log("demonstration-affichage : OK");

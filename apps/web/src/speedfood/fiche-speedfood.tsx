@@ -1,3 +1,4 @@
+import { useCommandeOuverte } from "@/components/commande/ouverture";
 import Link from "next/link";
 import ArrowLeft from "lucide-react/icons/arrow-left";
 import Clock from "lucide-react/icons/clock";
@@ -51,6 +52,7 @@ export interface FicheSpeedfoodProps {
  */
 export function FicheSpeedfood({ restaurant, statut, avertissement, demonstration, commandable, menuConfirme, groupes, options, ouvertsAilleurs, partage, carte, livraison, paiement, reservation, avis }: FicheSpeedfoodProps) {
   const image = restaurant.photoUrl ?? restaurant.logoUrl;
+  const commandeOuverte = useCommandeOuverte();
   return (
     <div className="sf-fiche">
       {/* Sans photo, le bandeau ne garde que la hauteur de ses boutons : le menu remonte. */}
@@ -72,7 +74,7 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, demonstratio
             {restaurant.minimumCommande > 0 && <span>Minimum {formaterPrixGnf(restaurant.minimumCommande)} (plats)</span>}
           </p>
         )}
-        {demonstration && <Alerte type="info" titre="Démonstration">Ce restaurant est fictif : il sert à montrer l’application. Aucune commande n’est possible.</Alerte>}
+        {demonstration && <Alerte type="info" titre="Démonstration">Ce restaurant est fictif : il sert à montrer l’application. {commandeOuverte ? "Aucune commande n’est possible." : "Aucune réservation n’est possible."}</Alerte>}
         {!demonstration && avertissement && <Alerte type="info" titre={avertissement}>Vous pouvez consulter le menu{ouvertsAilleurs ? " ou choisir une adresse ouverte" : ""}.</Alerte>}
       </section>
 

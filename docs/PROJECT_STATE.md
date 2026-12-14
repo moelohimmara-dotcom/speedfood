@@ -9,10 +9,12 @@ Résumé de reprise. Il ne remplace pas `STATUT-PROJET.md` ni les passations dat
 - Le catalogue est entièrement de démonstration et signalé comme tel : sans avis, sans confirmation datée, commande refusée.
 - « Nouveau design » du site actif sur la base de test.
 
-## Préparé, non publié (branche `verite/fin-etape-1`)
-- Une démonstration ne figure plus dans « Accepte les commandes ».
-- La fiche du site dit qu'un restaurant est fictif, même quand de vrais restaurants sont présents.
-- La réservation de table est refusée pour un restaurant de démonstration.
+## Lot 1 « réservation sans commande » (branche `reservation/lot-1-sans-commande`)
+- La commande en ligne et la livraison sont refusées par le serveur et retirées du site ; interrupteur `commande_en_ligne` (coupé) pour revenir en arrière.
+- Coordonnées des réservations échues effacées automatiquement, mêmes durées que les commandes.
+- Migrations `20261214090000` et `20261214100000`, à appliquer en production avant le site.
+- L'application Android installée garde ses écrans de commande : le serveur les refuse.
+- Non essayés : consoles restaurateur et livreur connectées, application mobile.
 
 ## Vérifié le 14 décembre 2026
 - Tests API, site, types et cloisonnement (919 contrôles).
@@ -27,6 +29,6 @@ Parcours connectés (envoi de commande, suivi, consoles restaurateur, équipe et
 - Mises à jour de dépendances signalées par `npm audit`.
 
 ## Prochaines priorités
-1. Publier la branche ci-dessus.
-2. Essais connectés.
-3. Étape 2 : de vrais restaurants, avec menus et prix relevés sur place.
+1. Essais connectés (client, restaurateur).
+2. Lot 2 : précommande des plats avec la réservation.
+3. De vrais restaurants, avec menus et prix relevés sur place.

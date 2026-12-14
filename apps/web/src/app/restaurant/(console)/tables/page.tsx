@@ -1,3 +1,5 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
+import { redirect } from "next/navigation";
 import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
 import { EtatVide, PageHeader } from "@/components/admin/blocs";
 import { OngletsSalle } from "@/components/restaurant/OngletsSalle";
@@ -18,6 +20,7 @@ const MAX_TABLES = 60;
  * autorisation : le serveur revérifie à chaque commande que le service est activé.
  */
 export default async function TablesPage({ searchParams }: { searchParams: Promise<{ n?: string }> }) {
+  if (!(await commandeEnLigneOuverte())) redirect("/restaurant/reservations");
   const { supabase, membership } = await obtenirContexteRestaurant("/restaurant/tables");
   const id = membership.restaurant_id;
   const { data: restaurant } = await supabase.from("restaurants").select("nom, publie, accepte_sur_place").eq("id", id).maybeSingle();

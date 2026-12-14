@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -34,6 +35,8 @@ export default async function AccesPage({ searchParams }: { searchParams: Promis
     redirect(membership ? "/restaurant" : "/compte");
   }
 
+  const commandeOuverte = await commandeEnLigneOuverte();
+
   return (
     <main className="page-compte">
       <h1 className="page-compte-titre acces-piste-titre">Qui êtes-vous ?</h1>
@@ -45,17 +48,18 @@ export default async function AccesPage({ searchParams }: { searchParams: Promis
         <section className="acces-piste-carte" aria-labelledby="acces-piste-client">
           <SymboleAudience public="client" />
           <h2 id="acces-piste-client">Je suis client</h2>
-          <p>Je veux commander, retrouver mes commandes, mes adresses et mes restaurants favoris.</p>
+          <p>{commandeOuverte ? "Je veux commander, retrouver mes commandes, mes adresses et mes restaurants favoris." : "Je veux réserver une table, suivre mes réservations et garder mes restaurants favoris."}</p>
           <div className="acces-piste-actions">
             <Link href={avecSuite("/entrer", suite)} className="btn btn-primary btn-block">Créer mon compte client</Link>
             <Link href={avecSuite("/connexion?role=client", suite)} className="btn btn-secondary btn-block">J&apos;ai déjà un compte</Link>
           </div>
           <p className="acces-piste-note">
-            Parcourir les restaurants et leurs menus se fait sans compte : <Link href="/restaurants" className="lien-texte">parcourir les restaurants</Link>. Le compte sert à envoyer la commande.
+            Parcourir les restaurants et leurs menus se fait sans compte : <Link href="/restaurants" className="lien-texte">parcourir les restaurants</Link>. {commandeOuverte ? "Le compte sert à envoyer la commande." : "Le compte sert à réserver une table."}
           </p>
         </section>
 
         {/* SF-08 (registre du 30/11/2026) : les trois espaces visiteur, comme dans l'appli. On devient livreur par un lien d'activation de l'équipe. */}
+        {commandeOuverte && (
         <section className="acces-piste-carte" aria-labelledby="acces-piste-livreur">
           <SymboleAudience public="livreur" />
           <h2 id="acces-piste-livreur">Je suis livreur</h2>
@@ -66,11 +70,12 @@ export default async function AccesPage({ searchParams }: { searchParams: Promis
           </div>
           <p className="acces-piste-note">L&apos;équipe Speedfood vous envoie un lien d&apos;activation après un échange avec vous.</p>
         </section>
+        )}
 
         <section className="acces-piste-carte acces-piste-carte-resto" aria-labelledby="acces-piste-resto">
           <SymboleAudience public="restaurateur" />
           <h2 id="acces-piste-resto">Je suis restaurateur</h2>
-          <p>Je tiens un restaurant et je veux recevoir des commandes : l&apos;équipe Speedfood crée ma fiche avec moi et tient mon catalogue.</p>
+          <p>Je tiens un restaurant et je veux recevoir des {commandeOuverte ? "commandes" : "réservations"} : l&apos;équipe Speedfood crée ma fiche avec moi et tient mon catalogue.</p>
           <div className="acces-piste-actions">
             <Link href="/inscription" className="btn btn-primary btn-block">Référencer mon établissement</Link>
             <Link href="/connexion?role=restaurateur" className="btn btn-secondary btn-block">Me connecter à ma console</Link>

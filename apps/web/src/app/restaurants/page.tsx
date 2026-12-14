@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import Link from "next/link";
 import { creerClientPublic } from "@/lib/db/public";
 import { BarreFiltres, type OptionFiltre } from "@/components/site/BarreFiltres";
@@ -67,13 +68,14 @@ export default async function CataloguePage({
 }) {
   const params = await searchParams;
   const promesse = await lirePromesse();
+  const commandeOuverte = await commandeEnLigneOuverte();
   // Interrupteur de la console : mention « Image illustrative » sur les images générées par ordinateur (plats à découvrir).
   const mentionIllustrative = await fonctionnaliteActive("mention_image_illustrative");
   const q = (params.q ?? "").trim().slice(0, 100);
   const { categorie, quartier } = params;
   const filtres = {
     ouvert: params.ouvert === "1",
-    commandes: params.commandes === "1",
+    commandes: commandeOuverte && params.commandes === "1",
     dispo: params.dispo === "1",
   };
 
@@ -157,7 +159,7 @@ export default async function CataloguePage({
           <p className="decouverte-surtitre">{promesse.signature}</p>
           <h1 className="decouverte-hero pub-titre">Qu&apos;est-ce qui vous ferait plaisir aujourd&apos;hui ?</h1>
           <p className="decouverte-sous">
-            {promesse.sousTitre}
+            {commandeOuverte ? promesse.sousTitre : "Trouvez des restaurants et des plats disponibles en Guinée. Cherchez un plat, puis réservez votre table."}
           </p>
 
           <form action="/restaurants" method="GET" role="search" className="decouverte-recherche">
@@ -186,9 +188,11 @@ export default async function CataloguePage({
             <Link href={lien(etat, { ouvert: !filtres.ouvert })} className={`chip ${filtres.ouvert ? "actif" : ""}`}>
               Ouvert maintenant
             </Link>
-            <Link href={lien(etat, { commandes: !filtres.commandes })} className={`chip ${filtres.commandes ? "actif" : ""}`}>
-              Accepte les commandes
-            </Link>
+            {commandeOuverte && (
+              <Link href={lien(etat, { commandes: !filtres.commandes })} className={`chip ${filtres.commandes ? "actif" : ""}`}>
+                Accepte les commandes
+              </Link>
+            )}
             <Link href={lien(etat, { dispo: !filtres.dispo })} className={`chip ${filtres.dispo ? "actif" : ""}`}>
               Plat disponible
             </Link>
@@ -223,7 +227,7 @@ export default async function CataloguePage({
               {chiffres.restaurantsOuverts > 0 ? (
                 <strong>
                   {chiffres.restaurantsOuverts} restaurant{chiffres.restaurantsOuverts > 1 ? "s" : ""} ouvert
-                  {chiffres.restaurantsOuverts > 1 ? "s" : ""} aux commandes
+                  {chiffres.restaurantsOuverts > 1 ? "s" : ""}{commandeOuverte ? " aux commandes" : ""}
                 </strong>
               ) : null}
               {chiffres.restaurantsOuverts > 0 && chiffres.platsConfirmes > 0 ? " · " : null}
@@ -258,7 +262,7 @@ export default async function CataloguePage({
           </h2>
           {nbConfirmes < vedettes.length ? (
             <p className="decouverte-note-dispo" role="note">
-              <strong>« À confirmer »</strong> : le restaurant n&apos;a pas reconfirmé ce plat depuis {recherche.fraicheurHeures} h. Il le confirme à la commande.
+              <strong>« À confirmer »</strong> : le restaurant n&apos;a pas reconfirmé ce plat depuis {recherche.fraicheurHeures} h.{commandeOuverte ? " Il le confirme à la commande." : ""}
             </p>
           ) : null}
           <CarrouselVedettes key={lien(etat, {})} libelle="Plats à découvrir, défilement horizontal">
@@ -290,8 +294,7 @@ export default async function CataloguePage({
       {q || filtres.dispo ? (
         <p className="u-c-secondaire-fs-0-85rem-m-0-0-s3">
           La disponibilité est déclarée par chaque restaurant. Sans reconfirmation depuis{" "}
-          {recherche.fraicheurHeures} h, elle s&apos;affiche « à confirmer » : le restaurant confirme à la
-          commande.
+          {recherche.fraicheurHeures} h, elle s&apos;affiche « à confirmer »{commandeOuverte ? " : le restaurant confirme à la commande" : ""}.
         </p>
       ) : null}
 

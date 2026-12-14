@@ -1,3 +1,4 @@
+import { TELEPHONE_EFFACE } from "@/lib/reservation/coordonnees";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -62,7 +63,7 @@ export default async function MaReservationPage({ params, searchParams }: { para
               <dt>Nom</dt>
               <dd>{r.donnees.nom}</dd>
               <dt>Téléphone</dt>
-              <dd>{r.donnees.telephone}</dd>
+              <dd>{r.donnees.telephone === TELEPHONE_EFFACE ? "Effacé" : r.donnees.telephone}</dd>
               {r.donnees.note ? (
                 <>
                   <dt>Note</dt>

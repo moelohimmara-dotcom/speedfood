@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { redirect } from "next/navigation";
 import { creerClientServeur } from "@/lib/db/server";
 import { fichePourJeton, lireReglagesLivreurs } from "@/lib/livraison/livreurs-service";
@@ -18,6 +19,17 @@ export default async function ActiverLivreurPage({ searchParams }: { searchParam
     data: { user },
   } = await (await creerClientServeur()).auth.getUser();
   if (!user) redirect(`/connexion?suite=${encodeURIComponent(suite)}`);
+
+  if (!(await commandeEnLigneOuverte())) {
+    return (
+      <main className="livreur-page">
+        <h1>Devenir livreur</h1>
+        <Card>
+          <Alert ton="info">Speedfood ne propose plus de livraison : les nouveaux comptes livreurs ne sont plus activés.</Alert>
+        </Card>
+      </main>
+    );
+  }
 
   const fiche = jetonActivationPlausible(jeton) ? await fichePourJeton(jeton) : null;
   if (!fiche) {

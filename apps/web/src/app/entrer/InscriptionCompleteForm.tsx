@@ -1,4 +1,5 @@
 "use client";
+import { useCommandeOuverte } from "@/components/commande/ouverture";
 
 import Link from "next/link";
 import { useActionState } from "react";
@@ -20,6 +21,7 @@ interface EtatInscription {
  * adresse (résidence, ville, quartier, pays — Guinée insistée).
  */
 export function InscriptionCompleteForm({ suite }: { suite: string }) {
+  const commandeOuverte = useCommandeOuverte();
   const [etat, action, enCours] = useActionState(inscriptionCompleteAction, etatInitial);
 
   if (etat.confirmationRequise) {
@@ -89,7 +91,7 @@ export function InscriptionCompleteForm({ suite }: { suite: string }) {
 
       <fieldset className="field-groupe adresse-fieldset">
         <legend>Adresse (Guide : Guinée)</legend>
-        <p className="aide-champ">Précisez votre lieu de résidence pour la livraison.</p>
+        <p className="aide-champ">{commandeOuverte ? "Précisez votre lieu de résidence pour la livraison." : "Précisez votre lieu de résidence pour voir d'abord les restaurants proches."}</p>
         <div className="adresse-grille">
           <Input label="Résidence / Point de repère" name="residence" placeholder="Ex: Cité 2000, entrée B" />
           <Input label="Ville" name="ville" required placeholder="Ex: Conakry" />

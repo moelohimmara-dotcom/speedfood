@@ -3,7 +3,8 @@ import { manqueMinimumCommande, messageMinimumCommande } from "@/lib/commande/re
 import { ErreurMetier } from "@/lib/contracts/erreurs";
 import type { CreationCommandePayload } from "@/lib/contracts/commande";
 import { creerClientAdmin } from "@/lib/db/admin";
-import { fonctionnaliteActive } from "@/lib/fonctionnalites/lire";
+import { MESSAGE_COMMANDE_FERMEE } from "./fermeture";
+import { fonctionnaliteActive, fonctionnaliteAllumee } from "@/lib/fonctionnalites/lire";
 import { recalculerLignes, verifierRestaurantCommandable } from "./calculs";
 import { genererJetonSuivi, genererReference, estJetonValide } from "./jetons";
 import { appliquerTransitionStatut, enregistrerEvenementStatut } from "./transitions";
@@ -153,6 +154,11 @@ export async function creerCommande(payload: CreationCommandePayload, utilisateu
       idempotent: true,
       estTest: existante.est_test,
     };
+  }
+
+  // Verrou serveur de la commande en ligne : après le rejeu (une commande déjà créée reste lisible), avant tout calcul. Coupé ou illisible = refus.
+  if (!(await fonctionnaliteAllumee("commande_en_ligne"))) {
+    throw new ErreurMetier("VALIDATION", MESSAGE_COMMANDE_FERMEE);
   }
 
   // Recalcul serveur systématique : prix et totaux du navigateur ignorés.

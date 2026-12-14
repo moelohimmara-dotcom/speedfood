@@ -1,4 +1,5 @@
 "use client";
+import { useCommandeOuverte } from "@/components/commande/ouverture";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import Plus from "lucide-react/icons/plus";
@@ -93,7 +94,8 @@ export function AjoutPlat({ restaurant, plat, options }: { restaurant: Restauran
 /** Barre du bas de la fiche : apparaît dès que le panier contient des plats de cet établissement. */
 export function BarrePanierFiche({ restaurantId }: { restaurantId: string }) {
   const panier = usePanier();
-  if (panier.restaurantId !== restaurantId || panier.lignes.length === 0) return null;
+  const ouverte = useCommandeOuverte();
+  if (!ouverte || panier.restaurantId !== restaurantId || panier.lignes.length === 0) return null;
   const n = nombreArticlesPanier(panier);
   return (
     <div className="sf-barre-panier">

@@ -1,4 +1,5 @@
 "use client";
+import { useCommandeOuverte } from "@/components/commande/ouverture";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -30,12 +31,13 @@ function rubriqueDe(chemin: string): Rubrique | undefined {
 
 export function LiensRubriques({ actif, barreBas }: { actif?: Rubrique; barreBas?: boolean }) {
   const chemin = usePathname();
+  const commandeOuverte = useCommandeOuverte();
   const cleActive = actif ?? rubriqueDe(chemin);
   const courant = (cle: Rubrique) => (cle === cleActive ? ("page" as const) : undefined);
-  if (!barreBas) return <>{RUBRIQUES.map((r) => <Link key={r.cle} href={r.href} prefetch={false} aria-current={courant(r.cle)}>{r.libelle}</Link>)}</>;
+  if (!barreBas) return <>{RUBRIQUES.map((r) => (!commandeOuverte && r.cle === "commandes" ? { ...r, libelle: "Réservations", href: "/compte/reservations" } : r)).map((r) => <Link key={r.cle} href={r.href} prefetch={false} aria-current={courant(r.cle)}>{r.libelle}</Link>)}</>;
   return (
     <>
-      {RUBRIQUES.map(({ cle, libelle, href, Icone }) => (
+      {RUBRIQUES.map((r) => (!commandeOuverte && r.cle === "commandes" ? { ...r, libelle: "Réservations", href: "/compte/reservations" } : r)).map(({ cle, libelle, href, Icone }) => (
         <Link key={cle} href={href} prefetch={false} aria-current={courant(cle)}>
           <span><Icone size={24} strokeWidth={2} aria-hidden="true" /></span>
           {libelle}

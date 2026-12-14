@@ -17,6 +17,7 @@ import {
 import { pastilles, scoresRestaurants, type ModeTri, type Pastille, type ScoreRestaurant } from "./recommandation";
 import { moyenneAffichee } from "@/lib/notation/regles";
 import { accepteCommandesPublic, confirmationPublique } from "@/lib/demonstration/affichage";
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { cache } from "react";
 import { lireToutesLesPages } from "./pagination";
 
@@ -178,12 +179,13 @@ const lireCatalogueMemorise = cache(async (categorie: string, quartier: string):
   const platsBruts = lecturePlats.lignes;
   const idsRetenus = new Set(restaurantsBruts.map((r) => r.id));
 
+  const commandeOuverte = await commandeEnLigneOuverte();
   const restaurants: RestaurantCatalogue[] = restaurantsBruts.map((r) => ({
     id: r.id,
     nom: r.nom,
     horaires: r.horaires,
     ouvert: r.ouvert,
-    accepteCommandes: accepteCommandesPublic(r.donnees_demo === true, r.accepte_commandes),
+    accepteCommandes: accepteCommandesPublic(r.donnees_demo === true, r.accepte_commandes, commandeOuverte),
     categorieId: r.categorie_id,
     latitude: r.latitude,
     longitude: r.longitude,

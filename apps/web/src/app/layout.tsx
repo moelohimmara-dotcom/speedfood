@@ -2,6 +2,8 @@ import { PROMESSE_PAR_DEFAUT } from "@/lib/parametres/promesse-defauts";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { FournisseurCommande } from "@/components/commande/ouverture";
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { ConsoleProviders } from "@/components/console/ConsoleProviders";
 // Feuille de base du design système (tout est sous .ti) : importée ici, sinon la page 404 du nouveau design (rendue par app/not-found) ne la reçoit pas.
 import "@/takeit/takeit.css";
@@ -118,6 +120,7 @@ function StyleJetons({ css }: { css: string }) {
  */
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const css = await cssJetonsSite();
+  const commandeOuverte = await commandeEnLigneOuverte();
   return (
     <html lang="fr" className={`${dmSans.variable} ${bricolage.variable} ${unbounded.variable} ${figtree.variable}`} suppressHydrationWarning>
       <head>
@@ -127,7 +130,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <StyleJetons css={css} />
         {/* Confirmation et notifications communes : consoles ET site public (panier, suivi), un seul fournisseur. */}
-        <ConsoleProviders>{children}</ConsoleProviders>
+        <FournisseurCommande ouverte={commandeOuverte}><ConsoleProviders>{children}</ConsoleProviders></FournisseurCommande>
         <FichiersAnimes />
         <EnregistrementServiceWorker />
       </body>

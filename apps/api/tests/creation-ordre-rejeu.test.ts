@@ -18,7 +18,7 @@ import { build, type Plugin } from "esbuild";
 const racineApi = fileURLToPath(new URL("..", import.meta.url));
 const CREATION = join(racineApi, "..", "web", "src", "lib", "commande", "creation.ts");
 
-interface Faux { commandes: Record<string, unknown>[]; recalculs: number; verifications: number; estimations: number; sousTotalServeur: number }
+interface Faux { commandes: Record<string, unknown>[]; recalculs: number; verifications: number; estimations: number; sousTotalServeur: number; commandeCoupee?: boolean }
 const g = globalThis as unknown as { __fauxCreation: Faux };
 
 const FAUX: Record<string, string> = {
@@ -32,7 +32,8 @@ const FAUX: Record<string, string> = {
       return q;
     } };
   }`,
-  "@/lib/fonctionnalites/lire": `export async function fonctionnaliteActive() { return true; }`,
+  "@/lib/fonctionnalites/lire": `export async function fonctionnaliteActive() { return true; }
+    export async function fonctionnaliteAllumee() { return globalThis.__fauxCreation.commandeCoupee !== true; }`,
   "./calculs": `export async function verifierRestaurantCommandable() { globalThis.__fauxCreation.verifications++; }
     export async function recalculerLignes() { const f = globalThis.__fauxCreation; f.recalculs++; return { lignes: [], sousTotal: f.sousTotalServeur }; }`,
   "./jetons": `export function genererJetonSuivi(cle) { return "J".repeat(40); } export function genererReference() { return "SF-X"; } export function estJetonValide() { return true; }`,
@@ -81,4 +82,16 @@ test("création : SANS commande existante pour la clé, un prix changé donne bi
   g.__fauxCreation = { commandes: [], recalculs: 0, verifications: 0, estimations: 0, sousTotalServeur: 30000 };
   await assert.rejects(creerCommande(payload(), "compte-1"), (e: unknown) => (e as { code?: string }).code === "CONFLIT_ETAT" && (e as { champs?: Record<string, string> }).champs?.sousTotalServeur === "30000");
   assert.equal(g.__fauxCreation.recalculs, 1);
+});
+
+test("création : commande en ligne coupée = refus avant tout recalcul, pour le client comme pour la salle", async () => {
+  g.__fauxCreation = { commandes: [], recalculs: 0, verifications: 0, estimations: 0, sousTotalServeur: 25000, commandeCoupee: true };
+  await assert.rejects(creerCommande(payload(), "compte-1"), (e: unknown) => (e as { code?: string }).code === "VALIDATION" && /n'est plus proposée/.test((e as Error).message));
+  assert.equal(g.__fauxCreation.verifications, 0);
+  assert.equal(g.__fauxCreation.recalculs, 0);
+});
+
+test("création : commande en ligne coupée, une commande DÉJÀ créée reste rejouable", async () => {
+  g.__fauxCreation = { commandes: [{ id: "o1", reference: "SF-1", jeton_suivi: JETON, restaurant_id: "resto-1", client_user_id: "compte-1", est_test: false }], recalculs: 0, verifications: 0, estimations: 0, sousTotalServeur: 25000, commandeCoupee: true };
+  assert.equal((await creerCommande(payload(), "compte-1")).idempotent, true);
 });

@@ -33,8 +33,8 @@ const FORMES: Record<FormePartenariat, { titre: string; texte: string; cherche: 
   },
   moyens: {
     titre: "Apporter des moyens",
-    texte: "Entreprise, institution, opérateur : réseau, paiement mobile, logistique, livraison, matériel ou visibilité.",
-    cherche: "Des services qui simplifient la commande et la livraison, sans enfermer les restaurants ni les clients.",
+    texte: "Entreprise, institution, opérateur : réseau, paiement mobile, logistique, matériel ou visibilité.",
+    cherche: "Des services qui simplifient la réservation et l'accueil des clients, sans enfermer les restaurants ni les clients.",
   },
   contribuer: {
     titre: "Contribuer",
@@ -45,7 +45,7 @@ const FORMES: Record<FormePartenariat, { titre: string; texte: string; cherche: 
 
 const ENGAGEMENTS = [
   { titre: "Transparence", texte: "Nous disons ce que Speedfood fait, ce qu'il ne fait pas encore, et où en est le projet. Aucun chiffre n'est inventé pour convaincre." },
-  { titre: "Les restaurants gardent la main", texte: "Leurs prix, leurs horaires, leur livraison. Un partenaire n'achète ni ne dirige un restaurant." },
+  { titre: "Les restaurants gardent la main", texte: "Leurs prix, leurs horaires, leurs tables. Un partenaire n'achète ni ne dirige un restaurant." },
   { titre: "Des données protégées", texte: "Les données des clients et des restaurateurs ne sont ni vendues ni cédées à un partenaire." },
   { titre: "Rien n'est engagé d'avance", texte: "Le formulaire ouvre une conversation. Tout accord est discuté puis écrit avant de commencer." },
 ];

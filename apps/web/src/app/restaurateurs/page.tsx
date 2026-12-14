@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { SeparateurBloc } from "@/components/site/SeparateurBloc";
 import { VecteurRestaurateur } from "@/components/site/vecteurs/VecteurRestaurateur";
 import Link from "next/link";
@@ -38,6 +39,8 @@ const ETAPES = [
  */
 export default async function RestaurateursPage() {
   const { whatsapp } = await lireReglagesAssistance();
+  const commandeOuverte = await commandeEnLigneOuverte();
+  const etapes = commandeOuverte ? ETAPES : [...ETAPES.slice(0, 2), { titre: "Vous recevez les réservations", texte: "Chaque demande arrive dans votre console : vous la confirmez ou la refusez, et le client est informé. Vous gardez la main sur vos tables et vos horaires." }];
   return (
     <main className="pub-conteneur pub-rubrique">
       <div className="pub-entete-vecteur">
@@ -48,7 +51,7 @@ export default async function RestaurateursPage() {
           </h1>
           <p className="pub-accueil-lead">
             Speedfood met votre restaurant en vitrine partout en Guinée et vous envoie
-            les commandes. L&apos;équipe crée votre fiche et tient votre catalogue
+            les {commandeOuverte ? "commandes" : "demandes de réservation"}. L&apos;équipe crée votre fiche et tient votre catalogue
             avec vous : vous gardez la main sur vos prix et vos horaires.
           </p>
           <div className="pub-accueil-actions">
@@ -86,7 +89,7 @@ export default async function RestaurateursPage() {
             Trois étapes
           </h2>
           <ol className="pub-etapes-pro">
-            {ETAPES.map((e, i) => (
+            {etapes.map((e, i) => (
               <li key={e.titre}>
                 <span className="pub-etape-num">{i + 1}</span>
                 <div>
@@ -109,7 +112,7 @@ export default async function RestaurateursPage() {
           <ul className="pub-liste-simple">
             <li>Votre carte avec les prix (une photo du menu suffit pour commencer).</li>
             <li>Vos horaires et vos jours de fermeture.</li>
-            <li>Un téléphone joignable, WhatsApp si possible, pour confirmer les commandes.</li>
+            <li>Un téléphone joignable, WhatsApp si possible, pour confirmer les {commandeOuverte ? "commandes" : "réservations"}.</li>
             <li>Les documents nécessaires vous sont indiqués lors du rappel.</li>
           </ul>
         </section>
@@ -127,11 +130,13 @@ export default async function RestaurateursPage() {
               Il n&apos;encaisse aucun paiement : le client règle directement
               avec vous.
             </li>
+            {commandeOuverte ? (<>
             <li>
               Il ne livre pas : si vous livrez, c&apos;est vous qui fixez vos
               conditions et vos frais.
             </li>
             <li>Il ne promet aucun délai de livraison à vos clients.</li>
+            </>) : <li>Il ne prend pas de commandes en ligne et ne propose pas de livraison.</li>}
           </ul>
         </section>
         <section aria-labelledby="partenaire-pilote">

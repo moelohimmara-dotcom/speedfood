@@ -1,3 +1,4 @@
+import { TELEPHONE_EFFACE } from "@/lib/reservation/coordonnees";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
@@ -134,9 +135,11 @@ function CarteReservation({ reservation: r, offre }: { reservation: ReservationR
       </div>
       <p>
         <strong>{r.nom}</strong> ·{" "}
+        {r.telephone === TELEPHONE_EFFACE ? "coordonnées effacées" : (
         <a href={`tel:${r.telephone}`} className="lien-texte">
           {r.telephone}
         </a>
+        )}
       </p>
       {offre ? <p className="console-offre-badge">Offre choisie : {offre}</p> : null}
       {r.note ? <p className="console-reservation-secondaire">Note du client : {r.note}</p> : null}

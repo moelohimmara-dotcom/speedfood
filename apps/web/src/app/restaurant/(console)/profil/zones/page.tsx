@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import Link from "next/link";
 import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
 import { FilAriane } from "@/components/console/FilAriane";
@@ -42,10 +43,13 @@ export default async function ZonesPage() {
     })
     .sort((a, b) => a.libelle.localeCompare(b.libelle, "fr"));
 
+  const commandeOuverte = await commandeEnLigneOuverte();
+  const titre = commandeOuverte ? "Où je suis, où je livre" : "Où je suis";
+
   return (
     <div>
-      <FilAriane elements={[{ libelle: "Mon restaurant", href: "/restaurant/profil" }, { libelle: "Où je suis, où je livre" }]} />
-      <PageHeader titre="Où je suis, où je livre" description="Votre quartier, et les zones où vous livrez avec leurs frais et leur délai." />
+      <FilAriane elements={[{ libelle: "Mon restaurant", href: "/restaurant/profil" }, { libelle: titre }]} />
+      <PageHeader titre={titre} description={commandeOuverte ? "Votre quartier, et les zones où vous livrez avec leurs frais et leur délai." : "Le quartier qui permet aux clients de vous trouver."} />
 
       <div className="profil-section">
         <FormulaireQuartier
@@ -55,6 +59,7 @@ export default async function ZonesPage() {
         />
       </div>
 
+      {commandeOuverte ? (<>
       <div className="profil-section">
         <FormulaireLivraisonResto
           mode={restaurant.livraison_mode === "aucune" || restaurant.livraison_mode === "speedfood" ? restaurant.livraison_mode : "propre"}
@@ -73,6 +78,7 @@ export default async function ZonesPage() {
       <div className="profil-section">
         <FormulaireZonesDesservies groupes={grouperParCommune(quartiers)} zones={zonesPourFormulaire} />
       </div>
+      </>) : null}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
@@ -73,6 +74,7 @@ export default async function AccueilConsolePage() {
   const { whatsapp, delaiValidationHeures } = await lireReglagesAssistance();
   const urlRestaurant = urlAbsolue(origine, cheminRestaurant(id));
   const maintenant = new Date();
+  const commandeOuverte = await commandeEnLigneOuverte();
 
   // La plus ancienne d'abord, comme la page Commandes : la personne qui attend depuis le plus longtemps est servie en premier.
   const aTraiter = commandes.filter((c) => c.etatDerive === "en_attente").sort((a, b) => a.creeLe.localeCompare(b.creeLe));
@@ -133,12 +135,12 @@ export default async function AccueilConsolePage() {
     <div>
       <PageHeader
         titre={restaurant?.nom ?? "Votre restaurant"}
-        description="Votre service d'abord, puis les commandes qui attendent une réponse."
+        description={commandeOuverte ? "Votre service d'abord, puis les commandes qui attendent une réponse." : "Votre service, votre menu et vos réservations."}
         actions={
           <>
             <Pastille ton={restaurant?.publie ? "succes" : "neutre"}>{restaurant?.publie ? "Publié" : "En attente de validation"}</Pastille>
             <Pastille ton={restaurant?.ouvert ? "succes" : "danger"}>{restaurant?.ouvert ? "Ouvert" : "Fermé"}</Pastille>
-            {restaurant?.ouvert && restaurant.accepte_commandes === false ? <Pastille ton="attention">Commandes en pause</Pastille> : null}
+            {commandeOuverte && restaurant?.ouvert && restaurant.accepte_commandes === false ? <Pastille ton="attention">Commandes en pause</Pastille> : null}
           </>
         }
       />
@@ -180,9 +182,10 @@ export default async function AccueilConsolePage() {
           </div>
         </Panneau>
 
-        {aTraiter.length === 0 ? panneauATraiter : null}
+        {commandeOuverte && aTraiter.length === 0 ? panneauATraiter : null}
       </div>
 
+      {commandeOuverte || courant.total > 0 ? (
       <section className="ad-cartes u-mt-s5" aria-label={`Chiffres des ${PERIODE} derniers jours`}>
         <CarteChiffre
           libelle={`Commandes, ${PERIODE} derniers jours`}
@@ -204,6 +207,7 @@ export default async function AccueilConsolePage() {
         />
         <CarteChiffre libelle="En cours" valeur={enCours.length} href="/restaurant/commandes" sous="Acceptées, prêtes ou en attente de réponse du client" />
       </section>
+      ) : null}
 
       {courant.total > 0 ? (
         <Panneau titre={`Commandes par jour, ${PERIODE} derniers jours`}>

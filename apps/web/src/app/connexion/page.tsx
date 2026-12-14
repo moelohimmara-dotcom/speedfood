@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ConnexionForm } from "./ConnexionForm";
@@ -75,6 +76,7 @@ export default async function ConnexionPage({
   }
 
   const estResto = piste === "restaurateur";
+  const commandeOuverte = await commandeEnLigneOuverte();
   const roleFormulaire: RoleChoisi | null = sansPiste ? null : piste;
   // Google ne sert qu'aux comptes clients ; jamais sur la connexion restaurateur ni sur l'administration.
   const googleActif = !estResto && roleFormulaire === "client" && (await connexionGoogleActive());
@@ -83,18 +85,18 @@ export default async function ConnexionPage({
       titre={estResto ? "Connexion restaurateur" : "Connexion client"}
       sousTitre={
         estResto
-          ? "Accédez à votre console : commandes, menu et plats du jour."
-          : "Retrouvez vos commandes, vos adresses et vos restaurants favoris."
+          ? (commandeOuverte ? "Accédez à votre console : commandes, menu et plats du jour." : "Accédez à votre console : réservations, menu et plats du jour.")
+          : (commandeOuverte ? "Retrouvez vos commandes, vos adresses et vos restaurants favoris." : "Retrouvez vos réservations et vos restaurants favoris.")
       }
       panneau={
         estResto
           ? {
               titre: "Votre restaurant, dans votre poche.",
               points: [
-                "Voyez arriver les commandes et répondez d'un geste.",
+                commandeOuverte ? "Voyez arriver les commandes et répondez d'un geste." : "Voyez arriver les réservations et répondez d'un geste.",
                 "Confirmez vos plats du jour : le client voit depuis quand.",
                 "Partagez votre page par WhatsApp ou avec un QR code.",
-                "Speedfood n'encaisse rien : le paiement en ligne via Chap Chap Pay arrive bientôt.",
+                commandeOuverte ? "Speedfood n'encaisse rien : le paiement en ligne via Chap Chap Pay arrive bientôt." : "Speedfood n'encaisse rien : vos clients vous règlent sur place.",
               ],
             }
           : undefined
