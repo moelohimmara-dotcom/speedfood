@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@speedfood/shared": "*",
-    "hono": "4.13.14",
+    "hono": "4.13.26",
     "jose": "6.2.14"
   },
   "devDependencies": {
