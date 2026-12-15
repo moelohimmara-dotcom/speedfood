@@ -16,6 +16,7 @@ import { routeOffresClient, routeOffresRestaurant } from "./routes/offres.ts";
 import { routePrecommandeClient, routePrecommandeRestaurant } from "./routes/precommande.ts";
 import { routeCarnet } from "./routes/carnet.ts";
 import { routeSalle } from "./routes/salle.ts";
+import { routeFichierClients } from "./routes/fichier-clients.ts";
 import { routeReservationDuree, routeReservationReglage, routeReservations, routeReservationsRestaurant } from "./routes/reservation.ts";
 import { routeMesures } from "./routes/mesures.ts";
 import { routeMoi } from "./routes/moi.ts";
@@ -92,6 +93,7 @@ export function creerApp(deps: Deps) {
   app.route("/api/v1/restaurant/reservation-plats", routePrecommandeRestaurant(deps));
   app.route("/api/v1/restaurant/carnet", routeCarnet(deps));
   app.route("/api/v1/restaurant/plan-salle", routeSalle(deps));
+  app.route("/api/v1/restaurant/fichier-clients", routeFichierClients(deps));
   app.route("/api/v1/reservations", routeReservations(deps));
   app.route("/api/v1/restaurant/offres", routeOffresRestaurant(deps));
   app.route("/api/v1/restaurant/reservations", routeReservationsRestaurant(deps));

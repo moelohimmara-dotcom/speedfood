@@ -64,6 +64,8 @@ jobs:
         run: npm run test:carnet
       - name: Plan de salle
         run: npm run test:salle
+      - name: Fichier clients
+        run: npm run test:fichier-clients
       - name: Réservation réaliste des démonstrations
         run: npm run test:demo-reservations
 

@@ -422,3 +422,27 @@
   gap: var(--space-2);
   min-height: 44px;
 }
+
+/* Fichier clients (lot 5). */
+.console-clients-recherche {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.console-clients-recherche .field {
+  margin: 0;
+  flex: 1 1 200px;
+}
+.console-clients-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.console-clients-note textarea {
+  min-height: 72px;
+}
