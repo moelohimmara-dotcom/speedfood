@@ -178,6 +178,9 @@ export interface Deps {
     lire(ctx: ContexteRestaurant, jour: string | null): Promise<ResultatReservation<{ jour: string; entrees: import("@speedfood/shared/contracts/carnet").EntreeCarnet[] }>>;
     saisir(ctx: ContexteRestaurant, operateurId: string, saisie: import("@speedfood/shared/contracts/carnet").SaisieCarnet): Promise<ResultatReservation<object>>;
   };
+  statistiques: {
+    lire(ctx: ContexteRestaurant, operateurId: string, jours: import("@speedfood/shared/contracts/statistiques").PeriodeStatistiques): Promise<ResultatReservation<{ statistiques: import("@speedfood/shared/contracts/statistiques").StatistiquesReservations }>>;
+  };
   fichierClients: {
     lire(ctx: ContexteRestaurant, operateurId: string): Promise<ResultatReservation<{ clients: import("@speedfood/shared/contracts/fichier-clients").ClientFichier[] }>>;
     noter(ctx: ContexteRestaurant, operateurId: string, telephone: string, note: string): Promise<ResultatReservation<object>>;
