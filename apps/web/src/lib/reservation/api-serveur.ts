@@ -7,6 +7,7 @@ import {
   lireReponseReservationClient, lireReponseReservationsRestaurant, type DecisionReservation, type DemandeReservation, type DisponibiliteReservation, type ReglageDureeReservation, type ReglageReservation,
   type ReservationClient, type ReservationRestaurant, type ValeursReglageReservation,
 } from "@/lib/contracts/reservation";
+import { lireReponsePlanSalle, type ReponsePlanSalle, type ValeursModificationTable, type ValeursTable } from "@/lib/contracts/salle";
 import { lireReponseCarnet, type ReponseCarnet, type SaisieCarnet } from "@/lib/contracts/carnet";
 import { lireReponsePrecommandes, type PlatDemande, type Precommande } from "@/lib/contracts/precommande";
 import { lireReponseOffreRestaurant, lireReponseOffresDeReservations, lireReponseOffresDuJour, lireReponseOffresRestaurant, type OffreDeReservation, type OffreDuJour, type OffreRestaurant, type ValeursOffre } from "@/lib/contracts/offres-creneau";
@@ -110,6 +111,32 @@ export function saisirCarnet(s: SaisieCarnet): Promise<ResultatApi<true>> {
   // Champ par champ : jamais un objet recopié en bloc.
   const corps = { origine: s.origine, nom: s.nom, telephone: s.telephone, nbPersonnes: s.nbPersonnes, creneau: s.creneau, note: s.note };
   return appeler({ methode: "POST", chemin: "/api/v1/restaurant/carnet", corps, lire: () => true as const, delaiMs: DELAI_ECRITURE_MS });
+}
+
+const CHEMIN_SALLE = "/api/v1/restaurant/plan-salle";
+
+export function lirePlanSalle(jour: string | null): Promise<ResultatApi<ReponsePlanSalle>> {
+  const liste = cheminListeRestaurant(jour);
+  if (liste === null) return Promise.resolve(JOUR_INVALIDE);
+  return appeler({ methode: "GET", chemin: liste.replace("/api/v1/restaurant/reservations", CHEMIN_SALLE), lire: lireReponsePlanSalle });
+}
+
+export function creerTableSalle(v: ValeursTable): Promise<ResultatApi<true>> {
+  return appeler({ methode: "POST", chemin: `${CHEMIN_SALLE}/tables`, corps: { numero: v.numero, places: v.places, zone: v.zone }, lire: () => true as const, delaiMs: DELAI_ECRITURE_MS });
+}
+
+export function modifierTableSalle(id: string, v: ValeursModificationTable): Promise<ResultatApi<true>> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return Promise.resolve({ ok: false, genre: "refus", code: "INTROUVABLE", message: "Table introuvable." });
+  const corps: Record<string, unknown> = {};
+  if (v.places !== undefined) corps.places = v.places;
+  if (v.zone !== undefined) corps.zone = v.zone;
+  if (v.active !== undefined) corps.active = v.active;
+  return appeler({ methode: "PUT", chemin: `${CHEMIN_SALLE}/tables/${id.toLowerCase()}`, corps, lire: () => true as const, delaiMs: DELAI_ECRITURE_MS });
+}
+
+export function affecterTablesSalle(reservationId: string, tableIds: string[]): Promise<ResultatApi<true>> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reservationId)) return Promise.resolve(INTROUVABLE);
+  return appeler({ methode: "PUT", chemin: `${CHEMIN_SALLE}/reservations/${reservationId.toLowerCase()}`, corps: { tableIds }, lire: () => true as const, delaiMs: DELAI_ECRITURE_MS });
 }
 
 export function deciderReservation(id: string, decision: DecisionReservation): Promise<ResultatApi<ReservationRestaurant>> {

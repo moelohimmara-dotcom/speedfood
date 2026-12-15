@@ -62,6 +62,8 @@ jobs:
         run: npm run test:precommande
       - name: Carnet du jour
         run: npm run test:carnet
+      - name: Plan de salle
+        run: npm run test:salle
       - name: Réservation réaliste des démonstrations
         run: npm run test:demo-reservations
 

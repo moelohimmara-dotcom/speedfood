@@ -44,6 +44,9 @@ export default async function CarnetPage({ searchParams }: { searchParams: Promi
         <Link href={`/restaurant/reservations?jour=${jour}`} className="btn btn-secondary btn-compact">
           Retour aux réservations
         </Link>
+        <Link href={`/restaurant/reservations/plan?jour=${jour}`} className="btn btn-secondary btn-compact">
+          Plan de salle
+        </Link>
         {precedent ? (
           <Link href={`/restaurant/reservations/carnet?jour=${precedent}`} className="btn btn-secondary btn-compact">
             Jour précédent

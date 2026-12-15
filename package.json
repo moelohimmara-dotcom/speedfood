@@ -11,6 +11,7 @@
     "test:conservation-reservations": "npm run test:conservation-reservations --workspace @speedfood/web",
     "test:precommande": "npm run test:precommande --workspace @speedfood/web",
     "test:carnet": "npm run test:carnet --workspace @speedfood/web",
+    "test:salle": "npm run test:salle --workspace @speedfood/web",
     "test:demo-reservations": "npm run test:demo-reservations --workspace @speedfood/web",
     "test:api": "npm run test --workspace @speedfood/api",
     "build:api": "npm run build --workspace @speedfood/api"

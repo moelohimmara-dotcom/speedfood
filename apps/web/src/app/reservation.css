@@ -379,3 +379,46 @@
   gap: var(--space-2);
   justify-items: start;
 }
+
+/* Plan de salle (lot 4). */
+.console-salle-zone {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 1.1rem;
+}
+.console-salle-table {
+  display: grid;
+  gap: var(--space-2);
+}
+.console-salle-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.console-salle-ligne .field {
+  margin: 0;
+  min-width: 110px;
+  flex: 1 1 110px;
+}
+.console-salle-occupation {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+  font-size: 0.95rem;
+}
+.console-salle-choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.console-salle-choix label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
