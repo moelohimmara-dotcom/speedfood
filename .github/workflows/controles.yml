@@ -68,6 +68,8 @@ jobs:
         run: npm run test:fichier-clients
       - name: Statistiques des réservations
         run: npm run test:statistiques
+      - name: Acompte de réservation
+        run: npm run test:acompte
       - name: Réservation réaliste des démonstrations
         run: npm run test:demo-reservations
 

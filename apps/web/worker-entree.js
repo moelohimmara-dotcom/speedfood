@@ -83,6 +83,12 @@ const worker = {
       headers: { "x-entretien-secret": env.PAIEMENT_ENTRETIEN_SECRET },
     });
     ctx.waitUntil(handler.fetch(demo, env, ctx).then(() => undefined, () => undefined));
+    // Acomptes de réservation : libère les places dont l'acompte n'est pas arrivé à temps (sans effet tant qu'aucun acompte n'est attendu).
+    const acomptes = new Request("https://entretien.interne/api/application/expirer-acomptes", {
+      method: "POST",
+      headers: { "x-entretien-secret": env.PAIEMENT_ENTRETIEN_SECRET },
+    });
+    ctx.waitUntil(handler.fetch(acomptes, env, ctx).then(() => undefined, () => undefined));
     // Scores qualité mensuels des restaurants : le calcul du mois écoulé est idempotent, le relancer réécrit les mêmes lignes.
     const scores = new Request("https://entretien.interne/api/application/score-qualite", {
       method: "POST",
