@@ -6,8 +6,9 @@ import { ACTIONS_RESERVATION_RESTAURANT, NB_PERSONNES_MAX, type ActionReservatio
 import { construireDecision, construireDuree, construireReglage } from "./console";
 import { validerFormulaireReservation, type ChampReservation } from "./formulaire";
 import { lirePlacesLibres } from "./places";
-import { annulerMaReservation, arreterOffre, creerOffre, creerReservation, deciderReservation, ecrireDureeReservation, ecrireReglageReservation, saisirCarnet } from "./api-serveur";
+import { annulerMaReservation, arreterOffre, creerOffre, creerReservation, deciderReservation, ecrireDureeReservation, ecrireReglageReservation, saisirCarnet, affecterTablesSalle, creerTableSalle, modifierTableSalle } from "./api-serveur";
 import { construireSaisie } from "./carnet";
+import { lireCorpsAffectation, lireCorpsModificationTable, lireCorpsTable } from "@/lib/contracts/salle";
 import { construireOffre } from "./offres-console";
 import { offresDuJourSite, offresOuvertes } from "./offres-site";
 import { lireSelection } from "./precommande-carte";
@@ -175,4 +176,43 @@ export async function saisirCarnetAction(_precedent: EtatReservation, donnees: F
   }
   if (r.genre === "connexion") redirect("/entrer?suite=%2Frestaurant%2Freservations%2Fcarnet");
   return { erreur: r.message, incertain: r.genre === "incertain" };
+}
+
+const CHEMIN_PLAN = "/restaurant/reservations/plan";
+
+/** Résultat commun des écritures du plan de salle : le site ne décide rien, il relaie le refus de l'API. */
+async function ecrirePlan(appel: () => Promise<{ ok: true } | { ok: false; genre: string; message: string }>, succes: string): Promise<EtatReservation> {
+  const r = await appel();
+  if (r.ok) {
+    revalidatePath(CHEMIN_PLAN);
+    return { succes };
+  }
+  if (r.genre === "connexion") redirect(`/entrer?suite=${encodeURIComponent(CHEMIN_PLAN)}`);
+  return { erreur: r.message, incertain: r.genre === "incertain" };
+}
+
+export async function creerTableAction(_precedent: EtatReservation, donnees: FormData): Promise<EtatReservation> {
+  const corps = lireCorpsTable({ numero: texte(donnees, "numero"), places: Number(texte(donnees, "places")), zone: texte(donnees, "zone") || undefined });
+  if (!corps.ok) return { erreur: corps.message };
+  return ecrirePlan(() => creerTableSalle(corps.valeurs), "Table ajoutée.");
+}
+
+export async function modifierTableAction(_precedent: EtatReservation, donnees: FormData): Promise<EtatReservation> {
+  const id = texte(donnees, "tableId");
+  if (!REGEX_UUID.test(id)) return { erreur: "Table introuvable." };
+  const brut: Record<string, unknown> = {};
+  if (donnees.has("places")) brut.places = Number(texte(donnees, "places"));
+  if (donnees.has("zone")) brut.zone = texte(donnees, "zone");
+  if (donnees.has("active")) brut.active = texte(donnees, "active") === "oui";
+  const corps = lireCorpsModificationTable(brut);
+  if (!corps.ok) return { erreur: corps.message };
+  return ecrirePlan(() => modifierTableSalle(id, corps.valeurs), "Table mise à jour.");
+}
+
+export async function affecterTablesAction(_precedent: EtatReservation, donnees: FormData): Promise<EtatReservation> {
+  const id = texte(donnees, "reservationId");
+  if (!REGEX_UUID.test(id)) return { erreur: "Réservation introuvable." };
+  const corps = lireCorpsAffectation({ tableIds: donnees.getAll("tableIds").filter((v): v is string => typeof v === "string") });
+  if (!corps.ok) return { erreur: corps.message };
+  return ecrirePlan(() => affecterTablesSalle(id, corps.valeurs.tableIds), corps.valeurs.tableIds.length === 0 ? "Table retirée." : "Table attribuée.");
 }

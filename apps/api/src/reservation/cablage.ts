@@ -8,6 +8,7 @@ import { creerServiceReservationRestaurant } from "./restaurateur.ts";
 import { creerAccesOffres, creerServiceOffres } from "./offres.ts";
 import { creerAccesPrecommandes, creerServicePrecommandes } from "./precommande.ts";
 import { creerAccesCarnet, creerServiceCarnet } from "./carnet.ts";
+import { creerAccesSalle, creerServiceSalle } from "./salle.ts";
 
 const accesOffres = creerAccesOffres({ admin: () => creerClientAdmin() as unknown as SupabaseClient });
 
@@ -46,4 +47,8 @@ export const serviceReservationsRestaurant: Deps["reservationsRestaurant"] = cre
 export const serviceCarnet: Deps["carnet"] = creerServiceCarnet({
   maintenant: () => new Date(),
   ...creerAccesCarnet({ admin: () => creerClientAdmin() as unknown as SupabaseClient }),
+});
+export const serviceSalle: Deps["salle"] = creerServiceSalle({
+  maintenant: () => new Date(),
+  ...creerAccesSalle({ admin: () => creerClientAdmin() as unknown as SupabaseClient }),
 });

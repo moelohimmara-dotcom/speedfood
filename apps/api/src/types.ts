@@ -178,6 +178,12 @@ export interface Deps {
     lire(ctx: ContexteRestaurant, jour: string | null): Promise<ResultatReservation<{ jour: string; entrees: import("@speedfood/shared/contracts/carnet").EntreeCarnet[] }>>;
     saisir(ctx: ContexteRestaurant, operateurId: string, saisie: import("@speedfood/shared/contracts/carnet").SaisieCarnet): Promise<ResultatReservation<object>>;
   };
+  salle: {
+    lire(ctx: ContexteRestaurant, jour: string | null): Promise<ResultatReservation<{ jour: string; tables: import("@speedfood/shared/contracts/salle").TableSalle[]; affectations: import("@speedfood/shared/contracts/salle").AffectationJour[] }>>;
+    creerTable(ctx: ContexteRestaurant, valeurs: import("@speedfood/shared/contracts/salle").ValeursTable): Promise<ResultatReservation<object>>;
+    modifierTable(ctx: ContexteRestaurant, id: string, valeurs: import("@speedfood/shared/contracts/salle").ValeursModificationTable): Promise<ResultatReservation<object>>;
+    affecter(ctx: ContexteRestaurant, operateurId: string, reservationId: string, tableIds: string[]): Promise<ResultatReservation<object>>;
+  };
   precommandes: {
     deClient(utilisateurId: string, ids: string[]): Promise<ResultatReservation<{ precommandes: import("@speedfood/shared/contracts/precommande").Precommande[] }>>;
     deRestaurant(ctx: ContexteRestaurant, ids: string[]): Promise<ResultatReservation<{ precommandes: import("@speedfood/shared/contracts/precommande").Precommande[] }>>;

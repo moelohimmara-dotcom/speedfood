@@ -27,7 +27,7 @@ import { configurationPublique } from './identite/configuration-publique';
 import { serviceRestaurant } from './restaurant/cablage.ts';
 import { serviceAppareils } from './appareils/cablage.ts';
 import { serviceLivreur } from './livreur/cablage.ts';
-import { serviceOffres, serviceReservations, serviceReservationsRestaurant, servicePrecommandes, serviceCarnet } from './reservation/cablage.ts';
+import { serviceOffres, serviceReservations, serviceReservationsRestaurant, servicePrecommandes, serviceCarnet, serviceSalle } from './reservation/cablage.ts';
 
 // Câblage de PRODUCTION : les routes reçoivent les services du site, jamais une copie de leurs règles. Les secrets sont lus à l'APPEL (jamais au chargement du module).
 let local: ReturnType<typeof creerVerificateurLocal> | undefined;
@@ -85,6 +85,7 @@ const app = creerApp({
   offres: serviceOffres,
   precommandes: servicePrecommandes,
   carnet: serviceCarnet,
+  salle: serviceSalle,
   commandes: {
     valider: validerCreationCommande,
     // antiRobot: false : l'application native ne produit pas de jeton Turnstile ; la protection est le jeton porteur strict + les plafonds.
