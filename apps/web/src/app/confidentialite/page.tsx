@@ -220,6 +220,11 @@ export default async function ConfidentialitePage() {
         demande restée sans suite, après un délai distinct fixé par l’équipe, 30 jours par défaut). La date, le nombre de personnes, les plats précommandés et l’état restent dans l’historique.
       </p>
       <p>
+        <strong>Fichier clients du restaurant :</strong> chaque restaurant voit, dans son espace, un fichier établi à partir de <em>ses seules</em> réservations (nombre de visites et d&apos;absences, dernière venue,
+        plats les plus souvent précommandés) et peut y ajouter une note de service, par exemple une allergie que vous lui avez signalée. Les restaurants ne partagent pas leurs fichiers entre eux et Speedfood ne les
+        recoupe pas. Le nom, le téléphone et la note disparaissent du fichier en même temps que les coordonnées de la réservation, après <strong>{duree} jours</strong>.
+      </p>
+      <p>
         {!commandeOuverte && <strong>Commandes passées auparavant : </strong>}Votre nom, votre téléphone et votre adresse sont effacés de nos systèmes <strong>{duree} jours</strong> après la fin de
         votre commande. Les montants et les plats restent, sans vous identifier.
       </p>

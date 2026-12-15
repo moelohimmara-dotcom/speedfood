@@ -7,6 +7,7 @@ import {
   lireReponseReservationClient, lireReponseReservationsRestaurant, type DecisionReservation, type DemandeReservation, type DisponibiliteReservation, type ReglageDureeReservation, type ReglageReservation,
   type ReservationClient, type ReservationRestaurant, type ValeursReglageReservation,
 } from "@/lib/contracts/reservation";
+import { lireReponseFichierClients, type ReponseFichierClients } from "@/lib/contracts/fichier-clients";
 import { lireReponsePlanSalle, type ReponsePlanSalle, type ValeursModificationTable, type ValeursTable } from "@/lib/contracts/salle";
 import { lireReponseCarnet, type ReponseCarnet, type SaisieCarnet } from "@/lib/contracts/carnet";
 import { lireReponsePrecommandes, type PlatDemande, type Precommande } from "@/lib/contracts/precommande";
@@ -137,6 +138,16 @@ export function modifierTableSalle(id: string, v: ValeursModificationTable): Pro
 export function affecterTablesSalle(reservationId: string, tableIds: string[]): Promise<ResultatApi<true>> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reservationId)) return Promise.resolve(INTROUVABLE);
   return appeler({ methode: "PUT", chemin: `${CHEMIN_SALLE}/reservations/${reservationId.toLowerCase()}`, corps: { tableIds }, lire: () => true as const, delaiMs: DELAI_ECRITURE_MS });
+}
+
+const CHEMIN_FICHIER_CLIENTS = "/api/v1/restaurant/fichier-clients";
+
+export function lireFichierClients(): Promise<ResultatApi<ReponseFichierClients>> {
+  return appeler({ methode: "GET", chemin: CHEMIN_FICHIER_CLIENTS, lire: lireReponseFichierClients });
+}
+
+export function noterClientFichier(telephone: string, note: string): Promise<ResultatApi<true>> {
+  return appeler({ methode: "PUT", chemin: `${CHEMIN_FICHIER_CLIENTS}/note`, corps: { telephone, note }, lire: () => true as const, delaiMs: DELAI_ECRITURE_MS });
 }
 
 export function deciderReservation(id: string, decision: DecisionReservation): Promise<ResultatApi<ReservationRestaurant>> {

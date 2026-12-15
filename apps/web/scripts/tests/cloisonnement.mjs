@@ -1968,5 +1968,22 @@ console.log("\n--- Offres sur créneau et commission par couvert (lot 1a)");
   await db.exec(`update parametres_application set reservation_commission_par_couvert_gnf = 0`);
 }
 
+console.log("--- Fichier clients (lot 5) : cloisonnement par restaurant");
+await interdit("fichier clients : le restaurateur ne lit pas la table des notes", RESTAURATEUR_A, `select * from restaurant_clients_notes`);
+await interdit("fichier clients : le client connecté ne lit pas la table des notes", ID.client, `select * from restaurant_clients_notes`);
+await interdit("fichier clients : un anonyme ne lit pas la table des notes", null, `select * from restaurant_clients_notes`);
+await interdit("fichier clients : le restaurateur n'écrit pas dans la table des notes", RESTAURATEUR_A, `insert into restaurant_clients_notes (restaurant_id, telephone, note) values (${U(ID.resto_a)}, '+224620000009', 'x')`);
+await interdit("fichier clients : le support et le super administrateur n'y écrivent pas non plus", ID.support, `insert into restaurant_clients_notes (restaurant_id, telephone, note) values (${U(ID.resto_a)}, '+224620000009', 'x')`);
+await interdit("fichier clients : le restaurateur n'appelle pas la fonction du fichier", RESTAURATEUR_A, `select fn_fichier_clients(${U(ID.resto_a)}, ${U(RESTAURATEUR_A)})`);
+await interdit("fichier clients : le restaurateur B n'appelle pas la fonction du fichier de A", ID.user_b, `select fn_fichier_clients(${U(ID.resto_a)}, ${U(ID.user_b)})`);
+await interdit("fichier clients : le restaurateur n'appelle pas la fonction de note", RESTAURATEUR_A, `select fn_noter_client(${U(ID.resto_a)}, ${U(RESTAURATEUR_A)}, '+224620000009', 'x')`);
+await interdit("fichier clients : un anonyme n'appelle aucune des deux fonctions", null, `select fn_fichier_clients(${U(ID.resto_a)}, ${U(RESTAURATEUR_A)})`);
+await interdit("fichier clients : un compte connecté ne lance pas l'effacement des coordonnées", RESTAURATEUR_A, `select fn_anonymiser_donnees()`);
+{
+  const lire = async (resto, qui) => (await db.query(`select fn_fichier_clients($1, $2) as r`, [resto, qui])).rows[0].r;
+  verifier("fichier clients : le serveur ne sert le fichier de A qu'à un membre de A", (await lire(ID.resto_a, ID.user_b)).code === "NON_MEMBRE" && (await lire(ID.resto_b, RESTAURATEUR_A)).code === "NON_MEMBRE");
+  verifier("fichier clients : un membre de A lit le fichier de A", (await lire(ID.resto_a, RESTAURATEUR_A)).etat === "ok");
+}
+
 console.log(echecs === 0 ? `\nCLOISONNEMENT VÉRIFIÉ : ${reussis} contrôles réussis.` : `\n${echecs} échec(s) sur ${reussis + echecs}.`);
 process.exit(echecs === 0 ? 0 : 1);

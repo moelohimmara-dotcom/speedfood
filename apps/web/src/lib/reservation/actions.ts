@@ -6,8 +6,9 @@ import { ACTIONS_RESERVATION_RESTAURANT, NB_PERSONNES_MAX, type ActionReservatio
 import { construireDecision, construireDuree, construireReglage } from "./console";
 import { validerFormulaireReservation, type ChampReservation } from "./formulaire";
 import { lirePlacesLibres } from "./places";
-import { annulerMaReservation, arreterOffre, creerOffre, creerReservation, deciderReservation, ecrireDureeReservation, ecrireReglageReservation, saisirCarnet, affecterTablesSalle, creerTableSalle, modifierTableSalle } from "./api-serveur";
+import { annulerMaReservation, arreterOffre, creerOffre, creerReservation, deciderReservation, ecrireDureeReservation, ecrireReglageReservation, saisirCarnet, noterClientFichier, affecterTablesSalle, creerTableSalle, modifierTableSalle } from "./api-serveur";
 import { construireSaisie } from "./carnet";
+import { lireCorpsNoteClient } from "@/lib/contracts/fichier-clients";
 import { lireCorpsAffectation, lireCorpsModificationTable, lireCorpsTable } from "@/lib/contracts/salle";
 import { construireOffre } from "./offres-console";
 import { offresDuJourSite, offresOuvertes } from "./offres-site";
@@ -215,4 +216,19 @@ export async function affecterTablesAction(_precedent: EtatReservation, donnees:
   const corps = lireCorpsAffectation({ tableIds: donnees.getAll("tableIds").filter((v): v is string => typeof v === "string") });
   if (!corps.ok) return { erreur: corps.message };
   return ecrirePlan(() => affecterTablesSalle(id, corps.valeurs.tableIds), corps.valeurs.tableIds.length === 0 ? "Table retirée." : "Table attribuée.");
+}
+
+const CHEMIN_CLIENTS = "/restaurant/reservations/clients";
+
+/** Note du restaurateur sur un client de son fichier (texte vide = supprimer la note). Le serveur vérifie que le client est bien dans CE fichier. */
+export async function noterClientAction(_precedent: EtatReservation, donnees: FormData): Promise<EtatReservation> {
+  const corps = lireCorpsNoteClient({ telephone: texte(donnees, "telephone"), note: texte(donnees, "note") });
+  if (!corps.ok) return { erreur: corps.message };
+  const r = await noterClientFichier(corps.valeurs.telephone, corps.valeurs.note);
+  if (r.ok) {
+    revalidatePath(CHEMIN_CLIENTS);
+    return { succes: corps.valeurs.note === "" ? "Note supprimée." : "Note enregistrée." };
+  }
+  if (r.genre === "connexion") redirect(`/entrer?suite=${encodeURIComponent(CHEMIN_CLIENTS)}`);
+  return { erreur: r.message, incertain: r.genre === "incertain" };
 }
