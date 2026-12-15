@@ -7,6 +7,7 @@ import { creerServiceReservationClient } from "./client.ts";
 import { creerServiceReservationRestaurant } from "./restaurateur.ts";
 import { creerAccesOffres, creerServiceOffres } from "./offres.ts";
 import { creerAccesPrecommandes, creerServicePrecommandes } from "./precommande.ts";
+import { creerAccesCarnet, creerServiceCarnet } from "./carnet.ts";
 
 const accesOffres = creerAccesOffres({ admin: () => creerClientAdmin() as unknown as SupabaseClient });
 
@@ -41,4 +42,8 @@ export const serviceReservationsRestaurant: Deps["reservationsRestaurant"] = cre
   ...creerAccesReservationRestaurant(),
   // Lot M4c : le message au client part par le même chemin ; le site relit lui-même le compte du client (l'API ne le connaît pas).
   prevenirClient: (reservationId, statut, environnement) => fournirMessageReservationSite(() => environnement)(reservationId, statut),
+});
+export const serviceCarnet: Deps["carnet"] = creerServiceCarnet({
+  maintenant: () => new Date(),
+  ...creerAccesCarnet({ admin: () => creerClientAdmin() as unknown as SupabaseClient }),
 });

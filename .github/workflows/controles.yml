@@ -60,6 +60,8 @@ jobs:
         run: npm run test:conservation-reservations
       - name: Précommande à la réservation
         run: npm run test:precommande
+      - name: Carnet du jour
+        run: npm run test:carnet
       - name: Réservation réaliste des démonstrations
         run: npm run test:demo-reservations
 

@@ -54,9 +54,11 @@ function versReservationClient(ligne: Ligne): ReservationClient {
   return reservation;
 }
 
+/** Un passage sans numéro (lot 3) n'existe que dans le carnet : l'ancienne liste, lue strictement par l'application installée, exige un numéro. */
+const NUMERO_ABSENT = "+224600000000";
 function versLigneRestaurant(ligne: Ligne): LigneReservationRestaurant {
   // Même projection stricte que la réponse : on réutilise la lecture du client avec un nom de restaurant factice, puis on retire ce champ.
-  const lue = versReservationClient({ ...ligne, restaurant_id: "00000000-0000-4000-8000-000000000000", restaurants: { nom: "-" } });
+  const lue = versReservationClient({ ...ligne, telephone: ligne.telephone ?? NUMERO_ABSENT, restaurant_id: "00000000-0000-4000-8000-000000000000", restaurants: { nom: "-" } });
   const { restaurantId: _restaurantId, restaurantNom: _restaurantNom, ...reste } = lue;
   return reste;
 }
@@ -157,7 +159,7 @@ export function creerAccesReservationRestaurant(): Omit<PortsReservationRestaura
         .order("id", { ascending: true })
         .limit(LIMITE_RESTAURANT);
       if (error) throw new Error("RESERVATIONS_INDISPONIBLES");
-      return ((data ?? []) as unknown as Ligne[]).map(versLigneRestaurant);
+      return ((data ?? []) as unknown as Ligne[]).filter((l) => l.telephone !== null).map(versLigneRestaurant);
     },
     async lireDemandesAVenir(client, restaurantId, maintenant) {
       const { data, error } = await db(client)
