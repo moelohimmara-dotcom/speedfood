@@ -2,6 +2,7 @@ import { TELEPHONE_EFFACE } from "@/lib/reservation/coordonnees";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { obtenirContexteRestaurant } from "@/lib/auth/contexte";
+import { fonctionnaliteAllumee } from "@/lib/fonctionnalites/lire";
 import { EtatVide, PageHeader } from "@/components/admin/blocs";
 import { OngletsSalle } from "@/components/restaurant/OngletsSalle";
 import { Alert, Badge, Card } from "@/components/ui";
@@ -28,6 +29,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function ReservationsPage({ searchParams }: { searchParams: Promise<{ jour?: string }> }) {
   await obtenirContexteRestaurant("/restaurant/reservations");
+  const acomptesActifs = await fonctionnaliteAllumee("acompte_reservation");
   const { jour } = await searchParams;
   const jourDemande = lireJourReservation(jour);
 
@@ -44,7 +46,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
 
   return (
     <div>
-      <PageHeader titre="Réservations" description="Les demandes de table de vos clients : confirmez-les ou refusez-les. Aucun paiement n'est demandé." />
+      <PageHeader titre="Réservations" description={acomptesActifs ? "Les demandes de table de vos clients : confirmez-les ou refusez-les. Un acompte peut être demandé après la confirmation." : "Les demandes de table de vos clients : confirmez-les ou refusez-les. Aucun paiement n'est demandé."} />
       <OngletsSalle />
       <p>
         <Link href={jourDemande ? `/restaurant/reservations/carnet?jour=${jourDemande}` : "/restaurant/reservations/carnet"} className="btn btn-primary">
@@ -58,7 +60,12 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
         </Link>{" "}
         <Link href="/restaurant/reservations/statistiques" className="btn btn-secondary">
           Statistiques
-        </Link>
+        </Link>{" "}
+        {acomptesActifs ? (
+          <Link href="/restaurant/reservations/acomptes" className="btn btn-secondary">
+            Acomptes
+          </Link>
+        ) : null}
       </p>
 
       {!liste.ok && !reglage.ok ? (

@@ -20,6 +20,7 @@
     "test:salle": "node scripts/tests/salle-base.mjs",
     "test:fichier-clients": "node scripts/tests/fichier-clients-base.mjs",
     "test:statistiques": "node scripts/tests/statistiques-base.mjs",
+    "test:acompte": "node scripts/tests/acompte-base.mjs",
     "test:demo-reservations": "node scripts/tests/demo-reservations-base.mjs",
     "test:concurrence": "node ../../supabase/concurrence/concurrence.mjs",
     "test:simulation": "node ../../supabase/concurrence/simulation-journee.mjs",

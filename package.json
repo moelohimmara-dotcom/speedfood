@@ -14,6 +14,7 @@
     "test:salle": "npm run test:salle --workspace @speedfood/web",
     "test:fichier-clients": "npm run test:fichier-clients --workspace @speedfood/web",
     "test:statistiques": "npm run test:statistiques --workspace @speedfood/web",
+    "test:acompte": "npm run test:acompte --workspace @speedfood/web",
     "test:demo-reservations": "npm run test:demo-reservations --workspace @speedfood/web",
     "test:api": "npm run test --workspace @speedfood/api",
     "build:api": "npm run build --workspace @speedfood/api"
