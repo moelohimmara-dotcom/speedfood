@@ -7,6 +7,7 @@ import {
   lireReponseReservationClient, lireReponseReservationsRestaurant, type DecisionReservation, type DemandeReservation, type DisponibiliteReservation, type ReglageDureeReservation, type ReglageReservation,
   type ReservationClient, type ReservationRestaurant, type ValeursReglageReservation,
 } from "@/lib/contracts/reservation";
+import { lireReponseCarnet, type ReponseCarnet, type SaisieCarnet } from "@/lib/contracts/carnet";
 import { lireReponsePrecommandes, type PlatDemande, type Precommande } from "@/lib/contracts/precommande";
 import { lireReponseOffreRestaurant, lireReponseOffresDeReservations, lireReponseOffresDuJour, lireReponseOffresRestaurant, type OffreDeReservation, type OffreDuJour, type OffreRestaurant, type ValeursOffre } from "@/lib/contracts/offres-creneau";
 import {
@@ -97,6 +98,18 @@ export function listerReservationsRestaurant(jour: string | null): Promise<Resul
   const chemin = cheminListeRestaurant(jour);
   if (chemin === null) return Promise.resolve(JOUR_INVALIDE);
   return appeler({ methode: "GET", chemin, lire: lireReponseReservationsRestaurant });
+}
+
+export function lireCarnet(jour: string | null): Promise<ResultatApi<ReponseCarnet>> {
+  const liste = cheminListeRestaurant(jour);
+  if (liste === null) return Promise.resolve(JOUR_INVALIDE);
+  return appeler({ methode: "GET", chemin: liste.replace("/reservations", "/carnet"), lire: lireReponseCarnet });
+}
+
+export function saisirCarnet(s: SaisieCarnet): Promise<ResultatApi<true>> {
+  // Champ par champ : jamais un objet recopié en bloc.
+  const corps = { origine: s.origine, nom: s.nom, telephone: s.telephone, nbPersonnes: s.nbPersonnes, creneau: s.creneau, note: s.note };
+  return appeler({ methode: "POST", chemin: "/api/v1/restaurant/carnet", corps, lire: () => true as const, delaiMs: DELAI_ECRITURE_MS });
 }
 
 export function deciderReservation(id: string, decision: DecisionReservation): Promise<ResultatApi<ReservationRestaurant>> {

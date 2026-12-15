@@ -6,7 +6,8 @@ import { ACTIONS_RESERVATION_RESTAURANT, NB_PERSONNES_MAX, type ActionReservatio
 import { construireDecision, construireDuree, construireReglage } from "./console";
 import { validerFormulaireReservation, type ChampReservation } from "./formulaire";
 import { lirePlacesLibres } from "./places";
-import { annulerMaReservation, arreterOffre, creerOffre, creerReservation, deciderReservation, ecrireDureeReservation, ecrireReglageReservation } from "./api-serveur";
+import { annulerMaReservation, arreterOffre, creerOffre, creerReservation, deciderReservation, ecrireDureeReservation, ecrireReglageReservation, saisirCarnet } from "./api-serveur";
+import { construireSaisie } from "./carnet";
 import { construireOffre } from "./offres-console";
 import { offresDuJourSite, offresOuvertes } from "./offres-site";
 import { lireSelection } from "./precommande-carte";
@@ -158,5 +159,20 @@ export async function arreterOffreAction(_precedent: EtatReservation, donnees: F
     return { succes: "L'offre est arrêtée : les réservations déjà faites avec elle restent valables." };
   }
   if (r.genre === "connexion") redirect("/connexion?suite=/restaurant/reservations");
+  return { erreur: r.message, incertain: r.genre === "incertain" };
+}
+
+/** Saisie d'un appel ou d'un client de passage (carnet du jour). Le restaurant et l'opérateur viennent du jeton, côté API. */
+export async function saisirCarnetAction(_precedent: EtatReservation, donnees: FormData): Promise<EtatReservation> {
+  const champ = (nom: string) => texte(donnees, nom);
+  const prepare = construireSaisie({ origine: champ("origine"), nom: champ("nom"), telephone: champ("telephone"), nbPersonnes: champ("nbPersonnes"), jour: champ("jour"), heure: champ("heure"), note: champ("note") });
+  if (!prepare.ok) return { erreur: prepare.message };
+  const r = await saisirCarnet(prepare.corps);
+  if (r.ok) {
+    revalidatePath("/restaurant/reservations");
+    revalidatePath("/restaurant/reservations/carnet");
+    return { succes: "Réservation notée dans le carnet." };
+  }
+  if (r.genre === "connexion") redirect("/entrer?suite=%2Frestaurant%2Freservations%2Fcarnet");
   return { erreur: r.message, incertain: r.genre === "incertain" };
 }

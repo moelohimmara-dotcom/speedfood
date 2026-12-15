@@ -46,6 +46,11 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
     <div>
       <PageHeader titre="Réservations" description="Les demandes de table de vos clients : confirmez-les ou refusez-les. Aucun paiement n'est demandé." />
       <OngletsSalle />
+      <p>
+        <Link href={jourDemande ? `/restaurant/reservations/carnet?jour=${jourDemande}` : "/restaurant/reservations/carnet"} className="btn btn-primary">
+          Carnet du jour et saisie
+        </Link>
+      </p>
 
       {!liste.ok && !reglage.ok ? (
         <EtatVide icone="carte" titre="Réservations momentanément indisponibles" texte={liste.message} />

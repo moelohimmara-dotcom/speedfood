@@ -174,6 +174,10 @@ export interface Deps {
    * Lot 1b The Fork : offres sur créneau. Derrière l'interrupteur `offres_creneau` (coupé : routes du restaurateur refusées, offres du jour vides). Câblage : `reservation/cablage.ts`.
    */
   /** Lot 2 : plats précommandés des réservations (lecture). La création passe par `reservations.creer`. */
+  carnet: {
+    lire(ctx: ContexteRestaurant, jour: string | null): Promise<ResultatReservation<{ jour: string; entrees: import("@speedfood/shared/contracts/carnet").EntreeCarnet[] }>>;
+    saisir(ctx: ContexteRestaurant, operateurId: string, saisie: import("@speedfood/shared/contracts/carnet").SaisieCarnet): Promise<ResultatReservation<object>>;
+  };
   precommandes: {
     deClient(utilisateurId: string, ids: string[]): Promise<ResultatReservation<{ precommandes: import("@speedfood/shared/contracts/precommande").Precommande[] }>>;
     deRestaurant(ctx: ContexteRestaurant, ids: string[]): Promise<ResultatReservation<{ precommandes: import("@speedfood/shared/contracts/precommande").Precommande[] }>>;

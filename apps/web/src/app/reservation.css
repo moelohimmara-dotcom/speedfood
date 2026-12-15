@@ -343,3 +343,39 @@
   justify-content: space-between;
   gap: 12px;
 }
+
+/* Carnet du jour (lot 3). */
+.console-carnet-heure {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 1.1rem;
+}
+.console-carnet-plats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.console-carnet-plats li {
+  padding: 4px 10px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  font-size: 0.95rem;
+}
+.console-carnet-saisie {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+}
+.console-carnet-saisie .field {
+  margin: 0;
+}
+.console-carnet-pied {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}

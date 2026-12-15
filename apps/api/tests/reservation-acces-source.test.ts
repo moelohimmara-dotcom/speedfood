@@ -141,7 +141,7 @@ test("M3 source : les services de réservation ne dépendent ni de Hono ni de la
     assert.doesNotMatch(code, /from ["']hono|@supabase|SupabaseClient|creerClientAdmin|@\/lib/, f);
   }
   const cablage = sansCommentaires(lire("../src/reservation/cablage.ts"));
-  assert.equal((cablage.match(/creerClientAdmin\(/g) ?? []).length, 3, "trois appels au client administrateur : le port CLIENT, les offres (lot 1b) et la précommande (lot 2)");
+  assert.equal((cablage.match(/creerClientAdmin\(/g) ?? []).length, 4, "quatre appels au client administrateur : le port CLIENT, les offres (lot 1b), la précommande (lot 2) et la saisie du carnet (lot 3)");
   assert.match(cablage, /creerAccesPrecommandes\(\{ admin: \(\) => creerClientAdmin\(\) as unknown as SupabaseClient \}\)/);
   assert.match(cablage, /creerAccesOffres\(\{ admin: \(\) => creerClientAdmin\(\) as unknown as SupabaseClient \}\)/);
   assert.match(cablage, /creerAccesReservationClient\(\{ client: \(\) => creerClientAdmin\(\) as unknown as SupabaseClient \}\)/);
