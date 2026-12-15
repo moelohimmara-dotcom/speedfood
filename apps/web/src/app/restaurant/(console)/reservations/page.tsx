@@ -55,6 +55,9 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
         </Link>{" "}
         <Link href="/restaurant/reservations/clients" className="btn btn-secondary">
           Fichier clients
+        </Link>{" "}
+        <Link href="/restaurant/reservations/statistiques" className="btn btn-secondary">
+          Statistiques
         </Link>
       </p>
 

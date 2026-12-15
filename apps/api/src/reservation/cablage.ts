@@ -10,6 +10,7 @@ import { creerAccesPrecommandes, creerServicePrecommandes } from "./precommande.
 import { creerAccesCarnet, creerServiceCarnet } from "./carnet.ts";
 import { creerAccesSalle, creerServiceSalle } from "./salle.ts";
 import { creerAccesFichierClients, creerServiceFichierClients } from "./fichier-clients.ts";
+import { creerAccesStatistiques, creerServiceStatistiques } from "./statistiques.ts";
 
 const accesOffres = creerAccesOffres({ admin: () => creerClientAdmin() as unknown as SupabaseClient });
 
@@ -54,3 +55,4 @@ export const serviceSalle: Deps["salle"] = creerServiceSalle({
   ...creerAccesSalle({ admin: () => creerClientAdmin() as unknown as SupabaseClient }),
 });
 export const serviceFichierClients: Deps["fichierClients"] = creerServiceFichierClients(creerAccesFichierClients({ admin: () => creerClientAdmin() as unknown as SupabaseClient }));
+export const serviceStatistiques: Deps["statistiques"] = creerServiceStatistiques(creerAccesStatistiques({ admin: () => creerClientAdmin() as unknown as SupabaseClient }));

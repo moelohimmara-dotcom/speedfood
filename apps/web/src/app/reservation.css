@@ -446,3 +446,35 @@
 .console-clients-note textarea {
   min-height: 72px;
 }
+
+/* Statistiques (lot 6). */
+.console-stats-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.console-stats-valeur {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.console-stats-serie {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.console-stats-jour {
+  display: grid;
+  grid-template-columns: 4rem 1fr 6rem;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+}
+.console-stats-jour meter {
+  width: 100%;
+}

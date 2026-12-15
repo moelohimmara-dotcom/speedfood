@@ -7,6 +7,7 @@ import {
   lireReponseReservationClient, lireReponseReservationsRestaurant, type DecisionReservation, type DemandeReservation, type DisponibiliteReservation, type ReglageDureeReservation, type ReglageReservation,
   type ReservationClient, type ReservationRestaurant, type ValeursReglageReservation,
 } from "@/lib/contracts/reservation";
+import { lireReponseStatistiques, type PeriodeStatistiques, type StatistiquesReservations } from "@/lib/contracts/statistiques";
 import { lireReponseFichierClients, type ReponseFichierClients } from "@/lib/contracts/fichier-clients";
 import { lireReponsePlanSalle, type ReponsePlanSalle, type ValeursModificationTable, type ValeursTable } from "@/lib/contracts/salle";
 import { lireReponseCarnet, type ReponseCarnet, type SaisieCarnet } from "@/lib/contracts/carnet";
@@ -148,6 +149,10 @@ export function lireFichierClients(): Promise<ResultatApi<ReponseFichierClients>
 
 export function noterClientFichier(telephone: string, note: string): Promise<ResultatApi<true>> {
   return appeler({ methode: "PUT", chemin: `${CHEMIN_FICHIER_CLIENTS}/note`, corps: { telephone, note }, lire: () => true as const, delaiMs: DELAI_ECRITURE_MS });
+}
+
+export function lireStatistiques(jours: PeriodeStatistiques): Promise<ResultatApi<StatistiquesReservations>> {
+  return appeler({ methode: "GET", chemin: `/api/v1/restaurant/statistiques?jours=${jours}`, lire: lireReponseStatistiques });
 }
 
 export function deciderReservation(id: string, decision: DecisionReservation): Promise<ResultatApi<ReservationRestaurant>> {
