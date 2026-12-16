@@ -73,8 +73,8 @@ const bricolage = localFont({
 // DM Sans des auteurs (googlefonts/dm-fonts, licence OFL jointe) : contrairement aux fichiers servis par Google Fonts, ils contiennent
 // les chiffres à largeur fixe (tnum), que les montants du panier, de la commande et du paiement demandent par `font-variant-numeric`.
 // Recette C6 (5/12/2026) : fichiers convertis en woff2 et réduits aux caractères latins et français, toutes fonctions typographiques
-// gardées (tnum compris) : 3 × 78 Ko en ttf (≈ 125 Ko transférés) -> 3 × 22 Ko. Pas de préchargement : le nouveau design (Figtree,
-// Unbounded) ne les utilise pas, et le navigateur ne les télécharge que pour les pages dont le CSS s'en sert.
+// gardées (tnum compris) : environ 40 Ko transférés par graisse en ttf, 22 Ko en woff2. Pas de préchargement : le navigateur ne les télécharge
+// que pour les pages dont le CSS s'en sert (connexion, inscription, consoles ; pas la fiche ni l'accueil). Lettre absente du sous-ensemble (ŋ) : police de secours.
 const dmSans = localFont({
   src: [
     { path: "./fonts/dm-sans-400.woff2", weight: "400", style: "normal" },
