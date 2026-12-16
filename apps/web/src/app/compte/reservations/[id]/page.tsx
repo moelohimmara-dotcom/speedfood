@@ -4,7 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Alert, Badge, Card } from "@/components/ui";
 import { creerClientServeur } from "@/lib/db/server";
-import { lireMaReservation } from "@/lib/reservation/api-serveur";
+import { lireMaReservation, lireMonAcompte } from "@/lib/reservation/api-serveur";
+import { libelleEtatAcompteClient, peutPayerEnSimulation } from "@/lib/reservation/acomptes";
+import { formaterPrixGnf } from "@/lib/menu/ouverture";
 import { libellesOffres } from "@/lib/reservation/offres-site";
 import { precommandesDe } from "@/lib/reservation/precommande-site";
 import { ListePrecommande } from "@/components/reservation/ListePrecommande";
@@ -15,6 +17,7 @@ import { libelleStatutReservation } from "@/lib/reservation/statuts";
 import { creerClientPublic } from "@/lib/db/public";
 import { MENTION_RESERVATION_SIMULEE } from "@/lib/demonstration/affichage";
 import { BoutonAnnulerReservation } from "../BoutonAnnulerReservation";
+import { BoutonPayerAcompte } from "../BoutonPayerAcompte";
 
 export const metadata: Metadata = { title: "Ma réservation" };
 export const dynamic = "force-dynamic";
@@ -43,6 +46,11 @@ export default async function MaReservationPage({ params, searchParams }: { para
   const precommande = r.ok ? precommandes?.get(r.donnees.id) : undefined;
 
   const simulee = r.ok && (await estDemonstration(r.donnees.restaurantId));
+
+  // Lot 7b : l'acompte, s'il y en a un. Une panne ici ne casse jamais la page (l'encadré n'apparaît simplement pas).
+  const reponseAcompte = r.ok ? await lireMonAcompte(r.donnees.id) : null;
+  const vueAcompte = reponseAcompte?.ok ? reponseAcompte.donnees : null;
+  const acompte = vueAcompte?.acompte ?? null;
 
   return (
     <main className="page-texte">
@@ -91,6 +99,39 @@ export default async function MaReservationPage({ params, searchParams }: { para
             {precommandes === null ? <p className="reservation-secondaire">Les plats précommandés ne peuvent pas être affichés pour le moment.</p> : null}
             {precommande ? <ListePrecommande precommande={precommande} /> : null}
           </Card>
+          {vueAcompte && acompte ? (
+            <Card className="reservation-carte">
+              <div className="reservation-carte-tete">
+                <strong>Acompte</strong>
+                <Badge ton={acompte.etat === "paye" || acompte.etat === "rembourse" ? "succes" : "neutre"}>{libelleEtatAcompteClient(acompte.etat)}</Badge>
+              </div>
+              <dl className="reservation-detail">
+                <dt>Montant</dt>
+                <dd>{formaterPrixGnf(acompte.montantGnf)}</dd>
+                {acompte.etat === "attendu" && acompte.echeanceLe ? (
+                  <>
+                    <dt>À payer avant le</dt>
+                    <dd>{formaterCreneau(acompte.echeanceLe)} (heure de Conakry)</dd>
+                  </>
+                ) : null}
+                {acompte.payeLe ? (
+                  <>
+                    <dt>Payé le</dt>
+                    <dd>{formaterCreneau(acompte.payeLe)} (heure de Conakry)</dd>
+                  </>
+                ) : null}
+                {acompte.rembourseLe ? (
+                  <>
+                    <dt>Remboursé le</dt>
+                    <dd>{formaterCreneau(acompte.rembourseLe)} (heure de Conakry)</dd>
+                  </>
+                ) : null}
+              </dl>
+              {acompte.etat === "attendu" && !vueAcompte.simulation ? <p className="reservation-secondaire">{"Le paiement en ligne de l'acompte n'est pas encore ouvert."}</p> : null}
+              {acompte.etat === "a_rembourser" ? <p className="reservation-secondaire">{"Votre acompte doit vous être rendu. Speedfood vous contactera pour le remboursement."}</p> : null}
+              {peutPayerEnSimulation(vueAcompte) ? <BoutonPayerAcompte reservationId={r.donnees.id} montant={formaterPrixGnf(acompte.montantGnf)} /> : null}
+            </Card>
+          ) : null}
           {peutAnnulerReservation(r.donnees, new Date()) ? (
             <BoutonAnnulerReservation
               reservationId={r.donnees.id}

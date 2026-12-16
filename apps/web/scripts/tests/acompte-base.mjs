@@ -41,13 +41,16 @@ for (const f of fs.readdirSync(dossier).filter((n) => n.endsWith(".sql")).sort()
 }
 
 const uid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const [MEMBRE, RESTO] = [uid(1), uid(3)];
+const [MEMBRE, RESTO, CLIENT, AUTRE_CLIENT, RESTO_REEL] = [uid(1), uid(3), uid(7), uid(8), uid(9)];
 await db.exec(`
-  insert into auth.users (id, email) values ('${MEMBRE}', 'm@test.invalid');
+  insert into auth.users (id, email) values ('${MEMBRE}', 'm@test.invalid'), ('${CLIENT}', 'c@test.invalid'), ('${AUTRE_CLIENT}', 'c2@test.invalid');
   insert into menu_categories (nom, ordre) values ('Riz', 1);
   insert into neighborhoods (nom, latitude, longitude) values ('Quartier 1', 9.5, -13.7);
   insert into restaurants (id, nom, categorie_id, quartier_id, publie, accepte_reservation, reservation_capacite_couverts, reservation_duree_minutes)
-    values ('${RESTO}', 'R1', (select id from menu_categories limit 1), (select id from neighborhoods limit 1), true, true, 100, 90);
+    values ('${RESTO}', 'R1', (select id from menu_categories limit 1), (select id from neighborhoods limit 1), true, true, 100, 90),
+           ('${RESTO_REEL}', 'R réel', (select id from menu_categories limit 1), (select id from neighborhoods limit 1), true, true, 100, 90);
+  -- R1 est un restaurant de démonstration (le paiement simulé ne vaut que pour eux) ; « R réel » ne l'est pas.
+  update restaurants set donnees_demo = true where id = '${RESTO}';
   insert into restaurant_memberships (restaurant_id, utilisateur_id, role) values ('${RESTO}', '${MEMBRE}', 'owner');
 `);
 const un = async (sql) => (await db.query(sql)).rows[0];
@@ -63,16 +66,16 @@ const interrupteur = async (active) => db.exec(`update fonctionnalites set activ
 
 // Une réservation « demandée » avec ses plats ; `dans` = délai avant le créneau, en minutes ; `offre` = pourcentage « toute la carte ».
 let compteur = 0;
-async function demande({ dans = 600, plats = [[50000, 2]], offre = null } = {}) {
+async function demande({ dans = 600, plats = [[50000, 2]], offre = null, resto = RESTO, client = null } = {}) {
   await db.exec("set session_replication_role = replica");
   let offreId = "null";
   if (offre !== null) {
     offreId = `'${(await un(`insert into offres_creneau (restaurant_id, type, libelle, pourcentage, portee, jours, heure_debut_min, heure_fin_min, couverts_par_jour, debut_le, fin_le)
-      values ('${RESTO}', 'remise_pourcentage', 'Remise test', ${offre}, 'toute_carte', array[1,2,3,4,5,6,7], 0, 1440, 50, current_date, current_date + 30) returning id`)).id}'`;
+      values ('${resto}', 'remise_pourcentage', 'Remise test', ${offre}, 'toute_carte', array[1,2,3,4,5,6,7], 0, 1440, 50, current_date, current_date + 30) returning id`)).id}'`;
   }
   compteur += 1;
-  const id = (await un(`insert into reservations_table (restaurant_id, nom_client, telephone, nb_personnes, creneau, statut, offre_id, offre_pourcentage)
-    values ('${RESTO}', 'Client ${compteur}', '+22462000${String(1000 + compteur)}', 2, now() + interval '${dans} minutes', 'demandee', ${offreId}, ${offre === null ? "null" : offre}) returning id`)).id;
+  const id = (await un(`insert into reservations_table (restaurant_id, client_user_id, nom_client, telephone, nb_personnes, creneau, statut, offre_id, offre_pourcentage)
+    values ('${resto}', ${client ? `'${client}'` : 'null'}, 'Client ${compteur}', '+22462000${String(1000 + compteur)}', 2, now() + interval '${dans} minutes', 'demandee', ${offreId}, ${offre === null ? "null" : offre}) returning id`)).id;
   let position = 0;
   for (const [prix, q] of plats) await db.exec(`insert into reservation_plats (reservation_id, nom, prix_unitaire_gnf, quantite, position) values ('${id}', 'Plat ${position}', ${prix}, ${q}, ${position++})`);
   await db.exec("set session_replication_role = origin");
@@ -192,6 +195,54 @@ verifier("restaurant : aucune coordonnée de client dans la liste (référence s
 verifier("restaurant : montants entiers et échéances présentes pour les acomptes attendus", l.acomptes?.filter((a) => a.etat === "attendu").every((a) => Number.isInteger(a.montant_gnf) && a.echeance_le));
 verifier("restaurant : un compte sans rattachement est refusé", (await liste(RESTO, AUTRE)).code === "NON_MEMBRE");
 verifier("restaurant : l'interrupteur est rapporté dans la réponse", typeof l.actif === "boolean");
+
+// ------------------------------------------------------------------------------------------------ côté client, paiement simulé, remboursements à saisir
+const pourClient = async (c, id) => (await un(`select fn_acompte_pour_client('${c}', '${id}') as r`)).r;
+const payerSim = async (c, id) => (await un(`select fn_acompte_payer_simulation('${c}', '${id}') as r`)).r;
+const c1 = await demande({ client: CLIENT });
+await confirmer(c1);
+const v = await pourClient(CLIENT, c1);
+verifier("client : voit son acompte (attendu, montant, échéance, restaurant de démonstration)", v.etat === "ok" && v.acompte?.etat === "attendu" && v.acompte.montant_gnf === 30000 && v.acompte.echeance_le && v.simulation === true, JSON.stringify(v));
+verifier("client : la réponse ne contient aucune référence de paiement ni identifiant interne", v.acompte && !("reference_externe" in v.acompte) && !("restaurant_id" in v.acompte), JSON.stringify(v.acompte));
+verifier("client : un autre compte ne voit rien (introuvable)", (await pourClient(AUTRE_CLIENT, c1)).code === "INTROUVABLE");
+const c0 = await demande({ client: CLIENT, plats: [] });
+await confirmer(c0);
+verifier("client : sans acompte demandé, la réponse n'en montre pas", (await pourClient(CLIENT, c0)).acompte === null);
+verifier("client : un autre compte ne peut pas payer", (await payerSim(AUTRE_CLIENT, c1)).code === "INTROUVABLE" && (await acompte(c1)).etat === "attendu");
+verifier("client : paie en simulation, l'acompte passe à payé", (await payerSim(CLIENT, c1)).etat === "ok" && (await acompte(c1)).etat === "paye" && (await acompte(c1)).fournisseur === "simulation");
+verifier("client : un deuxième paiement est refusé", (await payerSim(CLIENT, c1)).code === "ETAT");
+const reel = await demande({ resto: RESTO_REEL, client: CLIENT });
+await confirmer(reel);
+verifier("restaurant réel : un acompte est bien attendu", (await acompte(reel))?.etat === "attendu");
+verifier("restaurant réel : le paiement simulé est refusé, côté client comme côté base", (await payerSim(CLIENT, reel)).code === "REEL" && (await payer(reel)).code === "REEL" && (await acompte(reel)).etat === "attendu");
+verifier("restaurant réel : le client voit l'acompte, sans possibilité de simulation", (await pourClient(CLIENT, reel)).simulation === false);
+
+const aRembourser = async () => (await un("select fn_acomptes_a_rembourser() as r")).r;
+const b6 = await payee(600);
+await db.exec(`update reservations_table set statut = 'annulee_restaurant', motif_refus = 'Fermeture exceptionnelle', traitee_le = now() where id = '${b6}'`);
+await db.exec(`set session_replication_role = replica; update reservations_table set anonymise_le = now(), nom_client = 'Client', telephone = '+224600000000' where id = '${b6}'; set session_replication_role = origin`);
+const lr = await aRembourser();
+const ligne3 = lr.acomptes?.find((a) => a.reservation_id === b3);
+verifier("remboursements : la liste donne montant, restaurant et référence de la réservation", lr.etat === "ok" && ligne3?.montant_gnf === 30000 && ligne3.restaurant_nom === "R1" && /^SF-R-/.test(ligne3.reference), JSON.stringify(ligne3));
+verifier("remboursements : la liste ne montre ni nom ni téléphone (le contact se révèle à part, par une action journalisée)", ligne3 && !("nom_client" in ligne3) && !("telephone" in ligne3) && !JSON.stringify(lr).includes("+224"), JSON.stringify(ligne3));
+const contact = async (id) => (await un(`select fn_acompte_contact('${id}') as r`)).r;
+const cb3 = await contact(b3);
+verifier("contact : nom et téléphone donnés pour un acompte à rembourser", cb3.etat === "ok" && /^Client/.test(cb3.nom_client) && /^\+224/.test(cb3.telephone) && cb3.coordonnees_effacees === false, JSON.stringify(cb3));
+verifier("contact : réservation anonymisée signalée, sans numéro utilisable", (await contact(b6)).coordonnees_effacees === true && (await contact(b6)).telephone === null);
+verifier("contact : refusé pour un acompte qui n'est pas à rembourser (aucune lecture libre des téléphones)", (await contact(b1)).code === "ETAT" && (await contact(c1)).code === "ETAT");
+verifier("contact : réservation inconnue", (await contact(uid(99))).code === "INTROUVABLE");
+verifier("remboursements : les acomptes de démonstration sont signalés comme simulés", ligne3?.simulation === true);
+verifier("remboursements : seuls les acomptes à rembourser, jamais un remboursé", lr.acomptes?.every((a) => a.etat === "a_rembourser") && !lr.acomptes.some((a) => a.reservation_id === b1));
+verifier("remboursements : coordonnées effacées signalées (on ne peut plus joindre le client)", lr.acomptes?.find((a) => a.reservation_id === b6)?.coordonnees_effacees === true);
+for (const role of ["anon", "authenticated"]) {
+  await db.exec(`set role ${role}`);
+  const r1 = await refuse(`select fn_acompte_pour_client('${CLIENT}', '${c1}')`);
+  const r2 = await refuse(`select fn_acompte_payer_simulation('${CLIENT}', '${reel}')`);
+  const r3 = await refuse("select fn_acomptes_a_rembourser()");
+  const r4 = await refuse(`select fn_acompte_contact('${b3}')`);
+  await db.exec("reset role");
+  verifier(`${role} : lecture client, paiement simulé, liste des remboursements et contact refusés`, r1 && r2 && r3 && r4);
+}
 
 // ------------------------------------------------------------------------------------------------ gardes et droits
 verifier("le montant d'un acompte ne se modifie pas", await refuse(`update reservation_acomptes set montant_gnf = 1 where reservation_id = '${a3}'`));

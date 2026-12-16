@@ -12,6 +12,7 @@ import { creerAccesSalle, creerServiceSalle } from "./salle.ts";
 import { creerAccesFichierClients, creerServiceFichierClients } from "./fichier-clients.ts";
 import { creerAccesStatistiques, creerServiceStatistiques } from "./statistiques.ts";
 import { creerAccesAcomptes, creerServiceAcomptes } from "./acomptes.ts";
+import { creerAccesAcompteClient, creerServiceAcompteClient } from "./acompte-client.ts";
 
 const accesOffres = creerAccesOffres({ admin: () => creerClientAdmin() as unknown as SupabaseClient });
 
@@ -57,4 +58,6 @@ export const serviceSalle: Deps["salle"] = creerServiceSalle({
 });
 export const serviceFichierClients: Deps["fichierClients"] = creerServiceFichierClients(creerAccesFichierClients({ admin: () => creerClientAdmin() as unknown as SupabaseClient }));
 export const serviceStatistiques: Deps["statistiques"] = creerServiceStatistiques(creerAccesStatistiques({ admin: () => creerClientAdmin() as unknown as SupabaseClient }));
-export const serviceAcomptes: Deps["acomptes"] = creerServiceAcomptes(creerAccesAcomptes({ admin: () => creerClientAdmin() as unknown as SupabaseClient }));
+const adminAcomptes = () => creerClientAdmin() as unknown as SupabaseClient;
+export const serviceAcomptes: Deps["acomptes"] = creerServiceAcomptes(creerAccesAcomptes({ admin: adminAcomptes }));
+export const serviceAcompteClient: Deps["acompteClient"] = creerServiceAcompteClient(creerAccesAcompteClient({ admin: adminAcomptes }));

@@ -181,6 +181,11 @@ export interface Deps {
   acomptes: {
     lire(ctx: ContexteRestaurant, operateurId: string): Promise<ResultatReservation<{ liste: import("@speedfood/shared/contracts/acomptes").AcomptesRestaurant }>>;
   };
+  /** Lot 7b : l'acompte vu par le client et son paiement SIMULÉ (restaurant de démonstration seulement). Le compte est celui du jeton ; une réservation d'un autre compte est « introuvable ». */
+  acompteClient: {
+    lire(utilisateurId: string, reservationId: string): Promise<ResultatReservation<{ vue: import("@speedfood/shared/contracts/acomptes").VueAcompteClient }>>;
+    payerSimulation(utilisateurId: string, reservationId: string): Promise<ResultatReservation<object>>;
+  };
   statistiques: {
     lire(ctx: ContexteRestaurant, operateurId: string, jours: import("@speedfood/shared/contracts/statistiques").PeriodeStatistiques): Promise<ResultatReservation<{ statistiques: import("@speedfood/shared/contracts/statistiques").StatistiquesReservations }>>;
   };
