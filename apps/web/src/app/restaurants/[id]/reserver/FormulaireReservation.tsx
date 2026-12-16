@@ -29,13 +29,15 @@ interface Props {
   horaires: string | null;
   /** Plats qu'on peut précommander ; vide : réservation de table seule. */
   carte: PlatCarte[];
+  /** Plats déjà choisis sur le menu de la fiche. */
+  platsInitiaux?: PlatDemande[];
 }
 
 /**
  * Formulaire « Réserver une table » en deux temps : on remplit, on relit le récapitulatif, puis un seul envoi. Les jours et les heures sont ceux de Conakry (= UTC) ;
  * le serveur revérifie tout avant d'appeler l'API. Un résultat incertain ne propose jamais de renvoyer : on renvoie vers « Mes réservations ».
  */
-export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnesMax, maintenantIso, nomInitial, telephoneInitial, horaires, carte }: Props) {
+export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnesMax, maintenantIso, nomInitial, telephoneInitial, horaires, carte, platsInitiaux = [] }: Props) {
   const maintenant = useMemo(() => new Date(maintenantIso), [maintenantIso]);
   const jours = useMemo(() => joursReservables(maintenant, horaires), [maintenant, horaires]);
   const max = nombrePersonnesMaximum(nbPersonnesMax);
@@ -46,7 +48,8 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
   const [nom, setNom] = useState(nomInitial);
   const [telephone, setTelephone] = useState(telephoneInitial);
   const [note, setNote] = useState("");
-  const [plats, setPlats] = useState<PlatDemande[]>([]);
+  const [plats, setPlats] = useState<PlatDemande[]>(platsInitiaux);
+  const [platsDepuisMenu] = useState(platsInitiaux.length > 0);
   const [etape, setEtape] = useState<"saisie" | "recapitulatif">("saisie");
   const [erreurs, setErreurs] = useState<Partial<Record<ChampReservation, string>>>({});
   const [etat, action, enCours] = useActionState(creerReservationAction, etatInitial);
@@ -242,7 +245,7 @@ export function FormulaireReservation({ restaurantId, restaurantNom, nbPersonnes
         {erreurs.nbPersonnes ? <span className="field-error">{erreurs.nbPersonnes}</span> : null}
       </div>
 
-      {carte.length > 0 ? <ChoixPlats carte={carte} selection={plats} onChange={setPlats} /> : null}
+      {carte.length > 0 ? <ChoixPlats ouvertAuDepart={platsDepuisMenu} carte={carte} selection={plats} onChange={setPlats} /> : null}
 
       <div className={`field${erreurs.nom ? " has-error" : ""}`}>
         <label htmlFor="reservation-nom">Nom pour la réservation</label>

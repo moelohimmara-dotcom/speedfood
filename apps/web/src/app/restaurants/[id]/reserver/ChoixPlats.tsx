@@ -7,7 +7,7 @@ import type { PlatCarte } from "@/lib/reservation/precommande-carte";
 const QUANTITES = Array.from({ length: 11 }, (_, i) => i);
 
 /** Choix facultatif des plats : une ligne par plat, quantité puis suppléments. */
-export function ChoixPlats({ carte, selection, onChange }: { carte: PlatCarte[]; selection: PlatDemande[]; onChange: (s: PlatDemande[]) => void }) {
+export function ChoixPlats({ carte, selection, onChange, ouvertAuDepart = false }: { carte: PlatCarte[]; selection: PlatDemande[]; onChange: (s: PlatDemande[]) => void; ouvertAuDepart?: boolean }) {
   function regler(plat: PlatCarte, quantite: number, optionIds: string[]) {
     const autres = selection.filter((l) => l.menuItemId !== plat.id);
     if (quantite === 0) return onChange(autres);
@@ -17,7 +17,7 @@ export function ChoixPlats({ carte, selection, onChange }: { carte: PlatCarte[];
   const complet = selection.length >= LIGNES_PRECOMMANDE_MAX;
 
   return (
-    <details className="reservation-plats">
+    <details className="reservation-plats" open={ouvertAuDepart || undefined}>
       <summary>
         Choisir vos plats à l&apos;avance (facultatif)
         {selection.length > 0 ? ` · ${selection.length} ${selection.length === 1 ? "plat choisi" : "plats choisis"}` : ""}
