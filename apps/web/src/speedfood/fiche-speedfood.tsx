@@ -43,6 +43,8 @@ export interface FicheSpeedfoodProps {
   paiement: string;
   /** Réservation de table ouverte : jour affiché et premiers créneaux avec places (vide si aucune capacité fixée ou plus de place). `null` : pas de réservation. */
   reservation?: { jour: string; creneaux: { heure: string; libelle: string | null }[]; offres?: string[] } | null;
+  /** Plats précommandables, à proposer sur le menu quand la réservation est ouverte. */
+  reservables?: string[];
   /** Section des avis (serveur), ou rien. */
   avis?: ReactNode;
 }
@@ -51,7 +53,7 @@ export interface FicheSpeedfoodProps {
  * Fiche d'un établissement (lot L3, écran 7 de la maquette D). Même adresse que l'ancienne fiche (liens partagés et QR codes).
  * Viendront ensuite : favoris, partage, avis, réservation, livraison déclarée, itinéraire et les vues d'aperçu de l'équipe.
  */
-export function FicheSpeedfood({ restaurant, statut, avertissement, demonstration, commandable, commandeOuverte, menuConfirme, groupes, options, ouvertsAilleurs, partage, carte, livraison, paiement, reservation, avis }: FicheSpeedfoodProps) {
+export function FicheSpeedfood({ restaurant, statut, avertissement, demonstration, commandable, commandeOuverte, menuConfirme, groupes, options, ouvertsAilleurs, partage, carte, livraison, paiement, reservation, reservables = [], avis }: FicheSpeedfoodProps) {
   const image = restaurant.photoUrl ?? restaurant.logoUrl;
   return (
     <div className="sf-fiche">
@@ -147,7 +149,7 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, demonstratio
         {groupes.every((g) => g.plats.length === 0) ? (
           <p className="ti-petit ti-doux">Cet établissement n&apos;a pas encore publié son menu.</p>
         ) : (
-          <MenuFiche restaurant={{ id: restaurant.id, nom: restaurant.nom }} groupes={groupes} options={options} commandable={commandable} />
+          <MenuFiche restaurant={{ id: restaurant.id, nom: restaurant.nom }} groupes={groupes} options={options} commandable={commandable} reservables={reservables} />
         )}
       </section>
       {avis}

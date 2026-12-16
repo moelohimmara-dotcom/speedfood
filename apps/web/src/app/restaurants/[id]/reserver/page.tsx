@@ -7,6 +7,7 @@ import { creerClientPublic } from "@/lib/db/public";
 import { creerClientServeur } from "@/lib/db/server";
 import { lireDisponibiliteReservation } from "@/lib/reservation/api-serveur";
 import { lireCartePrecommande } from "@/lib/reservation/precommande-site";
+import { lireChoixMenu } from "@/lib/reservation/choix-menu";
 import { FormulaireReservation } from "./FormulaireReservation";
 import { MENTION_RESERVATION_SIMULEE } from "@/lib/demonstration/affichage";
 
@@ -19,11 +20,14 @@ const REGEX_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
  * Page « Réserver une table » : connexion exigée (retour ici ensuite), puis l'API dit si le restaurant accepte les réservations. L'API est appelée par le SERVEUR du site avec le
  * jeton de la session ; service éteint ou en panne = message clair, jamais une page cassée. Le nom et le téléphone du profil ne sont que des valeurs de départ, modifiables.
  */
-export default async function ReserverPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ReserverPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ plats?: string | string[] }> }) {
   const { id } = await params;
+  const { plats } = await searchParams;
   if (!REGEX_UUID.test(id)) notFound();
   const retour = `/restaurants/${id.toLowerCase()}`;
-  const suite = `/entrer?suite=${encodeURIComponent(`${retour}/reserver`)}`;
+  // Le choix fait sur le menu survit à la connexion ; seuls des caractères d'identifiants et de quantités sont recopiés dans le retour.
+  const choix = typeof plats === "string" && /^[0-9a-f.,-]+$/i.test(plats) ? `?plats=${plats}` : "";
+  const suite = `/entrer?suite=${encodeURIComponent(`${retour}/reserver${choix}`)}`;
 
   const supabase = await creerClientServeur();
   const {
@@ -62,6 +66,7 @@ export default async function ReserverPage({ params }: { params: Promise<{ id: s
           telephoneInitial={profil?.telephone ?? ""}
           horaires={restaurant.horaires}
           carte={carte}
+          platsInitiaux={lireChoixMenu(plats, carte)}
         />
       )}
     </Racine>

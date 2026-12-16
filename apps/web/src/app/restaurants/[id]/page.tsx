@@ -18,6 +18,7 @@ import { DefilerVersPlat } from "@/components/DefilerVersPlat";
 import { ResumePanierFiche } from "@/components/ResumePanierFiche";
 import { BanniereRestaurant } from "@/components/BanniereRestaurant";
 import { MenuFiltre, type GroupeDuMenu } from "@/components/MenuFiltre";
+import { lireCartePrecommande } from "@/lib/reservation/precommande-site";
 import { validerIllustration } from "@/lib/illustrations/modele";
 import { MemoireTable } from "@/components/MemoireTable";
 import { BoutonsPartage } from "@/components/BoutonsPartage";
@@ -329,6 +330,7 @@ export default async function FicheRestaurantPage({
       }
       reservationFiche.offres = offresAujourdhui;
     }
+    const reservables = reservationFiche ? (await lireCartePrecommande(restaurant.id)).map((p) => p.id) : [];
     return (
       <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(donneesStructurees).replace(/</g, "\\u003c") }} />
@@ -360,6 +362,7 @@ export default async function FicheRestaurantPage({
         livraison={livraisonActive ? lignesLivraison : null}
         paiement={`${libellesMoyensPaiement(restaurant.moyens_paiement).join(", ") || "À convenir avec l'établissement"}. Speedfood n'encaisse rien.`}
         reservation={reservationFiche}
+        reservables={reservables}
         avis={<AvisFiche restaurantId={restaurant.id} />}
       />
       </div>

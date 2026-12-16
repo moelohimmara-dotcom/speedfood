@@ -1,5 +1,8 @@
 "use client";
 import { useId, useRef, useState } from "react";
+import Link from "next/link";
+import Minus from "lucide-react/icons/minus";
+import Plus from "lucide-react/icons/plus";
 import CookingPot from "lucide-react/icons/cooking-pot";
 import List from "lucide-react/icons/list";
 import X from "lucide-react/icons/x";
@@ -8,6 +11,7 @@ import { correspondRecherche, decisionMenu } from "@/lib/menu/affichage";
 import { formaterPrixGnf } from "@/lib/menu/ouverture";
 import { AjoutPlat } from "./ajout-plat";
 import { adresseVignette } from "@/lib/menu/vignette-photo";
+import { ajusterChoix, lienReserver, nombrePortions, CHOIX_MENU_LIGNES_MAX, CHOIX_MENU_QUANTITE_MAX, type ChoixMenu } from "@/lib/reservation/choix-menu";
 
 export interface PlatFiche {
   id: string;
@@ -24,13 +28,19 @@ interface Props {
   groupes: { id: string; nom: string; plats: PlatFiche[] }[];
   options: Record<string, OptionPanier[]>;
   commandable: boolean;
+  /** Plats qu'on peut précommander avec une réservation ; vide : pas de réservation ou rien à proposer. */
+  reservables: string[];
 }
 
 /**
  * Menu de la fiche : rubriques et recherche selon les seuils de `lib/menu/affichage.ts` (pastilles de rubriques dès 5 rubriques,
  * recherche dès 20 plats). Sans JavaScript, tout le menu reste affiché dans l'ordre de l'établissement.
  */
-export function MenuFiche({ restaurant, groupes, options, commandable }: Props) {
+export function MenuFiche({ restaurant, groupes, options, commandable, reservables }: Props) {
+  const [choix, setChoix] = useState<ChoixMenu>({});
+  const portions = nombrePortions(choix);
+  const complet = Object.keys(choix).length >= CHOIX_MENU_LIGNES_MAX;
+  const regler = (id: string, ecart: number) => setChoix((c) => ajusterChoix(c, id, ecart));
   const [actif, setActif] = useState("tout");
   const [recherche, setRecherche] = useState("");
   const idRecherche = useId();
@@ -112,11 +122,31 @@ export function MenuFiche({ restaurant, groupes, options, commandable }: Props) 
                     options={options[p.id] ?? []}
                   />
                 )}
+                {!commandable && !p.epuise && reservables.includes(p.id) && (
+                  choix[p.id] ? (
+                    <div className="sf-quantite sf-resa-plat__quantite" role="group" aria-label={`Quantité de ${p.nom} dans ma réservation`}>
+                      <button type="button" onClick={() => regler(p.id, -1)} aria-label={`Retirer un ${p.nom}`}><Minus size={18} aria-hidden="true" /></button>
+                      <output aria-live="polite">{choix[p.id]}</output>
+                      <button type="button" onClick={() => regler(p.id, 1)} disabled={choix[p.id] >= CHOIX_MENU_QUANTITE_MAX} aria-label={`Ajouter un ${p.nom}`}><Plus size={18} aria-hidden="true" /></button>
+                    </div>
+                  ) : (
+                    <button type="button" className="ti-btn ti-btn--secondaire ti-btn--compact sf-resa-plat__ajout" onClick={() => regler(p.id, 1)} disabled={complet} aria-label={`Ajouter ${p.nom} à ma réservation`}>
+                      Ajouter à ma réservation
+                    </button>
+                  )
+                )}
               </li>
             ))}
           </ul>
         </div>
       ))}
+      {portions > 0 && (
+        <div className="sf-resa-plat__barre">
+          <Link href={lienReserver(restaurant.id, choix)} className="ti-btn ti-btn--principal ti-btn--large">
+            <span aria-live="polite">{portions} plat{portions > 1 ? "s" : ""} · Réserver</span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

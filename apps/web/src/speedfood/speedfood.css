@@ -243,6 +243,19 @@
 .sf-recap > p { padding-bottom: 12px; }
 .sf-plat .sf-quantite { flex: none; }
 
+/* Plats ajoutés à une réservation depuis le menu. */
+.sf-resa-plat__ajout { flex: none; }
+.sf-resa-plat__barre { position: fixed; left: var(--sf-marge); right: var(--sf-marge); bottom: 72px; max-width: 480px; margin-inline: auto; z-index: 5; box-shadow: var(--ti-ombre); border-radius: var(--ti-r-m); }
+@media (min-width: 900px) { .sf-resa-plat__barre { bottom: 16px; } }
+@media (hover: hover) and (pointer: fine) {
+  .sf-plat:has(> .sf-resa-plat__ajout, > .sf-resa-plat__quantite):hover { background: var(--ti-creux); }
+}
+@media (max-width: 599px) {
+  .sf-plat:has(> .sf-resa-plat__ajout, > .sf-resa-plat__quantite) { flex-wrap: wrap; }
+  .sf-plat:has(> .sf-resa-plat__ajout, > .sf-resa-plat__quantite) > .sf-plat__info { flex-basis: calc(100% - 68px); }
+  .sf-plat > :is(.sf-resa-plat__ajout, .sf-resa-plat__quantite) { margin-left: 68px; }
+}
+
 /* Commande et suivi (lots L4, L5) : les écrans existants gardent leurs règles ; leurs variables de couleur prennent celles du nouveau design. */
 .sf-habillage {
   --rouge: var(--ti-action); --rouge-fonce: var(--ti-action); --gradient-marque: var(--ti-action); --orange: var(--ti-flamme);
