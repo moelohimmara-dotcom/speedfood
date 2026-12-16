@@ -111,16 +111,19 @@
   position: absolute;
   left: 0;
   bottom: 0;
+  width: 100%;
   height: 5px;
   background: var(--encre);
+  /* Mise à l'échelle plutôt que largeur animée : pas de recalcul de mise en page pendant les 6 s. */
+  transform-origin: left center;
   animation: pub-progres 6s linear forwards;
 }
 @keyframes pub-progres {
   from {
-    width: 0;
+    transform: scaleX(0);
   }
   to {
-    width: 100%;
+    transform: scaleX(1);
   }
 }
 .pub-etape-panneau {
