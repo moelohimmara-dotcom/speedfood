@@ -55,3 +55,41 @@ export function lireReponseAcomptes(v: unknown): AcomptesRestaurant {
     }),
   };
 }
+
+/**
+ * Acompte vu par le CLIENT (lot 7b). Aucune référence de paiement, aucun identifiant interne : seulement l'état, le montant et les dates.
+ * `acompte` est null quand aucun acompte n'est demandé. `simulation` : le paiement de démonstration est possible (restaurant de démonstration seulement).
+ */
+export interface AcompteClient {
+  etat: EtatAcompte;
+  montantGnf: number;
+  echeanceLe: string | null;
+  payeLe: string | null;
+  rembourseLe: string | null;
+}
+
+export interface VueAcompteClient {
+  simulation: boolean;
+  acompte: AcompteClient | null;
+}
+
+/** Lecture STRICTE de la réponse de l'API au client (avec le « ok ») : une forme douteuse est une panne. */
+export function lireReponseAcompteClient(v: unknown): VueAcompteClient {
+  const o = objet(v);
+  if (!o || o.ok !== true || Object.keys(o).length !== 3 || typeof o.simulation !== "boolean" || !Object.hasOwn(o, "acompte")) return illisible();
+  if (o.acompte === null) return { simulation: o.simulation, acompte: null };
+  const a = objet(o.acompte);
+  const cles = ["etat", "montantGnf", "echeanceLe", "payeLe", "rembourseLe"];
+  if (!a || Object.keys(a).length !== cles.length || cles.some((c) => !Object.hasOwn(a, c))) return illisible();
+  if (!ETATS_ACOMPTE.includes(a.etat as EtatAcompte)) return illisible();
+  return {
+    simulation: o.simulation,
+    acompte: { etat: a.etat as EtatAcompte, montantGnf: entier(a.montantGnf), echeanceLe: dateOuNull(a.echeanceLe), payeLe: dateOuNull(a.payeLe), rembourseLe: dateOuNull(a.rembourseLe) },
+  };
+}
+
+/** Réponse au paiement simulé : seulement « ok ». */
+export function lireReponsePaiementAcompte(v: unknown): true {
+  const o = objet(v);
+  return o && o.ok === true && Object.keys(o).length === 1 ? true : illisible();
+}

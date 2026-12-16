@@ -6,7 +6,7 @@ import { ACTIONS_RESERVATION_RESTAURANT, NB_PERSONNES_MAX, type ActionReservatio
 import { construireDecision, construireDuree, construireReglage } from "./console";
 import { validerFormulaireReservation, type ChampReservation } from "./formulaire";
 import { lirePlacesLibres } from "./places";
-import { annulerMaReservation, arreterOffre, creerOffre, creerReservation, deciderReservation, ecrireDureeReservation, ecrireReglageReservation, saisirCarnet, noterClientFichier, affecterTablesSalle, creerTableSalle, modifierTableSalle } from "./api-serveur";
+import { annulerMaReservation, payerMonAcompteSimulation, arreterOffre, creerOffre, creerReservation, deciderReservation, ecrireDureeReservation, ecrireReglageReservation, saisirCarnet, noterClientFichier, affecterTablesSalle, creerTableSalle, modifierTableSalle } from "./api-serveur";
 import { construireSaisie } from "./carnet";
 import { lireCorpsNoteClient } from "@/lib/contracts/fichier-clients";
 import { lireCorpsAffectation, lireCorpsModificationTable, lireCorpsTable } from "@/lib/contracts/salle";
@@ -76,6 +76,19 @@ export async function annulerReservationAction(_precedent: EtatReservation, donn
     revalidatePath("/compte/reservations");
     revalidatePath(`/compte/reservations/${id}`);
     return { succes: "Votre réservation est annulée." };
+  }
+  if (r.genre === "connexion") redirect(`/entrer?suite=${encodeURIComponent(`/compte/reservations/${id.toLowerCase()}`)}`);
+  return { erreur: r.message, incertain: r.genre === "incertain" };
+}
+
+/** Paiement SIMULÉ de l'acompte (démonstration). L'API et la base refusent tout restaurant qui n'est pas de démonstration, et toute réservation d'un autre compte. */
+export async function payerAcompteSimulationAction(_precedent: EtatReservation, donnees: FormData): Promise<EtatReservation> {
+  const id = texte(donnees, "reservationId");
+  if (!REGEX_UUID.test(id)) return { erreur: "Réservation introuvable." };
+  const r = await payerMonAcompteSimulation(id);
+  if (r.ok) {
+    revalidatePath(`/compte/reservations/${id}`);
+    return { succes: "Acompte payé (paiement de démonstration, aucun argent réel)." };
   }
   if (r.genre === "connexion") redirect(`/entrer?suite=${encodeURIComponent(`/compte/reservations/${id.toLowerCase()}`)}`);
   return { erreur: r.message, incertain: r.genre === "incertain" };

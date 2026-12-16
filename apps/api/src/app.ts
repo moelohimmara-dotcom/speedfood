@@ -18,7 +18,7 @@ import { routeCarnet } from "./routes/carnet.ts";
 import { routeSalle } from "./routes/salle.ts";
 import { routeFichierClients } from "./routes/fichier-clients.ts";
 import { routeStatistiques } from "./routes/statistiques.ts";
-import { routeAcomptes } from "./routes/acomptes.ts";
+import { routeAcompteClient, routeAcomptes } from "./routes/acomptes.ts";
 import { routeReservationDuree, routeReservationReglage, routeReservations, routeReservationsRestaurant } from "./routes/reservation.ts";
 import { routeMesures } from "./routes/mesures.ts";
 import { routeMoi } from "./routes/moi.ts";
@@ -92,6 +92,7 @@ export function creerApp(deps: Deps) {
   // Lot 1b The Fork : les routes d'offres passent AVANT celles des réservations (`/reservations/offres` n'est pas un identifiant de réservation).
   app.route("/api/v1/reservations", routeOffresClient(deps));
   app.route("/api/v1/reservations", routePrecommandeClient(deps));
+  app.route("/api/v1/reservations", routeAcompteClient(deps));
   app.route("/api/v1/restaurant/reservation-plats", routePrecommandeRestaurant(deps));
   app.route("/api/v1/restaurant/carnet", routeCarnet(deps));
   app.route("/api/v1/restaurant/plan-salle", routeSalle(deps));

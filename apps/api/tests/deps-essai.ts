@@ -59,6 +59,7 @@ export function depsEssai(surcharge: Partial<Deps> = {}): Deps {
     carnet: { lire: ECHEC, saisir: ECHEC },
     statistiques: { lire: ECHEC },
     acomptes: { lire: ECHEC },
+    acompteClient: { lire: ECHEC, payerSimulation: ECHEC },
     fichierClients: { lire: ECHEC, noter: ECHEC },
     salle: { lire: ECHEC, creerTable: ECHEC, modifierTable: ECHEC, affecter: ECHEC },
     offres: { duJour: ECHEC, lister: ECHEC, creer: ECHEC, arreter: ECHEC, deReservationsClient: ECHEC, deReservationsRestaurant: ECHEC },

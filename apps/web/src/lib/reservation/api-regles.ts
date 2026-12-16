@@ -84,7 +84,7 @@ export function cheminDisponibilite(restaurantId: string): string | null {
   return id === null ? null : `/api/v1/reservations/restaurants/${id}/disponibilite`;
 }
 
-export function cheminReservation(reservationId: string, suffixe?: "annuler"): string | null {
+export function cheminReservation(reservationId: string, suffixe?: "annuler" | "acompte" | "acompte/payer-simulation"): string | null {
   const id = uuid(reservationId);
   return id === null ? null : `/api/v1/reservations/${id}${suffixe ? `/${suffixe}` : ""}`;
 }

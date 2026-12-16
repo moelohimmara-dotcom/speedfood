@@ -213,6 +213,7 @@ export const GROUPES_SYSTEME: readonly GroupeSysteme[] = [
       { href: "/system/livraisons/paie", libelle: "Paie des livreurs", permission: "parametres.editer" },
       { href: "/system/livraisons/incidents", libelle: "Incidents", permission: "commande.support" },
       { href: "/system/paiements", libelle: "Paiements", permission: "commande.support" },
+      { href: "/system/paiements/acomptes", libelle: "Acomptes de réservation", permission: "commande.support" },
       { href: "/system/finances", libelle: "Finances", permission: "parametres.editer" },
       { href: "/system/scores-qualite", libelle: "Scores qualité", permission: "parametres.editer" },
       { href: "/system/avis", libelle: "Avis", permission: "commande.support" },

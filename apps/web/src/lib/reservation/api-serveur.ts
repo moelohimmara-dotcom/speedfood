@@ -7,7 +7,7 @@ import {
   lireReponseReservationClient, lireReponseReservationsRestaurant, type DecisionReservation, type DemandeReservation, type DisponibiliteReservation, type ReglageDureeReservation, type ReglageReservation,
   type ReservationClient, type ReservationRestaurant, type ValeursReglageReservation,
 } from "@/lib/contracts/reservation";
-import { lireReponseAcomptes, type AcomptesRestaurant } from "@/lib/contracts/acomptes";
+import { lireReponseAcompteClient, lireReponseAcomptes, lireReponsePaiementAcompte, type AcomptesRestaurant, type VueAcompteClient } from "@/lib/contracts/acomptes";
 import { lireReponseStatistiques, type PeriodeStatistiques, type StatistiquesReservations } from "@/lib/contracts/statistiques";
 import { lireReponseFichierClients, type ReponseFichierClients } from "@/lib/contracts/fichier-clients";
 import { lireReponsePlanSalle, type ReponsePlanSalle, type ValeursModificationTable, type ValeursTable } from "@/lib/contracts/salle";
@@ -87,6 +87,20 @@ export function annulerMaReservation(id: string): Promise<ResultatApi<Reservatio
   const chemin = cheminReservation(id, "annuler");
   if (chemin === null) return Promise.resolve(INTROUVABLE);
   return appeler({ methode: "POST", chemin, corps: {}, lire: lireReponseReservationClient, delaiMs: DELAI_ECRITURE_MS });
+}
+
+/** Acompte de ma réservation (lot 7b) : null quand aucun acompte n'est demandé. */
+export function lireMonAcompte(id: string): Promise<ResultatApi<VueAcompteClient>> {
+  const chemin = cheminReservation(id, "acompte");
+  if (chemin === null) return Promise.resolve(INTROUVABLE);
+  return appeler({ methode: "GET", chemin, lire: lireReponseAcompteClient });
+}
+
+/** Paiement SIMULÉ de l'acompte : la base ne l'accepte que pour un restaurant de démonstration. Aucun vrai paiement ne passe par ici. */
+export function payerMonAcompteSimulation(id: string): Promise<ResultatApi<true>> {
+  const chemin = cheminReservation(id, "acompte/payer-simulation");
+  if (chemin === null) return Promise.resolve(INTROUVABLE);
+  return appeler({ methode: "POST", chemin, corps: {}, lire: lireReponsePaiementAcompte, delaiMs: DELAI_ECRITURE_MS });
 }
 
 /** Plats précommandés des réservations listées (seules celles qui en ont figurent). */
