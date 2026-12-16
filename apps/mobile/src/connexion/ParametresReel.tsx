@@ -6,7 +6,7 @@ import * as Location from 'expo-location';
 import * as SecureStore from 'expo-secure-store';
 import { Bouton, ChoixUnique, Fenetre, GroupeLignes, LigneInterrupteur, LigneNavigation, Rubrique } from '../design/Composants';
 import { polices } from '../design/tokens';
-import { ACCENTS, AIDES_MODES, LIBELLES_ACCENTS, LIBELLES_MODES, MODES, PREFERENCE_PAR_DEFAUT, paletteDe, type PreferenceApparence } from '../design/apparence';
+import { ACCENTS, AIDES_MODES, ICONES_MODES, LIBELLES_ACCENTS, LIBELLES_MODES, MODES, PREFERENCE_PAR_DEFAUT, paletteDe, type PreferenceApparence } from '../design/apparence';
 import { ApercuPalette, feuille, magasinTheme, useCouleurs, usePreferenceApparence } from '../design/theme';
 import { preferenceAnimations, useMouvementReduitAndroid, usePreferenceAnimations } from '../design/mouvement';
 import { adresseInstallation, lireVersionPubliee, miseAJourDisponible } from '../livraison/mise-a-jour';
@@ -107,7 +107,7 @@ export function ParametresReel({ connectee, ouvrirVisite, oublierCommandes, sess
       {page === 'racine' && <>
         <Rubrique>Paramètres de l’application</Rubrique>
         <GroupeLignes>
-          {pilote && <LigneNavigation premiere titre="Apparence" sousTitre={`${LIBELLES_MODES[preference.mode]} · Sur cet appareil`} icone="visible" onPress={() => setPage('apparence')} />}
+          {pilote && <LigneNavigation premiere titre="Apparence" sousTitre={`${LIBELLES_MODES[preference.mode]} · Sur cet appareil`} icone={ICONES_MODES[preference.mode]} onPress={() => setPage('apparence')} />}
           <LigneNavigation premiere={!pilote} titre="Accessibilité et confort" sousTitre="Animations, taille du texte" icone="info" onPress={() => setPage('confort')} />
           <LigneNavigation titre="Notifications" sousTitre="Autorisation Android et préférences Speedfood" icone="cloche" onPress={() => setPage('notifications')} />
           <LigneNavigation titre="Autorisations du téléphone" sousTitre="Notifications et position" icone="cadenas" onPress={() => setPage('autorisations')} />
@@ -170,7 +170,7 @@ function PageApparence({ fermer, informer }: { fermer(): void; informer(m: strin
   }
   return <>
     <Text style={s.secondaire}>Sur cet appareil. Disponible hors connexion ; elle suit votre compte d’un espace à l’autre sur ce téléphone.</Text>
-    <ChoixUnique libelle="Apparence" valeur={brouillon.mode} choisir={m => setBrouillon({ ...brouillon, mode: m })} options={MODES.map(m => ({ id: m, titre: LIBELLES_MODES[m], aide: m === 'systeme' && androidSombre !== null ? `${AIDES_MODES[m]} Android est en ce moment en mode ${androidSombre ? 'sombre' : 'clair'}.` : AIDES_MODES[m] }))} />
+    <ChoixUnique libelle="Apparence" valeur={brouillon.mode} choisir={m => setBrouillon({ ...brouillon, mode: m })} options={MODES.map(m => ({ id: m, titre: LIBELLES_MODES[m], icone: ICONES_MODES[m], aide: m === 'systeme' && androidSombre !== null ? `${AIDES_MODES[m]} Android est en ce moment en mode ${androidSombre ? 'sombre' : 'clair'}.` : AIDES_MODES[m] }))} />
     {brouillon.mode === 'personnalise' && <>
       <Rubrique>Base</Rubrique>
       <ChoixUnique libelle="Base" valeur={brouillon.base} choisir={b => setBrouillon({ ...brouillon, base: b })} options={[{ id: 'clair', titre: 'Claire' }, { id: 'sombre', titre: 'Sombre' }]} />
