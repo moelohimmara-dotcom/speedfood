@@ -54,13 +54,13 @@ export const VERSION_APPLICATION: VersionApplication = {
   // l'ancienne appli ne peut pas installer cette appli (autre identifiant) et ne lit pas ce bloc. APK hébergée sur R2 (62 Mio > 25 Mio autorisés dans le Worker du site).
   // Plan : docs/plans/2026-11-11-nouvelle-identite-android.md.
   mobile: {
-    code: 139,
-    nom: "3.1.36",
-    notes: "En réservant une table, vous pouvez maintenant choisir vos plats à l’avance : ajoutez-les avec « + », le restaurant confirme la table et les plats ensemble, vous payez sur place.",
+    code: 140,
+    nom: "3.1.37",
+    notes: "L’appli est désormais centrée sur la réservation : les onglets sont Restaurants, Réservations et Compte, sans panier. Vous choisissez un restaurant, réservez votre table, ajoutez vos plats à l’avance si vous le souhaitez, et payez sur place.",
     obligatoire: false,
-    apkSha256: "dc4522cd624b3edab80b825e611b74e201d01a7e22c769fddbd841a86c365f61",
-    apkTaille: 41487889,
+    apkSha256: "644f7506d7aa11e7958bbb8f17bfa1607f72b0b37462f8c151ea362c99b62107",
+    apkTaille: 41491985,
     apkChemin: "/speedfood-mobile.apk",
-    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.36.apk",
+    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.37.apk",
   },
 };
