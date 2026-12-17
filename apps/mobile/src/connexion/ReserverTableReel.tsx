@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { creerControleDemandeReservation, type EtatControleDemande, type SessionReservationClient } from './controle-reservation-client';
 import { NOTE_RESERVATION_MAX, NB_PERSONNES_MIN, libelleStatutReservation, preparerCreation } from './reservation';
 import { heuresDuJour, joursProposes, libelleCreneau, libelleHeure, libelleJour, libelleJourProche, quartsDeLHeure } from '../domaine/creneaux-reservation';
+import { ajusterChoix, libellePrixGnf, nombrePortions, platsDemandes, platsReservables, totalChoixGnf, QUANTITE_PAR_PLAT_MAX, type ChoixPlats } from './choix-plats-reservation';
+import type { PlatCataloguePublic } from '../../../../packages/shared/src/contracts/catalogue.ts';
+import { LIGNES_PRECOMMANDE_MAX } from '../../../../packages/shared/src/contracts/precommande.ts';
 import { polices } from '../design/tokens';
 import { feuille, useCouleurs } from '../design/theme';
 
@@ -12,7 +15,13 @@ import { feuille, useCouleurs } from '../design/theme';
  * s'affiche et le reste de l'écran n'est pas touché. Jours, heures et quarts d'heure se choisissent par boutons (heure de Conakry, jamais celle du téléphone). Un récapitulatif précède
  * l'envoi, qui est UNIQUE : un résultat incertain verrouille l'envoi jusqu'à la relecture de « Mes réservations » (voir `controle-reservation-client.ts`). Aucune règle n'est dans cet écran.
  */
-export function ReserverTableReel({ session, restaurantId, restaurantNom, relireQuand = '', ouvrirConnexion }: { session: SessionReservationClient; restaurantId: string; restaurantNom: string; relireQuand?: string; ouvrirConnexion?: () => void }) { const s = useSTheme(); const c = useCouleurs();
+export function ReserverTableReel({ session, restaurantId, restaurantNom, relireQuand = '', ouvrirConnexion, plats = [] }: { session: SessionReservationClient; restaurantId: string; restaurantNom: string; relireQuand?: string; ouvrirConnexion?: () => void; plats?: readonly PlatCataloguePublic[] }) { const s = useSTheme(); const c = useCouleurs();
+  // Plats à l'avance (facultatif) : ceux du menu déjà affiché, disponibles seulement. Le serveur relit les prix et refuse tout plat qui ne convient pas.
+  const reservables = useMemo(() => platsReservables(plats), [plats]);
+  const [choix, setChoix] = useState<ChoixPlats>({});
+  const [platsOuverts, setPlatsOuverts] = useState(false);
+  const portions = nombrePortions(choix);
+  const platsChoisis = platsDemandes(choix, reservables);
   const [etat, setEtat] = useState<EtatControleDemande | null>(null);
   const controle = useRef<ReturnType<typeof creerControleDemandeReservation> | null>(null);
   const [ouvert, setOuvert] = useState(false);
@@ -34,7 +43,7 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
   useEffect(() => { void controle.current?.lireDisponibilite(restaurantId); }, [restaurantId, relireQuand]);
   // Une demande enregistrée vide le formulaire : ni le nom, ni le téléphone, ni la note ne restent à l'écran.
   useEffect(() => {
-    if (etat?.confirmee) { setOuvert(false); setRecapitulatif(false); setJour(null); setHeure(null); setCreneau(null); setNom(''); setTelephone(''); setNote(''); setNbPersonnes(2); }
+    if (etat?.confirmee) { setOuvert(false); setRecapitulatif(false); setJour(null); setHeure(null); setCreneau(null); setNom(''); setTelephone(''); setNote(''); setNbPersonnes(2); setChoix({}); setPlatsOuverts(false); }
   }, [etat?.confirmee?.id]);
 
   useEffect(() => {
@@ -58,7 +67,7 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
     if (!p.ok) { setErreurLocale(p.message); return; }
     setErreurLocale(null); setRecapitulatif(true);
   }
-  function envoyer() { void controle.current?.envoyer({ restaurantId, creneau, nbPersonnes, nom, telephone, note }); }
+  function envoyer() { void controle.current?.envoyer({ restaurantId, creneau, nbPersonnes, nom, telephone, note }, platsChoisis); }
 
   return <View style={s.bloc}>
     <Text accessibilityRole="header" style={s.titre}>Réserver une table</Text>
@@ -96,6 +105,24 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
         <Text accessibilityLiveRegion="polite" style={s.nombre}>{nbPersonnes}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Une personne de plus" disabled={nbPersonnes >= max} onPress={() => setNbPersonnes(n => Math.min(max, n + 1))} style={[s.choix, s.choixPetit]}><Text style={s.choixTexte}>+</Text></Pressable>
       </View>
+      {reservables.length > 0 && <View style={s.plats}>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: platsOuverts }} accessibilityLabel={'Choisir vos plats à l’avance, facultatif' + (portions > 0 ? ', ' + portions + ' plat' + (portions > 1 ? 's' : '') + ' choisi' + (portions > 1 ? 's' : '') : '')} onPress={() => setPlatsOuverts(o => !o)} style={s.platsEntete}>
+          <Text style={s.platsTitre}>Choisir vos plats à l’avance (facultatif){portions > 0 ? ' · ' + portions + ' plat' + (portions > 1 ? 's' : '') : ''}</Text>
+          <Text style={s.choixTexte}>{platsOuverts ? '▴' : '▾'}</Text>
+        </Pressable>
+        {platsOuverts && <>
+          <Text style={s.secondaire}>Le restaurant confirme ensemble la table et les plats. Vous payez sur place, rien en ligne.</Text>
+          {reservables.map(p => { const n = choix[p.id] ?? 0; return <View key={p.id} style={s.platLigne}>
+            <View style={s.platInfo}><Text style={s.platNom}>{p.nom}</Text><Text style={s.secondaire}>{libellePrixGnf(p.prixGnf)}</Text></View>
+            <View style={s.quantite}>
+              <Pressable accessibilityRole="button" accessibilityLabel={'Retirer un ' + p.nom} disabled={n === 0 || verrou} onPress={() => setChoix(ch => ajusterChoix(ch, p.id, -1))} style={[s.quantiteBouton, (n === 0 || verrou) && s.quantiteInactif]}><Text style={s.choixTexte}>−</Text></Pressable>
+              <Text accessibilityLiveRegion="polite" accessibilityLabel={'Quantité de ' + p.nom + ' : ' + n} style={s.quantiteNombre}>{n}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={'Ajouter un ' + p.nom} disabled={n >= QUANTITE_PAR_PLAT_MAX || verrou || (n === 0 && Object.keys(choix).length >= LIGNES_PRECOMMANDE_MAX)} onPress={() => setChoix(ch => ajusterChoix(ch, p.id, 1))} style={[s.quantiteBouton, (n >= QUANTITE_PAR_PLAT_MAX || verrou || (n === 0 && Object.keys(choix).length >= LIGNES_PRECOMMANDE_MAX)) && s.quantiteInactif]}><Text style={s.choixTexte}>+</Text></Pressable>
+            </View>
+          </View>; })}
+          {portions > 0 && <Text style={s.texte}>Total indicatif : {libellePrixGnf(totalChoixGnf(choix, reservables))}</Text>}
+        </>}
+      </View>}
       <Text style={s.etiquette}>Votre nom</Text>
       <TextInput accessibilityLabel="Votre nom pour la réservation" style={s.champ} value={nom} onChangeText={setNom} maxLength={60} autoCorrect={false} autoComplete="name" />
       <Text style={s.etiquette}>Votre téléphone</Text>
@@ -110,6 +137,11 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
     {ouvert && recapitulatif && creneau && <View style={s.formulaire}>
       <Text accessibilityRole="header" style={s.nom}>Vérifiez votre demande</Text>
       <Text style={s.texte}>Demande de réservation : table pour {nbPersonnes} personne{nbPersonnes > 1 ? 's' : ''}, {libelleJour(creneau.slice(0, 10))}, {libelleHeure(creneau)}, {restaurantNom}. Le restaurant doit la confirmer. Aucun paiement.</Text>
+      {platsChoisis.length > 0 && <View style={s.carte}>
+        <Text style={s.etiquette}>Vos plats à l’avance</Text>
+        {platsChoisis.map(p => { const plat = reservables.find(x => x.id === p.menuItemId); return plat ? <Text key={p.menuItemId} style={s.texte}>{p.quantite} × {plat.nom}</Text> : null; })}
+        <Text style={s.secondaire}>Total indicatif : {libellePrixGnf(totalChoixGnf(choix, reservables))}. Le restaurant confirme les prix ; vous payez sur place.</Text>
+      </View>}
       {etat.envoiEnCours && <Text accessibilityLiveRegion="polite" style={s.texte}>Envoi de votre demande…</Text>}
       <Action titre="Envoyer ma demande" agir={envoyer} disabled={occupe || verrou} />
       <Action titre="Modifier" secondaire agir={() => setRecapitulatif(false)} disabled={occupe} />
@@ -128,6 +160,16 @@ const useSTheme = feuille(c => ({
   choixTexte: { fontFamily: polices.texte, fontWeight: '700', fontSize: 13, color: c.action },
   choixTexteActif: { color: c.surface },
   nombre: { fontFamily: polices.titre, fontSize: 24, color: c.encre, minWidth: 40, textAlign: 'center' },
+  plats: { gap: 8, paddingVertical: 4, borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.bordure },
+  platsEntete: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  platsTitre: { flex: 1, fontFamily: polices.texte, fontSize: 14, fontWeight: '700', color: c.encre },
+  platInfo: { flex: 1, minWidth: 0 },
+  platLigne: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
+  platNom: { fontFamily: polices.texte, fontSize: 15, fontWeight: '700', color: c.encre },
+  quantite: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.action, borderRadius: 24, backgroundColor: c.surface },
+  quantiteBouton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
+  quantiteInactif: { opacity: 0.4 },
+  quantiteNombre: { fontFamily: polices.titre, fontSize: 17, color: c.encre, minWidth: 28, textAlign: 'center' },
   champ: { minHeight: 48, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: c.champBordure, borderRadius: 12, backgroundColor: c.surface, color: c.encre, fontFamily: polices.texte, fontSize: 16 },
   champLong: { minHeight: 80, textAlignVertical: 'top' },
   titre: { fontFamily: polices.titre, fontSize: 22, color: c.encre },

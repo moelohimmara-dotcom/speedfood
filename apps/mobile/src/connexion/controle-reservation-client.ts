@@ -1,4 +1,5 @@
 import { ErreurConnexion } from './client.ts';
+import { lireCorpsCreationAvecPlats, type PlatDemande } from '../../../../packages/shared/src/contracts/precommande.ts';
 import {
   DELAI_MIN_MINUTES, ErreurReservation, HORIZON_MAX_JOURS, NB_PERSONNES_MAX, memeDemande, peutAnnulerReservation, preparerCreation,
   type DemandeReservation, type DisponibiliteReservation, type ReservationClient, type StatutReservation,
@@ -8,7 +9,7 @@ import {
 export interface SessionReservationClient {
   readonly generationNotifications: number | null;
   disponibiliteReservation(restaurantId: string): Promise<DisponibiliteReservation>;
-  creerReservation(demande: DemandeReservation): Promise<{ reservation: ReservationClient; idempotent: boolean }>;
+  creerReservation(demande: DemandeReservation, plats?: readonly PlatDemande[]): Promise<{ reservation: ReservationClient; idempotent: boolean }>;
   listerReservations(): Promise<ReservationClient[]>;
   annulerReservation(id: string): Promise<ReservationClient>;
 }
@@ -232,10 +233,15 @@ export function creerControleDemandeReservation(session: SessionReservationClien
     && typeof id === 'string' && idEgaux(restaurantId, id) && generationDisponibilite !== null && generationDisponibilite === session.generationNotifications;
 
   /** UN envoi, jamais rejoué. `brute` = ce que l'utilisateur a saisi ; il est validé par le contrôle strict partagé avec le serveur avant tout réseau. */
-  async function envoyer(brute: unknown): Promise<void> {
+  async function envoyer(brute: unknown, platsChoisis: readonly PlatDemande[] = []): Promise<void> {
     if (!peutEnvoyer((brute as { restaurantId?: unknown } | null)?.restaurantId)) return;
     const p = preparerCreation(brute);
     if (!p.ok) { message = p.message; publierEtat(); return; }
+    // Plats à l'avance (facultatif) : contrôlés par le même contrôle strict que le serveur AVANT tout réseau ; une erreur ici ne verrouille rien (rien n'est parti).
+    if (platsChoisis.length > 0) {
+      const c = lireCorpsCreationAvecPlats({ ...p.corps, plats: platsChoisis });
+      if (!c.ok) { message = c.message; publierEtat(); return; }
+    }
     const d = p.corps;
     if (d.nbPersonnes > nbPersonnesMax) { message = 'Le nombre de personnes ne peut pas dépasser ' + nbPersonnesMax + '.'; publierEtat(); return; }
     const creneauMs = Date.parse(d.creneau); const maintenantMs = maintenant();
@@ -246,7 +252,7 @@ export function creerControleDemandeReservation(session: SessionReservationClien
     empreinte = { restaurantId: d.restaurantId, creneau: d.creneau, nbPersonnes: d.nbPersonnes };
     publierEtat();
     let reponse: { reservation: ReservationClient; idempotent: boolean } | null = null; let echec: unknown = null;
-    try { reponse = await session.creerReservation(d); } catch (e) { echec = e; }
+    try { reponse = await session.creerReservation(d, platsChoisis.length > 0 ? platsChoisis : undefined); } catch (e) { echec = e; }
     // Drapeau remis à faux AVANT la publication du résultat (leçon de G3b).
     envoiEnCours = false;
     if (ferme) return;

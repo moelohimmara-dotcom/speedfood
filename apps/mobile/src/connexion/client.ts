@@ -38,6 +38,7 @@ import type { FichierPhotoPrete } from './serviceRestaurateur.ts';
 import { lireFileLivreur, type FileLivreur } from './file-livreur.ts';
 import { lireDossierLivreur, type DossierLivreur } from './dossier-livreur.ts';
 import { lireCorpsCourseLivreur, lireReponseActionLivreur } from '../../../../packages/shared/src/contracts/livreur-course.ts';
+import { lireCorpsCreationAvecPlats, type PlatDemande } from '../../../../packages/shared/src/contracts/precommande.ts';
 import {
   ErreurReservation, MESSAGES_RESERVATION, REGEX_UUID_RESERVATION, lireJourReservation, lireReponseCreationReservation, lireReponseDecisionReservation, lireReponseDisponibiliteReservation, lireReponseListeReservations,
   lireReponseReglageReservation, lireReponseReservationClient, lireReponseReservationsRestaurant, messageServeurReservation, preparerCreation, preparerDecision, preparerReglage,
@@ -849,10 +850,17 @@ export function creerAuth(fetcher: typeof fetch = fetch, delaiCommandeMs = 20000
       return lectureReservation(accessToken, '/api/v1/reservations/restaurants/'+restaurantId.toLowerCase()+'/disponibilite', lireReponseDisponibiliteReservation);
     },
     /** Création : UN SEUL POST, jamais de relance. Le corps est produit par le contrôle strict partagé avec le serveur AVANT le réseau (une demande invalide ne part jamais) ; le compte n'y figure pas (il vient du jeton). */
-    async creerReservation(accessToken: string, demande: DemandeReservation): Promise<{ reservation: ReservationClient; idempotent: boolean }> {
+    async creerReservation(accessToken: string, demande: DemandeReservation, plats?: readonly PlatDemande[]): Promise<{ reservation: ReservationClient; idempotent: boolean }> {
       const p = preparerCreation(demande);
       if (!p.ok) throw new ErreurReservation('refus', p.message);
-      return ecritureReservation(accessToken, 'POST', '/api/v1/reservations', p.corps, lireReponseCreationReservation, { reseau: MESSAGES_RESERVATION.reseauCreation, refus: MESSAGES_RESERVATION.refusCreation, indisponible: MESSAGES_RESERVATION.indisponibleCreation, illisible: MESSAGES_RESERVATION.illisibleCreation });
+      // Avec des plats (précommande) : une route à part, même réponse ; le corps passe par le contrôle strict partagé avec le serveur AVANT le réseau. Sans plat : l'appel d'avant, inchangé.
+      let chemin = '/api/v1/reservations'; let corps: object = p.corps;
+      if (plats && plats.length > 0) {
+        const c = lireCorpsCreationAvecPlats({ ...p.corps, plats });
+        if (!c.ok) throw new ErreurReservation('refus', c.message);
+        chemin = '/api/v1/reservations/avec-plats'; corps = c.valeurs;
+      }
+      return ecritureReservation(accessToken, 'POST', chemin, corps, lireReponseCreationReservation, { reseau: MESSAGES_RESERVATION.reseauCreation, refus: MESSAGES_RESERVATION.refusCreation, indisponible: MESSAGES_RESERVATION.indisponibleCreation, illisible: MESSAGES_RESERVATION.illisibleCreation });
     },
     /** Mes réservations (50 au plus). Lecture, un seul essai. */
     listerReservations(accessToken: string): Promise<ReservationClient[]> {
