@@ -2,7 +2,7 @@
  * Précommande à la réservation (SF-PIVOT-003, lot 2) : contrat partagé entre l'API et le site. Les plats passent par de NOUVELLES routes : les réponses et la demande
  * existantes ne changent pas (l'application installée les lit strictement). Le navigateur n'envoie jamais de prix : plat, quantité et suppléments seulement.
  */
-import { lireCorpsCreationReservation, type DemandeReservation } from "./reservation";
+import { lireCorpsCreationReservation, type DemandeReservation } from "./reservation.ts";
 
 export const LIGNES_PRECOMMANDE_MAX = 20;
 export const QUANTITE_PLAT_MAX = 20;

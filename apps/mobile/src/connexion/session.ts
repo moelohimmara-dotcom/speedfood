@@ -11,6 +11,7 @@ import type {ActionRestaurateur, ListeRestaurateur, RolesCompte, TypeDocument, V
 import type {ActionService, MenuRestaurateur, ReglagesRestaurateur} from './serviceRestaurateur.ts';
 import type {CreationCommandePayload} from '../../../../packages/shared/src/contracts/commande.ts';
 import type { DemandeCourseLivreur, EtatLivreur, FicheLivreur } from './livreur.ts';
+import type { PlatDemande } from '../../../../packages/shared/src/contracts/precommande.ts';
 import type { DecisionReservation, DemandeReservation, DisponibiliteReservation, ReglageReservation, ReservationClient, ReservationRestaurant, ValeursReglageReservation } from './reservation.ts';
 import type { PageHistorique } from './historique-restaurateur.ts';
 import type { ActiviteRestaurateur } from './activite-restaurateur.ts';
@@ -694,13 +695,13 @@ export class GestionSession {
     } catch (e) { await this.sessionTerminee(e, n); throw e; }
   }
   /** Création d'une réservation : un seul essai, jamais de relance ; le compte vient du jeton, jamais d'un paramètre. */
-  async creerReservation(demande: DemandeReservation): Promise<{ reservation: ReservationClient; idempotent: boolean }> {
+  async creerReservation(demande: DemandeReservation, plats?: readonly PlatDemande[]): Promise<{ reservation: ReservationClient; idempotent: boolean }> {
     const n = this.generation;
     try {
       const acces = await this.jeton();
       if (n !== this.generation) throw new ErreurConnexion('Envoi annulé.');
       if (!this.api.creerReservation) throw new ErreurConnexion('Réservation indisponible.');
-      const r = await this.api.creerReservation(acces, demande);
+      const r = await this.api.creerReservation(acces, demande, plats);
       return r;
     } catch (e) { await this.sessionTerminee(e, n); throw e; }
   }
