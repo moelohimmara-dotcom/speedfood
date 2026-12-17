@@ -54,13 +54,13 @@ export const VERSION_APPLICATION: VersionApplication = {
   // l'ancienne appli ne peut pas installer cette appli (autre identifiant) et ne lit pas ce bloc. APK hébergée sur R2 (62 Mio > 25 Mio autorisés dans le Worker du site).
   // Plan : docs/plans/2026-11-11-nouvelle-identite-android.md.
   mobile: {
-    code: 138,
-    nom: "3.1.35",
-    notes: "Les restaurants de démonstration sont clairement signalés : sans avis ni commande. Si vous avez la version 3.1.33 ou une plus ancienne, désinstallez-la d’abord.",
+    code: 139,
+    nom: "3.1.36",
+    notes: "En réservant une table, vous pouvez maintenant choisir vos plats à l’avance : ajoutez-les avec « + », le restaurant confirme la table et les plats ensemble, vous payez sur place.",
     obligatoire: false,
-    apkSha256: "6a0b8a20860f97adf9ab67d401a095e240f225e6daf62ce489732fd8a0abbe4f",
-    apkTaille: 41479697,
+    apkSha256: "dc4522cd624b3edab80b825e611b74e201d01a7e22c769fddbd841a86c365f61",
+    apkTaille: 41487889,
     apkChemin: "/speedfood-mobile.apk",
-    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.35.apk",
+    apkUrl: "https://pub-e89d009459984641aa1fe14982503bf4.r2.dev/speedfood-mobile-3.1.36.apk",
   },
 };
