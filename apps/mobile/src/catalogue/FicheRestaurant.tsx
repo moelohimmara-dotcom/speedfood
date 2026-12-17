@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from './mode-reservation';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { PlatCataloguePublic, RestaurantPublic } from '../../../../packages/shared/src/contracts/catalogue';
 import { Bouton } from '../design/Composants';
@@ -30,7 +31,7 @@ export function BadgeScore({ palier }: { palier?: string }) {
 /** État du restaurant, au-dessus de son nom (nouveau design) : « Ouvert jusqu'à 23h », « Fermé »… */
 export function StatutFiche({ restaurant: r, maintenant = new Date() }: { restaurant: RestaurantPublic; maintenant?: Date }) {
   const s = useS(); const c = useCouleurs();
-  const etat = titreEtatRestaurant(r); const horaire = libelleHoraire(r, maintenant); const statut = libelleStatut(r, maintenant);
+  const etat = titreEtatRestaurant(r, COMMANDE_EN_LIGNE_DANS_APPLI); const horaire = libelleHoraire(r, maintenant); const statut = libelleStatut(r, maintenant);
   const couleur = tons(c)[etat.ton];
   return <View style={s.statut} accessible accessibilityLabel={[etat.texte, horaire, statut].filter(Boolean).join('. ')}><Icone nom="horloge" taille={14} couleur={couleur} /><Text style={[s.statutTexte, { color: couleur }]}>{horaire ?? etat.texte}</Text></View>;
 }
@@ -38,7 +39,7 @@ export function StatutFiche({ restaurant: r, maintenant = new Date() }: { restau
 /** Sous le nom : cuisine, quartier et note, horaires et minimum, puis le bandeau quand on ne peut pas commander. Le reste va après le menu (voir `InfosPratiques`). */
 export function EnteteFiche({ restaurant: r }: { restaurant: RestaurantPublic }) {
   const s = useS();
-  const note = libelleCoteRestaurant(r); const dispo = commandabilite(r);
+  const note = libelleCoteRestaurant(r); const dispo = commandabilite(r, COMMANDE_EN_LIGNE_DANS_APPLI);
   const meta = [r.categorie, r.lieu, note].filter(Boolean).join(' · ');
   const bref = [r.horaires, (r.minimumCommandeGnf ?? 0) > 0 ? `Minimum ${gnf(r.minimumCommandeGnf as number)} (plats)` : null].filter(Boolean).join(' · ');
   // Sans note, « Nouveau » reste un badge ; avec une note, le badge « Nouveau » n'apparaît que s'il est donné par le serveur.
@@ -105,9 +106,9 @@ export function CartePlat({ plat: p, ajouter, desactive, maintenant = new Date()
         </View>
         {detail && <Text style={s.secondaire}>{detail}</Text>}
       </Pressable>
-      <Bouton titre={p.disponibilite === 'epuise' ? `${p.nom} épuisé` : !commandable ? `${p.nom} : ${motif ?? 'commande indisponible'}` : `Ajouter ${p.nom} au panier`} icone="plus" iconeSeule variante={bloque ? 'contour' : 'plein'} disabled={bloque} onPress={ajouter} />
+      {COMMANDE_EN_LIGNE_DANS_APPLI && <Bouton titre={p.disponibilite === 'epuise' ? `${p.nom} épuisé` : !commandable ? `${p.nom} : ${motif ?? 'commande indisponible'}` : `Ajouter ${p.nom} au panier`} icone="plus" iconeSeule variante={bloque ? 'contour' : 'plein'} disabled={bloque} onPress={ajouter} />}
     </View>
-    {!commandable && p.disponibilite !== 'epuise' && motif && <View style={s.motif} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nom="horloge" taille={16} couleur={c.avertissement} /><Text style={s.motifTexte}>{motif}</Text></View>}
+    {COMMANDE_EN_LIGNE_DANS_APPLI && !commandable && p.disponibilite !== 'epuise' && motif && <View style={s.motif} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icone nom="horloge" taille={16} couleur={c.avertissement} /><Text style={s.motifTexte}>{motif}</Text></View>}
   </View>;
 }
 const useS = feuille(c => ({

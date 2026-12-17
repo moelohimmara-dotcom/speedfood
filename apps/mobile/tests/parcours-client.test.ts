@@ -116,7 +116,7 @@ test('câblage : accueil direct, fiche et commande bloquées si fermé, divulgat
   const catalogue = lire('../src/catalogue/CatalogueReel.tsx');
   assert.doesNotMatch(catalogue, /EntreeReelle|doitOuvrirEntree|doitOuvrirVisite|setEntreeOuverte/, 'aucun écran ne s’ouvre par-dessus le catalogue au premier lancement');
   assert.match(catalogue, /ordonnerRestaurants\(filtrerRestaurants\(/);
-  assert.match(catalogue, /ordonnerPlats\(g\.plats\)\.map\(p => <CartePlat key=\{p\.id\} plat=\{p\} desactive=\{!panier\.pret\} commandable=\{commandabilite\(menu\.restaurant\)\.commandable\}/);
+  assert.match(catalogue, /ordonnerPlats\(g\.plats\)\.map\(p => <CartePlat key=\{p\.id\} plat=\{p\} desactive=\{!panier\.pret\} commandable=\{commandabilite\(menu\.restaurant, COMMANDE_EN_LIGNE_DANS_APPLI\)\.commandable\}/);
   assert.match(catalogue, /if \(dispo && !dispo\.commandable\) \{ setMessagePanier\(/, 'un ajout est refusé même si le bouton était atteint');
   assert.match(catalogue, /ouvrirCandidature=\{\(\) => setCandidatureOuverte\(true\)\}/);
   const fiche = lire('../src/catalogue/FicheRestaurant.tsx');

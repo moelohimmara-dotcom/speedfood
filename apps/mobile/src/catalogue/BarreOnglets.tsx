@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icone } from '../design/Icone';
 import { polices } from '../design/tokens';
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from './mode-reservation';
 import { ONGLETS, libelleBadge, libelleOnglet, type IdOnglet } from './onglets';
 import { feuille, useCouleurs } from '../design/theme';
 /** Barre d'onglets fixe du client (parité Kotlin, G18) : icône et mot court, onglet actif marqué, pastille du nombre d'articles sur « Panier ». Zones tactiles de 56 px au moins. */
@@ -10,11 +11,11 @@ export function BarreOnglets({ actif, articles, commandeEnCours = false, choisir
   return <View accessibilityRole="tablist" style={[s.barre, { paddingBottom: Math.max(insets.bottom, 6) }]}>
     {ONGLETS.map(o => {
       const choisi = o.id === actif; const badge = o.id === 'panier' ? libelleBadge(articles) : null;
-      return <Pressable key={o.id} accessibilityRole="tab" accessibilityState={{ selected: choisi }} accessibilityLabel={o.id === 'commandes' && commandeEnCours ? 'Commandes, une commande en cours' : libelleOnglet(o.id, articles)} onPress={() => choisir(o.id)} style={s.onglet}>
+      return <Pressable key={o.id} accessibilityRole="tab" accessibilityState={{ selected: choisi }} accessibilityLabel={o.id === 'commandes' && commandeEnCours ? 'Commandes, une commande en cours' : o.id === 'compte' && !COMMANDE_EN_LIGNE_DANS_APPLI && commandeEnCours ? 'Compte, une commande en cours' : libelleOnglet(o.id, articles)} onPress={() => choisir(o.id)} style={s.onglet}>
         <View style={s.icone}>
           <View collapsable={false} style={[s.pastille, choisi && s.pastilleActive]} />
           <Icone nom={o.icone} taille={24} couleur={choisi ? c.encre : c.secondaire} />
-          {o.id === 'commandes' && commandeEnCours && <View style={s.point} />}
+          {(o.id === 'commandes' || (o.id === 'compte' && !COMMANDE_EN_LIGNE_DANS_APPLI)) && commandeEnCours && <View style={s.point} />}
           {badge && <View style={s.badge}><Text maxFontSizeMultiplier={1.2} style={s.badgeTexte}>{badge}</Text></View>}
         </View>
         <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[s.libelle, choisi && s.libelleActif]}>{o.libelle}</Text>

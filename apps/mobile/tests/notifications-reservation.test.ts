@@ -142,7 +142,8 @@ test('M4c service : l\'appui ouvre la bonne zone (à froid et à chaud), type in
 
 test('M4c source : l\'écran branche l\'ouverture « réservations » sous le MÊME verrou, sans demande de relecture (ni commande, ni espace restaurateur), et la débranche', () => {
   const ecran = source('../src/catalogue/CatalogueReel.tsx');
-  assert.match(ecran, /const ouvertureReservations = useRef\(creerOuvertureDifferee\(\{ verrouille: \(\) => commandeVerrouillee\.current, ouvrir: \(\) => \{ setCommandeOuverte\(false\); setPanierOuvert\(false\); setDemandeCompte\(null\); setCompteOuvert\(true\); \} \}\)\)\.current;/);
+  assert.match(ecran, /const ouvertureReservations = useRef\(creerOuvertureDifferee\(\{ verrouille: \(\) => commandeVerrouillee\.current, ouvrir: \(\) => \{ setCommandeOuverte\(false\); setPanierOuvert\(false\); setDemandeCompte\(etatPourOnglet\('reservations'\)\.demandeCompte\); setCompteOuvert\(true\); \} \}\)\)\.current;/, 'la réponse du restaurant ouvre l’onglet Réservations (SF-PIVOT-003), sans relire les commandes');
+  assert.match(source('../src/connexion/CompteReel.tsx'), /if\(demande&&!demande\.espaceRestaurateur&&!demande\.reservations\)\{const liste=await lireCommandes\(\)/, 'la demande « réservations » ne relit pas les commandes');
   assert.match(ecran, /const debrancherReservations = brancherOuvertureReservations\(\(\) => ouvertureReservations\.demander\(\)\);/);
   assert.match(ecran, /return \(\) => \{ arreter\(\); debrancherSuivi\(\); debrancherResto\(\); debrancherReservations\(\); \};/);
   assert.match(ecran, /surVerrou=\{v => \{ commandeVerrouillee\.current = v; ouvertureSuivi\.verrouillageChange\(\); ouvertureResto\.verrouillageChange\(\); ouvertureReservations\.verrouillageChange\(\); \}\}/, 'la fin du verrou rejoue aussi l\'ouverture « réservations »');
