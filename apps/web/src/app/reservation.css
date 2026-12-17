@@ -310,13 +310,46 @@
   padding: 8px 0;
   border-top: 1px solid var(--bordure);
 }
-.reservation-plat > label {
+.reservation-plat-nom {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
-.reservation-plat select {
-  min-width: 72px;
-  min-height: 44px;
+.reservation-plat-nom > span {
+  color: var(--secondaire);
+}
+/* Quantité d'un plat : − 1 + (même geste que sur le menu du restaurant, cibles de 44 px). */
+.reservation-quantite {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.reservation-quantite button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.reservation-quantite button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.reservation-quantite output {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.reservation-quantite button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 .reservation-plat-options {
   grid-column: 1 / -1;

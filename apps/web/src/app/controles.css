@@ -19,6 +19,18 @@ select:not([multiple]):not([size]) {
 select:not([multiple]):not([size]):disabled {
   opacity: 0.6;
 }
+/*
+ * Socle des listes hors `.field` : sans lui, le texte collait au bord gauche, sans bordure arrondie ni fond (liste des quantités
+ * de plats, vue le 17 décembre 2026). `:where` pèse zéro : toute règle propre à un écran (`.field select`, `.ti-select`, classes
+ * utilitaires…) garde la main.
+ */
+:where(select:not([multiple]):not([size])) {
+  padding-inline-start: 14px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--radius-sm, 8px);
+  background-color: var(--surface);
+  color: inherit;
+}
 
 /*
  * Hauteur commune des contrôles de formulaire (audit visuel du 5 octobre 2026). Une rangée « champ + bouton » mélangeait des

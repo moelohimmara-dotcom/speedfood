@@ -1,10 +1,11 @@
 "use client";
 
+import { Minus, Plus } from "lucide-react";
 import { LIGNES_PRECOMMANDE_MAX, type PlatDemande } from "@/lib/contracts/precommande";
 import { formaterPrixGnf } from "@/lib/menu/ouverture";
 import type { PlatCarte } from "@/lib/reservation/precommande-carte";
 
-const QUANTITES = Array.from({ length: 11 }, (_, i) => i);
+const QUANTITE_MAX = 10;
 
 /** Choix facultatif des plats : une ligne par plat, quantité puis suppléments. */
 export function ChoixPlats({ carte, selection, onChange, ouvertAuDepart = false }: { carte: PlatCarte[]; selection: PlatDemande[]; onChange: (s: PlatDemande[]) => void; ouvertAuDepart?: boolean }) {
@@ -27,19 +28,24 @@ export function ChoixPlats({ carte, selection, onChange, ouvertAuDepart = false 
         {carte.map((plat) => {
           const ligne = selection.find((l) => l.menuItemId === plat.id);
           const id = `reservation-plat-${plat.id}`;
+          const quantite = ligne?.quantite ?? 0;
           return (
             <li key={plat.id} className="reservation-plat">
-              <label htmlFor={id}>
+              <span id={id} className="reservation-plat-nom">
                 <strong>{plat.nom}</strong>
                 <span>{formaterPrixGnf(plat.prix)}</span>
-              </label>
-              <select id={id} value={ligne?.quantite ?? 0} disabled={!ligne && complet} onChange={(e) => regler(plat, Number(e.target.value), ligne?.optionIds ?? [])}>
-                {QUANTITES.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
+              </span>
+              <div className="reservation-quantite" role="group" aria-labelledby={id}>
+                <button type="button" onClick={() => regler(plat, quantite - 1, ligne?.optionIds ?? [])} disabled={quantite === 0} aria-label={`Retirer un ${plat.nom}`}>
+                  <Minus size={18} aria-hidden="true" />
+                </button>
+                <output aria-live="polite" aria-label={`Quantité de ${plat.nom}`}>
+                  {quantite}
+                </output>
+                <button type="button" onClick={() => regler(plat, quantite + 1, ligne?.optionIds ?? [])} disabled={quantite >= QUANTITE_MAX || (!ligne && complet)} aria-label={`Ajouter un ${plat.nom}`}>
+                  <Plus size={18} aria-hidden="true" />
+                </button>
+              </div>
               {ligne && plat.options.length > 0 ? (
                 <div className="reservation-plat-options">
                   {plat.options.map((o) => (
