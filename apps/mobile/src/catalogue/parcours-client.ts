@@ -8,15 +8,16 @@ import { etatDepuisTexte } from '../../../../packages/shared/src/horaires/horair
  */
 
 // ---------------------------------------------------------------- Restaurant fermé ou en pause
-export type RaisonBlocage = 'ferme' | 'pause' | 'demonstration';
+export type RaisonBlocage = 'ferme' | 'pause' | 'demonstration' | 'reservation';
 export interface Commandabilite { commandable: boolean; raison: RaisonBlocage | null; titre: string; message: string }
 /** Trois situations : on peut commander (ouvert et prend des commandes), en pause, fermé. Le menu reste toujours consultable. */
-export function commandabilite(r: Pick<RestaurantPublic, 'ouvert' | 'accepteCommandes' | 'horaires' | 'demonstration'>): Commandabilite {
+export function commandabilite(r: Pick<RestaurantPublic, 'ouvert' | 'accepteCommandes' | 'horaires' | 'demonstration'>, commandeEnLigne: boolean = true): Commandabilite {
   if (r.demonstration) return { commandable: false, raison: 'demonstration', titre: 'Démonstration', message: 'Ce restaurant est fictif : il sert à montrer l’application. Aucune commande n’est possible.' };
   if (!r.ouvert) {
     const horaires = r.horaires && r.horaires.trim() !== '' ? ` Horaires : ${r.horaires.trim()}.` : '';
-    return { commandable: false, raison: 'ferme', titre: 'Fermé pour le moment', message: `Vous pouvez parcourir le menu, mais pas commander tant que le restaurant est fermé.${horaires}` };
+    return { commandable: false, raison: 'ferme', titre: 'Fermé pour le moment', message: commandeEnLigne ? `Vous pouvez parcourir le menu, mais pas commander tant que le restaurant est fermé.${horaires}` : `Vous pouvez parcourir le menu ; le restaurant est fermé pour le moment.${horaires}` };
   }
+  if (!commandeEnLigne) return { commandable: false, raison: 'reservation', titre: 'Réservez votre table', message: 'Réservez : choisissez un créneau et le nombre de personnes, puis ajoutez vos plats à l’avance si vous le souhaitez. Le restaurant confirme, vous payez sur place.' };
   if (!r.accepteCommandes) return { commandable: false, raison: 'pause', titre: 'Commandes en pause', message: 'Le restaurant ne prend plus de commandes pour le moment. Vous pouvez parcourir le menu et revenir plus tard.' };
   return { commandable: true, raison: null, titre: '', message: '' };
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from './mode-reservation';
 import { Alert, Image, Modal, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import type { PlatCataloguePublic } from '../../../../packages/shared/src/contracts/catalogue';
 import { Bouton } from '../design/Composants';
@@ -65,8 +66,8 @@ export function DetailPlat({ plat: p, fermer, ajouter, desactive, maintenant = n
               </View>
             )}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><Pastille texte={etat.texte} ton={etat.ton} />{detail && <Text style={s.secondaire}>{detail}</Text>}</View>
-            {dejaCommande && <Text style={s.dejaCommande}>Vous avez déjà commandé ce plat : vos suppléments de la dernière fois sont déjà cochés à l’étape suivante, vérifiez-les avant de confirmer.</Text>}
-            <Bouton titre={p.disponibilite === 'epuise' ? `${p.nom} épuisé` : !commandable ? 'Commande indisponible' : `Ajouter ${p.nom} au panier`} disabled={desactive || !commandable || p.disponibilite === 'epuise'} onPress={() => { fermer(); ajouter(p); }} />
+            {COMMANDE_EN_LIGNE_DANS_APPLI && dejaCommande && <Text style={s.dejaCommande}>Vous avez déjà commandé ce plat : vos suppléments de la dernière fois sont déjà cochés à l’étape suivante, vérifiez-les avant de confirmer.</Text>}
+            {COMMANDE_EN_LIGNE_DANS_APPLI && <Bouton titre={p.disponibilite === 'epuise' ? `${p.nom} épuisé` : !commandable ? 'Commande indisponible' : `Ajouter ${p.nom} au panier`} disabled={desactive || !commandable || p.disponibilite === 'epuise'} onPress={() => { fermer(); ajouter(p); }} />}
             {restaurant && <Bouton titre="Partager ce plat" secondaire onPress={() => { const lien = `${SITE_WEB}/restaurants/${restaurant.id}#plat-${p.id}`; void Share.share({ message: `${p.nom} chez ${restaurant.nom} sur Speedfood : ${lien}`, url: lien }).catch(() => undefined); }} />}
             {aPhoto && signalerPhoto && <Bouton titre="Signaler une photo inexacte" secondaire onPress={() => Alert.alert('Signaler cette photo', 'Elle ne montre pas le plat servi, ou ce n’est pas la bonne image ? L’assistance Speedfood la vérifiera et la retirera si besoin.', [{ text: 'Annuler', style: 'cancel' }, { text: 'Signaler à l’assistance', onPress: () => signalerPhoto(p) }])} />}
           </ScrollView>

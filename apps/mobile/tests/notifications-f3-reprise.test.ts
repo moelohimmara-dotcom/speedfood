@@ -176,7 +176,7 @@ test('câblage (source) : CompteReel arme la demande à chaque nouvel appui et l
 });
 test('câblage (source) : une demande exclusivement restaurateur ne relit pas les commandes client', () => {
   const c = source('../src/connexion/CompteReel.tsx');
-  assert.ok(c.includes('if(demande&&!demande.espaceRestaurateur){const liste=await lireCommandes();'));
+  assert.ok(c.includes('if(demande&&!demande.espaceRestaurateur&&!demande.reservations){const liste=await lireCommandes();'));
 });
 test('câblage (source) : le service partage une seule promesse pour contexte et commande, un non-membre en est exclu', () => {
   const s = source('../src/notifications/service.ts');

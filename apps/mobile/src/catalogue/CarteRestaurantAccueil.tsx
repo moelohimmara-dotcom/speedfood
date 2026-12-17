@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from './mode-reservation';
 import type { RestaurantPublic } from '../../../../packages/shared/src/contracts/catalogue';
 import { polices } from '../design/tokens';
 import { Icone } from '../design/Icone';
@@ -14,7 +15,7 @@ import { feuille, useCouleurs } from '../design/theme';
  * Ni délai ni frais : ils dépendent du quartier de livraison et ne sont connus qu'à la commande (jamais d'estimation inventée).
  */
 export function CarteRestaurantAccueil({ restaurant: r, ouvrir, maintenant, variante = 'grande' }: { restaurant: RestaurantPublic; ouvrir(): void; maintenant: Date; variante?: 'grande' | 'compacte' }) { const s = useSTheme(); const c = useCouleurs();
-  const etat = titreEtatRestaurant(r);
+  const etat = titreEtatRestaurant(r, COMMANDE_EN_LIGNE_DANS_APPLI);
   const cote = libelleCoteRestaurant(r);
   const horaire = libelleHoraire(r, maintenant);
   const ligne = [r.categorie, r.lieu].filter(Boolean).join(' · ');

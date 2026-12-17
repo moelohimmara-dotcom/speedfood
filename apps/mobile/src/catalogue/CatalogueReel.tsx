@@ -44,7 +44,8 @@ import { adresseWhatsApp, lireAide } from '../connexion/aide';
 import { grouperMenu } from './menu-groupes';
 import { ChangerRestaurant, ChoixSupplements } from './ChoixSupplements';
 import { BarreOnglets } from './BarreOnglets';
-import { etatPourOnglet, ongletActif, type IdOnglet } from './onglets';
+import { etatPourOnglet, ongletActif, ongletMisEnAvant, type IdOnglet } from './onglets';
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from './mode-reservation';
 import { lireLienProfond } from '../connexion/liens-profonds';
 import { abonnerLienEnAttente, prendreLienEnAttente } from '../connexion/lien-en-attente';
 import { VisiteGuidee } from '../connexion/VisiteReel';
@@ -188,7 +189,7 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
   const ouvertureSuivi = useRef(creerOuvertureDifferee({ verrouille: () => commandeVerrouillee.current, ouvrir: () => { setCommandeOuverte(false); setPanierOuvert(false); setDemandeCompte({ reference: null }); setCompteOuvert(true); } })).current;
   const ouvertureResto = useRef(creerOuvertureDifferee({ verrouille: () => commandeVerrouillee.current, ouvrir: () => { setCommandeOuverte(false); setPanierOuvert(false); setDemandeCompte({ reference: null, espaceRestaurateur: true }); setCompteOuvert(true); } })).current;
   // Réponse du restaurant à une réservation (M4c) : « Mon compte » s'ouvre, SANS demande de lecture (la section « Mes réservations » est en dessous ; la personne appuie sur « Actualiser »).
-  const ouvertureReservations = useRef(creerOuvertureDifferee({ verrouille: () => commandeVerrouillee.current, ouvrir: () => { setCommandeOuverte(false); setPanierOuvert(false); setDemandeCompte(null); setCompteOuvert(true); } })).current;
+  const ouvertureReservations = useRef(creerOuvertureDifferee({ verrouille: () => commandeVerrouillee.current, ouvrir: () => { setCommandeOuverte(false); setPanierOuvert(false); setDemandeCompte(etatPourOnglet('reservations').demandeCompte); setCompteOuvert(true); } })).current;
   useEffect(() => {
     const debrancherSuivi = brancherOuvertureSuivi(() => ouvertureSuivi.demander());
     const debrancherResto = brancherOuvertureRestaurateur(() => ouvertureResto.demander());
@@ -224,7 +225,7 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
     }
   }
   function demanderAjout(p: PlatCataloguePublic) {
-    const dispo = menu ? commandabilite(menu.restaurant) : null;
+    const dispo = menu ? commandabilite(menu.restaurant, COMMANDE_EN_LIGNE_DANS_APPLI) : null;
     if (dispo && !dispo.commandable) { setMessagePanier(dispo.titre + '. ' + dispo.message); return; }
     if ((p.options?.length ?? 0) > 0) { setOptionsPrechoisies(memos.filter(m => m.restaurantId === menu?.restaurant.id).flatMap(m => m.lignes.filter(l => l.platId === p.id).flatMap(l => l.optionIds ?? []))); setPlatEnChoix(p); } else ajouterAuPanier(p, []);
   }
@@ -357,7 +358,7 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
     .map(g => ({ ...g, plats: g.plats.filter(p => correspondRecherche(p.nom, rechercheMenu)) }))
     .filter(g => g.plats.length > 0);
   // Fermé ou en pause : jusqu'à trois adresses ouvertes de la même catégorie de plats.
-  const categorieFiche = menu && !commandabilite(menu.restaurant).commandable ? categorieDePlats(menu.restaurant.categorie) : null;
+  const categorieFiche = menu && !commandabilite(menu.restaurant, COMMANDE_EN_LIGNE_DANS_APPLI).commandable ? categorieDePlats(menu.restaurant.categorie) : null;
   const ailleurs = categorieFiche ? listeDeCategorie(restaurants, categorieFiche, true).liste.filter(r => r.id !== menu!.restaurant.id).slice(0, 3) : [];
   function partagerFiche() {
     if (!selection) return;
@@ -497,7 +498,7 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
         {legendeAConfirmer(menu.restaurant, menu.plats) !== null && <Text style={s.secondaire}>{legendeAConfirmer(menu.restaurant, menu.plats)}</Text>}
         {groupesVisibles.map(g => <View key={'section-' + g.titre}>
           {groupesMenu.length > 1 && <Text accessibilityRole="header" style={s.titreRubrique}>{g.titre}</Text>}
-          {ordonnerPlats(g.plats).map(p => <CartePlat key={p.id} plat={p} desactive={!panier.pret} commandable={commandabilite(menu.restaurant).commandable} motif={motifNonCommandable(menu.restaurant, maintenant)} maintenant={maintenant} ajouter={() => demanderAjout(p)} ouvrirDetail={() => setPlatDetail(p)} />)}
+          {ordonnerPlats(g.plats).map(p => <CartePlat key={p.id} plat={p} desactive={!panier.pret} commandable={commandabilite(menu.restaurant, COMMANDE_EN_LIGNE_DANS_APPLI).commandable} motif={motifNonCommandable(menu.restaurant, maintenant)} maintenant={maintenant} ajouter={() => demanderAjout(p)} ouvrirDetail={() => setPlatDetail(p)} />)}
         </View>)}
         {menu.plats.length > 0 && groupesVisibles.length === 0 && <Text accessibilityLiveRegion="polite" style={s.secondaire}>Aucun plat ne correspond à « {rechercheMenu.trim()} ».</Text>}
         {!menu.plats.length && <Text style={s.texte}>Aucun plat publié pour ce restaurant.</Text>}
@@ -518,8 +519,8 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
       </Pressable>
     </Animated.View>}
     <PanierReelVue enModal={false} information={messageRecommande} ouvert={onglet === 'panier'} fermer={() => setPanierOuvert(false)} parcourir={() => { choisirOnglet('restaurants'); if (selection) retour(); }} etat={panier} commander={() => { setPanierOuvert(false); setCommandeOuverte(true); }} />
-    <CompteReel revenirCommande={() => { setOrientation(null); setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); }} ouvrirCommandes={() => choisirOnglet('commandes')} orientation={orientation} orientationTraitee={() => { const reprendre = orientation?.reprise === 'commande'; setOrientation(null); if (reprendre) { setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); } }} ouvrirAide={() => setAideOuverte(true)} remonter={remonterCompte} enModal={false} vue={onglet === 'commandes' ? 'commandes' : 'compte'} ouvert={onglet === 'compte' || onglet === 'commandes'} fermer={() => { setCompteOuvert(false); setDemandeCompte(null); }} demande={demandeCompte} recommander={{ references: new Set(memos.map(m => m.reference)), lancer: lancerRecommande }} ouvrirCandidature={() => setCandidatureOuverte(true)} parametres={{ ouvrirVisite, oublierCommandes: async () => { const m = await ouvrirCommandesEnvoyees(); await m.oublier(); setMemos([]); await gestion.oublierCommandesAppareil(); } }} />
-    <BarreOnglets actif={onglet} articles={nombreArticles} commandeEnCours={enCours.commande !== null} choisir={choisirOnglet} />
+    <CompteReel revenirCommande={() => { setOrientation(null); setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); }} ouvrirCommandes={() => choisirOnglet('commandes')} orientation={orientation} orientationTraitee={() => { const reprendre = orientation?.reprise === 'commande'; setOrientation(null); if (reprendre) { setCompteOuvert(false); setDemandeCompte(null); setCommandeOuverte(true); } }} ouvrirAide={() => setAideOuverte(true)} remonter={remonterCompte} enModal={false} vue={onglet === 'commandes' ? 'commandes' : onglet === 'reservations' ? 'reservations' : 'compte'} ouvert={onglet === 'compte' || onglet === 'commandes' || onglet === 'reservations'} fermer={() => { setCompteOuvert(false); setDemandeCompte(null); }} demande={demandeCompte} recommander={COMMANDE_EN_LIGNE_DANS_APPLI ? { references: new Set(memos.map(m => m.reference)), lancer: lancerRecommande } : null} ouvrirCandidature={() => setCandidatureOuverte(true)} parametres={{ ouvrirVisite, oublierCommandes: async () => { const m = await ouvrirCommandesEnvoyees(); await m.oublier(); setMemos([]); await gestion.oublierCommandesAppareil(); } }} />
+    <BarreOnglets actif={ongletMisEnAvant(onglet)} articles={nombreArticles} commandeEnCours={enCours.commande !== null} choisir={choisirOnglet} />
     <CommandeReelle zoneAccueil={zone?.nom ?? null} ajouterPlats={() => { setCommandeOuverte(false); setPanierOuvert(false); }} ouvert={commandeOuverte} surVerrou={v => { commandeVerrouillee.current = v; ouvertureSuivi.verrouillageChange(); ouvertureResto.verrouillageChange(); ouvertureReservations.verrouillageChange(); }} fermer={() => { setCommandeOuverte(false); setPanierOuvert(true); void panier.recharger(); }} etat={panier}
       ouvrirCompte={() => { setCommandeOuverte(false); setDemandeCompte(null); setOrientation({ profil: 'client', action: 'existant', reprise: 'commande' }); setCompteOuvert(true); }}
       verifierCommandes={() => { setCommandeOuverte(false); setDemandeCompte({ reference: null }); setCompteOuvert(true); }}
@@ -529,7 +530,7 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
     <CandidatureReel ouvert={candidatureOuverte} fermer={() => setCandidatureOuverte(false)} ouvrirCompte={() => { setDemandeCompte(null); setCompteOuvert(true); }} />
     <ChoixZone visible={zoneOuverte} zones={zones} nombres={nombreParZone(restaurants, zones)} total={restaurants.length} courante={zone} choisir={choisirZone} fermer={() => setZoneOuverte(false)} />
     <ChoixSupplements key={(platEnChoix?.id ?? 'aucun') + ':' + optionsPrechoisies.join(',')} plat={platEnChoix} selectionInitiale={optionsPrechoisies} annuler={() => { setPlatEnChoix(null); setOptionsPrechoisies([]); }} confirmer={ids => { const p = platEnChoix; setPlatEnChoix(null); setOptionsPrechoisies([]); if (p) ajouterAuPanier(p, ids); }} />
-    <DetailPlat key={platDetail?.id ?? 'aucun'} plat={platDetail} fermer={() => setPlatDetail(null)} desactive={!panier.pret} commandable={menu ? commandabilite(menu.restaurant).commandable : true} ajouter={(p) => demanderAjout(p)} restaurant={menu ? { id: menu.restaurant.id, nom: menu.restaurant.nom } : undefined} dejaCommande={platDetail !== null && memos.some(m => m.restaurantId === menu?.restaurant.id && m.lignes.some(l => l.platId === platDetail.id))} signalerPhoto={(p) => { setPlatDetail(null); void (async () => { const numero = await lireAide(); const adresse = adresseWhatsApp(numero); if (adresse) { const texte = encodeURIComponent(`Bonjour Speedfood, je signale une photo inexacte : « ${p.nom} » chez ${menu?.restaurant.nom ?? 'un restaurant'} (plat ${p.id}).`); await Linking.openURL(`${adresse}?text=${texte}`).catch(() => { setMessagePanier('Impossible d’ouvrir WhatsApp : signalez cette photo depuis l’aide, en haut de l’écran.'); }); } else { setMessagePanier('Assistance indisponible pour le moment : ouvrez l’aide depuis le bandeau pour signaler cette photo.'); } })(); }} />
+    <DetailPlat key={platDetail?.id ?? 'aucun'} plat={platDetail} fermer={() => setPlatDetail(null)} desactive={!panier.pret} commandable={menu ? commandabilite(menu.restaurant, COMMANDE_EN_LIGNE_DANS_APPLI).commandable : true} ajouter={(p) => demanderAjout(p)} restaurant={menu ? { id: menu.restaurant.id, nom: menu.restaurant.nom } : undefined} dejaCommande={platDetail !== null && memos.some(m => m.restaurantId === menu?.restaurant.id && m.lignes.some(l => l.platId === platDetail.id))} signalerPhoto={(p) => { setPlatDetail(null); void (async () => { const numero = await lireAide(); const adresse = adresseWhatsApp(numero); if (adresse) { const texte = encodeURIComponent(`Bonjour Speedfood, je signale une photo inexacte : « ${p.nom} » chez ${menu?.restaurant.nom ?? 'un restaurant'} (plat ${p.id}).`); await Linking.openURL(`${adresse}?text=${texte}`).catch(() => { setMessagePanier('Impossible d’ouvrir WhatsApp : signalez cette photo depuis l’aide, en haut de l’écran.'); }); } else { setMessagePanier('Assistance indisponible pour le moment : ouvrez l’aide depuis le bandeau pour signaler cette photo.'); } })(); }} />
     <ChangerRestaurant visible={remplacement !== null} nomPanier={panier.menu?.restaurant.nom ?? null} vider={remplacerPanier} garder={() => setRemplacement(null)} />
     <ChangerRestaurant visible={recommandeEnAttente !== null} titreAction="Vider et recommander" nomPanier={panier.menu?.restaurant.nom ?? null} vider={() => { if (recommandeEnAttente) void recommander(recommandeEnAttente); }} garder={() => setRecommandeEnAttente(null)} />
   </View>;
