@@ -6,6 +6,7 @@ import { ErreurConnexion } from './client';
 import { gestion } from './gestion';
 import { ADRESSES_MAX, AVATARS_CLIENT, ErreurEspaceClient, MESSAGE_AUCUN_AVIS, MODES_PREFERES_CLIENT, emojiAvatarClient, etoilesAvis, libelleStatutAvis, validerAdresse, validerPseudo, type EspaceComplet } from './espace-client';
 import { Bouton } from '../design/Composants';
+import { Dessin } from '../design/Dessin';
 import { polices } from '../design/tokens';
 import { useClavierFormulaire } from './useClavierFormulaire';
 import { feuille, useCouleurs } from '../design/theme';
@@ -73,7 +74,7 @@ export function EspaceClientReel({ ouvert, fermer, sessionTerminee }: { ouvert: 
       </View>
       {COMMANDE_EN_LIGNE_DANS_APPLI && <><Text accessibilityRole="header" style={s.nom}>Mes adresses</Text>
       <Text style={s.secondaire}>{espace.adresses.length} sur {ADRESSES_MAX} adresses. L’adresse principale est proposée en premier pour vos livraisons.</Text>
-      {espace.adresses.length === 0 && <Text style={s.texte}>Aucune adresse enregistrée.</Text>}
+      {espace.adresses.length === 0 && <><Dessin nom="enregistrerAdresse" largeur={160} /><Text style={s.texte}>Aucune adresse enregistrée.</Text></>}
       {espace.adresses.map(a => <View key={a.id} style={s.carte}>
         <Text style={s.nomPetit}>{a.libelle}{a.parDefaut ? ' · principale' : ''}</Text><Text style={s.texte}>{a.adresse}</Text>
         {!a.parDefaut && <Bouton titre={'Définir « ' + a.libelle + ' » comme principale'} secondaire disabled={attente} onPress={() => { void ecrire(() => gestion.actionAdresse({ action: 'defaut', adresseId: a.id })); }} />}
@@ -93,14 +94,14 @@ export function EspaceClientReel({ ouvert, fermer, sessionTerminee }: { ouvert: 
         : <Text style={s.texte}>Vous avez déjà {ADRESSES_MAX} adresses : supprimez-en une avant d’en ajouter.</Text>}
       </>}
       <Text accessibilityRole="header" style={s.nom}>Mes favoris</Text>
-      {espace.favoris.length === 0 && <Text style={s.texte}>Aucun favori. Touchez le cœur d’un restaurant pour le retrouver ici.</Text>}
+      {espace.favoris.length === 0 && <><Dessin nom="aucunFavori" largeur={160} /><Text style={s.texte}>Aucun favori. Touchez le cœur d’un restaurant pour le retrouver ici.</Text></>}
       {espace.favoris.map(f => <View key={f.restaurantId} style={s.carte}>
         <Text style={s.nomPetit}>{f.nom}</Text><Text style={s.texte}>{f.ouvert ? 'Ouvert' : 'Fermé'}</Text>
         <View style={{ alignItems: 'flex-end' }}><Bouton titre={'Retirer ' + f.nom + ' des favoris'} icone="coeur" iconeSeule secondaire disabled={attente} onPress={() => { void ecrire(() => gestion.basculerFavori(f.restaurantId)); }} /></View>
       </View>)}
       <Text accessibilityRole="header" style={s.nom}>Mes avis</Text>
       {espace.avis === null && <Text style={s.texte}>Vos avis ne peuvent pas être affichés pour le moment. Actualisez dans un instant.</Text>}
-      {espace.avis !== null && espace.avis.length === 0 && <Text style={s.texte}>{MESSAGE_AUCUN_AVIS}</Text>}
+      {espace.avis !== null && espace.avis.length === 0 && <><Dessin nom="donnerAvis" largeur={160} /><Text style={s.texte}>{MESSAGE_AUCUN_AVIS}</Text></>}
       {(espace.avis ?? []).map(a => <View key={a.id} style={s.carte}>
         <Text style={s.nomPetit}>{a.restaurantNom}</Text>
         <Text accessibilityLabel={`${a.note} étoiles sur 5`} style={[s.nomPetit, { color: c.action }]}>{etoilesAvis(a.note)}</Text>

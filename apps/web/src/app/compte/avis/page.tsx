@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { Badge, Card } from "@/components/ui";
 import { creerClientServeur } from "@/lib/db/server";
 import { listerMesAvis } from "@/lib/client/mes-commandes";
+import { Dessin } from "@/components/illustrations/Dessin";
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { formaterDateCommande } from "@/lib/client/espace";
 
 export const metadata: Metadata = { title: { absolute: "Mes avis · Speedfood" } };
@@ -17,6 +19,7 @@ export default async function MesAvisPage() {
   if (!user) redirect("/entrer?suite=/compte/avis");
 
   const avis = await listerMesAvis(user.id);
+  const commandeOuverte = await commandeEnLigneOuverte();
 
   return (
     <main className="page-texte">
@@ -27,11 +30,14 @@ export default async function MesAvisPage() {
 
       {avis.length === 0 ? (
         <Card>
+          <Dessin nom="donnerAvis" />
           <p>Vous n&apos;avez pas encore laissé d&apos;avis.</p>
+          {commandeOuverte ? <>
           <p className="aide-champ">Une fois une commande terminée, vous pouvez noter le restaurant depuis son suivi : « Mes commandes », puis « Voir le détail ».</p>
           <Link href="/compte/commandes" className="btn btn-primary">
             Mes commandes
           </Link>
+          </> : null}
         </Card>
       ) : (
         avis.map((a) => (
