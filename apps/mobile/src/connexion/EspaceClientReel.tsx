@@ -1,3 +1,4 @@
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from '../catalogue/mode-reservation';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -65,12 +66,12 @@ export function EspaceClientReel({ ouvert, fermer, sessionTerminee }: { ouvert: 
         <TextInput {...k.champ("Votre pseudo")} accessibilityLabel="Votre pseudo" value={pseudo} onChangeText={setPseudo} autoCorrect={false} maxLength={40} editable={!attente} style={s.champ} />
         <Text style={s.texte}>Avatar : {emojiAvatarClient(avatar)}</Text>
         <View style={s.rangee}>{AVATARS_CLIENT.map(a => <Pressable key={a.cle} accessibilityRole="button" accessibilityLabel={'Avatar ' + a.libelle} accessibilityState={{ selected: avatar === a.cle }} disabled={attente} onPress={() => setAvatar(a.cle)} style={[s.puce, avatar === a.cle && s.puceActive]}><Text style={s.emoji}>{a.emoji}</Text></Pressable>)}</View>
-        <Text style={s.texte}>Mode de commande préféré</Text>
+        {COMMANDE_EN_LIGNE_DANS_APPLI && <><Text style={s.texte}>Mode de commande préféré</Text>
         <View style={s.rangee}>{MODES_PREFERES_CLIENT.map(m => <Pressable key={m.libelle} accessibilityRole="button" accessibilityState={{ selected: mode === m.valeur }} disabled={attente} onPress={() => setMode(m.valeur)} style={[s.puceTexte, mode === m.valeur && s.puceActive]}><Text style={s.texte}>{m.libelle}</Text></Pressable>)}</View>
-        <View style={s.ligne}><Text style={[s.texte, { flex: 1 }]}>Notifications de mes commandes</Text><Switch accessibilityLabel="Notifications de mes commandes" value={notifications} onValueChange={setNotifications} disabled={attente} /></View>
+        <View style={s.ligne}><Text style={[s.texte, { flex: 1 }]}>Notifications de mes commandes</Text><Switch accessibilityLabel="Notifications de mes commandes" value={notifications} onValueChange={setNotifications} disabled={attente} /></View></>}
         <Bouton titre="Enregistrer mon profil" disabled={attente || !pseudoValide} onPress={() => { void ecrire(() => gestion.enregistrerProfil({ pseudo, avatar, modePrefere: mode, notificationsCommande: notifications })); }} />
       </View>
-      <Text accessibilityRole="header" style={s.nom}>Mes adresses</Text>
+      {COMMANDE_EN_LIGNE_DANS_APPLI && <><Text accessibilityRole="header" style={s.nom}>Mes adresses</Text>
       <Text style={s.secondaire}>{espace.adresses.length} sur {ADRESSES_MAX} adresses. L’adresse principale est proposée en premier pour vos livraisons.</Text>
       {espace.adresses.length === 0 && <Text style={s.texte}>Aucune adresse enregistrée.</Text>}
       {espace.adresses.map(a => <View key={a.id} style={s.carte}>
@@ -90,6 +91,7 @@ export function EspaceClientReel({ ouvert, fermer, sessionTerminee }: { ouvert: 
           <Bouton titre="Enregistrer cette adresse" secondaire disabled={attente || !adresseValide} onPress={() => { const v = validerAdresse(libelle, adresse); if (!v.ok) return; void ecrire(async () => { const r = await gestion.actionAdresse({ action: 'ajouter', libelle, adresse }); if (actif.current) { setLibelle(''); setAdresse(''); } return r; }); }} />
         </View>
         : <Text style={s.texte}>Vous avez déjà {ADRESSES_MAX} adresses : supprimez-en une avant d’en ajouter.</Text>}
+      </>}
       <Text accessibilityRole="header" style={s.nom}>Mes favoris</Text>
       {espace.favoris.length === 0 && <Text style={s.texte}>Aucun favori. Touchez le cœur d’un restaurant pour le retrouver ici.</Text>}
       {espace.favoris.map(f => <View key={f.restaurantId} style={s.carte}>

@@ -4,7 +4,7 @@ import { Bouton } from '../design/Composants';
 import { polices } from '../design/tokens';
 import { TOUTES_ZONES, type ZoneLivraison } from './accueil';
 import { feuille } from '../design/theme';
-/** « Où voulez-vous commander ? » (parité Kotlin) : « Toutes les zones » puis les zones où il y a des restaurants, avec leur nombre. Aucune position n'est demandée. */
+/** « Où voulez-vous manger ? » (parité Kotlin) : « Toutes les zones » puis les zones où il y a des restaurants, avec leur nombre. Aucune position n'est demandée. */
 export function ChoixZone({ visible, zones, nombres, total, courante, choisir, fermer }: { visible: boolean; zones: ZoneLivraison[]; nombres: Record<string, number>; total: number; courante: ZoneLivraison | null; choisir(id: string): void; fermer(): void }) { const s = useSTheme();
   const Ligne = ({ id, nom, nombre, choisie }: { id: string; nom: string; nombre: number; choisie: boolean }) =>
     <Pressable accessibilityRole="radio" accessibilityState={{ selected: choisie }} accessibilityLabel={`${nom}, ${nombre} restaurant${nombre > 1 ? 's' : ''}`} onPress={() => choisir(id)} style={s.ligne}>
@@ -12,7 +12,7 @@ export function ChoixZone({ visible, zones, nombres, total, courante, choisir, f
       <Text style={s.texte}>{nom} ({nombre})</Text>
     </Pressable>;
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={fermer}><View style={s.fond}><SafeAreaView style={s.feuille}>
-    <Text accessibilityRole="header" style={s.titre}>Où voulez-vous commander ?</Text>
+    <Text accessibilityRole="header" style={s.titre}>Où voulez-vous manger ?</Text>
     <ScrollView contentContainerStyle={{ gap: 4 }}>
       <Ligne id={TOUTES_ZONES} nom="Toutes les zones" nombre={total} choisie={courante === null} />
       {zones.map(z => <Ligne key={z.id} id={z.id} nom={z.nom} nombre={nombres[z.id] ?? 0} choisie={courante?.id === z.id} />)}

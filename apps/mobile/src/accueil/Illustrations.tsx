@@ -82,48 +82,38 @@ function SceneRecherche() {
   </>;
 }
 
-/** 2. Paiement après confirmation : commande envoyée → confirmée par le restaurant → vous réglez (exemples de moyens, selon le restaurant). */
+/** 2. Réservation : table demandée → confirmée par le restaurant → vous venez et payez sur place. */
 function SceneCommande() {
   const e1 = useEntree(150); const e2 = useEntree(600); const e3 = useEntree(1050);
   const monte = (v: Animated.Value) => ({ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] });
   const etape = (n: string, titre: string, fond: string, texte = c.surface) => <View style={st.etape}><View style={[st.etapeRond, { backgroundColor: fond }]}><Text style={[st.etapeNum, { color: texte }]}>{n}</Text></View><Text style={st.etapeTitre}>{titre}</Text></View>;
   return <>
-    <Couche x={0} y={4} l={L} h={52} style={monte(e1)}>{etape('1', 'Commande envoyée', c.encre)}</Couche>
+    <Couche x={0} y={4} l={L} h={52} style={monte(e1)}>{etape('1', 'Table demandée', c.encre)}</Couche>
     <Couche x={0} y={64} l={L} h={52} style={monte(e2)}>{etape('✓', 'Confirmée par le restaurant', c.succes)}</Couche>
     <Couche x={0} y={124} l={L} h={92} style={monte(e3)}>
-      {etape('3', 'Vous réglez', c.mangue, c.encre)}
-      <Text style={st.exemples}>Par exemple Orange Money ou MTN MoMo, selon le restaurant</Text>
+      {etape('3', 'Vous venez', c.mangue, c.encre)}
+      <Text style={st.exemples}>Vous payez sur place, au restaurant</Text>
     </Couche>
   </>;
 }
 
-/** 3. Le scooter traverse la ville jusqu'au repère (une croix de pharmacie) devant la maison. */
-function SceneLivraison() {
-  const trajet = useBoucle(2600, 200, 700);
-  const repere = useBoucle(900, 0, 0, true);
+/** 3. La table est dressée : les plats choisis à l'avance attendent le client. */
+function SceneTable() {
+  const e1 = useEntree(150); const e2 = useEntree(500);
+  const pose = (v: Animated.Value) => ({ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-18, 0] }) }] });
   return <>
     <Svg width={L} height={H} viewBox={`0 0 ${L} ${H}`}>
-      <Path d="M0 170h280" stroke={c.encre} strokeWidth={4} strokeLinecap="round" />
-      <Path d="M20 186h30M80 186h30M140 186h30M200 186h30" stroke={c.mangue} strokeWidth={4} strokeLinecap="round" />
-      <G>
-        <Rect x={206} y={88} width={56} height={80} rx={6} fill={c.surface} stroke={c.bordure} strokeWidth={2} />
-        <Path d="M200 92l34-30 34 30z" fill={c.action} />
-        <Rect x={226} y={132} width={16} height={36} rx={3} fill={c.mangue} />
-      </G>
-      <G>
-        <Rect x={160} y={70} width={30} height={30} rx={6} fill={c.succes} />
-        <Path d="M175 76v18M166 85h18" stroke={c.surface} strokeWidth={5} strokeLinecap="round" />
-        <Path d="M175 100v68" stroke={c.bordure} strokeWidth={3} />
-      </G>
+      <Rect x={30} y={130} width={220} height={14} rx={7} fill={c.action} />
+      <Path d="M60 144v52M220 144v52" stroke={c.encre} strokeWidth={5} strokeLinecap="round" />
     </Svg>
-    <Couche x={160} y={30} l={30} h={38} style={{ transform: [{ translateY: repere.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }) }] }}><Repere couleur={c.orange} taille={30} /></Couche>
-    <Couche x={0} y={106} l={92} h={66} style={{ transform: [{ translateX: trajet.interpolate({ inputRange: [0, 1], outputRange: [-20, 98] }) }] }}><Scooter /></Couche>
+    <Couche x={58} y={88} l={70} h={42} style={pose(e1)}><Svg width={70} height={42} viewBox="0 0 70 42"><Path d="M6 30a29 24 0 0 1 58 0z" fill={c.mangue} /><Rect x={0} y={32} width={70} height={8} rx={4} fill={c.encre} /></Svg></Couche>
+    <Couche x={152} y={88} l={70} h={42} style={pose(e2)}><Svg width={70} height={42} viewBox="0 0 70 42"><Path d="M6 30a29 24 0 0 1 58 0z" fill={c.succes} /><Rect x={0} y={32} width={70} height={8} rx={4} fill={c.encre} /></Svg></Couche>
   </>;
 }
 
-/** 4. Entrée dans Speedfood : la toque, l'auvent du restaurant et le scooter se rejoignent (plats à explorer, ou espace pro). */
+/** 4. Entrée dans Speedfood : la toque et l'auvent du restaurant se rejoignent (plats à explorer, ou espace pro). */
 function SceneEntree() {
-  const toque = useEntree(120); const auvent = useEntree(380); const scooter = useEntree(640);
+  const toque = useEntree(120); const auvent = useEntree(380);
   const flotte = useBoucle(1600, 900, 0, true);
   return <>
     <Couche x={22} y={70} l={110} h={120} style={{ opacity: auvent, transform: [{ scale: auvent.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) }] }}>
@@ -140,15 +130,14 @@ function SceneEntree() {
         <Rect x={16} y={40} width={40} height={20} rx={4} fill={c.surface} stroke={c.encre} strokeWidth={3} />
       </Svg>
     </Couche>
-    <Couche x={160} y={110} l={110} h={80} style={{ opacity: scooter, transform: [{ translateX: scooter.interpolate({ inputRange: [0, 1], outputRange: [60, 0] }) }] }}><Scooter taille={108} /></Couche>
-  </>;
+      </>;
 }
 
 export function IllustrationAccueil({ scene }: { scene: SceneAccueil }) {
   return <View style={st.cadre} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     {scene === 'recherche' && <SceneRecherche />}
     {scene === 'commande' && <SceneCommande />}
-    {scene === 'livraison' && <SceneLivraison />}
+    {scene === 'livraison' && <SceneTable />}
     {scene === 'entree' && <SceneEntree />}
   </View>;
 }

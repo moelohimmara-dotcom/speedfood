@@ -23,24 +23,24 @@ test('titre d’accueil : l’heure de Conakry est l’heure GMT, minuit et midi
   assert.equal(libelleHeure(7), '7 h');
 });
 
-test('en-tête d’accueil : compte seulement les restaurants ouverts qui prennent des commandes, sur deux niveaux', () => {
+test('en-tête d’accueil : compte les restaurants ouverts, sur deux niveaux', () => {
   const e = enteteAccueil({ maintenant: NUIT, restaurants: [ouvert, ouvert, ferme, pauseCommandes], listeComplete: true });
-  assert.deepEqual(e, { titre: 'Il est 19 h à Conakry', ligne: '2 restaurants prennent des commandes.' });
+  assert.deepEqual(e, { titre: 'Il est 19 h à Conakry', ligne: '3 restaurants ouverts.' });
 });
 
 test('en-tête d’accueil : singulier pour un seul restaurant', () => {
-  assert.deepEqual(enteteAccueil({ maintenant: NUIT, restaurants: [ouvert, ferme], listeComplete: true }), { titre: 'Il est 19 h à Conakry', ligne: '1 restaurant prend des commandes.' });
+  assert.deepEqual(enteteAccueil({ maintenant: NUIT, restaurants: [ouvert, ferme], listeComplete: true }), { titre: 'Il est 19 h à Conakry', ligne: '1 restaurant ouvert.' });
 });
 
 test('en-tête d’accueil : aucun restaurant ouvert est dit seulement quand toute la liste est connue', () => {
   const nuit = new Date('2026-11-19T03:00:00Z');
-  assert.deepEqual(enteteAccueil({ maintenant: nuit, restaurants: [ferme, pauseCommandes], listeComplete: true }), { titre: 'Il est 3 h à Conakry', ligne: 'Aucun restaurant ne prend de commandes pour le moment.' });
+  assert.deepEqual(enteteAccueil({ maintenant: nuit, restaurants: [ferme], listeComplete: true }), { titre: 'Il est 3 h à Conakry', ligne: 'Aucun restaurant n’est ouvert pour le moment.' });
   assert.deepEqual(enteteAccueil({ maintenant: nuit, restaurants: [ferme], listeComplete: false }), { titre: 'Il est 3 h à Conakry', ligne: null });
 });
 
 test('en-tête d’accueil : liste incomplète donne « Au moins N », jamais un total inventé', () => {
-  assert.deepEqual(enteteAccueil({ maintenant: new Date('2026-11-19T12:00:00Z'), restaurants: [ouvert, ouvert], listeComplete: false }), { titre: 'Il est midi à Conakry', ligne: 'Au moins 2 restaurants prennent des commandes.' });
-  assert.equal(enteteAccueil({ maintenant: NUIT, restaurants: [ouvert], listeComplete: false }).ligne, 'Au moins 1 restaurant prend des commandes.');
+  assert.deepEqual(enteteAccueil({ maintenant: new Date('2026-11-19T12:00:00Z'), restaurants: [ouvert, ouvert], listeComplete: false }), { titre: 'Il est midi à Conakry', ligne: 'Au moins 2 restaurants ouverts.' });
+  assert.equal(enteteAccueil({ maintenant: NUIT, restaurants: [ouvert], listeComplete: false }).ligne, 'Au moins 1 restaurant ouvert.');
 });
 
 test('en-tête d’accueil : le titre reste court (une ligne) et la liste vide garde le titre d’origine', () => {
@@ -136,7 +136,7 @@ test('accueil : le titre vivant, la carte et le point de l’onglet sont branch�
   // Audit du 28/11/2026 : l'heure vient de useMaintenant (relue chaque minute et au retour au premier plan).
   assert.match(accueil, /const maintenant = useMaintenant\(\);/); assert.match(accueil, /enteteAccueil\(\{ maintenant, /);
   assert.match(accueil, /<CarteCommandeEnCours commande=\{enCours\.commande\} suivre=\{voirCommandeEnCours\} \/>/);
-  assert.match(accueil, /commandeEnCours=\{enCours\.commande !== null\}/);
+  assert.match(accueil, /commandeEnCours=\{COMMANDE_EN_LIGNE_DANS_APPLI && enCours\.commande !== null\}/);
   assert.match(lire('../src/catalogue/BarreOnglets.tsx'), /Commandes, une commande en cours/);
 });
 

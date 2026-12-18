@@ -14,17 +14,17 @@ export const CLE_ACCUEIL_VU = 'speedfood.accueil.vu.v1';
 export type SceneAccueil = 'recherche' | 'commande' | 'livraison' | 'entree';
 export interface DiapoAccueil { scene: SceneAccueil; titre: string; texte: string }
 
-/** Visite révisée le 29/11/2026 (textes de Malika) : recherche par article, paiement après confirmation, livraison à un repère, entrée dans Speedfood. */
+/** Visite révisée le 29/11/2026 (textes de Malika) : recherche par article, réservation de table, plats choisis à l’avance, entrée dans Speedfood. */
 export const DIAPOS_ACCUEIL: readonly DiapoAccueil[] = [
   { scene: 'recherche', titre: 'Trouvez le plat qui vous fait envie', texte: 'Cherchez un plat, une boisson ou un produit. Comparez les établissements qui le proposent, près de vous ou plus loin.' },
-  { scene: 'commande', titre: 'Commandez sans payer d’avance', texte: 'Le restaurant confirme votre commande. Vous réglez ensuite avec l’un des moyens qu’il accepte.' },
-  { scene: 'livraison', titre: 'Guidez le livreur jusqu’à vous', texte: 'Pour une livraison, indiquez un repère facile à reconnaître, comme la pharmacie ou le carrefour voisin. Vous pouvez aussi partager votre position.' },
-  { scene: 'entree', titre: 'Que cherchez-vous aujourd’hui ?', texte: 'Explorez les plats autour de vous. Vous tenez un restaurant ou vous livrez ? Votre espace vous attend aussi.' },
+  { scene: 'commande', titre: 'Réservez votre table', texte: 'Choisissez le jour, l’heure et le nombre de personnes. Le restaurant vous confirme la réservation.' },
+  { scene: 'livraison', titre: 'Vos plats prêts à votre arrivée', texte: 'Si vous le souhaitez, choisissez vos plats et vos suppléments à l’avance. Vous payez sur place.' },
+  { scene: 'entree', titre: 'Que cherchez-vous aujourd’hui ?', texte: 'Explorez les plats autour de vous. Vous tenez un restaurant ? Votre espace vous attend aussi.' },
 ];
 
 /** Bouton principal du dernier écran : au premier lancement il ouvre l'accueil ; une visite rejouée se termine et rend l'écran d'origine. */
 export const libelleFinVisite = (rejouee: boolean): string => (rejouee ? 'Terminer la visite' : 'Explorer les plats');
-export const LIEN_ESPACE_PRO = 'Je suis restaurateur ou livreur';
+export const LIEN_ESPACE_PRO = 'Je suis restaurateur';
 
 /** Écran précédent (jamais avant le premier). */
 export function etapePrecedente(page: number): number {
@@ -33,9 +33,8 @@ export function etapePrecedente(page: number): number {
 
 export interface ChoixProfil { profil: ProfilAccueil; titre: string; texte: string }
 export const PROFILS_ACCUEIL: readonly ChoixProfil[] = [
-  { profil: 'client', titre: 'Je veux commander', texte: 'Trouvez un plat, commandez, suivez votre livraison.' },
-  { profil: 'restaurateur', titre: 'J’ai un restaurant', texte: 'Recevez des commandes et tenez votre menu à jour.' },
-  { profil: 'livreur', titre: 'Je suis livreur', texte: 'Acceptez des courses près de vous et suivez vos gains.' },
+  { profil: 'client', titre: 'Je veux réserver', texte: 'Trouvez un plat, réservez votre table, le restaurant confirme.' },
+  { profil: 'restaurateur', titre: 'J’ai un restaurant', texte: 'Recevez des réservations et tenez votre menu à jour.' },
 ];
 
 /** Le parcours s'affiche au premier lancement seulement, et jamais à une personne déjà connectée (mise à jour de l'appli). */

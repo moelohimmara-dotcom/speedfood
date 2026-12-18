@@ -1,3 +1,4 @@
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from '../catalogue/mode-reservation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import Constants from 'expo-constants';
@@ -122,7 +123,7 @@ export function ParametresReel({ connectee, ouvrirVisite, oublierCommandes, sess
             <LigneNavigation premiere titre="Général" sousTitre={rubriques(actif).general.map(l => l.titre).join(', ')} icone="liste" onPress={() => setPage('general')} />
             <LigneNavigation titre="Avancé" sousTitre={rubriques(actif).avance.map(l => l.titre).join(', ')} icone="engrenage" onPress={() => setPage('avance')} />
           </GroupeLignes>
-        </> : <Text style={s.secondaire}>Pour régler votre espace client, restaurant, livreur ou équipe, connectez-vous dans « Mon compte ».</Text>}
+        </> : <Text style={s.secondaire}>Pour régler votre espace client, restaurant ou équipe, connectez-vous dans « Mon compte ».</Text>}
         <Rubrique>Aide et informations</Rubrique>
         <GroupeLignes>
           <LigneNavigation premiere titre="Aide et contact" sousTitre="Questions fréquentes, appeler ou écrire à l’équipe" icone="aide" onPress={() => { if (ouvrir?.aide) { fermerTout(); ouvrir.aide(); } else ouvrirLien(LIENS_AIDE.centre, 'l’aide'); }} />
@@ -134,9 +135,9 @@ export function ParametresReel({ connectee, ouvrirVisite, oublierCommandes, sess
           {Platform.OS === 'android' && <LigneNavigation titre="Vérifier les mises à jour" sousTitre={'Version installée : ' + nom} icone="actualiser" disabled={occupe} onPress={() => { void verifier(); }} />}
         </GroupeLignes>
         {telechargeable && <Bouton titre="Télécharger la nouvelle version" icone="externe" disabled={occupe} onPress={() => ouvrirLien(adresseInstallation(), 'la page de téléchargement')} />}
-        <Rubrique>Cet appareil</Rubrique>
+        {COMMANDE_EN_LIGNE_DANS_APPLI && <><Rubrique>Cet appareil</Rubrique>
         <Text style={s.secondaire}>Les commandes que vous envoyez sont gardées sur ce téléphone : leur suivi reste consultable sans connexion (la clé de suivi est dans le coffre du téléphone) et « Commander à nouveau » retrouve leurs plats et quantités.</Text>
-        <Oubli confirmer={confirmerOubli} occupe={occupe} demander={() => setConfirmerOubli(true)} annuler={() => setConfirmerOubli(false)} oublier={() => { void oublier(); }} />
+        <Oubli confirmer={confirmerOubli} occupe={occupe} demander={() => setConfirmerOubli(true)} annuler={() => setConfirmerOubli(false)} oublier={() => { void oublier(); }} /></>}
         <Pressable accessibilityRole="text" onPress={toucherVersion} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={s.secondaire}>Speedfood {nom} (code {code})</Text></Pressable>
       </>}
       {page === 'apparence' && <PageApparence fermer={() => setPage('racine')} informer={setMessage} />}
@@ -196,7 +197,7 @@ function Apercu() {
       <Text style={[s.texte, { color: c.secondaire }]}>Kipé · 25 min</Text>
       <Text style={[s.texte, { color: c.encre, fontWeight: '700' }]}>40 000 GNF</Text>
     </View>
-    <Bouton titre="Ajouter au panier" icone="plus" onPress={() => undefined} />
+    <Bouton titre="Réserver une table" icone="plus" onPress={() => undefined} />
     <Text style={[s.erreur, { color: c.danger, backgroundColor: c.dangerFond }]}>Erreur : ce plat n’est plus disponible.</Text>
     </View>
   </View>;
@@ -237,12 +238,12 @@ function PageNotifications({ espace, connectee, occupe, essayer, portee }: { esp
   return <>
     <Rubrique>Autorisation Android</Rubrique>
     <Text accessibilityLiveRegion="polite" style={s.texte}>{notif ? `Notifications de Speedfood : ${LIBELLES_ETAT[notif.statut].toLowerCase()}.` : 'État des notifications inconnu sur cet appareil.'}</Text>
-    {notif?.statut === 'refusee' && <Text style={s.secondaire}>Android bloque les notifications de Speedfood : vous ne serez pas prévenu des étapes de vos commandes. Pour les réactiver, ouvrez les réglages d’Android, puis Notifications, et autorisez Speedfood.</Text>}
+    {notif?.statut === 'refusee' && <Text style={s.secondaire}>Android bloque les notifications de Speedfood : vous ne serez pas prévenu des réponses à vos réservations. Pour les réactiver, ouvrez les réglages d’Android, puis Notifications, et autorisez Speedfood.</Text>}
     {Platform.OS === 'android' && <Bouton titre="Ouvrir les réglages Android de Speedfood" icone="externe" variante="contour" onPress={() => { void Linking.openSettings().then(() => undefined); }} />}
     <Bouton titre="Relire l’état" icone="actualiser" variante="texte" onPress={() => { void relire(); }} />
     <Rubrique>Préférences Speedfood</Rubrique>
-    <Text style={s.secondaire}>Speedfood vous prévient à chaque étape de votre commande. Ces réglages s’ajoutent à l’autorisation d’Android, ils ne la remplacent pas.</Text>
-    {espace === 'restaurant' && son !== null && <GroupeLignes><LigneInterrupteur premiere titre="Son des nouvelles commandes" portee={portee} aide="Le volume reste celui de votre téléphone." valeur={son} changer={v => { setSon(v); void ecrirePreference(stockagePreferences, CLE_SON_RESTAURATEUR, v); }} /></GroupeLignes>}
+    <Text style={s.secondaire}>Speedfood vous prévient de la réponse à vos réservations. Ces réglages s’ajoutent à l’autorisation d’Android, ils ne la remplacent pas.</Text>
+    {COMMANDE_EN_LIGNE_DANS_APPLI && espace === 'restaurant' && son !== null && <GroupeLignes><LigneInterrupteur premiere titre="Son des nouvelles commandes" portee={portee} aide="Le volume reste celui de votre téléphone." valeur={son} changer={v => { setSon(v); void ecrirePreference(stockagePreferences, CLE_SON_RESTAURATEUR, v); }} /></GroupeLignes>}
     {connectee ? <Bouton titre="Tester les notifications" icone="cloche" variante="contour" disabled={occupe} onPress={essayer} /> : <Text style={s.secondaire}>Connectez-vous pour tester les notifications.</Text>}
   </>;
 }
@@ -254,7 +255,7 @@ function PageAutorisations() {
     <Text style={s.secondaire}>État réel des autorisations accordées à Speedfood par Android. Pour les changer, passez par les réglages d’Android.</Text>
     <Text style={s.texte}>{`Notifications : ${notif ? LIBELLES_ETAT[notif.statut].toLowerCase() : 'état inconnu'}.`}</Text>
     <Text style={s.texte}>{`Position : ${position ? LIBELLES_ETAT[position].toLowerCase() : 'état inconnu'}.`}</Text>
-    <Text style={s.secondaire}>La position sert à trier les restaurants par distance et, pour un livreur, à montrer au client où en est sa course en cours. Sans elle, la course continue, mais le client ne voit plus le livreur avancer.</Text>
+    <Text style={s.secondaire}>La position sert à trier les restaurants par distance. Sans elle, choisissez simplement votre quartier.</Text>
     {Platform.OS === 'android' && <Bouton titre="Ouvrir les réglages Android de Speedfood" icone="externe" variante="contour" onPress={() => { void Linking.openSettings(); }} />}
     <Bouton titre="Relire l’état" icone="actualiser" variante="texte" onPress={() => { void relire(); }} />
   </>;

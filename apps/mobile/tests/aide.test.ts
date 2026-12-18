@@ -57,6 +57,6 @@ test('questions fréquentes : renseignées, sans doublon, et fidèles à CETTE a
     // Refonte du 29/11/2026 : l'appli a des onglets et la connexion Google ; plus de bouton « Voir ou actualiser mes commandes » ni de « Commander » dans le panier pour envoyer.
     assert.doesNotMatch(q.reponse, /Voir ou actualiser mes commandes|ouvrez le panier puis touchez « Commander »/i, q.question);
   }
-  assert.match(QUESTIONS_AIDE[0].reponse, /« Voir le panier »/); assert.match(QUESTIONS_AIDE[0].reponse, /« Envoyer ma commande »/);
-  assert.match(QUESTIONS_AIDE[2].reponse, /onglet « Commandes »/);
+  assert.match(QUESTIONS_AIDE[0].reponse, /« Réserver une table »/); assert.match(QUESTIONS_AIDE[0].reponse, /confirmation du restaurant/);
+  assert.match(QUESTIONS_AIDE[3].reponse, /onglet « Réservations »/);
 });

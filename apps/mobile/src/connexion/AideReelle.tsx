@@ -43,7 +43,7 @@ export function AideReelle({ ouvert, fermer, restaurateur = false }: { ouvert: b
       <Text style={s.question}>{q.question}</Text>{ouverte === i && <Text style={s.texte}>{q.reponse}</Text>}
     </Pressable>)}
     <Text accessibilityRole="header" style={s.nom}>À propos</Text>
-    <Text style={s.texte}>Speedfood est le portail de commande de repas de Conakry : vous parcourez les restaurants, commandez, puis suivez votre commande jusqu’à la remise.{Constants.expoConfig?.version ? ' Version ' + Constants.expoConfig.version + '.' : ''}</Text>
+    <Text style={s.texte}>Speedfood sert à réserver sa table à Conakry : vous parcourez les restaurants, réservez, puis suivez votre commande jusqu’à la remise.{Constants.expoConfig?.version ? ' Version ' + Constants.expoConfig.version + '.' : ''}</Text>
     <Bouton titre="Qui sommes-nous" secondaire onPress={() => ouvrirLien(LIENS_AIDE.apropos)} />
     <Bouton titre="Conditions" secondaire onPress={() => ouvrirLien(LIENS_AIDE.conditions)} />
     <Bouton titre="Confidentialité" secondaire onPress={() => ouvrirLien(LIENS_AIDE.confidentialite)} />

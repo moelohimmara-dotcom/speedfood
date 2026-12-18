@@ -123,8 +123,8 @@ test('I-1 (source) : index.ts branche la session et la plateforme ; canal, impor
   assert.ok(natif.includes("export const CANAL_SUIVI = 'suivi_commande';"));
   assert.ok(natif.includes("export const CANAL_ALERTE = 'alerte_commande';"));
   assert.ok(natif.includes("export const CANAL_OFFRE = 'offre_course';"));
-  assert.ok(natif.includes('setNotificationChannelAsync(CANAL_SUIVI, { name: \'Suivi de commande\', importance: Notifications.AndroidImportance.HIGH })'));
-  assert.ok(natif.includes('setNotificationChannelAsync(CANAL_ALERTE, { name: \'Nouvelles commandes\', importance: Notifications.AndroidImportance.HIGH })'));
+  assert.ok(natif.includes('setNotificationChannelAsync(CANAL_SUIVI, { name: \'Suivi de réservation\', importance: Notifications.AndroidImportance.HIGH })'));
+  assert.ok(natif.includes('setNotificationChannelAsync(CANAL_ALERTE, { name: \'Nouvelles réservations\', importance: Notifications.AndroidImportance.HIGH })'));
   assert.ok(natif.includes('setNotificationChannelAsync(CANAL_OFFRE, { name: \'Nouvelles courses\', importance: Notifications.AndroidImportance.HIGH })'));
   assert.ok(natif.includes('shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false'));
   assert.ok(natif.includes('etatSystemeDe(await Notifications.getPermissionsAsync())') && natif.includes('etatSystemeDe(await Notifications.requestPermissionsAsync())'));

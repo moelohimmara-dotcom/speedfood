@@ -7,12 +7,12 @@ import { orienterApresConnexion } from '../src/accueil/parcours-accueil.ts';
 /** « Mon compte » en visiteur (audit du 28/11/2026) : l'espace d'abord, le formulaire ensuite ; reprise de la commande après connexion. */
 const lire = (p: string) => readFileSync(new URL('../src/' + p, import.meta.url), 'utf8');
 
-test('espaces : trois choix, libellés de l’audit, actions réellement prises en charge', () => {
+test('espaces : deux choix (plus de livreur), libellés de l’audit, actions réellement prises en charge', () => {
   assert.equal(QUESTION_ESPACE, 'Comment souhaitez-vous utiliser Speedfood ?'); assert.equal(LIBELLE_MENU_ESPACE, 'Choisir mon espace');
-  assert.deepEqual(CHOIX_ESPACES.map(c => `${c.titre} | ${c.texte}`), ['Client | Je veux commander un repas', 'Restaurateur | Je gère un restaurant', 'Livreur | Je veux effectuer des livraisons']);
+  assert.deepEqual(CHOIX_ESPACES.map(c => `${c.titre} | ${c.texte}`), ['Client | Je veux réserver une table', 'Restaurateur | Je gère un restaurant']);
   assert.deepEqual(choixEspace('client')!.actions.map(a => a.titre), ['Me connecter à mon compte client', 'Créer un compte client']);
   assert.deepEqual(choixEspace('restaurateur')!.actions.map(a => a.genre), ['connexion', 'referencement']);
-  assert.deepEqual(choixEspace('livreur')!.actions.map(a => a.genre), ['connexion', 'devenir-livreur']);
+  assert.equal(choixEspace('livreur'), null, 'la livraison n’existe plus : espace non proposé');
   assert.match(TEXTE_DEVENIR_LIVREUR, /invitation/); assert.match(TEXTE_DEVENIR_LIVREUR, /lien d’activation/); assert.doesNotMatch(TEXTE_DEVENIR_LIVREUR, /inscrivez-vous/i);
   assert.equal(choixEspace(null), null);
   assert.deepEqual([titreConnexion('client'), titreConnexion('restaurateur'), titreConnexion('livreur'), titreConnexion(null)], ['Connexion client', 'Connexion restaurateur', 'Connexion livreur', 'Connexion client']);
@@ -20,10 +20,10 @@ test('espaces : trois choix, libellés de l’audit, actions réellement prises 
 
 test('menu accessible : TalkBack entend le nom, aucun choix d’avance, puis l’espace sélectionné', () => {
   assert.equal(libelleMenuEspace(null), 'Choisir mon espace : aucun espace sélectionné');
-  assert.equal(libelleMenuEspace('livreur'), 'Choisir mon espace : Livreur sélectionné');
+  assert.equal(libelleMenuEspace('restaurateur'), 'Choisir mon espace : Restaurateur sélectionné');
   const sel = lire('connexion/SelecteurEspace.tsx');
   assert.match(sel, /accessibilityState=\{\{ expanded: ouvert \}\}/); assert.match(sel, /accessibilityRole="radio" accessibilityState=\{\{ checked: actif \}\}/);
-  assert.match(sel, /useState\(espace === null\)/, 'sans choix, la liste des trois espaces est déjà ouverte : rien à faire défiler');
+  assert.match(sel, /useState\(espace === null\)/, 'sans choix, la liste des espaces est déjà ouverte : rien à faire défiler');
 });
 
 test('Mon compte visiteur : sélecteur en tête, formulaire seulement après le choix, retour en haut à chaque entrée', () => {

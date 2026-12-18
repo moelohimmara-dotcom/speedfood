@@ -10,18 +10,18 @@ import { abonnerOrientation, deposerOrientation, prendreOrientation } from '../s
 /** Parcours d'accueil du premier lancement (27/11/2026) : visite en quatre écrans, « Qui êtes-vous ? », puis l'espace du profil choisi. */
 const lire = (p: string) => readFileSync(new URL('../src/' + p, import.meta.url), 'utf8');
 
-test('visite (29/11/2026) : recherche, paiement après confirmation, repère, entrée ; textes de Malika, plus de « menus confirmés chaque jour »', () => {
+test('visite (29/11/2026) : recherche, réservation, plats à l’avance, entrée ; textes de Malika, plus de « menus confirmés chaque jour »', () => {
   assert.deepEqual(DIAPOS_ACCUEIL.map(d => d.scene), ['recherche', 'commande', 'livraison', 'entree']);
   for (const d of DIAPOS_ACCUEIL) { assert.ok(d.titre.length > 5 && d.titre.length <= 48, d.titre); assert.ok(d.texte.length > 20 && d.texte.length <= 160, d.texte); }
-  assert.deepEqual(DIAPOS_ACCUEIL.map(d => d.titre), ['Trouvez le plat qui vous fait envie', 'Commandez sans payer d’avance', 'Guidez le livreur jusqu’à vous', 'Que cherchez-vous aujourd’hui ?']);
+  assert.deepEqual(DIAPOS_ACCUEIL.map(d => d.titre), ['Trouvez le plat qui vous fait envie', 'Réservez votre table', 'Vos plats prêts à votre arrivée', 'Que cherchez-vous aujourd’hui ?']);
   assert.equal(DIAPOS_ACCUEIL[0].texte, 'Cherchez un plat, une boisson ou un produit. Comparez les établissements qui le proposent, près de vous ou plus loin.');
-  assert.equal(DIAPOS_ACCUEIL[1].texte, 'Le restaurant confirme votre commande. Vous réglez ensuite avec l’un des moyens qu’il accepte.');
-  assert.equal(DIAPOS_ACCUEIL[2].texte, 'Pour une livraison, indiquez un repère facile à reconnaître, comme la pharmacie ou le carrefour voisin. Vous pouvez aussi partager votre position.');
+  assert.equal(DIAPOS_ACCUEIL[1].texte, 'Choisissez le jour, l’heure et le nombre de personnes. Le restaurant vous confirme la réservation.');
+  assert.equal(DIAPOS_ACCUEIL[2].texte, 'Si vous le souhaitez, choisissez vos plats et vos suppléments à l’avance. Vous payez sur place.');
   assert.ok(DIAPOS_ACCUEIL.every(d => !/confirmés chaque jour|en direct/.test(d.texte)), 'ni promesse de menus confirmés chaque jour, ni suivi en direct');
   assert.equal(libelleFinVisite(false), 'Explorer les plats'); assert.equal(libelleFinVisite(true), 'Terminer la visite');
-  assert.equal(LIEN_ESPACE_PRO, 'Je suis restaurateur ou livreur');
+  assert.equal(LIEN_ESPACE_PRO, 'Je suis restaurateur');
   assert.equal(etapePrecedente(0), 0); assert.equal(etapePrecedente(2), 1);
-  assert.deepEqual(PROFILS_ACCUEIL.map(p => p.profil), ['client', 'restaurateur', 'livreur']);
+  assert.deepEqual(PROFILS_ACCUEIL.map(p => p.profil), ['client', 'restaurateur']);
   assert.equal(CLE_ACCUEIL_VU, 'speedfood.accueil.vu.v1');
 });
 
@@ -98,7 +98,7 @@ test('intro : même logo, même place que l’écran de lancement ; vapeur une f
   assert.match(intro, /pointerEvents="none"/, 'l’intro ne capte jamais les touchers');
   assert.match(intro, /Animated\.sequence\(\[Animated\.delay\(500\), t\(sortie, 0, 160, Easing\.linear\)\]\)/, 'mouvement réduit : logo fixe puis fondu');
   assert.match(illus, /useMouvementReduit/); assert.match(illus, /importantForAccessibility="no-hide-descendants"/);
-  assert.match(illus, /poulet braisé/); assert.match(illus, /selon le restaurant/);
+  assert.match(illus, /poulet braisé/); assert.match(illus, /au restaurant/);
   assert.doesNotMatch(illus + intro, /useNativeDriver: false/);
 });
 

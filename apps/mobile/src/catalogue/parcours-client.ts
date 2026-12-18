@@ -12,7 +12,7 @@ export type RaisonBlocage = 'ferme' | 'pause' | 'demonstration' | 'reservation';
 export interface Commandabilite { commandable: boolean; raison: RaisonBlocage | null; titre: string; message: string }
 /** Trois situations : on peut commander (ouvert et prend des commandes), en pause, fermé. Le menu reste toujours consultable. */
 export function commandabilite(r: Pick<RestaurantPublic, 'ouvert' | 'accepteCommandes' | 'horaires' | 'demonstration'>, commandeEnLigne: boolean = true): Commandabilite {
-  if (r.demonstration) return { commandable: false, raison: 'demonstration', titre: 'Démonstration', message: 'Ce restaurant est fictif : il sert à montrer l’application. Aucune commande n’est possible.' };
+  if (r.demonstration) return { commandable: false, raison: 'demonstration', titre: 'Démonstration', message: commandeEnLigne ? 'Ce restaurant est fictif : il sert à montrer l’application. Aucune commande n’est possible.' : 'Ce restaurant est fictif : il sert à montrer l’application.' };
   if (!r.ouvert) {
     const horaires = r.horaires && r.horaires.trim() !== '' ? ` Horaires : ${r.horaires.trim()}.` : '';
     return { commandable: false, raison: 'ferme', titre: 'Fermé pour le moment', message: commandeEnLigne ? `Vous pouvez parcourir le menu, mais pas commander tant que le restaurant est fermé.${horaires}` : `Vous pouvez parcourir le menu ; le restaurant est fermé pour le moment.${horaires}` };
@@ -68,10 +68,10 @@ export function ageStatutAffichable(date: Date, maintenant: Date): string | null
   const ageMs = Math.max(0, maintenant.getTime() - date.getTime());
   return ageMs <= JOURS_CONFIRMATION_UTILE * 86_400_000 ? ancienneteLisible(date, maintenant) : null;
 }
-export const LEGENDE_A_CONFIRMER = 'À confirmer : le restaurant n’a pas reconfirmé ce plat récemment. Vous pouvez le commander ; le restaurant vous dit si c’est possible avant tout paiement, et vous propose un autre choix sinon.';
+export const LEGENDE_A_CONFIRMER = 'À confirmer : le restaurant n’a pas reconfirmé ce plat récemment. Vous pouvez le choisir ; le restaurant vous dit s’il est disponible.';
 export const COMMENTAIRE_PLATS_A_CONFIRMER = (n: number): string => n === 1
-  ? '1 plat est à confirmer : le restaurant vous dira s’il est disponible avant tout paiement, ou vous proposera un autre choix.'
-  : `${n} plats sont à confirmer : le restaurant vous dira s’ils sont disponibles avant tout paiement, ou vous proposera un autre choix.`;
+  ? '1 plat est à confirmer : le restaurant vous dira s’il est disponible.'
+  : `${n} plats sont à confirmer : le restaurant vous dira s’ils sont disponibles.`;
 export const nombreAConfirmer = (plats: ReadonlyArray<Pick<PlatCataloguePublic, 'disponibilite'> | null | undefined>): number => plats.filter(p => p?.disponibilite === 'a_confirmer').length;
 /** Explication sous le menu quand des plats sont « à confirmer » ; rien sur une fiche de démonstration, où l'on ne commande pas. */
 export const legendeAConfirmer = (r: Pick<RestaurantPublic, 'demonstration'>, plats: Parameters<typeof nombreAConfirmer>[0]): string | null => !r.demonstration && nombreAConfirmer(plats) > 0 ? LEGENDE_A_CONFIRMER : null;

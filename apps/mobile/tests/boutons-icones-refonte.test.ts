@@ -100,7 +100,7 @@ test('icônes seules là où le geste est universel, texte là où il faut un mo
   }
   assert.deepEqual(fautifs, []);
   assert.match(composants, /icone === 'actualiser' \? \{ alignSelf: 'flex-end'/);
-  assert.match(lire('../src/connexion/EquipeReel.tsx'), /<GroupeLignes>\{MODULES_EQUIPE\.map/);
+  assert.match(lire('../src/connexion/EquipeReel.tsx'), /<GroupeLignes>\{modulesVisibles\.map/);
   assert.match(lire('../src/connexion/LivreurReel.tsx'), /<LigneNavigation premiere actif=\{fileOuverte\} titre="File des courses"/);
   for (const f of fichiers(racine)) assert.doesNotMatch(readFileSync(f, 'utf8'), /sousTitre="[^"]*\bgains?\b/i, f);
 });

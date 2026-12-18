@@ -1,3 +1,4 @@
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from '../catalogue/mode-reservation';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Modal, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -34,6 +35,9 @@ const MODULES_EQUIPE: ReadonlyArray<{ id: ModuleEquipe; libelle: string; icone: 
   { id: 'comptes', libelle: 'Comptes', icone: 'compte' }, { id: 'audit', libelle: 'Journal d’audit', icone: 'recherche' }, { id: 'attente', libelle: 'Liste d’attente', icone: 'cloche' }, { id: 'mises-a-jour', libelle: 'Mises à jour', icone: 'actualiser' },
   { id: 'finances', libelle: 'Finances', icone: 'document' }, { id: 'paiements', libelle: 'Paiements', icone: 'coche' },
 ];
+// SF-PIVOT-003 : plus de commande ni de livraison, ces modules ne sont plus proposés (les écrans restent dans le code).
+const MODULES_ANCIENS: readonly ModuleEquipe[] = ['commandes', 'repartition', 'exploitation', 'paiements'];
+const modulesVisibles = MODULES_EQUIPE.filter(m => COMMANDE_EN_LIGNE_DANS_APPLI || !MODULES_ANCIENS.includes(m.id));
 
 export function EquipeReel({ ouvert, fermer }: { ouvert: boolean; fermer(): void }) { const s = useSTheme(); const c = useCouleurs();
   const [module, setModule] = useState<ModuleEquipe>('tableau');
@@ -42,14 +46,14 @@ export function EquipeReel({ ouvert, fermer }: { ouvert: boolean; fermer(): void
     <Action titre="Retour au compte" variante="texte" icone="retour" iconeSeule agir={fermer} />
     <Text accessibilityRole="header" style={s.titre}>Espace équipe</Text>
     <Text style={s.secondaire}>Chaque module est relu depuis le serveur. Si votre compte n’a pas le droit d’un module, le serveur le refuse et l’écran vous le dit.</Text>
-    {acces && <View style={s.carte}>
+    {COMMANDE_EN_LIGNE_DANS_APPLI && acces && <View style={s.carte}>
       <Text style={s.nomPetit}>Votre accès : {acces.role}</Text>
       {acces.groupes.map(g => <View key={g.libelle} style={{ gap: 4 }}>
         <Text style={s.texte}>{g.libelle}</Text>
         {g.entrees.map(e => <Text key={e.chemin} style={s.secondaire}>{e.natif ? 'Dans l’application : ' : 'Sur le site : '}{e.libelle}</Text>)}
       </View>)}
     </View>}
-    <GroupeLignes>{MODULES_EQUIPE.map((m, i) => <LigneNavigation key={m.id} premiere={i === 0} actif={module === m.id} titre={m.libelle} icone={m.icone} onPress={() => setModule(m.id)} />)}</GroupeLignes>
+    <GroupeLignes>{modulesVisibles.map((m, i) => <LigneNavigation key={m.id} premiere={i === 0} actif={module === m.id} titre={m.libelle} icone={m.icone} onPress={() => setModule(m.id)} />)}</GroupeLignes>
     {module === 'tableau' && <TableauEquipeReel />}
     {module === 'commandes' && <CommandesEquipeReel />}
     {module === 'repartition' && <RepartitionEquipeReel />}
@@ -97,11 +101,11 @@ function TableauEquipeReel() { const s = useSTheme(); const c = useCouleurs();
     {chargement && <><ActivityIndicator color={c.action} /><Text accessibilityLiveRegion="polite" style={s.texte}>Lecture du tableau de bord…</Text></>}
     {erreur && <Text accessibilityRole="alert" style={s.texte}>{erreur}</Text>}
     <Action titre="Actualiser le tableau" variante="texte" icone="actualiser" iconeSeule agir={() => { void relire(); }} disabled={chargement} />
-    {t?.commandes && <View style={s.carte}>
+    {COMMANDE_EN_LIGNE_DANS_APPLI && t?.commandes && <View style={s.carte}>
       <Text style={s.nomPetit}>Commandes</Text>
       <Text style={s.texte}>{t.commandes.activesDuJour} actives aujourd’hui · {t.commandes.enAttente} en attente · {t.commandes.propositionsEnAttente} propositions en attente</Text>
     </View>}
-    {t?.exploitation && <View style={s.carte}>
+    {COMMANDE_EN_LIGNE_DANS_APPLI && t?.exploitation && <View style={s.carte}>
       <Text style={s.nomPetit}>Exploitation</Text>
       <Text style={s.texte}>{t.exploitation.aConfirmer} commandes à confirmer · {t.exploitation.coursesSansLivreur} courses sans livreur</Text>
       <Text style={s.texte}>{t.exploitation.livreursEnLigne} livreurs en ligne · {t.exploitation.candidatsLivreurs} candidats livreurs · {t.exploitation.etablissementsSansTelephone} établissements sans téléphone</Text>
@@ -174,7 +178,7 @@ function FinancesEquipeReel() { const s = useSTheme(); const c = useCouleurs();
         <Text style={s.nomPetit}>{l.etablissementNom}</Text>
         <Text style={s.texte}>Ventes : {formaterGnf(l.ventesGnf)} GNF</Text>
         <Text style={s.texte}>Commission : {formaterGnf(l.commissionGnf)} GNF · Taux : {tauxAffiche(l.taux)}</Text>
-        <Text style={s.texte}>Frais de livraison : {formaterGnf(l.fraisLivraisonGnf)} GNF</Text>
+        {COMMANDE_EN_LIGNE_DANS_APPLI && <Text style={s.texte}>Frais de livraison : {formaterGnf(l.fraisLivraisonGnf)} GNF</Text>}
         <Text style={s.texte}>Remboursements : {formaterGnf(l.remboursementsGnf)} GNF</Text>
         <Text style={s.nomPetit}>Net à reverser : {formaterGnf(l.netAReverserGnf)} GNF</Text>
         <Text style={s.secondaire}>Versement : {libelleStatutVersement(l.versement.statut)}{l.versement.reference ? ' · ' + l.versement.reference : ''}</Text>

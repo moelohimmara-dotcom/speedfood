@@ -53,7 +53,7 @@ test('câblage (source) : le module natif sait garder l’écran allumé et chaq
   assert.match(source('../modules/speedfood-veille/src/index.ts'), /async garderEcranAllume\(/);
   const resto = source('../src/connexion/RestaurateurReel.tsx');
   assert.match(resto, /veilleNative\.garderEcranAllume\(ecranRestaurateurAllume\(/);
-  assert.match(resto, /if \(doitSonner\(sonRef\.current\)\) void veilleNative\.alerterVeilleRestaurateur\(/);
+  assert.match(resto, /if \(COMMANDE_EN_LIGNE_DANS_APPLI && doitSonner\(sonRef\.current\)\) void veilleNative\.alerterVeilleRestaurateur\(/);
   for (const t of ['LIBELLE_SON', 'LIBELLE_POSTE_FIXE_RESTAURATEUR']) assert.match(resto, new RegExp(t));
   const livreur = source('../src/connexion/LivreurReel.tsx');
   assert.match(livreur, /veilleNative\.garderEcranAllume\(ecranLivreurAllume\(/);

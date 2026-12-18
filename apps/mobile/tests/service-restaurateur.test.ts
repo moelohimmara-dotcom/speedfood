@@ -156,7 +156,7 @@ test('confirmations : les quatre changements d’interrupteur ET « Tout confirm
 test('confirmations : textes honnêtes, propres à CHAQUE interrupteur (fermer ≠ pause), sans espèces', () => {
   const fermer = CONFIRMATIONS_STATUT.ouvert.false.question, rouvrir = CONFIRMATIONS_STATUT.ouvert.true.question;
   const pause = CONFIRMATIONS_STATUT.accepte_commandes.false.question, reprise = CONFIRMATIONS_STATUT.accepte_commandes.true.question;
-  assert.match(fermer, /Fermer le restaurant/); assert.match(fermer, /ne pourront plus passer commande/); assert.match(fermer, /déjà reçues restent à traiter/);
+  assert.match(fermer, /Fermer le restaurant/); assert.match(fermer, /les clients le verront fermé/); assert.match(fermer, /réservations déjà reçues restent à traiter/);
   assert.match(pause, /en pause/); assert.match(pause, /restaurant reste ouvert/); assert.match(pause, /ne pourront plus commander/);
   assert.match(rouvrir, /Rouvrir/); assert.match(reprise, /Reprendre les commandes/);
   assert.ok(!/pause/i.test(fermer) && !/pause/i.test(rouvrir), 'l’interrupteur « ouvert » ne parle jamais de pause');
@@ -496,7 +496,7 @@ test('écran : seules trois méthodes de session sont appelées ; ni photo ni do
   assert.ok(!/esp[eè]ces|cash/i.test(ecran));
 });
 test('écran parent : sélecteur Commandes | Service | Menu en haut ; l’écran Commandes est conservé tel quel (sections masquées, jamais détruites)', () => {
-  assert.ok(parent.includes('SECTIONS_RESTAURATEUR.map(x =>'));
+  assert.ok(parent.includes('SECTIONS_RESTAURATEUR.filter(x =>'));
   assert.ok(parent.includes("{section === 'commandes' && <>"), 'les commandes sont rendues dans la section Commandes');
   for (const bouton of ["'Accepter ' + o.reference", "'Refuser ' + o.reference", "'Marquer prête ' + o.reference", "'Marquer terminée ' + o.reference", "'Paiement reçu ' + o.reference", "'Proposer un autre prix ' + o.reference", "'Annuler la commande ' + o.reference"]) assert.ok(parent.includes(bouton), bouton);
   assert.ok(parent.includes('peutChangerDeSection(envoiOuRelecture, serviceOccupe || reservationsOccupe)'), 'pas de changement de section pendant un envoi');
@@ -646,9 +646,9 @@ test('D4b confirmations : archiver et retirer un supplément demandent confirmat
 });
 test('D4b confirmations : textes honnêtes (archiver : disparaît de la carte, commandes passées conservées, non rétablissable ici ; retirer : plus choisissable), sans espèces ni « supprimer »', () => {
   const t = confirmationArchiver('Poulet braisé');
-  assert.ok(t.question.includes('Poulet braisé') && t.question.includes('disparaîtra de la carte') && t.question.includes('commandes déjà passées') && t.question.includes('ne pourra pas être rétabli'));
+  assert.ok(t.question.includes('Poulet braisé') && t.question.includes('disparaîtra de la carte') && t.question.includes('réservations déjà faites') && t.question.includes('ne pourra pas être rétabli'));
   const u = confirmationRetirerOption('Sauce');
-  assert.ok(u.question.includes('Sauce') && u.question.includes('ne pourront plus le choisir') && u.question.includes('commandes déjà passées'));
+  assert.ok(u.question.includes('Sauce') && u.question.includes('ne pourront plus le choisir') && u.question.includes('réservations déjà faites'));
   assert.deepEqual(confirmationDe(actionArchiver({ id: P1, nom: 'Poulet braisé' })), t);
   assert.deepEqual(confirmationDe(actionRetirerOption({ id: P1 }, { id: O1, nom: 'Sauce' })), u);
   for (const x of [t, u]) assert.ok(!/esp[eè]ces|cash|supprim/i.test(x.question + x.oui + x.non));
