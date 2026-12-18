@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Card } from "@/components/ui";
+import { Dessin } from "@/components/illustrations/Dessin";
 import { creerClientServeur } from "@/lib/db/server";
 import { retirerFavoriAction } from "@/lib/client/actions-espace";
 
@@ -35,6 +36,7 @@ export default async function MesFavorisPage() {
 
       {favoris.length === 0 ? (
         <Card>
+          <Dessin nom="aucunFavori" />
           <p>Vous n&apos;avez pas encore de favori.</p>
           <p className="aide-champ">Sur la page d&apos;un restaurant, appuyez sur « Ajouter aux favoris » pour le retrouver ici.</p>
           <Link href="/restaurants" className="btn btn-primary">

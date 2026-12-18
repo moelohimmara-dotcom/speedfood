@@ -52,3 +52,18 @@ test('« integree » dit vrai : chaque dessin ainsi classé est affiché par un 
   const categories = new Set(CATEGORIES_PLATS.map(k => illustrationDeCategorie(k.cle)));
   for (const [nom, i] of Object.entries(ILLUSTRATIONS)) assert.equal(i.usage === 'integree', categories.has(nom as NomIllustration) || new RegExp(`['"]${nom}['"]`).test(code), nom);
 });
+
+const APPS = new URL(import.meta.url.replace(/mobile\/tests\/[^/]+$/, ''));
+test('les écrans vides du compte montrent leur dessin, sur le site et dans l’application', () => {
+  const lire = (f: string) => readFileSync(fileURLToPath(new URL(f, APPS)), 'utf8');
+  for (const [fichier, nom] of [
+    ['web/src/app/compte/favoris/page.tsx', 'aucunFavori'],
+    ['web/src/app/compte/adresses/page.tsx', 'enregistrerAdresse'],
+    ['web/src/app/compte/avis/page.tsx', 'donnerAvis'],
+    ['mobile/src/connexion/EspaceClientReel.tsx', 'aucunFavori'],
+    ['mobile/src/connexion/EspaceClientReel.tsx', 'enregistrerAdresse'],
+    ['mobile/src/connexion/EspaceClientReel.tsx', 'donnerAvis'],
+    ['mobile/src/connexion/HistoriqueReel.tsx', 'aucunHistorique'],
+  ] as const) assert.match(lire(fichier), new RegExp('<Dessin nom="' + nom + '"'), fichier + ' : ' + nom);
+  assert.match(lire('web/src/app/compte/avis/page.tsx'), /commandeEnLigneOuverte\(\)/, 'les avis ne renvoient pas vers la commande quand elle est coupée');
+});

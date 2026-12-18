@@ -453,7 +453,7 @@
    "identifiant": "aucunFavori",
    "nom": "Aucun favori",
    "famille": "etats",
-   "usage": "prete",
+   "usage": "integree",
    "viewBox": "0 0 240 180",
    "octets": 810
   },
@@ -629,7 +629,7 @@
    "identifiant": "enregistrerAdresse",
    "nom": "Enregistrer une adresse",
    "famille": "compte",
-   "usage": "prete",
+   "usage": "integree",
    "viewBox": "0 0 240 180",
    "octets": 984
   },

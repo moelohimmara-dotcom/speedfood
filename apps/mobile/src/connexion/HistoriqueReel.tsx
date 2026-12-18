@@ -10,6 +10,7 @@ import {
 } from './historique-restaurateur';
 import { polices } from '../design/tokens';
 import { feuille, useCouleurs } from '../design/theme';
+import { Dessin } from '../design/Dessin';
 
 /**
  * Historique des commandes du restaurant (parité Kotlin, lot 2, ligne C8) : commandes terminées, refusées ou annulées, page par page.
@@ -60,7 +61,7 @@ export function HistoriqueReel() { const s = useSTheme(); const c = useCouleurs(
     <Action titre="Actualiser l’historique" variante="texte" icone="actualiser" iconeSeule agir={() => { void lire(1, true); }} disabled={chargement} />
     {commandes !== null && <>
       <Text style={s.texte}>{resumeHistorique(commandes.length, total)}</Text>
-      {commandes.length === 0 && !chargement && <Text style={s.texte}>Aucune commande dans l’historique.</Text>}
+      {commandes.length === 0 && !chargement && <><Dessin nom="aucunHistorique" largeur={160} /><Text style={s.texte}>Aucune commande dans l’historique.</Text></>}
       {commandes.map(o => <View key={o.id} style={s.carte}>
         <Text style={s.nom}>{o.reference}</Text>
         <Text style={s.texte}>{libelleStatutHistorique(o.statut)} · {libelleModeHistorique(o.mode)}</Text>

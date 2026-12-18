@@ -103,7 +103,7 @@ export const ILLUSTRATIONS = {
 
   /* E. États vides et erreurs */
   aucunResultat: E('integree', 'Aucun résultat', sol() + assiette(112, 118, 46) + a(150, 68, `<g transform="rotate(30)">${cloche(0, 0)}</g>`, 0.8) + loupe(54, 72, 20)),
-  aucunFavori: E('prete', 'Aucun favori', sol() + p('M120 136C54 96 66 46 96 46c14 0 22 10 24 18 2-8 10-18 24-18 30 0 42 50-24 90z', 'none', libre + ' stroke-dasharray="8 9"') + fourchette(80, 66) + couteau(160, 66) + coeur(120, 88, 0.75)),
+  aucunFavori: E('integree', 'Aucun favori', sol() + p('M120 136C54 96 66 46 96 46c14 0 22 10 24 18 2-8 10-18 24-18 30 0 42 50-24 90z', 'none', libre + ' stroke-dasharray="8 9"') + fourchette(80, 66) + couteau(160, 66) + coeur(120, 88, 0.75)),
   aucunHistorique: E('integree', 'Aucun historique', sol() + a(62, 46, recu(0, 0), 1.1) + horloge(166, 108, 32)),
   aucuneReservation: E('integree', 'Aucune réservation', sol() + chaise(52, 128) + chaise(188, 128, -1) + table(120, 118, 90) + assiette(120, 106, 18) + a(96, 34, calendrier(0, 0), 0.66)),
   aucunRestaurantProche: E('integree', 'Aucun restaurant à proximité', sol() + carte(68, 72) + repere(120, 100, '$surface') + p('M112 58l16 0', 'none')),
@@ -127,7 +127,7 @@ export const ILLUSTRATIONS = {
   connexion: U('integree', 'Se connecter', sol() + r(64, 40, 80, 116, 6, '$surface') + r(76, 52, 56, 104, 4, '$brun') + c(120, 106, 4, '$mangue') + c(176, 92, 18, '$mangue') + c(176, 92, 6, '$surface', fin) + p('M176 110v42M176 136h12M176 150h10', 'none', ' stroke="$ligne" stroke-width="5"')),
   motDePasseOublie: U('prete', 'Mot de passe oublié', sol() + r(78, 86, 84, 70, 14, '$mangue') + p('M94 86V68c0-34 52-34 52 0v18', 'none', ' stroke="$ligne" stroke-width="6"') + p('M110 114q0-12 11-11t9 11q-9 4-10 12M120 140h.5', 'none', ' stroke="$trait" stroke-width="5"')),
   compteCree: U('prete', 'Compte créé', sol() + personne(120, 84, 3, 'tresses', '$mangue') + coche(160, 120, 22) + eclat(56, 54) + eclat(190, 48, '$orange')),
-  enregistrerAdresse: U('prete', 'Enregistrer une adresse', sol() + facade(58, 82, '$vert') + repere(172, 140) + p('M130 150h18', 'none', libre + ' stroke-dasharray="5 6"')),
+  enregistrerAdresse: U('integree', 'Enregistrer une adresse', sol() + facade(58, 82, '$vert') + repere(172, 140) + p('M130 150h18', 'none', libre + ' stroke-dasharray="5 6"')),
   ajouterFavori: U('prete', 'Ajouter un favori', sol() + assiette(112, 104, 50, 'arachide') + coeur(170, 62, 1.3) + eclat(58, 48)),
   donnerAvis: U('integree', 'Donner un avis', sol() + r(52, 44, 136, 76, 18, '$surface') + p('M84 118l-8 28 34-28z', '$surface') + etoile(84, 82, 0.9) + etoile(120, 82, 0.9) + etoile(156, 82, 0.9)),
   activerNotifications: U('prete', 'Activer les notifications', sol() + telephone(91, 46) + a(120, 96, cloche2(0, 0), 0.75) + p('M72 66q-10 14 0 30M168 66q10 14 0 30', 'none', libre)),

@@ -6,6 +6,7 @@ import { Badge, Card } from "@/components/ui";
 import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { creerClientServeur } from "@/lib/db/server";
 import { definirAdresseParDefautAction, supprimerAdresseAction } from "@/lib/client/actions-espace";
+import { Dessin } from "@/components/illustrations/Dessin";
 import { FormulaireAdresse } from "./FormulaireAdresse";
 
 export const metadata: Metadata = { title: { absolute: "Mes adresses · Speedfood" } };
@@ -32,6 +33,7 @@ export default async function MesAdressesPage() {
 
       {adresses.length === 0 ? (
         <Card>
+          <Dessin nom="enregistrerAdresse" />
           <p>Aucune adresse enregistrée.</p>
           {commandeOuverte ? <p className="aide-champ">Enregistrez celles où l&apos;on vous livre : vous les choisirez d&apos;un geste en commandant.</p> : null}
         </Card>
