@@ -4,6 +4,7 @@ import { Action } from './BoutonAction';
 import { creerControleListeReservations, type EtatControleListe, type SessionReservationClient } from './controle-reservation-client';
 import { libelleStatutReservation, peutAnnulerReservation, type ReservationClient } from './reservation';
 import { libelleCreneau } from '../domaine/creneaux-reservation';
+import { lireLibellesOffres } from './offres-reservation';
 import { polices } from '../design/tokens';
 import { feuille } from '../design/theme';
 
@@ -26,6 +27,15 @@ export function MesReservationsReel({ session, maintenant = Date.now }: { sessio
     setDetail(id => (id !== null && etat.reservations.some(r => r.id === id) ? id : null));
   }, [etat]);
 
+  // Offre obtenue sur chaque réservation (facultative, lecture séparée) : aucun libellé si les offres sont coupées ou en cas de panne.
+  const [offres, setOffres] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (etat?.etat !== 'lu') return;
+    let actif = true;
+    void lireLibellesOffres(session, etat.reservations.map(r => r.id)).then(l => { if (actif) setOffres(l); });
+    return () => { actif = false; };
+  }, [etat, session]);
+
   const lu = etat?.etat === 'lu' ? etat : null;
   const occupe = etat?.etat === 'chargement' || (lu !== null && (lu.lectureEnCours || lu.ecritureEnCours));
   const verrou = lu?.incertain === true;
@@ -46,6 +56,7 @@ export function MesReservationsReel({ session, maintenant = Date.now }: { sessio
         <Text style={s.nom}>{r.restaurantNom}</Text>
         <Text style={s.texte}>{libelleCreneau(r.creneau)} · {r.nbPersonnes} personne{r.nbPersonnes > 1 ? 's' : ''}</Text>
         <Text style={s.texte}>{libelleStatutReservation(r.statut)}</Text>
+        {offres[r.id] && <Text style={s.texte}>Offre : {offres[r.id]}</Text>}
         {r.motif && <Text style={s.texte}>Motif donné par le restaurant : {r.motif}</Text>}
         {ouverte && <>
           <Text style={s.texte}>Référence : {r.reference}</Text>

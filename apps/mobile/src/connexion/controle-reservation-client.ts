@@ -1,12 +1,13 @@
 import { ErreurConnexion } from './client.ts';
 import { lireCorpsCreationAvecPlats, type PlatDemande } from '../../../../packages/shared/src/contracts/precommande.ts';
+import type { SessionOffresReservation } from './offres-reservation.ts';
 import {
   DELAI_MIN_MINUTES, ErreurReservation, HORIZON_MAX_JOURS, NB_PERSONNES_MAX, memeDemande, peutAnnulerReservation, preparerCreation,
   type DemandeReservation, type DisponibiliteReservation, type ReservationClient, type StatutReservation,
 } from './reservation.ts';
 
 /** Ce dont les contrôles ont besoin de la session (la vraie `GestionSession`, ou une doublure de test ou de banc). */
-export interface SessionReservationClient {
+export interface SessionReservationClient extends SessionOffresReservation {
   readonly generationNotifications: number | null;
   disponibiliteReservation(restaurantId: string): Promise<DisponibiliteReservation>;
   creerReservation(demande: DemandeReservation, plats?: readonly PlatDemande[]): Promise<{ reservation: ReservationClient; idempotent: boolean }>;
@@ -233,9 +234,10 @@ export function creerControleDemandeReservation(session: SessionReservationClien
     && typeof id === 'string' && idEgaux(restaurantId, id) && generationDisponibilite !== null && generationDisponibilite === session.generationNotifications;
 
   /** UN envoi, jamais rejoué. `brute` = ce que l'utilisateur a saisi ; il est validé par le contrôle strict partagé avec le serveur avant tout réseau. */
-  async function envoyer(brute: unknown, platsChoisis: readonly PlatDemande[] = []): Promise<void> {
+  async function envoyer(brute: unknown, platsChoisis: readonly PlatDemande[] = [], offreId?: string): Promise<void> {
     if (!peutEnvoyer((brute as { restaurantId?: unknown } | null)?.restaurantId)) return;
-    const p = preparerCreation(brute);
+    // Offre sur créneau (facultative) : la clé n'existe que si le client en a choisi une ; sa forme est contrôlée par le même contrôle strict que le serveur, AVANT le réseau.
+    const p = preparerCreation(offreId === undefined ? brute : { ...(brute as object), offreId });
     if (!p.ok) { message = p.message; publierEtat(); return; }
     // Plats à l'avance (facultatif) : contrôlés par le même contrôle strict que le serveur AVANT tout réseau ; une erreur ici ne verrouille rien (rien n'est parti).
     if (platsChoisis.length > 0) {

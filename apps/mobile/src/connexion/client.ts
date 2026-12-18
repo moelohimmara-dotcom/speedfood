@@ -39,6 +39,7 @@ import { lireFileLivreur, type FileLivreur } from './file-livreur.ts';
 import { lireDossierLivreur, type DossierLivreur } from './dossier-livreur.ts';
 import { lireCorpsCourseLivreur, lireReponseActionLivreur } from '../../../../packages/shared/src/contracts/livreur-course.ts';
 import { lireCorpsCreationAvecPlats, type PlatDemande } from '../../../../packages/shared/src/contracts/precommande.ts';
+import { lireIdsReservations, lireReponseOffresDeReservations, lireReponseOffresDuJour, type OffreDeReservation, type OffreDuJour } from '../../../../packages/shared/src/contracts/offres-creneau.ts';
 import {
   ErreurReservation, MESSAGES_RESERVATION, REGEX_UUID_RESERVATION, lireJourReservation, lireReponseCreationReservation, lireReponseDecisionReservation, lireReponseDisponibiliteReservation, lireReponseListeReservations,
   lireReponseReglageReservation, lireReponseReservationClient, lireReponseReservationsRestaurant, messageServeurReservation, preparerCreation, preparerDecision, preparerReglage,
@@ -848,6 +849,18 @@ export function creerAuth(fetcher: typeof fetch = fetch, delaiCommandeMs = 20000
     async disponibiliteReservation(accessToken: string | null, restaurantId: string): Promise<DisponibiliteReservation> {
       if (!idReservationValide(restaurantId)) throw new ErreurConnexion('Restaurant invalide.');
       return lectureReservation(accessToken, '/api/v1/reservations/restaurants/'+restaurantId.toLowerCase()+'/disponibilite', lireReponseDisponibiliteReservation);
+    },
+    /** Offres sur créneau valables un jour donné (concept The Fork) : lecture PUBLIQUE, sans jeton, un seul essai ; restaurant et jour vérifiés avant le réseau, réponse lue strictement. Offres coupées côté serveur : liste vide. */
+    async offresDuJour(restaurantId: string, jour: string): Promise<OffreDuJour[]> {
+      if (!idReservationValide(restaurantId)) throw new ErreurConnexion('Restaurant invalide.');
+      if (lireJourReservation(jour) === null) throw new ErreurConnexion('Jour invalide.');
+      return lectureReservation(null, '/api/v1/reservations/restaurants/'+restaurantId.toLowerCase()+'/offres?jour='+jour, corps => lireReponseOffresDuJour(corps).offres);
+    },
+    /** Offre obtenue sur chacune de MES réservations (200 au plus par appel) : jeton, un seul essai, identifiants vérifiés avant le réseau. Seules les réservations qui ont une offre figurent. */
+    async offresDeReservations(accessToken: string, ids: string[]): Promise<OffreDeReservation[]> {
+      const liste = lireIdsReservations(Array.isArray(ids) ? ids.join(',') : null);
+      if (liste === null) throw new ErreurConnexion(MESSAGES_RESERVATION.introuvable);
+      return lectureReservation(accessToken, '/api/v1/reservations/offres?ids='+liste.join(','), lireReponseOffresDeReservations);
     },
     /** Création : UN SEUL POST, jamais de relance. Le corps est produit par le contrôle strict partagé avec le serveur AVANT le réseau (une demande invalide ne part jamais) ; le compte n'y figure pas (il vient du jeton). */
     async creerReservation(accessToken: string, demande: DemandeReservation, plats?: readonly PlatDemande[]): Promise<{ reservation: ReservationClient; idempotent: boolean }> {

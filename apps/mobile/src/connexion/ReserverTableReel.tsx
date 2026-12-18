@@ -3,7 +3,8 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { creerControleDemandeReservation, type EtatControleDemande, type SessionReservationClient } from './controle-reservation-client';
 import { NOTE_RESERVATION_MAX, NB_PERSONNES_MIN, libelleStatutReservation, preparerCreation } from './reservation';
-import { heuresDuJour, joursProposes, libelleCreneau, libelleHeure, libelleJour, libelleJourProche, quartsDeLHeure } from '../domaine/creneaux-reservation';
+import { joursProposes, libelleCreneau, libelleHeure, libelleJour, libelleJourProche } from '../domaine/creneaux-reservation';
+import { creerControleOffresDuJour, heuresProposees, offreUtilisable, quartsProposes, resumeOffreDuJour, type EtatOffresDuJour } from './offres-reservation';
 import { ajusterChoix, basculerSupplement, libellePrixGnf, libelleSupplements, nombrePortions, platsDemandes, platsReservables, prixPortionGnf, totalChoixGnf, QUANTITE_PAR_PLAT_MAX, type ChoixPlats, type SupplementsChoisis } from './choix-plats-reservation';
 import type { PlatCataloguePublic } from '../../../../packages/shared/src/contracts/catalogue.ts';
 import { LIGNES_PRECOMMANDE_MAX } from '../../../../packages/shared/src/contracts/precommande.ts';
@@ -38,13 +39,19 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
   const [erreurLocale, setErreurLocale] = useState<string | null>(null);
   // Visiteur sans compte : il a appuyé sur « Réserver une table », a été envoyé à la connexion ; à son retour, le formulaire s'ouvre tout seul.
   const [veutReserver, setVeutReserver] = useState(false);
+  // Offres sur créneau du jour choisi (facultatives) : liste vide si l'équipe ne les a pas ouvertes ou en cas de panne. Une offre choisie limite les heures à sa plage.
+  const [offresLues, setOffresLues] = useState<EtatOffresDuJour | null>(null);
+  const [offreId, setOffreId] = useState<string | null>(null);
+  const controleOffres = useRef<ReturnType<typeof creerControleOffresDuJour> | null>(null);
 
   useEffect(() => { const ctl = creerControleDemandeReservation(session, setEtat); controle.current = ctl; return () => ctl.fermer(); }, [session]);
+  useEffect(() => { const ctl = creerControleOffresDuJour(session, setOffresLues); controleOffres.current = ctl; return () => ctl.fermer(); }, [session]);
+  useEffect(() => { if (jour) void controleOffres.current?.lire(restaurantId, jour); }, [jour, restaurantId]);
   // Lecture de la disponibilité : à l'ouverture de l'écran et quand l'utilisateur revient de son compte ou actualise le menu (jamais par minuterie).
   useEffect(() => { void controle.current?.lireDisponibilite(restaurantId); }, [restaurantId, relireQuand]);
   // Une demande enregistrée vide le formulaire : ni le nom, ni le téléphone, ni la note ne restent à l'écran.
   useEffect(() => {
-    if (etat?.confirmee) { setOuvert(false); setRecapitulatif(false); setJour(null); setHeure(null); setCreneau(null); setNom(''); setTelephone(''); setNote(''); setNbPersonnes(2); setChoix({}); setSupplements({}); setPlatsOuverts(false); }
+    if (etat?.confirmee) { setOuvert(false); setRecapitulatif(false); setJour(null); setHeure(null); setCreneau(null); setNom(''); setTelephone(''); setNote(''); setNbPersonnes(2); setChoix({}); setSupplements({}); setPlatsOuverts(false); setOffreId(null); }
   }, [etat?.confirmee?.id]);
 
   useEffect(() => {
@@ -58,8 +65,12 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
   const verrou = etat.incertain;
   const max = etat.nbPersonnesMax;
   const jours = joursProposes(instant);
-  const heures = jour ? heuresDuJour(jour, instant) : [];
-  const quarts = jour && heure !== null ? quartsDeLHeure(jour, heure, instant) : [];
+  // Une offre devenue inutilisable (groupe changé, plus de place) est retirée d'elle-même : on ne l'envoie jamais.
+  const offresDuJour = jour !== null && offresLues?.jour === jour ? offresLues.offres : [];
+  const choisie = offresDuJour.find(o => o.id === offreId);
+  const offre = choisie && offreUtilisable(choisie, nbPersonnes) ? choisie : null;
+  const heures = jour ? heuresProposees(jour, instant, offre) : [];
+  const quarts = jour && heure !== null ? quartsProposes(jour, heure, instant, offre) : [];
 
   function ouvrirFormulaire() { setInstant(Date.now()); setOuvert(true); setRecapitulatif(false); setErreurLocale(null); controle.current?.nouvelleDemande(); }
   function continuer() {
@@ -68,7 +79,13 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
     if (!p.ok) { setErreurLocale(p.message); return; }
     setErreurLocale(null); setRecapitulatif(true);
   }
-  function envoyer() { void controle.current?.envoyer({ restaurantId, creneau, nbPersonnes, nom, telephone, note }, platsChoisis); }
+  function envoyer() { void controle.current?.envoyer({ restaurantId, creneau, nbPersonnes, nom, telephone, note }, platsChoisis, offre?.id); }
+  /** Choisir une offre (ou « Sans offre ») ; l'heure déjà choisie est effacée si elle sort de la plage de l'offre. */
+  function choisirOffre(o: { id: string; heureDebutMin: number; heureFinMin: number } | null) {
+    setOffreId(o ? o.id : null);
+    if (o && heure !== null && jour && !heuresProposees(jour, instant, o).includes(heure)) { setHeure(null); setCreneau(null); }
+    else if (o && creneau && jour && !quartsProposes(jour, heure ?? -1, instant, o).includes(creneau)) setCreneau(null);
+  }
 
   return <View style={s.bloc}>
     <Text accessibilityRole="header" style={s.titre}>Réserver une table</Text>
@@ -90,8 +107,17 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
     {etat.connecte && !ouvert && !verrou && <Action titre="Réserver une table" agir={ouvrirFormulaire} disabled={occupe} />}
     {ouvert && !recapitulatif && <View style={s.formulaire}>
       <Text style={s.etiquette}>Jour</Text>
-      <View style={s.rangee}>{jours.map(j => <Pressable key={j} accessibilityRole="button" accessibilityLabel={libelleJourProche(j, instant)} accessibilityState={{ selected: jour === j }} disabled={verrou} onPress={() => { setJour(j); setHeure(null); setCreneau(null); }} style={[s.choix, jour === j && s.choixActif]}><Text style={[s.choixTexte, jour === j && s.choixTexteActif]}>{libelleJourProche(j, instant)}</Text></Pressable>)}</View>
-      {jour && heures.length === 0 && <Text style={s.texte}>Plus de créneau ce jour-là. Choisissez un autre jour.</Text>}
+      <View style={s.rangee}>{jours.map(j => <Pressable key={j} accessibilityRole="button" accessibilityLabel={libelleJourProche(j, instant)} accessibilityState={{ selected: jour === j }} disabled={verrou} onPress={() => { setJour(j); setHeure(null); setCreneau(null); setOffreId(null); }} style={[s.choix, jour === j && s.choixActif]}><Text style={[s.choixTexte, jour === j && s.choixTexteActif]}>{libelleJourProche(j, instant)}</Text></Pressable>)}</View>
+      {offresDuJour.length > 0 && <View style={s.offres}>
+        <Text style={s.etiquette}>Offres de ce jour (facultatif)</Text>
+        <Pressable accessibilityRole="radio" accessibilityState={{ checked: offre === null }} accessibilityLabel="Sans offre" disabled={verrou} onPress={() => choisirOffre(null)} style={[s.offre, offre === null && s.choixActif]}><Text style={[s.choixTexte, offre === null && s.choixTexteActif]}>Sans offre</Text></Pressable>
+        {offresDuJour.map(o => { const utilisable = offreUtilisable(o, nbPersonnes); const actif = offre?.id === o.id; return <Pressable key={o.id} accessibilityRole="radio" accessibilityState={{ checked: actif, disabled: !utilisable }} accessibilityLabel={o.libelle + ', ' + resumeOffreDuJour(o)} disabled={verrou || !utilisable} onPress={() => choisirOffre(o)} style={[s.offre, actif && s.choixActif, !utilisable && s.quantiteInactif]}>
+          <Text style={[s.choixTexte, actif && s.choixTexteActif]}>{o.libelle}</Text>
+          <Text style={[s.secondaire, actif && s.choixTexteActif]}>{resumeOffreDuJour(o)}</Text>
+        </Pressable>; })}
+        <Text style={s.secondaire}>L’offre est appliquée sur place par le restaurant, pour une table réservée dans sa plage horaire.</Text>
+      </View>}
+      {jour && heures.length === 0 && <Text style={s.texte}>Plus de créneau {offre ? 'dans la plage de cette offre' : 'ce jour-là'}. Choisissez {offre ? 'une autre offre ou « Sans offre »' : 'un autre jour'}.</Text>}
       {jour && heures.length > 0 && <>
         <Text style={s.etiquette}>Heure ({libelleJour(jour)})</Text>
         <View style={s.rangee}>{heures.map(h => <Pressable key={h} accessibilityRole="button" accessibilityLabel={h + ' heures'} accessibilityState={{ selected: heure === h }} disabled={verrou} onPress={() => { setHeure(h); setCreneau(null); }} style={[s.choix, s.choixPetit, heure === h && s.choixActif]}><Text style={[s.choixTexte, heure === h && s.choixTexteActif]}>{h} h</Text></Pressable>)}</View>
@@ -146,10 +172,11 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
     {ouvert && recapitulatif && creneau && <View style={s.formulaire}>
       <Text accessibilityRole="header" style={s.nom}>Vérifiez votre demande</Text>
       <Text style={s.texte}>Demande de réservation : table pour {nbPersonnes} personne{nbPersonnes > 1 ? 's' : ''}, {libelleJour(creneau.slice(0, 10))}, {libelleHeure(creneau)}, {restaurantNom}. Le restaurant doit la confirmer. Aucun paiement.</Text>
+      {offre && <Text style={s.texte}>Offre : {offre.libelle}</Text>}
       {platsChoisis.length > 0 && <View style={s.carte}>
         <Text style={s.etiquette}>Vos plats à l’avance</Text>
         {platsChoisis.map(p => { const plat = reservables.find(x => x.id === p.menuItemId); const avec = plat ? libelleSupplements(plat, p.optionIds) : ''; return plat ? <Text key={p.menuItemId} style={s.texte}>{p.quantite} × {plat.nom}{avec ? ' (' + avec + ')' : ''}</Text> : null; })}
-        <Text style={s.secondaire}>Total indicatif : {libellePrixGnf(totalChoixGnf(choix, reservables, supplements))}. Le restaurant confirme les prix ; vous payez sur place.</Text>
+        <Text style={s.secondaire}>Total indicatif{offre ? ' avant offre' : ''} : {libellePrixGnf(totalChoixGnf(choix, reservables, supplements))}. Le restaurant confirme les prix ; vous payez sur place.</Text>
       </View>}
       {etat.envoiEnCours && <Text accessibilityLiveRegion="polite" style={s.texte}>Envoi de votre demande…</Text>}
       <Action titre="Envoyer ma demande" agir={envoyer} disabled={occupe || verrou} />
@@ -173,6 +200,8 @@ const useSTheme = feuille(c => ({
   platsEntete: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
   platsTitre: { flex: 1, fontFamily: polices.texte, fontSize: 14, fontWeight: '700', color: c.encre },
   platInfo: { flex: 1, minWidth: 0 },
+  offres: { gap: 8 },
+  offre: { minHeight: 48, paddingHorizontal: 14, paddingVertical: 8, justifyContent: 'center', gap: 2, borderWidth: 1, borderColor: c.action, borderRadius: 16, backgroundColor: c.surface },
   platBloc: { gap: 6 },
   platLigne: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
   supplements: { gap: 6, paddingLeft: 12 },
