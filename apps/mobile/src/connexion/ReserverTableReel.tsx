@@ -3,8 +3,8 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { Action } from './BoutonAction';
 import { creerControleDemandeReservation, type EtatControleDemande, type SessionReservationClient } from './controle-reservation-client';
 import { NOTE_RESERVATION_MAX, NB_PERSONNES_MIN, libelleStatutReservation, preparerCreation } from './reservation';
-import { joursProposes, libelleCreneau, libelleHeure, libelleJour, libelleJourProche } from '../domaine/creneaux-reservation';
-import { creerControleOffresDuJour, heuresProposees, offreUtilisable, quartsProposes, resumeOffreDuJour, type EtatOffresDuJour } from './offres-reservation';
+import { jourDeInstant, joursProposes, libelleCreneau, libelleHeure, libelleJour, libelleJourProche } from '../domaine/creneaux-reservation';
+import { creerControleOffresDuJour, heuresProposees, libelleOffreAccroche, offresAMontrer, offreUtilisable, quartsProposes, resumeOffreDuJour, type EtatOffresDuJour } from './offres-reservation';
 import { ajusterChoix, basculerSupplement, libellePrixGnf, libelleSupplements, nombrePortions, platsDemandes, platsReservables, prixPortionGnf, totalChoixGnf, QUANTITE_PAR_PLAT_MAX, type ChoixPlats, type SupplementsChoisis } from './choix-plats-reservation';
 import type { PlatCataloguePublic } from '../../../../packages/shared/src/contracts/catalogue.ts';
 import { LIGNES_PRECOMMANDE_MAX } from '../../../../packages/shared/src/contracts/precommande.ts';
@@ -47,6 +47,9 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
   useEffect(() => { const ctl = creerControleDemandeReservation(session, setEtat); controle.current = ctl; return () => ctl.fermer(); }, [session]);
   useEffect(() => { const ctl = creerControleOffresDuJour(session, setOffresLues); controleOffres.current = ctl; return () => ctl.fermer(); }, [session]);
   useEffect(() => { if (jour) void controleOffres.current?.lire(restaurantId, jour); }, [jour, restaurantId]);
+  // Accroche : les offres d'AUJOURD'HUI, lues dès l'ouverture de l'écran (lecture publique, sans jeton), pour que le client les voie avant même d'ouvrir le formulaire.
+  const [offresAujourdhui, setOffresAujourdhui] = useState<EtatOffresDuJour | null>(null);
+  useEffect(() => { const ctl = creerControleOffresDuJour(session, setOffresAujourdhui); void ctl.lire(restaurantId, jourDeInstant(Date.now())); return () => ctl.fermer(); }, [session, restaurantId]);
   // Lecture de la disponibilité : à l'ouverture de l'écran et quand l'utilisateur revient de son compte ou actualise le menu (jamais par minuterie).
   useEffect(() => { void controle.current?.lireDisponibilite(restaurantId); }, [restaurantId, relireQuand]);
   // Une demande enregistrée vide le formulaire : ni le nom, ni le téléphone, ni la note ne restent à l'écran.
@@ -96,6 +99,7 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
       <Text style={s.texte}>{libelleStatutReservation(etat.confirmee.statut)}</Text>
       <Text style={s.secondaire}>Retrouvez-la dans « Mes réservations » de votre compte.</Text>
     </View>}
+    {!ouvert && !verrou && !etat.confirmee && offresAMontrer(offresAujourdhui?.offres ?? []).map(o => <View key={o.id} style={s.accroche}><Text style={s.accrocheTitre}>Offre aujourd’hui</Text><Text style={s.texte}>{libelleOffreAccroche(o)}</Text></View>)}
     {verrou && <>
       <Text accessibilityRole="alert" style={s.texte}>Résultat à vérifier : l’envoi est bloqué tant que vos réservations n’ont pas été relues.</Text>
       <Action titre="Vérifier mes réservations" agir={() => { void controle.current?.relire(); }} disabled={etat.relectureEnCours || etat.envoiEnCours} />
@@ -200,6 +204,8 @@ const useSTheme = feuille(c => ({
   platsEntete: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
   platsTitre: { flex: 1, fontFamily: polices.texte, fontSize: 14, fontWeight: '700', color: c.encre },
   platInfo: { flex: 1, minWidth: 0 },
+  accroche: { gap: 2, padding: 12, borderRadius: 14, backgroundColor: c.actionTeinte },
+  accrocheTitre: { fontFamily: polices.texte, fontSize: 12, fontWeight: '700', color: c.actionTeinteTexte },
   offres: { gap: 8 },
   offre: { minHeight: 48, paddingHorizontal: 14, paddingVertical: 8, justifyContent: 'center', gap: 2, borderWidth: 1, borderColor: c.action, borderRadius: 16, backgroundColor: c.surface },
   platBloc: { gap: 6 },
