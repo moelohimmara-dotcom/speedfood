@@ -4,7 +4,7 @@ import { Action } from './BoutonAction';
 import { creerControleDemandeReservation, type EtatControleDemande, type SessionReservationClient } from './controle-reservation-client';
 import { NOTE_RESERVATION_MAX, NB_PERSONNES_MIN, libelleStatutReservation, preparerCreation } from './reservation';
 import { heuresDuJour, joursProposes, libelleCreneau, libelleHeure, libelleJour, libelleJourProche, quartsDeLHeure } from '../domaine/creneaux-reservation';
-import { ajusterChoix, libellePrixGnf, nombrePortions, platsDemandes, platsReservables, totalChoixGnf, QUANTITE_PAR_PLAT_MAX, type ChoixPlats } from './choix-plats-reservation';
+import { ajusterChoix, basculerSupplement, libellePrixGnf, libelleSupplements, nombrePortions, platsDemandes, platsReservables, prixPortionGnf, totalChoixGnf, QUANTITE_PAR_PLAT_MAX, type ChoixPlats, type SupplementsChoisis } from './choix-plats-reservation';
 import type { PlatCataloguePublic } from '../../../../packages/shared/src/contracts/catalogue.ts';
 import { LIGNES_PRECOMMANDE_MAX } from '../../../../packages/shared/src/contracts/precommande.ts';
 import { polices } from '../design/tokens';
@@ -19,9 +19,10 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
   // Plats à l'avance (facultatif) : ceux du menu déjà affiché, disponibles seulement. Le serveur relit les prix et refuse tout plat qui ne convient pas.
   const reservables = useMemo(() => platsReservables(plats), [plats]);
   const [choix, setChoix] = useState<ChoixPlats>({});
+  const [supplements, setSupplements] = useState<SupplementsChoisis>({});
   const [platsOuverts, setPlatsOuverts] = useState(false);
   const portions = nombrePortions(choix);
-  const platsChoisis = platsDemandes(choix, reservables);
+  const platsChoisis = platsDemandes(choix, reservables, supplements);
   const [etat, setEtat] = useState<EtatControleDemande | null>(null);
   const controle = useRef<ReturnType<typeof creerControleDemandeReservation> | null>(null);
   const [ouvert, setOuvert] = useState(false);
@@ -43,7 +44,7 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
   useEffect(() => { void controle.current?.lireDisponibilite(restaurantId); }, [restaurantId, relireQuand]);
   // Une demande enregistrée vide le formulaire : ni le nom, ni le téléphone, ni la note ne restent à l'écran.
   useEffect(() => {
-    if (etat?.confirmee) { setOuvert(false); setRecapitulatif(false); setJour(null); setHeure(null); setCreneau(null); setNom(''); setTelephone(''); setNote(''); setNbPersonnes(2); setChoix({}); setPlatsOuverts(false); }
+    if (etat?.confirmee) { setOuvert(false); setRecapitulatif(false); setJour(null); setHeure(null); setCreneau(null); setNom(''); setTelephone(''); setNote(''); setNbPersonnes(2); setChoix({}); setSupplements({}); setPlatsOuverts(false); }
   }, [etat?.confirmee?.id]);
 
   useEffect(() => {
@@ -112,15 +113,23 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
         </Pressable>
         {platsOuverts && <>
           <Text style={s.secondaire}>Le restaurant confirme ensemble la table et les plats. Vous payez sur place, rien en ligne.</Text>
-          {reservables.map(p => { const n = choix[p.id] ?? 0; return <View key={p.id} style={s.platLigne}>
-            <View style={s.platInfo}><Text style={s.platNom}>{p.nom}</Text><Text style={s.secondaire}>{libellePrixGnf(p.prixGnf)}</Text></View>
-            <View style={s.quantite}>
-              <Pressable accessibilityRole="button" accessibilityLabel={'Retirer un ' + p.nom} disabled={n === 0 || verrou} onPress={() => setChoix(ch => ajusterChoix(ch, p.id, -1))} style={[s.quantiteBouton, (n === 0 || verrou) && s.quantiteInactif]}><Text style={s.choixTexte}>−</Text></Pressable>
-              <Text accessibilityLiveRegion="polite" accessibilityLabel={'Quantité de ' + p.nom + ' : ' + n} style={s.quantiteNombre}>{n}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel={'Ajouter un ' + p.nom} disabled={n >= QUANTITE_PAR_PLAT_MAX || verrou || (n === 0 && Object.keys(choix).length >= LIGNES_PRECOMMANDE_MAX)} onPress={() => setChoix(ch => ajusterChoix(ch, p.id, 1))} style={[s.quantiteBouton, (n >= QUANTITE_PAR_PLAT_MAX || verrou || (n === 0 && Object.keys(choix).length >= LIGNES_PRECOMMANDE_MAX)) && s.quantiteInactif]}><Text style={s.choixTexte}>+</Text></Pressable>
+          {reservables.map(p => { const n = choix[p.id] ?? 0; const cochees = supplements[p.id] ?? []; return <View key={p.id} style={s.platBloc}>
+            <View style={s.platLigne}>
+              <View style={s.platInfo}><Text style={s.platNom}>{p.nom}</Text><Text style={s.secondaire}>{libellePrixGnf(n > 0 ? prixPortionGnf(p, cochees) : p.prixGnf)}</Text></View>
+              <View style={s.quantite}>
+                <Pressable accessibilityRole="button" accessibilityLabel={'Retirer un ' + p.nom} disabled={n === 0 || verrou} onPress={() => setChoix(ch => ajusterChoix(ch, p.id, -1))} style={[s.quantiteBouton, (n === 0 || verrou) && s.quantiteInactif]}><Text style={s.choixTexte}>−</Text></Pressable>
+                <Text accessibilityLiveRegion="polite" accessibilityLabel={'Quantité de ' + p.nom + ' : ' + n} style={s.quantiteNombre}>{n}</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={'Ajouter un ' + p.nom} disabled={n >= QUANTITE_PAR_PLAT_MAX || verrou || (n === 0 && Object.keys(choix).length >= LIGNES_PRECOMMANDE_MAX)} onPress={() => setChoix(ch => ajusterChoix(ch, p.id, 1))} style={[s.quantiteBouton, (n >= QUANTITE_PAR_PLAT_MAX || verrou || (n === 0 && Object.keys(choix).length >= LIGNES_PRECOMMANDE_MAX)) && s.quantiteInactif]}><Text style={s.choixTexte}>+</Text></Pressable>
+              </View>
             </View>
+            {n > 0 && (p.options ?? []).length > 0 && <View style={s.supplements}>
+              <Text style={s.secondaire}>Suppléments, pour {n > 1 ? 'les ' + n + ' portions' : 'la portion'} (facultatif)</Text>
+              {(p.options ?? []).map(o => { const coche = cochees.includes(o.id); return <Pressable key={o.id} accessibilityRole="checkbox" accessibilityState={{ checked: coche }} accessibilityLabel={o.prixGnf > 0 ? o.nom + ', plus ' + libellePrixGnf(o.prixGnf) : o.nom} disabled={verrou} onPress={() => setSupplements(sp => basculerSupplement(sp, p, o.id))} style={[s.supplement, coche && s.choixActif]}>
+                <Text style={[s.choixTexte, coche && s.choixTexteActif]}>{(coche ? '✓ ' : '') + o.nom + (o.prixGnf > 0 ? ' · +' + libellePrixGnf(o.prixGnf) : '')}</Text>
+              </Pressable>; })}
+            </View>}
           </View>; })}
-          {portions > 0 && <Text style={s.texte}>Total indicatif : {libellePrixGnf(totalChoixGnf(choix, reservables))}</Text>}
+          {portions > 0 && <Text style={s.texte}>Total indicatif : {libellePrixGnf(totalChoixGnf(choix, reservables, supplements))}</Text>}
         </>}
       </View>}
       <Text style={s.etiquette}>Votre nom</Text>
@@ -139,8 +148,8 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
       <Text style={s.texte}>Demande de réservation : table pour {nbPersonnes} personne{nbPersonnes > 1 ? 's' : ''}, {libelleJour(creneau.slice(0, 10))}, {libelleHeure(creneau)}, {restaurantNom}. Le restaurant doit la confirmer. Aucun paiement.</Text>
       {platsChoisis.length > 0 && <View style={s.carte}>
         <Text style={s.etiquette}>Vos plats à l’avance</Text>
-        {platsChoisis.map(p => { const plat = reservables.find(x => x.id === p.menuItemId); return plat ? <Text key={p.menuItemId} style={s.texte}>{p.quantite} × {plat.nom}</Text> : null; })}
-        <Text style={s.secondaire}>Total indicatif : {libellePrixGnf(totalChoixGnf(choix, reservables))}. Le restaurant confirme les prix ; vous payez sur place.</Text>
+        {platsChoisis.map(p => { const plat = reservables.find(x => x.id === p.menuItemId); const avec = plat ? libelleSupplements(plat, p.optionIds) : ''; return plat ? <Text key={p.menuItemId} style={s.texte}>{p.quantite} × {plat.nom}{avec ? ' (' + avec + ')' : ''}</Text> : null; })}
+        <Text style={s.secondaire}>Total indicatif : {libellePrixGnf(totalChoixGnf(choix, reservables, supplements))}. Le restaurant confirme les prix ; vous payez sur place.</Text>
       </View>}
       {etat.envoiEnCours && <Text accessibilityLiveRegion="polite" style={s.texte}>Envoi de votre demande…</Text>}
       <Action titre="Envoyer ma demande" agir={envoyer} disabled={occupe || verrou} />
@@ -164,7 +173,10 @@ const useSTheme = feuille(c => ({
   platsEntete: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
   platsTitre: { flex: 1, fontFamily: polices.texte, fontSize: 14, fontWeight: '700', color: c.encre },
   platInfo: { flex: 1, minWidth: 0 },
+  platBloc: { gap: 6 },
   platLigne: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
+  supplements: { gap: 6, paddingLeft: 12 },
+  supplement: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderWidth: 1, borderColor: c.action, borderRadius: 22, backgroundColor: c.surface },
   platNom: { fontFamily: polices.texte, fontSize: 15, fontWeight: '700', color: c.encre },
   quantite: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.action, borderRadius: 24, backgroundColor: c.surface },
   quantiteBouton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
