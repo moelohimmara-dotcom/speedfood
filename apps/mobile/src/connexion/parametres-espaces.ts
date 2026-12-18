@@ -38,7 +38,6 @@ export function espacesDisponibles(r: RolesParametres): EspaceDisponible[] {
   if (!r.connectee) return [];
   const l: EspaceDisponible[] = [{ id: 'client', titre: TITRES_ESPACES.client, perimetre: 'Votre compte' }];
   if (r.restaurant !== null) l.push({ id: 'restaurant', titre: TITRES_ESPACES.restaurant, perimetre: r.restaurant ? `Restaurant ${r.restaurant}` : 'Votre restaurant' });
-  if (r.livreur) l.push({ id: 'livreur', titre: TITRES_ESPACES.livreur, perimetre: 'Votre activité de livreur' });
   if (r.equipe !== null) l.push({ id: 'equipe', titre: TITRES_ESPACES.equipe, perimetre: r.equipe ? `Fonction : ${libelleRoleEquipe(r.equipe)}` : 'Votre fonction dans l’équipe' });
   return l;
 }
@@ -60,25 +59,23 @@ export function rubriques(e: EspaceParametres): { general: LigneParametre[]; ava
   switch (e) {
     case 'client': return {
       general: [
-        { cle: 'profil', titre: 'Coordonnées et adresses', sousTitre: 'Pseudo, adresses de livraison et points de repère enregistrés', portee: 'compte' },
+        { cle: 'profil', titre: 'Coordonnées et adresses', sousTitre: 'Pseudo, points de repère et favoris enregistrés', portee: 'compte' },
         { cle: 'preferences', titre: 'Préférences et allergies', sousTitre: 'Goûts, régime, budget : ils classent les restaurants qui proposent le plat cherché', portee: 'compte' },
-        { cle: 'alertes', titre: 'Alertes de commande', sousTitre: 'Autorisation Android et essai d’une notification', portee: 'appareil' },
+        { cle: 'alertes', titre: 'Alertes de réservation', sousTitre: 'Autorisation Android et essai d’une notification', portee: 'appareil' },
       ],
       avance: [
         { cle: 'confidentialite', titre: 'Confidentialité et données', sousTitre: 'Ce que Speedfood garde, et pourquoi', portee: 'compte' },
-        { cle: 'oublier-commandes', titre: 'Commandes gardées sur ce téléphone', sousTitre: 'Les oublier efface aussi leur clé de suivi', portee: 'appareil' },
         { cle: 'supprimer-compte', titre: 'Supprimer mon compte', sousTitre: 'Définitif : vos données personnelles sont effacées', portee: 'compte' },
       ],
     };
     case 'restaurant': return {
       general: [
-        { cle: 'son-commandes', titre: 'Son des nouvelles commandes', sousTitre: 'Le téléphone sonne à chaque commande à traiter', portee: 'appareil', interrupteur: true },
-        { cle: 'alertes', titre: 'Alertes de nouvelles commandes', sousTitre: 'Autorisation Android et essai d’une notification', portee: 'appareil' },
+        { cle: 'alertes', titre: 'Alertes du restaurant', sousTitre: 'Autorisation Android et essai d’une notification', portee: 'appareil' },
         { cle: 'espace-restaurant', titre: 'Service, menu et disponibilité des plats', sousTitre: 'Ouvrir ou fermer le service, rendre un plat indisponible', portee: 'restaurant' },
       ],
       avance: [
         { cle: 'poste-fixe-restaurant', titre: 'Poste fixe', sousTitre: 'L’écran de la console reste allumé tant que le restaurant est ouvert', portee: 'appareil', interrupteur: true },
-        { cle: 'espace-restaurant', titre: 'Historique et activité', sousTitre: 'Commandes passées et journal du restaurant', portee: 'restaurant' },
+        { cle: 'espace-restaurant', titre: 'Historique et activité', sousTitre: 'Journal du restaurant', portee: 'restaurant' },
       ],
     };
     case 'livreur': return {
@@ -93,7 +90,7 @@ export function rubriques(e: EspaceParametres): { general: LigneParametre[]; ava
     };
     case 'equipe': return {
       general: [
-        { cle: 'espace-equipe', titre: 'Espace de travail', sousTitre: 'Commandes, catalogue, contenus : selon votre fonction', portee: 'equipe' },
+        { cle: 'espace-equipe', titre: 'Espace de travail', sousTitre: 'Catalogue, contenus : selon votre fonction', portee: 'equipe' },
         { cle: 'alertes', titre: 'Alertes de l’équipe', sousTitre: 'Autorisation Android et essai d’une notification', portee: 'appareil' },
       ],
       avance: [

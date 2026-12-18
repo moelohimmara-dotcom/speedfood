@@ -1,0 +1,13 @@
+/* Illustrations Speedfood : mêmes valeurs que PALETTES (packages/shared/src/illustrations/catalogue.ts), contrôlées par les tests. */
+:root {
+  --ds-trait: #3D1F07; --ds-ligne: #3D1F07; --ds-surface: #FFFDF7; --ds-fond: #EFE5CC; --ds-ombre: #E6D9B8; --ds-action: #9B1315; --ds-orange: #DB5716; --ds-mangue: #E4A518;
+  --ds-vert: #136B4B; --ds-vertClair: #4E9A62; --ds-brun: #7A3F14; --ds-riz: #FBF0CF; --ds-bois: #B9782F; --ds-peau1: #C68642; --ds-peau2: #8D5524; --ds-peau3: #5C3317; --ds-cheveux: #23120A;
+}
+:root[data-theme="sombre"] {
+  --ds-trait: #160A02; --ds-ligne: #F3E9C4; --ds-surface: #EFE2C3; --ds-fond: #3B200D; --ds-ombre: #C9B184; --ds-action: #C43A32; --ds-orange: #EA7434; --ds-mangue: #F0B734;
+  --ds-vert: #2F8F68; --ds-vertClair: #63B27A; --ds-brun: #8E4D1C; --ds-riz: #F0DFAE; --ds-bois: #B07430; --ds-peau1: #CE9050; --ds-peau2: #99602F; --ds-peau3: #6E421F; --ds-cheveux: #160A02;
+}
+.ds-dessin { display: block; width: 100%; max-width: 240px; aspect-ratio: 4 / 3; margin-inline: auto; }
+.ds-dessin-vignette { max-width: 56px; aspect-ratio: 1; }
+.ds-dessin-petit { max-width: 180px; }
+.sf-categorie__image .ds-dessin { position: absolute; top: 5px; left: 0; right: 0; width: 46px; height: 46px; }

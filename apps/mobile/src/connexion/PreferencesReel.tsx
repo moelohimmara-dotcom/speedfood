@@ -75,7 +75,7 @@ export function PreferencesReel({ ouvert, fermer, sessionTerminee }: { ouvert: b
     {!retourEnBas && retourEcriture}
 
     <Text accessibilityRole="header" style={s.nom}>Suggestions</Text>
-    <GroupeLignes><LigneInterrupteur premiere titre="Suggestions personnalisées" portee="Pour votre compte" aide={sansProfil ? 'Complétez d’abord votre profil (Coordonnées et adresses) pour changer ce réglage.' : '« Pour vous » et l’ordre des résultats tiennent compte de vos commandes passées.'} valeur={suggestions ?? true} disabled={suggestions === null || sansProfil}
+    <GroupeLignes><LigneInterrupteur premiere titre="Suggestions personnalisées" portee="Pour votre compte" aide={sansProfil ? 'Complétez d’abord votre profil (Coordonnées et adresses) pour changer ce réglage.' : '« Pour vous » et l’ordre des résultats tiennent compte de vos goûts.'} valeur={suggestions ?? true} disabled={suggestions === null || sansProfil}
       changer={v => { const avant = suggestions; setSuggestions(v); setMessageSuggestions(''); void gestion.enregistrerProfil({ suggestionsPersonnalisees: v }).then(() => { if (actif.current) setMessageSuggestions(v ? 'Suggestions personnalisées activées.' : 'Suggestions personnalisées coupées.'); }).catch(e => { if (!actif.current) return; setSuggestions(avant); setMessageSuggestions(e instanceof Error ? e.message : 'Réglage non enregistré. Réessayez.'); }); }} /></GroupeLignes>
     {messageSuggestions !== '' && <Text accessibilityLiveRegion="polite" style={s.secondaire}>{messageSuggestions}</Text>}
 

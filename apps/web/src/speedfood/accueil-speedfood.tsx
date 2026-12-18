@@ -1,14 +1,6 @@
 import Link from "next/link";
-import CookingPot from "lucide-react/icons/cooking-pot";
-import Flame from "lucide-react/icons/flame";
-import Sandwich from "lucide-react/icons/sandwich";
-import Coffee from "lucide-react/icons/coffee";
-import Soup from "lucide-react/icons/soup";
 import Search from "lucide-react/icons/search";
 import ShoppingBag from "lucide-react/icons/shopping-bag";
-import Globe from "lucide-react/icons/globe";
-import CakeSlice from "lucide-react/icons/cake-slice";
-import CupSoda from "lucide-react/icons/cup-soda";
 import ChefHat from "lucide-react/icons/chef-hat";
 import { Alerte } from "@/takeit/composants";
 import { categoriesNonVides, type CleCategoriePlats } from "@/lib/site/categories-plats";
@@ -20,11 +12,9 @@ import { LigneZone, ListeBientot, ApercuPrix, RangeeOuverts, type OuvertAccueil 
 import { ouvrentBientot, prixDeLAccueil } from "@/lib/site/prix-accueil";
 import { momentConakry } from "@/lib/horaires/horaires";
 import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
+import { Dessin } from "@/components/illustrations/Dessin";
+import { illustrationDeCategorie } from "@speedfood/shared/illustrations/catalogue";
 
-const ICONES: Record<CleCategoriePlats, typeof Flame> = {
-  "cuisine-guineenne": CookingPot, grillades: Flame, "fast-food": Sandwich, "petit-dejeuner": Coffee, "cuisines-afrique": Soup,
-  "cuisines-monde": Globe, patisseries: CakeSlice, boissons: CupSoda, traiteur: ChefHat,
-};
 
 /**
  * Accueil du nouveau design (SF-UX-001) : découvrir et agir. La comparaison elle-même vit sur /recherche ; ici, la promesse, les
@@ -106,12 +96,11 @@ export async function AccueilSpeedfood({ donnees }: { donnees: DonneesAccueil })
               <h2 id="sf-categories" className="ti-t2">Catégories</h2>
               <nav className="sf-categories" aria-labelledby="sf-categories">
                 {categories.map((c) => {
-                  const Icone = ICONES[c.cle];
                   const photo = photos.get(c.cle);
                   return (
                     <Link key={c.cle} href={`/categorie/${c.cle}`} className="sf-categorie" aria-label={`${c.libelle}, ${c.nombre} établissement${c.nombre > 1 ? "s" : ""}`}>
                       <span className="sf-categorie__image">
-                        <Icone size={24} strokeWidth={2} aria-hidden="true" />
+                        {photo ? null : <Dessin nom={illustrationDeCategorie(c.cle)} taille="vignette" />}
                         {/* eslint-disable-next-line @next/next/no-img-element -- vignette chargée à la demande */}
                         {photo ? <img src={adresseVignette(photo)} alt="" loading="lazy" decoding="async" /> : null}
                       </span>

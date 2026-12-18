@@ -16,7 +16,7 @@ test('connexion refusée : l’e-mail reste, l’erreur est sous le bouton, pas 
 });
 
 test('recherche : pas de « Aucun restaurant ne correspond » pendant la préparation de la recherche de plats', () => {
-  assert.match(lire('catalogue/CatalogueReel.tsx'), /!\(recherche\.trim\(\)\.length >= 2 && rechercheArticles\.etat === 'chargement'\) && <Text/);
+  assert.match(lire('catalogue/CatalogueReel.tsx'), /!\(recherche\.trim\(\)\.length >= 2 && rechercheArticles\.etat === 'chargement'\) && <><Dessin [^>]*\/><Text/);
 });
 
 test('fiche : le statut va dans la tuile d’état, « Nouveau » une seule fois, plats sans photo sans grosse initiale', () => {

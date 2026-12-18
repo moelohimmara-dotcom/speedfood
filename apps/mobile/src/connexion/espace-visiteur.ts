@@ -16,17 +16,13 @@ export const QUESTION_ESPACE = 'Comment souhaitez-vous utiliser Speedfood ?';
 export const LIBELLE_MENU_ESPACE = 'Choisir mon espace';
 
 export const CHOIX_ESPACES: readonly ChoixEspace[] = [
-  { espace: 'client', titre: 'Client', texte: 'Je veux commander un repas', actions: [
+  { espace: 'client', titre: 'Client', texte: 'Je veux réserver une table', actions: [
     { genre: 'connexion', titre: 'Me connecter à mon compte client', principale: true },
     { genre: 'inscription', titre: 'Créer un compte client', principale: false },
   ] },
   { espace: 'restaurateur', titre: 'Restaurateur', texte: 'Je gère un restaurant', actions: [
     { genre: 'connexion', titre: 'Me connecter à mon compte restaurateur', principale: true },
     { genre: 'referencement', titre: 'Référencer mon établissement', principale: false },
-  ] },
-  { espace: 'livreur', titre: 'Livreur', texte: 'Je veux effectuer des livraisons', actions: [
-    { genre: 'connexion', titre: 'Me connecter à mon compte livreur', principale: true },
-    { genre: 'devenir-livreur', titre: 'Devenir livreur (sur invitation)', principale: false },
   ] },
 ];
 

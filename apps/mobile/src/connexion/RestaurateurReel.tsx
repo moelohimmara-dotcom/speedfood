@@ -1,3 +1,4 @@
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from '../catalogue/mode-reservation';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Action } from './BoutonAction';
@@ -52,7 +53,7 @@ export function RestaurateurReel({ fermer, signalerOccupe }: { fermer(): void; s
   const [etat, setEtat] = useState<EtatAction>(ETAT_REPOS);
   const [erreur, setErreur] = useState<string | null>(null);
   const [chargement, setChargement] = useState(true);
-  const [section, setSection] = useState<SectionRestaurateur | 'reservations'>('commandes');
+  const [section, setSection] = useState<SectionRestaurateur | 'reservations'>(COMMANDE_EN_LIGNE_DANS_APPLI ? 'commandes' : 'reservations');
   // Codes de remise TAPÉS (par commande) : uniquement dans l'écran, jamais dans la machine d'états ni dans un message ; effacés dès l'envoi et dès que la commande n'est plus « en route ».
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [erreursCode, setErreursCode] = useState<Record<string, string>>({});
@@ -75,7 +76,7 @@ export function RestaurateurReel({ fermer, signalerOccupe }: { fermer(): void; s
   const [activiteOuverte, setActiviteOuverte] = useState(false);
   const [visiteOuverte, setVisiteOuverte] = useState(false);
   const [serviceOccupe, setServiceOccupe] = useState(false);
-  const [reservationsOuvert, setReservationsOuvert] = useState(false);
+  const [reservationsOuvert, setReservationsOuvert] = useState(!COMMANDE_EN_LIGNE_DANS_APPLI);
   const [reservationsOccupe, setReservationsOccupe] = useState(false);
   const etatRef = useRef<EtatAction>(ETAT_REPOS);
   const lectureRef = useRef(0);
@@ -143,7 +144,7 @@ export function RestaurateurReel({ fermer, signalerOccupe }: { fermer(): void; s
       if (tour.alerter) {
         setAlerteCommande(tour.aTraiter.length === 1 ? 'Nouvelle commande à traiter : ' + tour.aTraiter[0].reference + '.' : tour.aTraiter.length + ' commandes à traiter, dont ' + tour.aTraiter[0].reference + '.');
         // Veille native (C11/C12, prototype) : sonnerie et écran allumé quand le module est présent ; sinon le bandeau ci-dessus suffit.
-        if (doitSonner(sonRef.current)) void veilleNative.alerterVeilleRestaurateur(tour.aTraiter.length, tour.aTraiter[0].reference);
+        if (COMMANDE_EN_LIGNE_DANS_APPLI && doitSonner(sonRef.current)) void veilleNative.alerterVeilleRestaurateur(tour.aTraiter.length, tour.aTraiter[0].reference);
       }
       else if (tour.aTraiter.length === 0) setAlerteCommande(null);
     }
@@ -233,8 +234,8 @@ export function RestaurateurReel({ fermer, signalerOccupe }: { fermer(): void; s
     <Text accessibilityRole="header" style={s.titre}>Espace restaurateur</Text>
     <VisiteGuidee ouvert={visiteOuverte} variante="restaurateur" fermer={() => setVisiteOuverte(false)} />
     <EtatPublicationReel />
-    <ScoreRestaurateurReel />
-    <OngletsIcones desactive={!peutChangerDeSection(envoiOuRelecture, serviceOccupe || reservationsOccupe)} actif={section} onglets={[...SECTIONS_RESTAURATEUR.map(x => ({ id: x as SectionRestaurateur | 'reservations', libelle: LIBELLES_SECTIONS[x], icone: ICONES_SECTIONS[x] })), { id: 'reservations' as const, libelle: 'Réservations', icone: 'horloge' as const }]}
+    {COMMANDE_EN_LIGNE_DANS_APPLI && <ScoreRestaurateurReel />}
+    <OngletsIcones desactive={!peutChangerDeSection(envoiOuRelecture, serviceOccupe || reservationsOccupe)} actif={section} onglets={[...SECTIONS_RESTAURATEUR.filter(x => COMMANDE_EN_LIGNE_DANS_APPLI || (x !== 'commandes' && x !== 'historique' && x !== 'activite')).map(x => ({ id: x as SectionRestaurateur | 'reservations', libelle: LIBELLES_SECTIONS[x], icone: ICONES_SECTIONS[x] })), { id: 'reservations' as const, libelle: 'Réservations', icone: 'horloge' as const }]}
       choisir={x => { setSection(x); if (x === 'service' || x === 'menu') setServiceOuvert(true); if (x === 'historique') setHistoriqueOuvert(true); if (x === 'activite') setActiviteOuverte(true); if (x === 'reservations') setReservationsOuvert(true); }} />
     <View style={s.ligneTitre}>
       <Text accessibilityRole="header" style={[s.nom, { flex: 1 }]}>{section === 'reservations' ? 'Réservations' : LIBELLES_SECTIONS[section]}</Text>
@@ -242,9 +243,9 @@ export function RestaurateurReel({ fermer, signalerOccupe }: { fermer(): void; s
     </View>
     {serviceOuvert && section !== 'historique' && section !== 'activite' && <View style={section === 'menu' || section === 'service' ? undefined : s.masque}><ServiceMenuReel section={section === 'menu' ? 'menu' : 'service'} clavier={{ reference, auFocus, auBlur }} allerAuMenu={() => setSection('menu')} signalerOccupe={setServiceOccupe} /></View>}
     {section === 'service' && <ReglagesTelephone titre="Réglages de ce téléphone" lignes={[
-      { cle: 'son', libelle: LIBELLE_SON, aide: AIDE_SON, actif: sonActif, changer: changerSon },
+      ...(COMMANDE_EN_LIGNE_DANS_APPLI ? [{ cle: 'son', libelle: LIBELLE_SON, aide: AIDE_SON, actif: sonActif, changer: changerSon }] : []),
       { cle: 'poste-fixe', libelle: LIBELLE_POSTE_FIXE_RESTAURATEUR, aide: AIDE_POSTE_FIXE_RESTAURATEUR, actif: posteFixe, changer: changerPosteFixe },
-      { cle: 'alerte-fermee', libelle: LIBELLE_ALERTE_ARRIERE_PLAN, aide: AIDE_ALERTE_ARRIERE_PLAN, actif: alerteFermee === true, changer: choisirAlerte },
+      ...(COMMANDE_EN_LIGNE_DANS_APPLI ? [{ cle: 'alerte-fermee', libelle: LIBELLE_ALERTE_ARRIERE_PLAN, aide: AIDE_ALERTE_ARRIERE_PLAN, actif: alerteFermee === true, changer: choisirAlerte }] : []),
     ]} />}
     {section === 'historique' && historiqueOuvert && <HistoriqueReel />}
     {section === 'activite' && activiteOuverte && <ActiviteReel />}

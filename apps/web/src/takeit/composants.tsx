@@ -28,6 +28,8 @@ import ImagePlus from "lucide-react/icons/image-plus";
 import Settings from "lucide-react/icons/settings";
 
 // Un seul jeu d’icônes, comme l’application : Lucide (licence ISC), importé icône par icône, trait de 2.
+import { Dessin } from "@/components/illustrations/Dessin";
+import type { NomIllustration } from "@speedfood/shared/illustrations/catalogue";
 const icones = {
   recherche: Search, verifie: BadgeCheck, position: MapPin, message: MessageCircle, etoile: Star, bouclier: ShieldCheck, accueil: House, categories: LayoutGrid, compte: User, chevron: ChevronRight, coche: Check, info: Info, alerte: TriangleAlert, ok: CircleCheck, image: ImageIcon,
   horloge: Clock, fermer: X, cadenas: Lock, menu: Menu, precedent: ChevronLeft, bas: ChevronDown, hausse: TrendingUp, baisse: TrendingDown, photo: ImagePlus, engrenage: Settings,
@@ -239,10 +241,13 @@ export function Alerte({ type = "info", titre, children }: { type?: TypeAlerte; 
   );
 }
 
+const DESSINS_VIDES: Partial<Record<string, NomIllustration>> = { recherche: "aucunResultat", alerte: "erreurServeur", panier: "panierVide" };
+
 export function EtatVide({ icone = "recherche", titre, texte, action }: { icone?: NomIcone; titre: string; texte: string; action?: ReactNode }) {
+  const dessin = DESSINS_VIDES[icone];
   return (
     <div className="ti-vide">
-      <span className="ti-vide__icone"><Icone nom={icone} taille={32} /></span>
+      {dessin ? <Dessin nom={dessin} taille="petite" /> : <span className="ti-vide__icone"><Icone nom={icone} taille={32} /></span>}
       <p className="ti-t3">{titre}</p>
       <p className="ti-petit ti-doux ti-vide__texte">{texte}</p>
       {action && <div className="ti-vide__action">{action}</div>}

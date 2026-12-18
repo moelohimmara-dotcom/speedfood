@@ -7,7 +7,7 @@ export interface DiapoVisite { titre: string; texte: string }
 
 export const DIAPOS_CLIENT: readonly DiapoVisite[] = [
   { titre: 'Les restaurants près de chez vous', texte: "Parcourez les menus publiés et trouvez un plat. Aucune position n’est demandée sans votre accord." },
-  { titre: 'Commandez, puis suivez', texte: 'Le restaurant confirme votre plat. Vous suivez la préparation et la livraison.' },
+  { titre: 'Réservez votre table', texte: 'Le restaurant confirme. Les plats choisis à l’avance sont prêts à votre arrivée.' },
 ];
 
 export const DIAPOS_RESTAURATEUR: readonly DiapoVisite[] = [

@@ -7,6 +7,7 @@ import { libelleCreneau } from '../domaine/creneaux-reservation';
 import { lireLibellesOffres } from './offres-reservation';
 import { polices } from '../design/tokens';
 import { feuille } from '../design/theme';
+import { Dessin } from '../design/Dessin';
 
 /**
  * « Mes réservations » dans le compte (lot M4a) : la liste se lit sur demande (jamais par minuterie), chaque réservation s'ouvre en détail, et « Annuler la réservation » exige une
@@ -48,7 +49,7 @@ export function MesReservationsReel({ session, maintenant = Date.now }: { sessio
     {lu?.message && <Text accessibilityRole={verrou ? 'alert' : undefined} accessibilityLiveRegion="polite" style={s.texte}>{lu.message}</Text>}
     {lu?.ecritureEnCours && <Text accessibilityLiveRegion="polite" style={s.texte}>Envoi de votre annulation…</Text>}
     <Action titre={etat === null ? 'Voir mes réservations de table' : 'Actualiser mes réservations'} disabled={occupe} agir={() => { void controle.current?.actualiser(); }} />
-    {lu && lu.reservations.length === 0 && <Text style={s.texte}>Aucune réservation de table.</Text>}
+    {lu && lu.reservations.length === 0 && <><Dessin nom="aucuneReservation" /><Text style={s.texte}>Aucune réservation de table.</Text></>}
     {lu?.reservations.map((r: ReservationClient) => {
       const ouverte = detail === r.id;
       const annulable = peutAnnulerReservation(r, maintenant());

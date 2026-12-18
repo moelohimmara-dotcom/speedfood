@@ -1,5 +1,6 @@
 import { TELEPHONE_EFFACE } from "@/lib/reservation/coordonnees";
 import Link from "next/link";
+import { Dessin } from "@/components/illustrations/Dessin";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Alert, Badge, Card } from "@/components/ui";
@@ -64,6 +65,8 @@ export default async function MaReservationPage({ params, searchParams }: { para
         <>
           {envoyee === "1" && r.donnees.statut === "demandee" ? <Alert ton="succes">{simulee ? "Votre demande est envoyée. La confirmation arrive dans quelques minutes : revenez sur cette page." : "Votre demande est envoyée. Le restaurant doit la confirmer. Aucun paiement."}</Alert> : null}
           {simulee ? <Alert ton="info">{MENTION_RESERVATION_SIMULEE}</Alert> : null}
+          {r.donnees.statut === "confirmee" ? <Dessin nom="reservationConfirmee" taille="petite" /> : null}
+          {r.donnees.statut.startsWith("annulee") ? <Dessin nom="reservationAnnulee" taille="petite" /> : null}
           <Card className="reservation-carte">
             <div className="reservation-carte-tete">
               <strong>

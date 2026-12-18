@@ -75,7 +75,7 @@ test('intégration : bouton sur l’écran du restaurant, section dans le compte
   assert.ok(catalogue.includes('<ReserverTableReel key={selection.id} session={gestion} restaurantId={selection.id}'));
   assert.ok(lire('../src/connexion/CompteReel.tsx').includes('<MesReservationsReel session={gestion}/>'));
   const parent = lire('../src/connexion/RestaurateurReel.tsx');
-  assert.ok(parent.includes('SECTIONS_RESTAURATEUR.map(x =>') && parent.includes("{section === 'commandes' && <>"));
+  assert.ok(parent.includes('SECTIONS_RESTAURATEUR.filter(x =>') && parent.includes("{section === 'commandes' && <>"));
   assert.ok(parent.includes('<ReservationsRestaurateurReel session={gestion} clavier={{ reference, auFocus, auBlur }}'));
   assert.ok(parent.includes("section === 'menu' || section === 'service' ? undefined : s.masque"), 'le service reste masqué quand on affiche les réservations');
   assert.equal((parent.match(/<TextInput [a-z]/g) ?? []).length, (parent.match(/<TextInput ref=/g) ?? []).length);

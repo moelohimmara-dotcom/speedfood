@@ -42,6 +42,16 @@ export function resumeOffreDuJour(o: Pick<OffreDuJour, 'heureDebutMin' | 'heureF
   return 'de ' + heureOffre(o.heureDebutMin) + ' à ' + heureOffre(o.heureFinMin) + ' · ' + places;
 }
 
+/** Offres d'aujourd'hui à mettre en avant dans le bloc de réservation : celles qui ont encore de la place, deux au plus, dans l'ordre reçu. */
+export function offresAMontrer(offres: readonly OffreDuJour[], max = 2): OffreDuJour[] {
+  return offres.filter(o => o.placesRestantes > 0).slice(0, max);
+}
+
+/** Accroche : le libellé composé par le serveur, la plage et les places restantes (rien d'inventé). */
+export function libelleOffreAccroche(o: Pick<OffreDuJour, 'libelle' | 'heureDebutMin' | 'heureFinMin' | 'placesRestantes'>): string {
+  return o.libelle + ' · ' + resumeOffreDuJour(o);
+}
+
 export interface EtatOffresDuJour { jour: string; offres: OffreDuJour[] }
 
 /**

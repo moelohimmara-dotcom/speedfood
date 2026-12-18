@@ -6,6 +6,7 @@ import { CAPACITE_COUVERTS_MAX, CAPACITE_COUVERTS_MIN, MOTIF_RESERVATION_MAX, li
 import { joursProposes, libelleHeure, libelleJourProche } from '../domaine/creneaux-reservation';
 import { polices } from '../design/tokens';
 import { feuille } from '../design/theme';
+import { Dessin } from '../design/Dessin';
 
 /** Le défilement vers le champ actif du parent (clavier ouvert) : même mécanisme que les autres sections de l'espace restaurateur. */
 export interface ClavierEcran { reference(nom: string): (t: TextInput | null) => void; auFocus(nom: string): () => void; auBlur(): void }
@@ -84,7 +85,7 @@ export function ReservationsRestaurateurReel({ session, clavier, signalerOccupe 
       <Text style={s.nom}>{libelleJourProche(lu.jour, Date.now())}</Text>
       <View style={s.rangee}>{jours.map(j => <Pressable key={j} accessibilityRole="button" accessibilityLabel={'Voir ' + libelleJourProche(j, Date.now())} accessibilityState={{ selected: lu.jour === j, disabled: occupe || verrou }} disabled={occupe || verrou} onPress={() => { void controle.current?.choisirJour(j); }} style={[s.choix, lu.jour === j && s.choixActif]}><Text style={[s.choixTexte, lu.jour === j && s.choixTexteActif]}>{libelleJourProche(j, Date.now())}</Text></Pressable>)}</View>
       <Action titre="Actualiser les réservations" agir={() => { void controle.current?.actualiser(); }} disabled={lu.ecritureEnCours || lu.lectureEnCours} />
-      {lu.reservations.length === 0 && <Text style={s.texte}>Aucune réservation ce jour-là.</Text>}
+      {lu.reservations.length === 0 && <><Dessin nom="gererReservations" largeur={160} /><Text style={s.texte}>Aucune réservation ce jour-là.</Text></>}
       {lu.reservations.map(r => {
         const demande = motifPour?.id === r.id ? CONFIRMER_AVEC_MOTIF[motifPour.action] : undefined;
         return <View key={r.id} style={s.carte}>

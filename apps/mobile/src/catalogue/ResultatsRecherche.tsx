@@ -11,6 +11,7 @@ import type { EtatRecherche } from './useRechercheArticles';
 import type { EtatPersonnalisation } from './usePersonnalisation';
 import { MESSAGE_AVERTISSEMENT_ALLERGIES } from '../connexion/preferences-client';
 import { feuille, useCouleurs } from '../design/theme';
+import { Dessin } from '../design/Dessin';
 
 const gnf = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' GNF';
 /** Restaurants affichés avant « Voir plus » : la liste reste courte, la recherche reste complète. */
@@ -27,7 +28,7 @@ export function ResultatsRecherche({ etat, resultat, saisie, ouvrir, perso }: { 
     if (etat === 'indisponible') return <Text style={s.secondaire}>La recherche de plats est indisponible pour le moment. Les restaurants correspondants restent listés plus bas.</Text>;
     return null;
   }
-  if (resultat.restaurants.length === 0) return <Text accessibilityLiveRegion="polite" style={s.texte}>Aucun plat ne correspond à « {saisie.trim()} ». Essayez un autre mot, ou une partie du nom.</Text>;
+  if (resultat.restaurants.length === 0) return <><Dessin nom="aucunResultat" largeur={160} /><Text accessibilityLiveRegion="polite" style={s.texte}>Aucun plat ne correspond à « {saisie.trim()} ». Essayez un autre mot, ou une partie du nom.</Text></>;
   const visibles = toutVoir ? resultat.restaurants : resultat.restaurants.slice(0, PREMIERS);
   let niveauPrecedent: string | null = null;
   const avecAllergies = perso.contexte.profil.allergies.length > 0;

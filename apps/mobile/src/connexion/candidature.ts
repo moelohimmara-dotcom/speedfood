@@ -64,7 +64,7 @@ export function erreurEtapeCandidature(etape: number, b: BrouillonCandidature): 
   }
   if (etape === 1) {
     if (b.horaires.trim().length < 3) return 'Indiquez vos horaires (par exemple : tous les jours, 9h à 22h).';
-    if (b.services.length === 0) return 'Choisissez au moins un service : livraison, retrait ou sur place.';
+    if (b.services.length === 0) return 'Choisissez au moins un service : retrait ou sur place.';
     return null;
   }
   return null;

@@ -1,3 +1,4 @@
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from '../catalogue/mode-reservation';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { ALLERGENES, type Allergene } from '../../../../packages/shared/src/menu/classement-personnalise';
@@ -229,18 +230,18 @@ export function ServiceMenuReel({ section, clavier, allerAuMenu, signalerOccupe 
       <View style={s.ligneInterrupteur}>
         <View style={{ flex: 1 }}>
           <Text style={s.texte}>Ouvert</Text>
-          <Text style={s.secondaire}>{reglages.ouvert ? 'Le restaurant apparaît ouvert.' : 'Le restaurant apparaît fermé : aucune commande possible.'}</Text>
+          <Text style={s.secondaire}>{reglages.ouvert ? 'Le restaurant apparaît ouvert.' : 'Le restaurant apparaît fermé aux clients.'}</Text>
         </View>
         <Switch accessibilityLabel="Ouvert" value={reglages.ouvert} disabled={bloque} onValueChange={(valeur) => appliquer({ type: 'demander_confirmation', action: actionStatut('ouvert', valeur), lecture: lectureVerrou })} />
       </View>
       {confirmation?.type === 'statut' && confirmation.champ === 'ouvert' && bloc(confirmation)}
-      <View style={s.ligneInterrupteur}>
+      {COMMANDE_EN_LIGNE_DANS_APPLI && <View style={s.ligneInterrupteur}>
         <View style={{ flex: 1 }}>
           <Text style={s.texte}>Prend des commandes</Text>
           <Text style={s.secondaire}>{reglages.accepteCommandes ? 'Les clients peuvent commander (si le restaurant est ouvert).' : 'En pause : les clients voient votre menu mais ne peuvent plus commander.'}</Text>
         </View>
         <Switch accessibilityLabel="Prend des commandes" value={reglages.accepteCommandes} disabled={bloque} onValueChange={(valeur) => appliquer({ type: 'demander_confirmation', action: actionStatut('accepte_commandes', valeur), lecture: lectureVerrou })} />
-      </View>
+      </View>}
       {confirmation?.type === 'statut' && confirmation.champ === 'accepte_commandes' && bloc(confirmation)}
 
       <Text accessibilityRole="header" style={s.nom}>Horaires et délai</Text>

@@ -1,3 +1,4 @@
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from './mode-reservation';
 import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { RestaurantIndexPublic } from '../../../../packages/shared/src/contracts/catalogue.ts';
@@ -12,6 +13,7 @@ import type { EtatRecherche } from './useRechercheArticles';
 import { feuille, useCouleurs } from '../design/theme';
 import { noterToucher } from './mesure-appli';
 import { MesureAffichage } from './useMesure';
+import { Dessin } from '../design/Dessin';
 
 const gnf = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' GNF';
 /** Offres affichées avant « Voir plus d'offres » : la liste reste lisible, la recherche reste complète. */
@@ -72,7 +74,7 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, gouts = null,
     return <View accessibilityLiveRegion="polite" style={s.ligne}><ActivityIndicator color={c.action} /><Text style={s.secondaire}>Recherche dans tous les restaurants…</Text></View>;
   }
   if (resultat.etat === 'requete_vide') return null;
-  if (resultat.etat === 'introuvable') return <View style={s.vide}><Text accessibilityLiveRegion="polite" style={s.videTitre}>Aucun plat trouvé pour « {saisie.trim()} »</Text><Text style={s.secondaire}>Essayez un autre mot, ou une partie du nom.</Text></View>;
+  if (resultat.etat === 'introuvable') return <View style={s.vide}><Dessin nom="aucunResultat" largeur={160} /><Text accessibilityLiveRegion="polite" style={s.videTitre}>Aucun plat trouvé pour « {saisie.trim()} »</Text><Text style={s.secondaire}>Essayez un autre mot, ou une partie du nom.</Text></View>;
 
   const toutes = ecartes.size > 0 ? resultat.offres.filter(o => !ecartes.has(o.article.id)) : resultat.offres;
   // Lot 1 (01/12/2026) : plat demandé partout d'abord ; s'il n'est que loin, côte à côte avec la meilleure offre près de vous.
@@ -84,7 +86,7 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, gouts = null,
   const voisinsPresents = toutes.some(o => o.voisin);
   const visibles = etat.toutVoir ? offres : offres.slice(0, PREMIERES);
   // Lot 3 : mesure anonyme, mêmes bras que le site (duo « demande » / « pres » / « pres-voisin », plats voisins « voisin »).
-  const carte = (o: Offre, bras?: string) => { const b = bras ?? (o.voisin ? 'voisin' : undefined); return <CarteOffre offre={o} alerte={alertes.get(o.article.id)} etiquettes={[...(o.voisin ? ['Plat voisin'] : []), ...(o.dejaCommande ? ['Déjà commandé'] : []), ...(distinctions.get(o.article.id) ?? [])]} distance={libelleDistance(o.distanceKm, position ? { type: 'position' } : null)} ouvrir={() => { noterToucher('recherche', b); ouvrir(o.restaurant.id, o.article.id); }} />; };
+  const carte = (o: Offre, bras?: string) => { const b = bras ?? (o.voisin ? 'voisin' : undefined); return <CarteOffre offre={o} alerte={alertes.get(o.article.id)} etiquettes={[...(o.voisin ? ['Plat voisin'] : []), ...(COMMANDE_EN_LIGNE_DANS_APPLI && o.dejaCommande ? ['Déjà commandé'] : []), ...(distinctions.get(o.article.id) ?? [])]} distance={libelleDistance(o.distanceKm, position ? { type: 'position' } : null)} ouvrir={() => { noterToucher('recherche', b); ouvrir(o.restaurant.id, o.article.id); }} />; };
   const f = etat.filtres;
   const basculer = (cle: FiltreOffres, valeur: FiltresOffres[FiltreOffres]) => changer({ ...etat, toutVoir: false, filtres: { ...f, [cle]: f[cle] === valeur ? undefined : valeur } });
   const sansFiltre = (cle: FiltreOffres) => changer({ ...etat, filtres: { ...f, [cle]: undefined } });
@@ -105,8 +107,8 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, gouts = null,
     {etat.tri === 'distance' && !position && <Text style={s.secondaire}>Distance : touchez « Près de moi » pour partager votre position (elle reste sur votre téléphone). Sans position, l’ordre de pertinence est gardé.</Text>}
     <View style={s.ligne}>
       <Filtre libelle="Ouvert maintenant" actif={!!f.ouvertMaintenant} agir={() => basculer('ouvertMaintenant', true)} />
-      {repere && <Filtre libelle={`Livre à ${repere.nom}`} actif={!!f.livreDansMonQuartier} agir={() => basculer('livreDansMonQuartier', true)} />}
-      <Filtre libelle="À emporter" actif={!!f.aEmporter} agir={() => basculer('aEmporter', true)} />
+      {COMMANDE_EN_LIGNE_DANS_APPLI && repere && <Filtre libelle={`Livre à ${repere.nom}`} actif={!!f.livreDansMonQuartier} agir={() => basculer('livreDansMonQuartier', true)} />}
+      {COMMANDE_EN_LIGNE_DANS_APPLI && <Filtre libelle="À emporter" actif={!!f.aEmporter} agir={() => basculer('aEmporter', true)} />}
       {typeof f.budgetMax === 'number' && <Filtre libelle={`${gnf(f.budgetMax)} ou moins`} actif agir={() => sansFiltre('budgetMax')} />}
     </View>
     {resultat.etat === 'filtre_vide' && <View style={s.vide}>
@@ -133,7 +135,7 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, gouts = null,
 }
 
 /**
- * « Dans mon budget », sans mot tapé : les plats à ce prix ou moins, livrés au quartier choisi d'abord, avec le total livraison comprise quand elle est connue.
+ * « Dans mon budget », sans mot tapé : les plats à ce prix ou moins, du plus proche au plus loin du quartier choisi.
  */
 export function ResultatsBudget({ etatIndex, index, budget, repere, position, ouvrir }: { etatIndex: EtatRecherche; index: IndexRecherche | null; budget: number; repere: RepereLivraison | null; position: Point | null; ouvrir(restaurantId: string, articleId: string): void }) { const s = useSTheme(); const c = useCouleurs();
   const catalogue = useMemo(() => (index ? catalogueDepuisIndex(index) : null), [index]);
@@ -142,9 +144,9 @@ export function ResultatsBudget({ etatIndex, index, budget, repere, position, ou
   const premiers = offres.slice(0, 30);
   return <View style={{ gap: 12 }}>
     <Text accessibilityRole="header" style={s.titre}>{offres.length} plat{offres.length > 1 ? 's' : ''} à {gnf(budget)} ou moins{repere ? ` · repère ${repere.nom}` : ''}</Text>
-    <Text style={s.secondaire}>{repere ? `Les plats livrés à ${repere.nom} dans votre budget d’abord. Les frais de livraison sont des estimations.` : 'Choisissez un quartier en haut pour voir le total avec la livraison.'}</Text>
-    {offres.length === 0 && <View style={s.vide}><Text style={s.videTitre}>Aucun plat à {gnf(budget)} ou moins pour le moment</Text><Text style={s.secondaire}>Essayez un montant un peu plus haut.</Text></View>}
-    {premiers.map(o => <View key={o.article.id} style={{ gap: 4 }}><CarteOffre offre={o} distance={libelleDistance(o.distanceKm, position ? { type: 'position' } : null)} ouvrir={() => ouvrir(o.restaurant.id, o.article.id)} /><Text style={[s.secondaire, { paddingHorizontal: 6 }]}>{phraseBudget(o, budget, repere)}</Text></View>)}
+    {COMMANDE_EN_LIGNE_DANS_APPLI && <Text style={s.secondaire}>{repere ? `Les plats livrés à ${repere.nom} dans votre budget d’abord. Les frais de livraison sont des estimations.` : 'Choisissez un quartier en haut pour voir le total avec la livraison.'}</Text>}
+    {offres.length === 0 && <View style={s.vide}><Dessin nom="respecterBudget" largeur={160} /><Text style={s.videTitre}>Aucun plat à {gnf(budget)} ou moins pour le moment</Text><Text style={s.secondaire}>Essayez un montant un peu plus haut.</Text></View>}
+    {premiers.map(o => <View key={o.article.id} style={{ gap: 4 }}><CarteOffre offre={o} distance={libelleDistance(o.distanceKm, position ? { type: 'position' } : null)} ouvrir={() => ouvrir(o.restaurant.id, o.article.id)} /><Text style={[s.secondaire, { paddingHorizontal: 6 }]}>{COMMANDE_EN_LIGNE_DANS_APPLI ? phraseBudget(o, budget, repere) : `${o.personnes > 1 ? `Pour ${o.personnes} : ` : ''}${gnf(o.sousTotalGnf)}, il vous reste ${gnf(budget - o.sousTotalGnf)}`}</Text></View>)}
     {offres.length > premiers.length && <Text style={s.secondaire}>{offres.length - premiers.length} autres plats : tapez un mot pour affiner (« riz », « poulet », « jus »…).</Text>}
   </View>;
 }
@@ -154,16 +156,16 @@ function Filtre({ libelle, actif, agir }: { libelle: string; actif: boolean; agi
 }
 
 function CarteOffre({ offre: o, alerte, etiquettes = [], distance, ouvrir }: { offre: Offre; alerte?: { alertes: string[]; grave: boolean }; etiquettes?: readonly string[]; distance: string | null; ouvrir(): void }) { const s = useSTheme(); const c = useCouleurs();
-  const ouvert = o.restaurant.ouvert && o.restaurant.accepteCommandes;
-  const etiquette = `${etiquettes.length > 0 ? etiquettes.join(', ') + '. ' : ''}${o.article.nom}, ${gnf(o.article.prixGnf)}, chez ${o.restaurant.nom}${o.restaurant.lieu ? ', ' + o.restaurant.lieu : ''}. ${o.libelles.plat}. ${o.libelles.commandes}. ${o.libelles.reception}.${distance ? ' ' + distance + '.' : ''} Ouvrir ce plat.`;
+  const ouvert = o.restaurant.ouvert && (!COMMANDE_EN_LIGNE_DANS_APPLI || o.restaurant.accepteCommandes);
+  const etiquette = `${etiquettes.length > 0 ? etiquettes.join(', ') + '. ' : ''}${o.article.nom}, ${gnf(o.article.prixGnf)}, chez ${o.restaurant.nom}${o.restaurant.lieu ? ', ' + o.restaurant.lieu : ''}. ${o.libelles.plat}. ${COMMANDE_EN_LIGNE_DANS_APPLI ? o.libelles.commandes + '. ' + o.libelles.reception : o.restaurant.ouvert ? 'Ouvert' : 'Fermé'}.${distance ? ' ' + distance + '.' : ''} Ouvrir ce plat.`;
   return <Pressable accessibilityRole="button" accessibilityLabel={etiquette} onPress={ouvrir} style={({ pressed }) => [s.carte, pressed && { opacity: 0.85 }]}>
     <View style={{ flex: 1, gap: 3 }}>
       {etiquettes.length > 0 && <View style={s.etiquettes}>{etiquettes.map(e => <Text key={e} style={[s.etiquette, e === 'Plat voisin' && s.etiquetteVoisin]}>{e}</Text>)}</View>}
       <Text style={s.nomPlat} numberOfLines={2}>{o.article.nom}</Text>
       <Text style={s.prix}>{gnf(o.article.prixGnf)}</Text>
       <Text style={s.resto} numberOfLines={1}>{o.restaurant.nom}{o.restaurant.lieu ? ` · ${o.restaurant.lieu}` : ''}</Text>
-      <Text style={[s.etat, { color: ouvert ? c.succes : c.avertissement }]}>{o.libelles.commandes}</Text>
-      <Text style={s.secondaire}>{o.libelles.plat} · {o.libelles.reception}</Text>
+      <Text style={[s.etat, { color: ouvert ? c.succes : c.avertissement }]}>{COMMANDE_EN_LIGNE_DANS_APPLI ? o.libelles.commandes : o.restaurant.ouvert ? 'Ouvert' : 'Fermé'}</Text>
+      <Text style={s.secondaire}>{o.libelles.plat}{COMMANDE_EN_LIGNE_DANS_APPLI ? ' · ' + o.libelles.reception : ''}</Text>
       {distance && <Text style={s.secondaire}>{distance}</Text>}
       {alerte?.alertes.map(t => <Text key={t} accessibilityRole={alerte.grave ? 'alert' : undefined} style={alerte.grave ? s.alerteGrave : s.alerte}>{t}</Text>)}
     </View>

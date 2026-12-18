@@ -328,8 +328,8 @@ export function actionRetirerOption(p: Pick<PlatRestaurateur, 'id'>, o: Pick<Opt
 /** Textes fixes des confirmations, d'après ce que fait RÉELLEMENT le serveur (verifierRestaurantCommandable : fermé ou en pause = refus de toute nouvelle commande ; les commandes déjà reçues ne changent pas). */
 export const CONFIRMATIONS_STATUT: Record<ChampStatutApp, Record<'true' | 'false', { question: string; oui: string; non: string }>> = {
   ouvert: {
-    false: { question: 'Fermer le restaurant ? Il apparaîtra fermé et les clients ne pourront plus passer commande tant que vous ne l’aurez pas rouvert. Les commandes déjà reçues restent à traiter.', oui: 'Oui, fermer le restaurant', non: 'Non, rester ouvert' },
-    true: { question: 'Rouvrir le restaurant ? Il apparaîtra ouvert. Les clients ne pourront commander que s’il prend aussi des commandes.', oui: 'Oui, rouvrir le restaurant', non: 'Non, annuler' },
+    false: { question: 'Fermer le restaurant ? Il apparaîtra fermé et les clients le verront fermé tant que vous ne l’aurez pas rouvert. Les réservations déjà reçues restent à traiter.', oui: 'Oui, fermer le restaurant', non: 'Non, rester ouvert' },
+    true: { question: 'Rouvrir le restaurant ? Il apparaîtra ouvert. Les clients le verront ouvert.', oui: 'Oui, rouvrir le restaurant', non: 'Non, annuler' },
   },
   accepte_commandes: {
     false: { question: 'Mettre les commandes en pause ? Les clients verront toujours votre menu mais ne pourront plus commander. Le restaurant reste ouvert et les commandes déjà reçues restent à traiter.', oui: 'Oui, mettre en pause', non: 'Non, continuer à prendre des commandes' },
@@ -342,10 +342,10 @@ export const CONFIRMATION_TOUT_CONFIRMER = {
 };
 /** Archiver : honnête sur ce que fait le serveur (le plat est marqué archivé, jamais supprimé ; il disparaît de la carte et ne peut plus être commandé ; les commandes passées le gardent) et sur ce que l'application ne sait pas faire (le rétablir). */
 export function confirmationArchiver(nom: string): { question: string; oui: string; non: string } {
-  return { question: 'Archiver « ' + nom + ' » ? Il disparaîtra de la carte : les clients ne pourront plus le voir ni le commander. Les commandes déjà passées le gardent. Il ne pourra pas être rétabli depuis l’application.', oui: 'Oui, archiver ce plat', non: 'Non, le garder' };
+  return { question: 'Archiver « ' + nom + ' » ? Il disparaîtra de la carte : les clients ne pourront plus le voir ni le choisir. Les réservations déjà faites le gardent. Il ne pourra pas être rétabli depuis l’application.', oui: 'Oui, archiver ce plat', non: 'Non, le garder' };
 }
 export function confirmationRetirerOption(nom: string): { question: string; oui: string; non: string } {
-  return { question: 'Retirer le supplément « ' + nom + ' » ? Les clients ne pourront plus le choisir pour ce plat. Les commandes déjà passées le gardent.', oui: 'Oui, retirer ce supplément', non: 'Non, le garder' };
+  return { question: 'Retirer le supplément « ' + nom + ' » ? Les clients ne pourront plus le choisir pour ce plat. Les réservations déjà faites le gardent.', oui: 'Oui, retirer ce supplément', non: 'Non, le garder' };
 }
 /** Retirer une photo : honnête sur ce que fait le serveur (le plat reste en vente, sans image ; la photo n'est pas récupérable depuis l'application, il faudra en envoyer une autre). */
 export function confirmationRetirerPhoto(nom: string): { question: string; oui: string; non: string } {
@@ -499,7 +499,7 @@ export function etatCorrespond(a: ActionService, relue: RelectureService): boole
 }
 /** Ce que l'écran dit des allergènes d'un plat : trois états distincts, jamais confondus. */
 export function libelleAllergenesDeclares(a: Allergene[] | null): string {
-  if (a === null) return 'Allergènes non renseignés : déclarez-les pour que vos clients allergiques puissent commander en confiance.';
+  if (a === null) return 'Allergènes non renseignés : déclarez-les pour que vos clients allergiques puissent réserver en confiance.';
   if (a.length === 0) return 'Aucun allergène déclaré pour ce plat.';
   return 'Contient : ' + a.map(x => ALLERGENES.find(d => d.id === x)!.libelle.toLowerCase()).join(', ') + '.';
 }

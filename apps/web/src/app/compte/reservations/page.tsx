@@ -10,6 +10,7 @@ import { tonStatutReservation } from "@/lib/reservation/console";
 import { classerMesReservations } from "@/lib/reservation/liste";
 import { type ReservationClient } from "@/lib/contracts/reservation";
 import { libelleStatutReservation } from "@/lib/reservation/statuts";
+import { Dessin } from "@/components/illustrations/Dessin";
 
 export const metadata: Metadata = { title: "Mes réservations" };
 export const dynamic = "force-dynamic";
@@ -40,6 +41,8 @@ export default async function MesReservationsPage() {
       {!r.ok ? <Alert ton="info">{r.message}</Alert> : null}
 
       {r.ok && r.donnees.length === 0 ? (
+        <>
+        <Dessin nom="aucuneReservation" />
         <Card>
           <p>Vous n&apos;avez pas encore de réservation de table.</p>
           <p className="aide-champ">Depuis la page d&apos;un restaurant qui accepte les réservations, choisissez « Réserver une table ». Le restaurant confirme votre demande ; aucun paiement n&apos;est demandé.</p>
@@ -47,6 +50,7 @@ export default async function MesReservationsPage() {
             Voir les restaurants
           </Link>
         </Card>
+        </>
       ) : null}
 
       {aVenir.length > 0 ? <h2>À venir</h2> : null}

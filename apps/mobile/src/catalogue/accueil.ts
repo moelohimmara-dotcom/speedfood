@@ -57,8 +57,20 @@ export function repartirAccueil<T extends Pick<RestaurantPublic, 'ouvert'>>(visi
 
 /** Minuscules, sans accents (ni ligatures courantes), espaces réduits : la recherche ne dépend ni de la casse ni des accents. */
 export const normaliser = (texte: string): string => texte.toLowerCase().replace(/œ/g, 'o').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
-export type IdFiltre = 'tous' | 'ouverts' | 'commandables';
+export type IdFiltre = 'tous' | 'ouverts' | 'commandables' | 'promos' | 'apprecies';
 export const FILTRES: ReadonlyArray<{ id: IdFiltre; libelle: string }> = [{ id: 'tous', libelle: 'Tous' }, { id: 'ouverts', libelle: 'Ouverts' }, { id: 'commandables', libelle: 'On peut commander' }];
+/** Filtres de réservation (commande en ligne coupée) : plus de « On peut commander », mais l'aide au choix tirée de données RÉELLES (un plat en promotion, le badge « très apprécié »). */
+const FILTRES_RESERVATION: ReadonlyArray<{ id: IdFiltre; libelle: string }> = [{ id: 'tous', libelle: 'Tous' }, { id: 'ouverts', libelle: 'Ouverts' }, { id: 'promos', libelle: 'Promos' }, { id: 'apprecies', libelle: 'Très appréciés' }];
+export const filtresVisibles = (commandeEnLigne: boolean = true): ReadonlyArray<{ id: IdFiltre; libelle: string }> => (commandeEnLigne ? FILTRES : FILTRES_RESERVATION);
+function correspondFiltre(r: RestaurantPublic, filtre: IdFiltre): boolean {
+  switch (filtre) {
+    case 'tous': return true;
+    case 'ouverts': return r.ouvert;
+    case 'commandables': return r.ouvert && r.accepteCommandes;
+    case 'promos': return r.aDesPromos === true;
+    case 'apprecies': return r.badges?.includes('tres_apprecie') === true;
+  }
+}
 /** Les cuisines réellement présentes dans la liste chargée (catégories non vides, de A à Z) : les filtres proposés viennent des données, jamais d'une liste inventée. Graphies équivalentes fusionnées ; la forme affichée est la plus fréquente, à égalité la première par ordre alphabétique, jamais un hasard d'ordre de chargement. */
 export function categoriesDisponibles(restaurants: readonly RestaurantPublic[]): string[] {
   const formes = new Map<string, Map<string, number>>();
@@ -78,7 +90,7 @@ export function categoriesDisponibles(restaurants: readonly RestaurantPublic[]):
 export function filtrerRestaurants(restaurants: readonly RestaurantPublic[], requete: string, filtre: IdFiltre, cuisine: string | null = null): RestaurantPublic[] {
   const mots = normaliser(requete).split(' ').filter(m => m !== '');
   return restaurants.filter(r => {
-    const etat = filtre === 'tous' ? true : filtre === 'ouverts' ? r.ouvert : r.ouvert && r.accepteCommandes;
+    const etat = correspondFiltre(r, filtre);
     const cible = normaliser([r.nom, r.lieu, r.categorie].filter(Boolean).join(' '));
     return etat && (cuisine === null || normaliser(r.categorie.trim()) === normaliser(cuisine)) && mots.every(m => cible.includes(m));
   });

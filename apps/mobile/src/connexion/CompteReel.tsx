@@ -1,3 +1,4 @@
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from '../catalogue/mode-reservation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { creerLectureDifferee } from './lecture-differee';
 import { ActivityIndicator, BackHandler, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -350,8 +351,8 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
       <Text accessibilityRole="header" style={s.rubrique}>Mon espace</Text>
       <GroupeLignes>
         <LigneNavigation premiere titre="Mon profil" sousTitre="Adresses, favoris et avis" icone="compte" disabled={attente} onPress={()=>setEspaceOuvert(true)}/>
-        {livreur&&<LigneNavigation titre="Espace livreur" sousTitre="Courses, frais de course et état" icone="livreur" disabled={attente} onPress={()=>setLivreurOuvert(true)}/>}
-        {restaurateur&&<LigneNavigation titre="Espace restaurateur" sousTitre="Commandes, menu et service" icone="restaurateur" disabled={attente} onPress={()=>{
+        {COMMANDE_EN_LIGNE_DANS_APPLI&&livreur&&<LigneNavigation titre="Espace livreur" sousTitre="Courses, frais de course et état" icone="livreur" disabled={attente} onPress={()=>setLivreurOuvert(true)}/>}
+        {restaurateur&&<LigneNavigation titre="Espace restaurateur" sousTitre="Réservations, menu et service" icone="restaurateur" disabled={attente} onPress={()=>{
           void notifications.apresContexteRestaurateur(true).then(e=>{if(e)setMessage(MESSAGES_ETAT_RESTO[e]);});
           setRestaurateurOuvert(true);
         }}/>}
@@ -368,19 +369,19 @@ export function CompteReel({ ouvert, fermer, demande=null, enModal=true, vue='co
       {vue==='compte'&&<>
       {suppressionOuverte?<ScrollView scrollEnabled={false} contentContainerStyle={s.carte}>
         <Text accessibilityRole="header" style={s.nom}>Supprimer mon compte</Text>
-        <Text accessibilityRole="alert" style={s.texte}>Cette action est définitive : votre compte et vos données personnelles seront effacés et ne pourront pas être récupérés. Un compte professionnel (restaurant, livreur, équipe) ne peut pas être supprimé ici.</Text>
+        <Text accessibilityRole="alert" style={s.texte}>Cette action est définitive : votre compte et vos données personnelles seront effacés et ne pourront pas être récupérés. Un compte professionnel (restaurant, équipe) ne peut pas être supprimé ici.</Text>
         <Text style={s.texte}>Pour confirmer, écrivez {MOT_CONFIRMATION} ci-dessous.</Text>
         <TextInput accessibilityLabel="Écrire SUPPRIMER pour confirmer" value={motSuppression} onChangeText={setMotSuppression} autoCapitalize="characters" autoCorrect={false} editable={!attente} style={s.champ}/>
         <Action titre="Supprimer définitivement mon compte" variante="danger" icone="corbeille" disabled={attente||!confirmationSuppressionValide(motSuppression)} agir={()=>{void executer(()=>supprimerCompte());}}/>
         <Action titre="Non, garder mon compte" secondaire disabled={attente} agir={()=>{setSuppressionOuverte(false);setMotSuppression('');}}/>
       </ScrollView>:<Action titre="Supprimer mon compte" variante="danger" icone="corbeille" disabled={attente} agir={()=>setSuppressionOuverte(true)}/>}
       <MesReservationsReel session={gestion}/>
-      <Action titre="Me déconnecter de cet appareil" icone="deconnexion" variante="contour" disabled={attente} agir={()=>{setProfil(null);effacerLectures();void executer(async()=>{const r=await gestion.deconnecter();setMessage((r.distanteConfirmee?'Vous êtes déconnecté sur cet appareil.':'Session effacée sur cet appareil. La révocation distante n’a pas pu être confirmée.')+' Vos commandes restent consultables dans l’onglet Commandes ; « Oublier les commandes de cet appareil » (Paramètres) les efface.');});}}/>
+      <Action titre="Me déconnecter de cet appareil" icone="deconnexion" variante="contour" disabled={attente} agir={()=>{setProfil(null);effacerLectures();void executer(async()=>{const r=await gestion.deconnecter();setMessage((r.distanteConfirmee?'Vous êtes déconnecté sur cet appareil.':'Session effacée sur cet appareil. La révocation distante n’a pas pu être confirmée.')+(COMMANDE_EN_LIGNE_DANS_APPLI?' Vos commandes restent consultables dans l’onglet Commandes ; « Oublier les commandes de cet appareil » (Paramètres) les efface.':''));});}}/>
       </>}
     </>}
     {erreur&&!refusIdentifiants&&<Action titre="Effacer la session de cet appareil" variante="danger" disabled={attente} agir={()=>{setProfil(null);void executer(async()=>{const r=await gestion.deconnecter();setMessage(r.distanteConfirmee?'Session locale effacée.':'Session locale effacée ; révocation distante non confirmée.');});}}/>}
-    {vue==='compte'&&!pourCommander&&parametres&&<ParametresReel connectee={connectee} roles={{connectee,restaurant:restaurateur?(nomsRoles.restaurant??''):null,livreur,equipe:equipe?(nomsRoles.equipe??''):null}} ouvrir={{profil:()=>setEspaceOuvert(true),restaurant:()=>setRestaurateurOuvert(true),livreur:()=>setLivreurOuvert(true),equipe:()=>setEquipeOuverte(true),suppression:()=>{setSuppressionOuverte(true);defilement.current?.scrollToEnd({animated:true});},aide:ouvrirAide}} ouvrirVisite={parametres.ouvrirVisite} oublierCommandes={parametres.oublierCommandes} sessionTerminee={()=>{setConnectee(gestion.connectee);setProfil(null);effacerLectures();setErreur('Votre session a pris fin. Reconnectez-vous.');}}/>}
-    <Text style={s.secondaire}>Vous pouvez commander {PHRASE_MODES_COMMANDE} depuis le panier lorsque vous êtes connecté.</Text>
+    {vue==='compte'&&!pourCommander&&parametres&&<ParametresReel connectee={connectee} roles={{connectee,restaurant:restaurateur?(nomsRoles.restaurant??''):null,livreur:COMMANDE_EN_LIGNE_DANS_APPLI&&livreur,equipe:equipe?(nomsRoles.equipe??''):null}} ouvrir={{profil:()=>setEspaceOuvert(true),restaurant:()=>setRestaurateurOuvert(true),livreur:()=>setLivreurOuvert(true),equipe:()=>setEquipeOuverte(true),suppression:()=>{setSuppressionOuverte(true);defilement.current?.scrollToEnd({animated:true});},aide:ouvrirAide}} ouvrirVisite={parametres.ouvrirVisite} oublierCommandes={parametres.oublierCommandes} sessionTerminee={()=>{setConnectee(gestion.connectee);setProfil(null);effacerLectures();setErreur('Votre session a pris fin. Reconnectez-vous.');}}/>}
+    {COMMANDE_EN_LIGNE_DANS_APPLI&&<Text style={s.secondaire}>Vous pouvez commander {PHRASE_MODES_COMMANDE} depuis le panier lorsque vous êtes connecté.</Text>}
   </ScrollView>;
   if(enModal)return <Modal visible={ouvert} onRequestClose={fermerFormulaire} animationType="slide"><SafeAreaView style={{flex:1,backgroundColor:c.fond}}>{corps}</SafeAreaView></Modal>;
   return ouvert?corps:null;

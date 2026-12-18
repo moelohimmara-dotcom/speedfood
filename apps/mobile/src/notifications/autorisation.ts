@@ -41,11 +41,11 @@ export function etatAffiche(systeme: EtatSysteme, dejaDemandee: boolean): EtatAf
   return null;
 }
 export const MESSAGES_ETAT: Record<EtatAffiche, string> = {
-  actives: 'Vous serez prévenu quand votre commande avance.',
-  desactivees: 'Notifications désactivées : ouvrez « Mon compte » puis actualisez pour suivre votre commande.',
+  actives: 'Vous serez prévenu quand le restaurant répond à votre réservation.',
+  desactivees: 'Notifications désactivées : ouvrez « Mon compte » puis actualisez l’onglet « Réservations ».',
 };
 export const MESSAGES_ETAT_RESTO: Record<EtatAffiche, string> = {
-  actives: 'Vous serez prévenu des nouvelles commandes.',
+  actives: 'Vous serez prévenu des nouvelles réservations.',
   desactivees: 'Notifications désactivées : ouvrez l’espace restaurateur et actualisez.',
 };
 

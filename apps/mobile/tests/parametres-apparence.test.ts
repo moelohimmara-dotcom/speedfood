@@ -60,10 +60,10 @@ test('paramètres : visiteur = application seulement ; espaces selon les rôles 
   assert.deepEqual(espacesDisponibles({ connectee: false, restaurant: 'Chez Fanta', livreur: true, equipe: 'admin' }), []);
   assert.deepEqual(espacesDisponibles({ connectee: true, restaurant: null, livreur: false, equipe: null }).map(e => e.id), ['client']);
   const multi = espacesDisponibles({ connectee: true, restaurant: 'Chez Fanta', livreur: true, equipe: 'support' });
-  assert.deepEqual(multi.map(e => e.id), ['client', 'restaurant', 'livreur', 'equipe']);
+  assert.deepEqual(multi.map(e => e.id), ['client', 'restaurant', 'equipe']);
   assert.equal(multi[1].perimetre, 'Restaurant Chez Fanta');
-  assert.equal(multi[3].perimetre, 'Fonction : Support', 'jamais le nom de l’équipe en double ni l’identifiant brut');
-  assert.equal(espaceActif('livreur', multi), 'livreur');
+  assert.equal(multi[2].perimetre, 'Fonction : Support', 'jamais le nom de l’équipe en double ni l’identifiant brut');
+  assert.equal(espaceActif('livreur', multi), 'client', 'l’espace livreur n’est plus proposé');
   assert.equal(espaceActif('equipe', espacesDisponibles({ connectee: true, restaurant: null, livreur: false, equipe: null })), 'client', 'un espace retiré par le serveur n’est jamais repris');
 });
 

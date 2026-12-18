@@ -1,24 +1,14 @@
-import CakeSlice from 'lucide-react-native/icons/cake-slice';
-import ChefHat from 'lucide-react-native/icons/chef-hat';
-import Coffee from 'lucide-react-native/icons/coffee';
 import CookingPot from 'lucide-react-native/icons/cooking-pot';
-import CupSoda from 'lucide-react-native/icons/cup-soda';
-import Flame from 'lucide-react-native/icons/flame';
-import Globe from 'lucide-react-native/icons/globe';
-import Sandwich from 'lucide-react-native/icons/sandwich';
-import Soup from 'lucide-react-native/icons/soup';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { RestaurantPublic } from '../../../../packages/shared/src/contracts/catalogue';
 import type { CategoriePlats, CleCategoriePlats } from '../../../../packages/shared/src/site/categories-plats.ts';
 import { polices } from '../design/tokens';
 import { feuille, useCouleurs } from '../design/theme';
 import { VignettePlat } from './MentionIllustrative';
+import { Dessin } from '../design/Dessin';
+import { illustrationDeCategorie } from '../../../../packages/shared/src/illustrations/catalogue.ts';
 
 /** Blocs de l'accueil du nouveau design, les mêmes que sur le site : la rangée « Ouvert maintenant » et les catégories de plats. */
-const ICONES: Record<CleCategoriePlats, typeof Flame> = {
-  'cuisine-guineenne': CookingPot, grillades: Flame, 'fast-food': Sandwich, 'petit-dejeuner': Coffee, 'cuisines-afrique': Soup,
-  'cuisines-monde': Globe, patisseries: CakeSlice, boissons: CupSoda, traiteur: ChefHat,
-};
 
 export function RangeeOuverts({ restaurants, ouvrir }: { restaurants: RestaurantPublic[]; ouvrir(r: RestaurantPublic): void }) {
   const s = useS(); const c = useCouleurs();
@@ -37,9 +27,8 @@ export function GrilleCategories({ categories, choisir }: { categories: (Categor
   const s = useS(); const c = useCouleurs();
   return <View style={s.grille}>
     {categories.map(k => {
-      const Icone = ICONES[k.cle];
       return <Pressable key={k.cle} accessibilityRole="button" accessibilityLabel={`${k.libelle}, ${k.nombre} établissement${k.nombre > 1 ? 's' : ''}`} onPress={() => choisir(k.cle)} style={s.tuile}>
-        <View style={s.rond}><Icone size={24} color={c.actionTeinteTexte} /></View>
+        <Dessin nom={illustrationDeCategorie(k.cle)} largeur={56} />
         <Text style={s.libelle} numberOfLines={2}>{k.court}</Text>
       </Pressable>;
     })}

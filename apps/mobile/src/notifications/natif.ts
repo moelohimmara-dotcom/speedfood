@@ -25,8 +25,8 @@ export const natif: PortNatif = {
   async demander() { return etatSystemeDe(await Notifications.requestPermissionsAsync()); },
   async creerCanal() {
     if (Platform.OS !== 'android') return;
-    await Notifications.setNotificationChannelAsync(CANAL_SUIVI, { name: 'Suivi de commande', importance: Notifications.AndroidImportance.HIGH });
-    await Notifications.setNotificationChannelAsync(CANAL_ALERTE, { name: 'Nouvelles commandes', importance: Notifications.AndroidImportance.HIGH });
+    await Notifications.setNotificationChannelAsync(CANAL_SUIVI, { name: 'Suivi de réservation', importance: Notifications.AndroidImportance.HIGH });
+    await Notifications.setNotificationChannelAsync(CANAL_ALERTE, { name: 'Nouvelles réservations', importance: Notifications.AndroidImportance.HIGH });
     await Notifications.setNotificationChannelAsync(CANAL_OFFRE, { name: 'Nouvelles courses', importance: Notifications.AndroidImportance.HIGH });
   },
   // Lue puis effacée : un remontage de l'écran ne rouvre pas le suivi pour la même notification.
