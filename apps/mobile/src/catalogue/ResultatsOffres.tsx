@@ -13,6 +13,7 @@ import type { EtatRecherche } from './useRechercheArticles';
 import { feuille, useCouleurs } from '../design/theme';
 import { noterToucher } from './mesure-appli';
 import { MesureAffichage } from './useMesure';
+import { Dessin } from '../design/Dessin';
 
 const gnf = (n: number) => new Intl.NumberFormat('fr-FR').format(n) + ' GNF';
 /** Offres affichées avant « Voir plus d'offres » : la liste reste lisible, la recherche reste complète. */
@@ -73,7 +74,7 @@ export function ResultatsOffres({ etatIndex, index, saisie, perso, gouts = null,
     return <View accessibilityLiveRegion="polite" style={s.ligne}><ActivityIndicator color={c.action} /><Text style={s.secondaire}>Recherche dans tous les restaurants…</Text></View>;
   }
   if (resultat.etat === 'requete_vide') return null;
-  if (resultat.etat === 'introuvable') return <View style={s.vide}><Text accessibilityLiveRegion="polite" style={s.videTitre}>Aucun plat trouvé pour « {saisie.trim()} »</Text><Text style={s.secondaire}>Essayez un autre mot, ou une partie du nom.</Text></View>;
+  if (resultat.etat === 'introuvable') return <View style={s.vide}><Dessin nom="aucunResultat" largeur={160} /><Text accessibilityLiveRegion="polite" style={s.videTitre}>Aucun plat trouvé pour « {saisie.trim()} »</Text><Text style={s.secondaire}>Essayez un autre mot, ou une partie du nom.</Text></View>;
 
   const toutes = ecartes.size > 0 ? resultat.offres.filter(o => !ecartes.has(o.article.id)) : resultat.offres;
   // Lot 1 (01/12/2026) : plat demandé partout d'abord ; s'il n'est que loin, côte à côte avec la meilleure offre près de vous.
@@ -144,7 +145,7 @@ export function ResultatsBudget({ etatIndex, index, budget, repere, position, ou
   return <View style={{ gap: 12 }}>
     <Text accessibilityRole="header" style={s.titre}>{offres.length} plat{offres.length > 1 ? 's' : ''} à {gnf(budget)} ou moins{repere ? ` · repère ${repere.nom}` : ''}</Text>
     {COMMANDE_EN_LIGNE_DANS_APPLI && <Text style={s.secondaire}>{repere ? `Les plats livrés à ${repere.nom} dans votre budget d’abord. Les frais de livraison sont des estimations.` : 'Choisissez un quartier en haut pour voir le total avec la livraison.'}</Text>}
-    {offres.length === 0 && <View style={s.vide}><Text style={s.videTitre}>Aucun plat à {gnf(budget)} ou moins pour le moment</Text><Text style={s.secondaire}>Essayez un montant un peu plus haut.</Text></View>}
+    {offres.length === 0 && <View style={s.vide}><Dessin nom="respecterBudget" largeur={160} /><Text style={s.videTitre}>Aucun plat à {gnf(budget)} ou moins pour le moment</Text><Text style={s.secondaire}>Essayez un montant un peu plus haut.</Text></View>}
     {premiers.map(o => <View key={o.article.id} style={{ gap: 4 }}><CarteOffre offre={o} distance={libelleDistance(o.distanceKm, position ? { type: 'position' } : null)} ouvrir={() => ouvrir(o.restaurant.id, o.article.id)} /><Text style={[s.secondaire, { paddingHorizontal: 6 }]}>{COMMANDE_EN_LIGNE_DANS_APPLI ? phraseBudget(o, budget, repere) : `${o.personnes > 1 ? `Pour ${o.personnes} : ` : ''}${gnf(o.sousTotalGnf)}, il vous reste ${gnf(budget - o.sousTotalGnf)}`}</Text></View>)}
     {offres.length > premiers.length && <Text style={s.secondaire}>{offres.length - premiers.length} autres plats : tapez un mot pour affiner (« riz », « poulet », « jus »…).</Text>}
   </View>;

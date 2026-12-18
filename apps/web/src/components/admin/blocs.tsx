@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { IconeAdmin } from "./icones";
+import { Dessin } from "@/components/illustrations/Dessin";
+import type { NomIllustration } from "@speedfood/shared/illustrations/catalogue";
 
 /**
  * Briques de la console d'administration (refonte du 4 octobre 2026). Une même grammaire sur tous les écrans :
@@ -104,12 +106,20 @@ export function Tuile({
   );
 }
 
-export function EtatVide({ titre, texte, icone = "coche" }: { titre: string; texte?: string; icone?: string }) {
+/** Dessin choisi d'après l'icône de l'écran. « coche » (rien à traiter) garde son icône : une console reste dense. */
+const DESSINS_VIDES: Partial<Record<string, NomIllustration>> = {
+  commandes: "aucunHistorique", carte: "aucuneReservation", boutique: "ajouterRestaurant", etoile: "donnerAvis",
+  acces: "creerCompte", catalogue: "presenterMenu", audit: "aucunHistorique", contenu: "aucunResultat", alerte: "erreurServeur",
+};
+
+export function EtatVide({ titre, texte, icone = "coche", dessin = DESSINS_VIDES[icone] }: { titre: string; texte?: string; icone?: string; dessin?: NomIllustration }) {
   return (
     <div className="ad-etat-vide">
-      <span className="ad-etat-vide-icone">
-        <IconeAdmin nom={icone} taille={24} />
-      </span>
+      {dessin ? <Dessin nom={dessin} taille="petite" /> : (
+        <span className="ad-etat-vide-icone">
+          <IconeAdmin nom={icone} taille={24} />
+        </span>
+      )}
       <p className="ad-etat-vide-titre">{titre}</p>
       {texte ? <p className="ad-etat-vide-texte">{texte}</p> : null}
     </div>

@@ -12,6 +12,7 @@ import "./utilitaires.css";
 import "./globals.css";
 import "./theme.css";
 import "./components.css";
+import "./dessins.css";
 import "./questions.css";
 import "./landing.css";
 import "./catalogue.css";

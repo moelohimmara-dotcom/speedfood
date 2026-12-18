@@ -1,0 +1,805 @@
+{
+ "version": "1.0",
+ "source": "packages/shared/src/illustrations/catalogue.ts",
+ "auteur": "Dessin original réalisé pour Speedfood",
+ "licence": "Propriété du projet ; aucune ressource tierce",
+ "themes": [
+  "clair",
+  "sombre"
+ ],
+ "accessibilite": "décoratif : masqué aux lecteurs d’écran, aucun texte dessiné",
+ "illustrations": [
+  {
+   "identifiant": "autourDeSoi",
+   "nom": "Restaurants autour de soi",
+   "famille": "decouverte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1119
+  },
+  {
+   "identifiant": "cuisinesDuMonde",
+   "nom": "Explorer les cuisines du monde",
+   "famille": "decouverte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1462
+  },
+  {
+   "identifiant": "ideeRepas",
+   "nom": "Trouver une idée de repas",
+   "famille": "decouverte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 842
+  },
+  {
+   "identifiant": "adressesDuMoment",
+   "nom": "Les adresses du moment",
+   "famille": "decouverte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1447
+  },
+  {
+   "identifiant": "nouveautes",
+   "nom": "Les nouveautés",
+   "famille": "decouverte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1139
+  },
+  {
+   "identifiant": "selonBudget",
+   "nom": "Manger selon son budget",
+   "famille": "decouverte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 2059
+  },
+  {
+   "identifiant": "recommandations",
+   "nom": "Recommandations pour vous",
+   "famille": "decouverte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1494
+  },
+  {
+   "identifiant": "experiences",
+   "nom": "Expériences gastronomiques",
+   "famille": "decouverte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1291
+  },
+  {
+   "identifiant": "offresDuJour",
+   "nom": "Les offres du jour",
+   "famille": "decouverte",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 1233
+  },
+  {
+   "identifiant": "aProximite",
+   "nom": "Restaurants à proximité",
+   "famille": "decouverte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1066
+  },
+  {
+   "identifiant": "catGuineenne",
+   "nom": "Cuisine guinéenne",
+   "famille": "categories",
+   "usage": "integree",
+   "viewBox": "0 0 96 96",
+   "octets": 585
+  },
+  {
+   "identifiant": "catGrillades",
+   "nom": "Grillades et braisés",
+   "famille": "categories",
+   "usage": "integree",
+   "viewBox": "0 0 96 96",
+   "octets": 1085
+  },
+  {
+   "identifiant": "catFastFood",
+   "nom": "Fast-food et sandwichs",
+   "famille": "categories",
+   "usage": "integree",
+   "viewBox": "0 0 96 96",
+   "octets": 566
+  },
+  {
+   "identifiant": "catPetitDejeuner",
+   "nom": "Petit-déjeuner et cuisine de rue",
+   "famille": "categories",
+   "usage": "integree",
+   "viewBox": "0 0 96 96",
+   "octets": 617
+  },
+  {
+   "identifiant": "catAfrique",
+   "nom": "Cuisines d'Afrique",
+   "famille": "categories",
+   "usage": "integree",
+   "viewBox": "0 0 96 96",
+   "octets": 581
+  },
+  {
+   "identifiant": "catMonde",
+   "nom": "Cuisines du monde",
+   "famille": "categories",
+   "usage": "integree",
+   "viewBox": "0 0 96 96",
+   "octets": 496
+  },
+  {
+   "identifiant": "catPatisseries",
+   "nom": "Pains, pâtisseries et desserts",
+   "famille": "categories",
+   "usage": "integree",
+   "viewBox": "0 0 96 96",
+   "octets": 519
+  },
+  {
+   "identifiant": "catBoissons",
+   "nom": "Boissons",
+   "famille": "categories",
+   "usage": "integree",
+   "viewBox": "0 0 96 96",
+   "octets": 599
+  },
+  {
+   "identifiant": "catTraiteur",
+   "nom": "Traiteur et événements",
+   "famille": "categories",
+   "usage": "integree",
+   "viewBox": "0 0 96 96",
+   "octets": 637
+  },
+  {
+   "identifiant": "catRiz",
+   "nom": "Riz et accompagnements",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 738
+  },
+  {
+   "identifiant": "catPoulet",
+   "nom": "Poulet",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 778
+  },
+  {
+   "identifiant": "catPoisson",
+   "nom": "Poissons et fruits de mer",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 708
+  },
+  {
+   "identifiant": "catAttieke",
+   "nom": "Attiéké",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 694
+  },
+  {
+   "identifiant": "catAlloco",
+   "nom": "Alloco",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 1422
+  },
+  {
+   "identifiant": "catFonio",
+   "nom": "Fonio",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 685
+  },
+  {
+   "identifiant": "catPizza",
+   "nom": "Pizzas",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 544
+  },
+  {
+   "identifiant": "catSandwich",
+   "nom": "Sandwichs",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 481
+  },
+  {
+   "identifiant": "catDesserts",
+   "nom": "Desserts",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 508
+  },
+  {
+   "identifiant": "catCafes",
+   "nom": "Cafés et thés",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 593
+  },
+  {
+   "identifiant": "catVegetarien",
+   "nom": "Cuisine végétarienne",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 716
+  },
+  {
+   "identifiant": "catStreetFood",
+   "nom": "Cuisine de rue",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 722
+  },
+  {
+   "identifiant": "catGlaces",
+   "nom": "Glaces",
+   "famille": "categories",
+   "usage": "prete",
+   "viewBox": "0 0 96 96",
+   "octets": 429
+  },
+  {
+   "identifiant": "comparerOffres",
+   "nom": "Comparer deux offres",
+   "famille": "comparaison",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1955
+  },
+  {
+   "identifiant": "meilleurPrix",
+   "nom": "Trouver le meilleur prix",
+   "famille": "comparaison",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1187
+  },
+  {
+   "identifiant": "comparerRestaurants",
+   "nom": "Comparer plusieurs restaurants",
+   "famille": "comparaison",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 2390
+  },
+  {
+   "identifiant": "respecterBudget",
+   "nom": "Respecter son budget",
+   "famille": "comparaison",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 1386
+  },
+  {
+   "identifiant": "comprendreFrais",
+   "nom": "Comprendre les frais",
+   "famille": "comparaison",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 898
+  },
+  {
+   "identifiant": "promotion",
+   "nom": "Trouver une promotion",
+   "famille": "comparaison",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 856
+  },
+  {
+   "identifiant": "economie",
+   "nom": "Identifier une économie",
+   "famille": "comparaison",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 909
+  },
+  {
+   "identifiant": "comparerPortions",
+   "nom": "Comparer les portions",
+   "famille": "comparaison",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 950
+  },
+  {
+   "identifiant": "qualitePrix",
+   "nom": "Rapport qualité-prix",
+   "famille": "comparaison",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1421
+  },
+  {
+   "identifiant": "suiviPrix",
+   "nom": "Suivre les prix",
+   "famille": "comparaison",
+   "usage": "prospective",
+   "viewBox": "0 0 240 180",
+   "octets": 765
+  },
+  {
+   "identifiant": "reserverTable",
+   "nom": "Réserver une table",
+   "famille": "reservations",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 1442
+  },
+  {
+   "identifiant": "choisirDate",
+   "nom": "Choisir une date",
+   "famille": "reservations",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 1100
+  },
+  {
+   "identifiant": "choisirHoraire",
+   "nom": "Choisir un horaire",
+   "famille": "reservations",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 693
+  },
+  {
+   "identifiant": "nombrePersonnes",
+   "nom": "Nombre de personnes",
+   "famille": "reservations",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1656
+  },
+  {
+   "identifiant": "reservationConfirmee",
+   "nom": "Réservation confirmée",
+   "famille": "reservations",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 901
+  },
+  {
+   "identifiant": "reservationAnnulee",
+   "nom": "Réservation annulée",
+   "famille": "reservations",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 751
+  },
+  {
+   "identifiant": "restaurantComplet",
+   "nom": "Restaurant complet",
+   "famille": "reservations",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 2329
+  },
+  {
+   "identifiant": "restaurantFerme",
+   "nom": "Restaurant fermé",
+   "famille": "reservations",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 714
+  },
+  {
+   "identifiant": "sortieCouple",
+   "nom": "Sortie en couple",
+   "famille": "reservations",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1892
+  },
+  {
+   "identifiant": "repasFamille",
+   "nom": "Repas en famille",
+   "famille": "reservations",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 2113
+  },
+  {
+   "identifiant": "sortieAmis",
+   "nom": "Sortie entre amis",
+   "famille": "reservations",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 2250
+  },
+  {
+   "identifiant": "dejeunerPro",
+   "nom": "Déjeuner professionnel",
+   "famille": "reservations",
+   "usage": "prospective",
+   "viewBox": "0 0 240 180",
+   "octets": 1509
+  },
+  {
+   "identifiant": "aucunResultat",
+   "nom": "Aucun résultat",
+   "famille": "etats",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 970
+  },
+  {
+   "identifiant": "aucunFavori",
+   "nom": "Aucun favori",
+   "famille": "etats",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 810
+  },
+  {
+   "identifiant": "aucunHistorique",
+   "nom": "Aucun historique",
+   "famille": "etats",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 796
+  },
+  {
+   "identifiant": "aucuneReservation",
+   "nom": "Aucune réservation",
+   "famille": "etats",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 1544
+  },
+  {
+   "identifiant": "aucunRestaurantProche",
+   "nom": "Aucun restaurant à proximité",
+   "famille": "etats",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 799
+  },
+  {
+   "identifiant": "horsLigne",
+   "nom": "Connexion indisponible",
+   "famille": "etats",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 825
+  },
+  {
+   "identifiant": "erreurServeur",
+   "nom": "Le service ne répond pas",
+   "famille": "etats",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 955
+  },
+  {
+   "identifiant": "pageIntrouvable",
+   "nom": "Page introuvable",
+   "famille": "etats",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 868
+  },
+  {
+   "identifiant": "localisationIndisponible",
+   "nom": "Position indisponible",
+   "famille": "etats",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 593
+  },
+  {
+   "identifiant": "autoriserLocalisation",
+   "nom": "Partager sa position",
+   "famille": "etats",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1044
+  },
+  {
+   "identifiant": "aucuneComparaison",
+   "nom": "Rien à comparer",
+   "famille": "etats",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1185
+  },
+  {
+   "identifiant": "notificationsVides",
+   "nom": "Aucune notification",
+   "famille": "etats",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 687
+  },
+  {
+   "identifiant": "panierVide",
+   "nom": "Rien de choisi",
+   "famille": "etats",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 654
+  },
+  {
+   "identifiant": "maintenance",
+   "nom": "Maintenance en cours",
+   "famille": "etats",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1076
+  },
+  {
+   "identifiant": "donneesIndisponibles",
+   "nom": "Informations momentanément indisponibles",
+   "famille": "etats",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 746
+  },
+  {
+   "identifiant": "bienvenue",
+   "nom": "Bienvenue sur Speedfood",
+   "famille": "compte",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 1621
+  },
+  {
+   "identifiant": "decouvrir",
+   "nom": "Découvrir",
+   "famille": "compte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1412
+  },
+  {
+   "identifiant": "choisir",
+   "nom": "Choisir",
+   "famille": "compte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 2529
+  },
+  {
+   "identifiant": "preferences",
+   "nom": "Personnaliser ses préférences",
+   "famille": "compte",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 657
+  },
+  {
+   "identifiant": "creerCompte",
+   "nom": "Créer un compte",
+   "famille": "compte",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 892
+  },
+  {
+   "identifiant": "connexion",
+   "nom": "Se connecter",
+   "famille": "compte",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 755
+  },
+  {
+   "identifiant": "motDePasseOublie",
+   "nom": "Mot de passe oublié",
+   "famille": "compte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 627
+  },
+  {
+   "identifiant": "compteCree",
+   "nom": "Compte créé",
+   "famille": "compte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1101
+  },
+  {
+   "identifiant": "enregistrerAdresse",
+   "nom": "Enregistrer une adresse",
+   "famille": "compte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 984
+  },
+  {
+   "identifiant": "ajouterFavori",
+   "nom": "Ajouter un favori",
+   "famille": "compte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1053
+  },
+  {
+   "identifiant": "donnerAvis",
+   "nom": "Donner un avis",
+   "famille": "compte",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 922
+  },
+  {
+   "identifiant": "activerNotifications",
+   "nom": "Activer les notifications",
+   "famille": "compte",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 883
+  },
+  {
+   "identifiant": "offreSpeciale",
+   "nom": "Offre spéciale",
+   "famille": "campagnes",
+   "usage": "prospective",
+   "viewBox": "0 0 240 180",
+   "octets": 842
+  },
+  {
+   "identifiant": "offreLimitee",
+   "nom": "Offre limitée",
+   "famille": "campagnes",
+   "usage": "prospective",
+   "viewBox": "0 0 240 180",
+   "octets": 853
+  },
+  {
+   "identifiant": "nouveauxRestaurants",
+   "nom": "Nouveaux restaurants",
+   "famille": "campagnes",
+   "usage": "prospective",
+   "viewBox": "0 0 240 180",
+   "octets": 1528
+  },
+  {
+   "identifiant": "selectionWeekend",
+   "nom": "Sélection du week-end",
+   "famille": "campagnes",
+   "usage": "prospective",
+   "viewBox": "0 0 240 180",
+   "octets": 1202
+  },
+  {
+   "identifiant": "petitBudget",
+   "nom": "Petit budget",
+   "famille": "campagnes",
+   "usage": "prospective",
+   "viewBox": "0 0 240 180",
+   "octets": 912
+  },
+  {
+   "identifiant": "repasAPartager",
+   "nom": "Repas à partager",
+   "famille": "campagnes",
+   "usage": "prospective",
+   "viewBox": "0 0 240 180",
+   "octets": 1317
+  },
+  {
+   "identifiant": "pauseDejeuner",
+   "nom": "Pause déjeuner",
+   "famille": "campagnes",
+   "usage": "prospective",
+   "viewBox": "0 0 240 180",
+   "octets": 1060
+  },
+  {
+   "identifiant": "diner",
+   "nom": "Dîner",
+   "famille": "campagnes",
+   "usage": "prospective",
+   "viewBox": "0 0 240 180",
+   "octets": 1249
+  },
+  {
+   "identifiant": "ramadan",
+   "nom": "Ramadan et rupture du jeûne",
+   "famille": "campagnes",
+   "usage": "prospective",
+   "viewBox": "0 0 240 180",
+   "octets": 1186
+  },
+  {
+   "identifiant": "fetes",
+   "nom": "Fêtes et célébrations",
+   "famille": "campagnes",
+   "usage": "prospective",
+   "viewBox": "0 0 240 180",
+   "octets": 1334
+  },
+  {
+   "identifiant": "ajouterRestaurant",
+   "nom": "Ajouter son restaurant",
+   "famille": "professionnel",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 881
+  },
+  {
+   "identifiant": "presenterMenu",
+   "nom": "Présenter son menu",
+   "famille": "professionnel",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 1393
+  },
+  {
+   "identifiant": "attirerClients",
+   "nom": "Attirer de nouveaux clients",
+   "famille": "professionnel",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1720
+  },
+  {
+   "identifiant": "gererReservations",
+   "nom": "Gérer ses réservations",
+   "famille": "professionnel",
+   "usage": "integree",
+   "viewBox": "0 0 240 180",
+   "octets": 1324
+  },
+  {
+   "identifiant": "publierOffre",
+   "nom": "Publier une offre",
+   "famille": "professionnel",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1128
+  },
+  {
+   "identifiant": "statistiques",
+   "nom": "Consulter ses statistiques",
+   "famille": "professionnel",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 692
+  },
+  {
+   "identifiant": "recevoirAvis",
+   "nom": "Recevoir des avis",
+   "famille": "professionnel",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1399
+  },
+  {
+   "identifiant": "developperActivite",
+   "nom": "Développer son activité",
+   "famille": "professionnel",
+   "usage": "prete",
+   "viewBox": "0 0 240 180",
+   "octets": 1098
+  }
+ ]
+}

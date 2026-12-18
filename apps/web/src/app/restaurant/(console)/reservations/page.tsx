@@ -69,7 +69,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
       </p>
 
       {!liste.ok && !reglage.ok ? (
-        <EtatVide icone="carte" titre="Réservations momentanément indisponibles" texte={liste.message} />
+        <EtatVide icone="carte" dessin="donneesIndisponibles" titre="Réservations momentanément indisponibles" texte={liste.message} />
       ) : (
         <>
           <section aria-labelledby="console-reservation-titre-reglage">

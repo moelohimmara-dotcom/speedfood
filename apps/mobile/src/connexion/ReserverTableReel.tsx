@@ -10,6 +10,7 @@ import type { PlatCataloguePublic } from '../../../../packages/shared/src/contra
 import { LIGNES_PRECOMMANDE_MAX } from '../../../../packages/shared/src/contracts/precommande.ts';
 import { polices } from '../design/tokens';
 import { feuille, useCouleurs } from '../design/theme';
+import { Dessin } from '../design/Dessin';
 
 /**
  * « Réserver une table » sur l'écran d'un restaurant (lot M4a). Le bouton n'apparaît que si le serveur dit que ce restaurant accepte les réservations ; si la lecture échoue, rien ne
@@ -94,6 +95,8 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
     <Text accessibilityRole="header" style={s.titre}>Réserver une table</Text>
     {etat.message && <Text accessibilityRole={verrou ? 'alert' : undefined} accessibilityLiveRegion="polite" style={s.texte}>{etat.message}</Text>}
     {etat.confirmee && <View style={s.carte}>
+      {/* La demande envoyée n'est pas encore confirmée : le dessin suit le statut réel. */}
+      <Dessin nom={etat.confirmee.statut === 'confirmee' ? 'reservationConfirmee' : 'choisirDate'} largeur={140} />
       <Text style={s.nom}>{etat.confirmee.reference}</Text>
       <Text style={s.texte}>{etat.confirmee.restaurantNom} · {libelleCreneau(etat.confirmee.creneau)} · {etat.confirmee.nbPersonnes} personne{etat.confirmee.nbPersonnes > 1 ? 's' : ''}</Text>
       <Text style={s.texte}>{libelleStatutReservation(etat.confirmee.statut)}</Text>
@@ -105,6 +108,7 @@ export function ReserverTableReel({ session, restaurantId, restaurantNom, relire
       <Action titre="Vérifier mes réservations" agir={() => { void controle.current?.relire(); }} disabled={etat.relectureEnCours || etat.envoiEnCours} />
     </>}
     {!etat.connecte && !verrou && !etat.confirmee && <>
+      <Dessin nom="reserverTable" largeur={160} />
       <Text style={s.secondaire}>Il faut un compte pour réserver. Appuyez sur le bouton : on vous demande de vous connecter, puis vous revenez ici.</Text>
       <Action titre="Réserver une table" agir={() => { setVeutReserver(true); ouvrirConnexion?.(); }} disabled={occupe} />
     </>}

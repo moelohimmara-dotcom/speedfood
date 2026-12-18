@@ -62,6 +62,7 @@ import { brancherOuvertureReservations, brancherOuvertureRestaurateur, brancherO
 import { creerOuvertureDifferee } from '../notifications/ouverture';
 import { MESSAGES_ETAT } from '../notifications/autorisation';
 import { feuille, useCouleurs } from '../design/theme';
+import { Dessin } from '../design/Dessin';
 const lecteur = creerLecteurCatalogue();
 /** Restaurants lus d'office, page après page, au chargement de l'accueil (au-delà : bouton « Charger plus de restaurants »). */
 const PLAFOND_LECTURE_AUTO = 200;
@@ -445,7 +446,7 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
       {messagePanier !== '' && <Text accessibilityRole="alert" style={s.texte}>{messagePanier}</Text>}
       {messageNotifications !== '' && <Text accessibilityLiveRegion="polite" style={s.secondaire}>{messageNotifications}</Text>}
       {selection && <ReserverTableReel key={selection.id} session={gestion} restaurantId={selection.id} restaurantNom={titreRestaurant?.nom ?? selection.nom} plats={menu?.plats} relireQuand={String(compteOuvert) + '|' + (menu?.luLe ?? '')} ouvrirConnexion={() => { setCommandeOuverte(false); setPanierOuvert(false); setDemandeCompte(null); setCompteOuvert(true); }} />}
-      {erreur && <View style={s.note}><Text accessibilityRole="alert" style={s.texte}>{erreur}</Text>{!charge && <Action titre="Réessayer" agir={() => { void charger(selection); }} />}</View>}
+      {erreur && <View style={s.note}><Dessin nom={erreur.startsWith('Ce restaurant') ? 'aucunResultat' : 'erreurServeur'} largeur={150} /><Text accessibilityRole="alert" style={s.texte}>{erreur}</Text>{!charge && <Action titre="Réessayer" agir={() => { void charger(selection); }} />}</View>}
       {/* Chargement initial ou d'un menu : en haut. La SUITE de la liste se charge en bas, à la place du bouton : la recherche et les filtres ne bougent plus. */}
       {/* Essai Android : l'indicateur de chargement au-dessus du champ déplaçait la recherche et les filtres (un toucher tombait sur le champ et rouvrait le clavier). Sur l'accueil, il est désormais SOUS les filtres. */}
       {charge && !chargeSuite && selection && <View accessibilityLiveRegion="polite" style={{ gap: 10, alignItems: 'center' }}><ActivityIndicator color={c.action} /><Text style={s.texte}>Chargement du menu…</Text></View>}
@@ -486,7 +487,7 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
         {montrerListe && accueilListe.ouverts.length === 0 && accueilListe.fermes.length > 0 && entete.ligne !== null && <View style={s.note}><Text style={s.texte}>{entete.ligne} Vous pouvez déjà parcourir les menus.</Text></View>}
         {montrerListe && accueilListe.fermes.length > 0 && <Text accessibilityRole="header" style={[s.titreSection, s.titreFermes]}>Fermés pour le moment</Text>}
         {montrerListe && accueilListe.fermes.map(r => <CarteRestaurantAccueil key={'ferme-' + r.id} variante="compacte" restaurant={r} maintenant={maintenant} ouvrir={() => ouvrir(r)} />)}
-        {!charge && !erreur && (montrerListe || restaurants.length === 0) && visibles.length === 0 && !(resultatPerso?.restaurants.length) && !(recherche.trim().length >= 2 && rechercheArticles.etat === 'chargement') && <Text style={s.texte}>{restaurants.length ? 'Aucun restaurant ne correspond à votre recherche.' : 'Aucun restaurant disponible au catalogue pour le moment.'}</Text>}
+        {!charge && !erreur && (montrerListe || restaurants.length === 0) && visibles.length === 0 && !(resultatPerso?.restaurants.length) && !(recherche.trim().length >= 2 && rechercheArticles.etat === 'chargement') && <><Dessin nom={restaurants.length ? 'aucunResultat' : 'aucunRestaurantProche'} /><Text style={s.texte}>{restaurants.length ? 'Aucun restaurant ne correspond à votre recherche.' : 'Aucun restaurant disponible au catalogue pour le moment.'}</Text></>}
         {chargeSuite ? <View accessibilityLiveRegion="polite" style={s.chargeSuite}><ActivityIndicator color={c.action} /><Text style={s.secondaire}>Chargement d’autres restaurants…</Text></View>
           : suivant && <Action titre="Charger plus de restaurants" disabled={charge} agir={() => { void charger(null, suivant); }} icone="plus" secondaire />}
       </>}
@@ -501,7 +502,7 @@ export function CatalogueReel() { const s = useSTheme(); const c = useCouleurs()
           {ordonnerPlats(g.plats).map(p => <CartePlat key={p.id} plat={p} desactive={!panier.pret} commandable={commandabilite(menu.restaurant, COMMANDE_EN_LIGNE_DANS_APPLI).commandable} motif={motifNonCommandable(menu.restaurant, maintenant)} maintenant={maintenant} ajouter={() => demanderAjout(p)} ouvrirDetail={() => setPlatDetail(p)} />)}
         </View>)}
         {menu.plats.length > 0 && groupesVisibles.length === 0 && <Text accessibilityLiveRegion="polite" style={s.secondaire}>Aucun plat ne correspond à « {rechercheMenu.trim()} ».</Text>}
-        {!menu.plats.length && <Text style={s.texte}>Aucun plat publié pour ce restaurant.</Text>}
+        {!menu.plats.length && <><Dessin nom="donneesIndisponibles" /><Text style={s.texte}>Aucun plat publié pour ce restaurant.</Text></>}
         {menu.suivant && !charge && <Action titre="Charger la suite du menu" agir={() => { void charger(selection, menu.suivant); }} icone="plus" secondaire />}
         <InfosPratiques restaurant={menu.restaurant} />
       </>}
