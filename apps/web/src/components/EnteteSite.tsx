@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useCommandeOuverte } from "@/components/commande/ouverture";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { nombreArticlesPanier, sousTotalPanier, usePanier } from "@/components/panier/panier";
@@ -17,6 +18,7 @@ export function EnteteSite({ compact = false, compteActif = false }: { compact?:
   const chemin = usePathname() ?? "";
   // « Mon compte » depuis une commande en cours : la destination de retour voyage (avant, elle se perdait et la personne finissait sur /restaurants).
   const lienCompte = chemin === "/commande" || chemin.startsWith("/panier") ? "/acces?suite=%2Fcommande" : "/acces";
+  const commandeOuverte = useCommandeOuverte();
   const panier = usePanier();
   const nombre = nombreArticlesPanier(panier);
   const total = sousTotalPanier(panier);
@@ -74,7 +76,7 @@ export function EnteteSite({ compact = false, compteActif = false }: { compact?:
                   Mon compte
                 </Link>
               ) : null}
-              <Link href="/panier" className={`pub-panier${chemin.startsWith("/panier") ? " actif" : ""}`} aria-label={libellePanier}>
+              {commandeOuverte ? <Link href="/panier" className={`pub-panier${chemin.startsWith("/panier") ? " actif" : ""}`} aria-label={libellePanier}>
                 {panierIcone}
                 <span className="pub-panier-texte">{nombre > 0 ? `${total.toLocaleString("fr-FR")} GNF` : "Panier"}</span>
                 {nombre > 0 ? (
@@ -82,7 +84,7 @@ export function EnteteSite({ compact = false, compteActif = false }: { compact?:
                     {nombre}
                   </span>
                 ) : null}
-              </Link>
+              </Link> : null}
               <button type="button" className="pub-burger" aria-label="Ouvrir le menu" onClick={() => tiroir.current?.showModal()}>
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
                   <path d="M4 7h16M4 12h16M4 17h16" />

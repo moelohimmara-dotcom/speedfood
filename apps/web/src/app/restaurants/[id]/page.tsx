@@ -412,7 +412,7 @@ export default async function FicheRestaurantPage({
       {/* Sur grand écran le paiement vit dans la colonne de commande ; sur téléphone il reste ici. */}
       <p className="fiche-paiement fiche-paiement--mobile">{textePaiement}</p>
       {/* Minimum de commande (règle du 29/11/2026) : dit avant le panier ; le serveur le revérifie à l'envoi. */}
-      {(restaurant.minimum_commande_gnf ?? 0) > 0 ? <p className="fiche-paiement">Minimum de commande : {restaurant.minimum_commande_gnf.toLocaleString("fr-FR")} GNF (plats, hors livraison).</p> : null}
+      {commandeOuverte && (restaurant.minimum_commande_gnf ?? 0) > 0 ? <p className="fiche-paiement">Minimum de commande : {restaurant.minimum_commande_gnf.toLocaleString("fr-FR")} GNF (plats, hors livraison).</p> : null}
       {carte ? (
         <p className="fiche-paiement">
           <a href={carte.voir} className="lien-texte" target="_blank" rel="noopener noreferrer">
@@ -460,7 +460,7 @@ export default async function FicheRestaurantPage({
         </Alert>
       ) : etatResto === "ferme" ? (
         <Alert ton="info" className="u-mt-s4">
-          Ce restaurant est actuellement fermé. Vous pouvez consulter le menu, mais pas commander.
+          Ce restaurant est actuellement fermé. Vous pouvez consulter le menu{commandeOuverte ? ", mais pas commander" : ""}.
         </Alert>
       ) : etatResto === "pause" ? (
         <Alert ton="info" className="u-mt-s4">

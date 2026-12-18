@@ -1,3 +1,4 @@
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { creerClientPublic } from "@/lib/db/public";
 import { fonctionnaliteActive } from "@/lib/fonctionnalites/lire";
 import { libelleLivraison, statutLivraison, type CibleLivraison, type LigneZoneDesservie } from "@/lib/site/livraison";
@@ -11,6 +12,7 @@ import { lireHierarchieZones, resoudreZone, type ZoneChoisie, type ZoneCommune }
 export async function libellesLivraisonCatalogue(choix: { quartierId?: string; communeSlug?: string }, restaurantIds: string[]): Promise<Map<string, string>> {
   const libelles = new Map<string, string>();
   if (restaurantIds.length === 0 || (!choix.quartierId && !choix.communeSlug)) return libelles;
+  if (!(await commandeEnLigneOuverte())) return libelles;
   const [active, hierarchie] = await Promise.all([fonctionnaliteActive("zones_livraison"), lireHierarchieZones()]);
   if (!active) return libelles;
   const zones = hierarchie.flatMap((r) => r.prefectures.flatMap((p) => p.communes));

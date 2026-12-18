@@ -4,8 +4,8 @@ import { useState } from "react";
 
 const POINTS: { cle: string; titre: string; aide: string; obligatoire: boolean }[] = [
   { cle: "etablissement", titre: "Nom, cuisine et quartier", aide: "Les trois champs de départ de votre inscription.", obligatoire: true },
-  { cle: "menu", titre: "Au moins un plat avec son prix", aide: "Prix en francs guinéens. Sans plat, les clients ne peuvent rien commander.", obligatoire: true },
-  { cle: "horaires", titre: "Vos horaires", aide: "Pour que vos clients sachent quand commander.", obligatoire: true },
+  { cle: "menu", titre: "Au moins un plat avec son prix", aide: "Prix en francs guinéens. Sans plat, les clients ne savent pas ce que vous proposez.", obligatoire: true },
+  { cle: "horaires", titre: "Vos horaires", aide: "Pour que vos clients sachent quand venir.", obligatoire: true },
   { cle: "photo", titre: "Une photo de couverture", aide: "Conseillé : une belle photo remplit la fiche.", obligatoire: false },
   { cle: "logo", titre: "Votre logo", aide: "Facultatif, il rassure vos clients.", obligatoire: false },
   { cle: "paiement", titre: "Vos moyens de paiement", aide: "Orange Money, MTN MoMo : ce que vous acceptez vraiment.", obligatoire: false },

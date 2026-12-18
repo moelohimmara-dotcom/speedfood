@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { useCommandeOuverte } from "@/components/commande/ouverture";
 import { ListeChoix, type OptionChoix } from "@/components/ui/ListeChoix";
 
 /**
@@ -12,9 +13,10 @@ export function ChoixQuartierRecherche({ options, initial }: { options: OptionCh
   const [valeur, setValeur] = useState(initial);
   const ancre = useRef<HTMLSpanElement>(null);
   const idEtiquette = useId();
+  const commandeOuverte = useCommandeOuverte();
   return (
     <span ref={ancre} className="recherche-offres-repere">
-      <span id={idEtiquette}>Livrer à</span>
+      <span id={idEtiquette}>{commandeOuverte ? "Livrer à" : "Votre quartier"}</span>
       <ListeChoix
         nom="quartier"
         options={[{ valeur: "", libelle: "Aucun quartier" }, ...options]}
@@ -25,7 +27,7 @@ export function ChoixQuartierRecherche({ options, initial }: { options: OptionCh
           requestAnimationFrame(() => ancre.current?.closest("form")?.requestSubmit());
         }}
         placeholder="Aucun quartier"
-        libelleAccessible="Quartier de livraison (repère, ne masque aucune offre)"
+        libelleAccessible={`${commandeOuverte ? "Quartier de livraison" : "Votre quartier"} (repère, ne masque aucune offre)`}
         idEtiquette={idEtiquette}
       />
     </span>

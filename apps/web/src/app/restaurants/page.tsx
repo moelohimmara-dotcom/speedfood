@@ -150,7 +150,7 @@ export default async function CataloguePage({
     <Racine className="decouverte">
       {params.compte === "supprime" ? (
         <p className="accueil-confirmation" role="status">
-          Votre compte a été supprimé. Vous pouvez toujours parcourir les restaurants ; pour commander, il faudra vous connecter ou créer un compte.
+          Votre compte a été supprimé. Vous pouvez toujours parcourir les restaurants ; pour {commandeOuverte ? "commander" : "réserver"}, il faudra vous connecter ou créer un compte.
         </p>
       ) : null}
       <section className="decouverte-bandeau">

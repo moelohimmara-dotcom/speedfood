@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BoutonRecommander } from "@/components/BoutonRecommander";
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { lireProfilGouts } from "@/lib/client/profil-gouts";
 import { listerMesCommandes } from "@/lib/client/mes-commandes";
 import { lireCatalogueOffres } from "@/lib/decouverte/offres";
@@ -46,7 +47,7 @@ export async function PourVous() {
     profil ? lireCatalogueOffres().catch(() => null) : Promise.resolve(null),
     lireStatsRubrique("pour_vous_decouvertes"),
   ]);
-  const aRefaire = commandes.filter((c) => !c.estTest && c.statut === "terminee").slice(0, A_REFAIRE);
+  const aRefaire = (await commandeEnLigneOuverte()) ? commandes.filter((c) => !c.estTest && c.statut === "terminee").slice(0, A_REFAIRE) : [];
   const { preferes, decouvertes } = profil && offres && !offres.erreur ? suggestionsPourVous(profil, offres.catalogue, { coefficient: (bras) => coefficientBandit(bras, statsDecouvertes, Math.random) }) : { preferes: [], decouvertes: [] };
   if (aRefaire.length === 0 && preferes.length === 0 && decouvertes.length === 0) return null;
 

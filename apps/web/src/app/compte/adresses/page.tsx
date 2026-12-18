@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Badge, Card } from "@/components/ui";
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { creerClientServeur } from "@/lib/db/server";
 import { definirAdresseParDefautAction, supprimerAdresseAction } from "@/lib/client/actions-espace";
 import { FormulaireAdresse } from "./FormulaireAdresse";
@@ -18,6 +19,7 @@ export default async function MesAdressesPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/entrer?suite=/compte/adresses");
 
+  const commandeOuverte = await commandeEnLigneOuverte();
   const { data } = await (supabase as unknown as SupabaseClient).from("client_adresses").select("id, libelle, adresse, par_defaut").order("cree_le", { ascending: true }).limit(5);
   const adresses = (data ?? []) as Array<{ id: string; libelle: string; adresse: string; par_defaut: boolean }>;
 
@@ -31,7 +33,7 @@ export default async function MesAdressesPage() {
       {adresses.length === 0 ? (
         <Card>
           <p>Aucune adresse enregistrée.</p>
-          <p className="aide-champ">Enregistrez celles où l&apos;on vous livre : vous les choisirez d&apos;un geste en commandant.</p>
+          {commandeOuverte ? <p className="aide-champ">Enregistrez celles où l&apos;on vous livre : vous les choisirez d&apos;un geste en commandant.</p> : null}
         </Card>
       ) : (
         adresses.map((a) => (

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useCommandeOuverte } from "@/components/commande/ouverture";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Alert } from "@/components/ui";
 import { aideAuChoixAction, oublierQuartierRetenuAction } from "@/lib/decouverte/aide-choix-actions";
@@ -406,6 +407,7 @@ export function AideAuChoix({ quartiers, communes, cuisines, connecte, quartierR
 }
 
 function CartePropositionAide({ p }: { p: PropositionRestaurant }) {
+  const commandeOuverte = useCommandeOuverte();
   return (
     <li className="aide-choix-carte">
       {p.photoUrl ? (
@@ -435,7 +437,7 @@ function CartePropositionAide({ p }: { p: PropositionRestaurant }) {
             ))}
         </ul>
         <Link href={`/restaurants/${p.id}`} className="btn btn-primary">
-          Voir le menu et commander
+          {commandeOuverte ? "Voir le menu et commander" : "Voir le menu et réserver"}
         </Link>
       </div>
     </li>
