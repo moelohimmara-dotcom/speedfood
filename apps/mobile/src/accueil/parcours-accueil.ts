@@ -11,14 +11,14 @@ export interface OrientationAccueil { profil: ProfilAccueil; action: ActionAccue
 /** Le parcours a été vu (ou passé) sur cet appareil : valeur non secrète. */
 export const CLE_ACCUEIL_VU = 'speedfood.accueil.vu.v1';
 
-export type SceneAccueil = 'recherche' | 'commande' | 'livraison' | 'entree';
+export type SceneAccueil = 'recherche' | 'reservation' | 'plats' | 'entree';
 export interface DiapoAccueil { scene: SceneAccueil; titre: string; texte: string }
 
 /** Visite révisée le 29/11/2026 (textes de Malika) : recherche par article, réservation de table, plats choisis à l’avance, entrée dans Speedfood. */
 export const DIAPOS_ACCUEIL: readonly DiapoAccueil[] = [
   { scene: 'recherche', titre: 'Trouvez le plat qui vous fait envie', texte: 'Cherchez un plat, une boisson ou un produit. Comparez les établissements qui le proposent, près de vous ou plus loin.' },
-  { scene: 'commande', titre: 'Réservez votre table', texte: 'Choisissez le jour, l’heure et le nombre de personnes. Le restaurant vous confirme la réservation.' },
-  { scene: 'livraison', titre: 'Vos plats prêts à votre arrivée', texte: 'Si vous le souhaitez, choisissez vos plats et vos suppléments à l’avance. Vous payez sur place.' },
+  { scene: 'reservation', titre: 'Réservez votre table', texte: 'Choisissez le jour, l’heure et le nombre de personnes. Le restaurant vous confirme la réservation.' },
+  { scene: 'plats', titre: 'Vos plats prêts à votre arrivée', texte: 'Si vous le souhaitez, choisissez vos plats et vos suppléments à l’avance. Vous payez sur place.' },
   { scene: 'entree', titre: 'Que cherchez-vous aujourd’hui ?', texte: 'Explorez les plats autour de vous. Vous tenez un restaurant ? Votre espace vous attend aussi.' },
 ];
 

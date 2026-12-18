@@ -11,7 +11,7 @@ import { abonnerOrientation, deposerOrientation, prendreOrientation } from '../s
 const lire = (p: string) => readFileSync(new URL('../src/' + p, import.meta.url), 'utf8');
 
 test('visite (29/11/2026) : recherche, réservation, plats à l’avance, entrée ; textes de Malika, plus de « menus confirmés chaque jour »', () => {
-  assert.deepEqual(DIAPOS_ACCUEIL.map(d => d.scene), ['recherche', 'commande', 'livraison', 'entree']);
+  assert.deepEqual(DIAPOS_ACCUEIL.map(d => d.scene), ['recherche', 'reservation', 'plats', 'entree']);
   for (const d of DIAPOS_ACCUEIL) { assert.ok(d.titre.length > 5 && d.titre.length <= 48, d.titre); assert.ok(d.texte.length > 20 && d.texte.length <= 160, d.texte); }
   assert.deepEqual(DIAPOS_ACCUEIL.map(d => d.titre), ['Trouvez le plat qui vous fait envie', 'Réservez votre table', 'Vos plats prêts à votre arrivée', 'Que cherchez-vous aujourd’hui ?']);
   assert.equal(DIAPOS_ACCUEIL[0].texte, 'Cherchez un plat, une boisson ou un produit. Comparez les établissements qui le proposent, près de vous ou plus loin.');
