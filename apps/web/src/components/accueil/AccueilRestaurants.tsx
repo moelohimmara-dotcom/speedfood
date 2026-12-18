@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CartePub } from "@/components/site/CartePub";
+import { commandeEnLigneOuverte } from "@/lib/commande/ouverture-serveur";
 import { lireTextes } from "@/lib/cms/textes";
 import { fonctionnaliteActive } from "@/lib/fonctionnalites/lire";
 import { lireAccueil } from "@/lib/site/accueil";
@@ -39,7 +40,7 @@ export async function AccueilRestaurants({ zone = null }: { zone?: ZoneChoisie |
   const mises = ordonnes.slice(0, zone ? MAX_ZONE : MAX_APERCU);
 
   // Livraison vers la zone choisie : seulement ce que chaque restaurant a déclaré (rien n'est affirmé sinon).
-  const cible = zone && livraisonActive ? cibleDeZone(zone, zones) : null;
+  const cible = zone && livraisonActive && (await commandeEnLigneOuverte()) ? cibleDeZone(zone, zones) : null;
   const lignesParRestaurant = cible ? await lireLivraisonDesRestaurants(mises.map((r) => r.id)) : new Map();
   const quartierVersCommune = communesDesQuartiers(zones);
   const livraisonDe = (restaurantId: string): string | null =>

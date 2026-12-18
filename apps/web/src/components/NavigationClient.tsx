@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useCommandeOuverte } from "@/components/commande/ouverture";
 import { usePathname } from "next/navigation";
 import { nombreArticlesPanier, sousTotalPanier, usePanier } from "@/components/panier/panier";
 import { initialePlat } from "@/lib/design/tuile";
@@ -43,6 +44,7 @@ const ICONES = {
 
 export function NavigationClient() {
   const chemin = usePathname() ?? "";
+  const commandeOuverte = useCommandeOuverte();
   const panier = usePanier();
   const nombre = nombreArticlesPanier(panier);
   const total = sousTotalPanier(panier);
@@ -52,7 +54,7 @@ export function NavigationClient() {
 
   return (
     <>
-      {nombre > 0 && !surPanier ? (
+      {commandeOuverte && nombre > 0 && !surPanier ? (
         <Link href="/panier" className="barre-panier" aria-label={`Voir le panier : ${nombre} article${nombre > 1 ? "s" : ""}, ${total.toLocaleString("fr-FR")} GNF`}>
           <span className="barre-panier-gauche">
             <span className="barre-panier-pastilles" aria-hidden="true">
@@ -84,7 +86,7 @@ export function NavigationClient() {
           {ICONES.decouvrir}
           <span>Restaurants</span>
         </Link>
-        {nombre > 0 && !surPanier ? (
+        {!commandeOuverte ? null : nombre > 0 && !surPanier ? (
           <span className="nav-basse-item nav-basse-item-relais">
             <span className="nav-basse-icone">
               {ICONES.panier}

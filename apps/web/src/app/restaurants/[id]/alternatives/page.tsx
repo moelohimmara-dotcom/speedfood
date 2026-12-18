@@ -77,8 +77,8 @@ export default async function AlternativesPage({
         .
       </p>
       <p className="u-c-secondaire-fs-0-85rem-m-0-0-s5">
-        Rien n&apos;est ajouté à votre panier : c&apos;est vous qui choisissez. Seuls les restaurants ouverts qui
-        acceptent des commandes sont proposés. La disponibilité est déclarée par chaque restaurant ; sans
+        Ce sont des propositions : c&apos;est vous qui choisissez. Seuls les restaurants ouverts sont
+        proposés. La disponibilité est déclarée par chaque restaurant ; sans
         reconfirmation depuis {fraicheurHeures} h, elle s&apos;affiche « à confirmer ».
       </p>
 

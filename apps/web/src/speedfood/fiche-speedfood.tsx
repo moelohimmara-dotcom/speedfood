@@ -73,7 +73,7 @@ export function FicheSpeedfood({ restaurant, statut, avertissement, demonstratio
         {(restaurant.horaires || restaurant.minimumCommande > 0) && (
           <p className="sf-fiche__bref">
             {restaurant.horaires && <span><span className="ti-masque">Horaires : </span>{restaurant.horaires}</span>}
-            {restaurant.minimumCommande > 0 && <span>Minimum {formaterPrixGnf(restaurant.minimumCommande)} (plats)</span>}
+            {commandeOuverte && restaurant.minimumCommande > 0 && <span>Minimum {formaterPrixGnf(restaurant.minimumCommande)} (plats)</span>}
           </p>
         )}
         {demonstration && <Alerte type="info" titre="Démonstration">Ce restaurant est fictif : il sert à montrer l’application. {commandeOuverte ? "Aucune commande n’est possible." : "La réservation y est simulée : elle se confirme toute seule, mais aucune table n’est réellement réservée."}</Alerte>}
