@@ -1,3 +1,4 @@
+import { COMMANDE_EN_LIGNE_DANS_APPLI } from '../catalogue/mode-reservation';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -136,7 +137,7 @@ export function CandidatureReel({ ouvert, fermer, ouvrirCompte }: { ouvert: bool
           <Champ liaison={k.champ("Horaires")} label="Horaires" valeur={b.horaires} changer={v => setB(x => ({ ...x, horaires: v }))} editable={!attente} placeholder="Tous les jours, 9h à 22h" />
           <Champ liaison={k.champ("Catégories (facultatif)")} label="Catégories (facultatif)" valeur={b.categories} changer={v => setB(x => ({ ...x, categories: v }))} editable={!attente} placeholder="Grillades, cuisine locale…" />
           <Text style={s.texte}>Services proposés</Text>
-          <View style={s.rangee}>{SERVICES_CANDIDATURE.map(x => <Pressable key={x.valeur} accessibilityRole="button" accessibilityState={{ selected: b.services.includes(x.valeur) }} disabled={attente} onPress={() => basculer('services', x.valeur)} style={[s.puce, b.services.includes(x.valeur) && s.puceActive]}><Text style={s.texte}>{x.libelle}</Text></Pressable>)}</View>
+          <View style={s.rangee}>{SERVICES_CANDIDATURE.filter(x => COMMANDE_EN_LIGNE_DANS_APPLI || x.valeur !== 'livraison').map(x => <Pressable key={x.valeur} accessibilityRole="button" accessibilityState={{ selected: b.services.includes(x.valeur) }} disabled={attente} onPress={() => basculer('services', x.valeur)} style={[s.puce, b.services.includes(x.valeur) && s.puceActive]}><Text style={s.texte}>{x.libelle}</Text></Pressable>)}</View>
           <Text style={s.texte}>Moyens de paiement acceptés</Text>
           <View style={s.rangee}>{MOYENS_PAIEMENT_CANDIDATURE.map(x => <Pressable key={x.valeur} accessibilityRole="button" accessibilityState={{ selected: b.moyensPaiement.includes(x.valeur) }} disabled={attente} onPress={() => basculer('moyensPaiement', x.valeur)} style={[s.puce, b.moyensPaiement.includes(x.valeur) && s.puceActive]}><Text style={s.texte}>{x.libelle}</Text></Pressable>)}</View>
         </>}
